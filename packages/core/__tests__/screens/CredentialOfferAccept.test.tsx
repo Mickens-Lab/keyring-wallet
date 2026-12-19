@@ -1,11 +1,13 @@
 import { useCredentialById } from '@bifold/react-hooks'
 import { DidCommCredentialExchangeRecord as CredentialRecord, DidCommCredentialState } from '@credo-ts/didcomm'
-import { act, render } from '@testing-library/react-native'
+import { useNavigation } from '@react-navigation/native'
+import { act, fireEvent, render } from '@testing-library/react-native'
 import fs from 'fs'
 import path from 'path'
 import React from 'react'
 
 import CredentialOfferAccept from '../../src/screens/CredentialOfferAccept'
+import { Screens, TabStacks } from '../../src/types/navigators'
 import { testIdWithKey } from '../../src/utils/testable'
 // import timeTravel from '../helpers/timetravel'
 import { BasicAppContext } from '../helpers/app'
@@ -57,6 +59,13 @@ describe('CredentialOfferAccept Screen', () => {
 
     expect(backToHomeButton).not.toBeNull()
     expect(doneButton).toBeNull()
+
+    // It leads somewhere: the Wallet, a tab the app has. It named a Home tab no navigator registers, and did nothing.
+    const readNavigation = useNavigation
+    const navigate = readNavigation().getParent()?.navigate as jest.Mock
+    navigate.mockClear()
+    fireEvent.press(backToHomeButton)
+    expect(navigate).toHaveBeenCalledWith(TabStacks.CredentialStack, { screen: Screens.Credentials })
   })
 
   test('transitions to offer accepted', () => {

@@ -51,7 +51,7 @@ const ProofRequestAccept: React.FC<ProofRequestAcceptProps> = ({ visible, proofI
   }
 
   const onBackToHomeTouched = () => {
-    navigation.getParent()?.navigate(TabStacks.HomeStack, { screen: Screens.Home })
+    navigation.getParent()?.navigate(TabStacks.CredentialStack, { screen: Screens.Credentials })
   }
 
   useEffect(() => {
@@ -95,7 +95,8 @@ const ProofRequestAccept: React.FC<ProofRequestAcceptProps> = ({ visible, proofI
             </ThemedText>
           )}
 
-          {(proofDeliveryStatus === DidCommProofState.PresentationSent || proofDeliveryStatus === DidCommProofState.Done) && (
+          {(proofDeliveryStatus === DidCommProofState.PresentationSent ||
+            proofDeliveryStatus === DidCommProofState.Done) && (
             <ThemedText
               variant="modalHeadingThree"
               style={styles.messageText}
@@ -108,9 +109,8 @@ const ProofRequestAccept: React.FC<ProofRequestAcceptProps> = ({ visible, proofI
 
         <View style={[styles.image, { minHeight: 250, alignItems: 'center', justifyContent: 'flex-end' }]}>
           {proofDeliveryStatus === DidCommProofState.RequestReceived && <SendingProof />}
-          {(proofDeliveryStatus === DidCommProofState.PresentationSent || proofDeliveryStatus === DidCommProofState.Done) && (
-            <SentProof />
-          )}
+          {(proofDeliveryStatus === DidCommProofState.PresentationSent ||
+            proofDeliveryStatus === DidCommProofState.Done) && <SentProof />}
         </View>
       </ScreenWrapper>
     </SafeAreaModal>

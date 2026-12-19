@@ -551,6 +551,7 @@
     "ContactsLink": "Lista de Contatos"
   },
   "Credentials": {
+    "WaitingForYou": "Aguardando você",
     "CredentialsNotFound": "Credenciais não encontradas",
     "CredentialDetails": "Detalhes da Credencial",
     "EmptyList": "Sua carteira está vazia. Suas credenciais aceitas serão adicionadas aqui.",
@@ -1031,6 +1032,8 @@
     "ForAgentMatchCode": "O telefone de {{asker}} mostra o mesmo código:"
   },
   "TabStack": {
+    "WaitingForAnswer_one": "1 aguardando sua resposta",
+    "WaitingForAnswer_other": "{{count}} aguardando sua resposta",
     "Messages": "Mensagens",
     "Home": "Notificações",
     "Scan": "Scanear",

@@ -187,7 +187,7 @@ const ProofRequest: React.FC<ProofRequestProps> = ({ navigation, proofId }) => {
 
     if (proof.state === DidCommProofState.Declined || proof.state === DidCommProofState.Abandoned) {
       if (!isHandlingLocalProofExit.current) {
-        navigation.getParent()?.navigate(TabStacks.HomeStack, { screen: Screens.Home })
+        navigation.getParent()?.navigate(TabStacks.CredentialStack, { screen: Screens.Credentials })
       }
       return
     }
@@ -663,7 +663,7 @@ const ProofRequest: React.FC<ProofRequestProps> = ({ navigation, proofId }) => {
     if (historyEventsLogger.logInformationNotSent) {
       logHistoryRecord(HistoryCardType.InformationNotSent)
     }
-    navigation.getParent()?.navigate(TabStacks.HomeStack, { screen: Screens.Home })
+    navigation.getParent()?.navigate(TabStacks.CredentialStack, { screen: Screens.Credentials })
   }, [
     agent,
     proof,
@@ -698,7 +698,7 @@ const ProofRequest: React.FC<ProofRequestProps> = ({ navigation, proofId }) => {
   }, [toggleCancelModalVisible, agent, proof, t, goalCode])
 
   const onCancelDone = useCallback(() => {
-    navigation.getParent()?.navigate(TabStacks.HomeStack, { screen: Screens.Home })
+    navigation.getParent()?.navigate(TabStacks.CredentialStack, { screen: Screens.Credentials })
   }, [navigation])
 
   const callViewJSONDetails = useCallback(() => {

@@ -73,7 +73,7 @@ const CredentialOfferAccept: React.FC<CredentialOfferAcceptProps> = ({
   }
 
   const onBackToHomeTouched = useCallback(() => {
-    navigation.getParent()?.navigate(TabStacks.HomeStack, { screen: Screens.Home })
+    navigation.getParent()?.navigate(TabStacks.CredentialStack, { screen: Screens.Credentials })
   }, [navigation])
 
   const onDoneTouched = useCallback(() => {
@@ -102,7 +102,10 @@ const CredentialOfferAccept: React.FC<CredentialOfferAcceptProps> = ({
     if (!credential) {
       return
     }
-    if (credential.state === DidCommCredentialState.CredentialReceived || credential.state === DidCommCredentialState.Done) {
+    if (
+      credential.state === DidCommCredentialState.CredentialReceived ||
+      credential.state === DidCommCredentialState.Done
+    ) {
       timer && clearTimeout(timer)
       setCredentialDeliveryStatus(DeliveryStatus.Completed)
 

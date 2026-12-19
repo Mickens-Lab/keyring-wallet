@@ -638,6 +638,7 @@
     "ContactsLink": "Contacts list"
   },
   "Credentials": {
+    "WaitingForYou": "Waiting for you",
     "CredentialsNotFound": "Credentials not found",
     "CredentialDetails": "Credential Details",
     "EmptyList": "Your wallet is empty. Your accepted credentials will be added here.",
@@ -1147,6 +1148,8 @@
     "ForAgentMatchCode": "{{asker}}'s phone shows the same code:"
   },
   "TabStack": {
+    "WaitingForAnswer_one": "1 waiting for your answer",
+    "WaitingForAnswer_other": "{{count}} waiting for your answer",
     "Messages": "Message",
     "Contacts": "Contacts",
     "Home": "Notifications",

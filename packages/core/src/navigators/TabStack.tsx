@@ -65,6 +65,7 @@ import { useSavedCommunityNames } from '../modules/trust-tasks/module/savedCommu
 import { useChosenCommunityDid } from '../modules/trust-tasks/screens/useCommunity'
 
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
+import { useWaitingForYou, walletTabBadge } from '../hooks/useWaitingForYou'
 import InAppMessageNotifier from '../components/InAppMessageNotifier'
 import ContactStack from './ContactStack'
 import CredentialStack from './CredentialStack'
@@ -175,6 +176,8 @@ const TabStack: React.FC = () => {
   // Rooms shown in Messages add their posts by others the member hasn't seen; the badge and its spoken label say one
   // number (rooms in Messages, R1).
   const totalUnread = peopleUnread + useRoomsUnreadCount()
+  // Credential offers and proof requests that wait for an answer: counted on Wallet, where they are listed.
+  const walletBadge = walletTabBadge(useWaitingForYou().length, t)
   // Requests waiting for this phone's decision: said on the tab, wherever the person is.
   // Agent connect's switch, read once when the tabs mount (as the stacks read it): the tab is named for what it opens on.
   const [agentConnect] = React.useState(isAgentConnectEnabled)
@@ -566,7 +569,9 @@ const TabStack: React.FC = () => {
               </AttachTourStep>
             ),
             tabBarShowLabel: false,
-            tabBarAccessibilityLabel: t('TabStack.Wallet'),
+            tabBarBadge: walletBadge.badge,
+            tabBarBadgeStyle: styles.tabBarBadge,
+            tabBarAccessibilityLabel: walletBadge.label,
             tabBarTestID: testIdWithKey('Wallet'),
           }}
         />

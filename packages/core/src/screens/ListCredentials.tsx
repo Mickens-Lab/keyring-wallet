@@ -16,6 +16,7 @@ import { useTour } from '../contexts/tour/tour-context'
 import { RootStackParams, Screens } from '../types/navigators'
 import { TOKENS, useServices } from '../container-api'
 import { EmptyListProps } from '../components/misc/EmptyList'
+import WaitingForYouList from '../components/misc/WaitingForYouList'
 import { CredentialListFooterProps } from '../types/credential-list-footer'
 import { useOpenIDCredentials } from '../modules/openid/context/OpenIDCredentialRecordProvider'
 import { GenericCredentialExchangeRecord } from '../types/credentials'
@@ -337,6 +338,8 @@ const ListCredentials: React.FC = () => {
     // tall as its content, so the empty state sat under the header instead of
     // in the middle of the screen, unlike the other tabs (device, 10-05).
     <View style={{ flex: 1 }} testID="ListCredentialsRoot">
+      {/* Credential offers and proof requests that wait for an answer: nothing at all when none does. */}
+      <WaitingForYouList />
       <FlatList
         ref={list}
         onScroll={(event) => {
