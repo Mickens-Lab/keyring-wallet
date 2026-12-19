@@ -30,6 +30,7 @@ import { useConnectionDisplayName } from './connections'
 import { OpenIDCredentialType } from '../modules/openid/types'
 import { isDTGCredential, isRCardTemplate, isRelationshipCredential } from '../modules/vrc/credentialTypes'
 import { credentialDisplayRegistry } from '../modules/vrc/display/displayRegistry'
+import { isOfferTheAppHandles } from '../modules/vrc/utils/offerTags'
 import { useOpenIDCredentials } from '../modules/openid/context/OpenIDCredentialRecordProvider'
 import { witnessStatusStore, WitnessStatusMessage } from '../modules/vrc/witnessStatusStore'
 import { useStore } from '../contexts/store'
@@ -603,12 +604,9 @@ export const useChatMessagesByConnection = (connection: DidCommConnectionRecord)
       // protocol plumbing alongside the VRC, not user-facing chat events.
       // Detected via the metadata tag set by the auto-accept handler, or via
       // the bound W3C credential's type once the exchange is Done.
-      if (record.metadata.get('rcardExchange')) {
-        return false
-      }
-      // Held while the auto-accept handler classifies a fresh offer (an
+      // And held while the auto-accept handler classifies a fresh offer (an
       // R-Card would otherwise flash as an actionable offer for ~1 s).
-      if (record.metadata.get('offerClassifying')) {
+      if (isOfferTheAppHandles(record)) {
         return false
       }
       const w3cBinding = record.credentials.find((cred) => cred.credentialRecordType === 'w3c')

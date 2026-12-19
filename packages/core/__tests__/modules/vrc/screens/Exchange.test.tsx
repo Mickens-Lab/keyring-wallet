@@ -53,10 +53,12 @@ const holding = (credentials: object[], proofs: object[] = []) => {
   ;(useCredentials as jest.Mock).mockReturnValue({ records: credentials })
   ;(useProofs as jest.Mock).mockReturnValue({ records: proofs })
 }
-const offerFrom = (connectionId: string) => ({
+/** An offer received from a connection, carrying the tags vrc-manager put on it (none: one the person answers). */
+const offerFrom = (connectionId: string, tags: Record<string, unknown> = {}) => ({
   id: 'cred-1',
   connectionId,
   state: DidCommCredentialState.OfferReceived,
+  metadata: { get: (key: string) => tags[key] },
 })
 
 describe('The exchange screen', () => {
@@ -203,10 +205,14 @@ describe('The exchange screen', () => {
     })
   })
 
-  // The controls: another contact's offer, and an offer already answered, are not this screen's to show.
+  // Another contact's offer and an offer already answered are not this screen's to show. Nor is an offer the app
+  // deals with by itself: a contact card it accepts, and any fresh offer while it is still being told apart. The
+  // conversation and the notifications leave those two out as well. The test above is the control for all four.
   test.each([
     ['from another contact', { ...offerFrom('conn-other') }],
     ['already accepted', { ...offerFrom(CONN), state: DidCommCredentialState.Done }],
+    ['that is a contact card the app accepts', offerFrom(CONN, { rcardExchange: { autoAccepted: true } })],
+    ['that is still being classified', offerFrom(CONN, { offerClassifying: { since: 1 } })],
   ])('an offer %s is not shown', (_, record) => {
     holding([record])
     const tree = screen()

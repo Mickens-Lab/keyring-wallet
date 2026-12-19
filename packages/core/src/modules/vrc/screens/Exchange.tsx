@@ -32,6 +32,7 @@ import { LateStepHeldCard, WaitingSinceCard } from '../components/LateStepCards'
 import { useHeldStep, useTickingNow } from '../hooks/useLateStep'
 import { isPeerWaitStatus, useVrcFlowInProgress } from '../hooks/useVrcFlow'
 import { askPeerReady, lateStepStore, stopExchange } from '../lateStep'
+import { isOfferTheAppHandles } from '../utils/offerTags'
 import { getContactCredentialDetailsForConnection } from '../utils/vrcNameHelper'
 import { vrcFlowStore } from '../witnessStatusStore'
 
@@ -83,7 +84,11 @@ const ExchangeScreen: React.FC<ExchangeProps> = ({ route }) => {
   // relationship card as an offer to accept, and the conversation was where it showed: without it, the way in is here.
   const credentials = useCredentialsByConnectionId(connectionId)
   const proofs = useProofsByConnectionId(connectionId)
-  const offers = credentials.filter((record) => record.state === DidCommCredentialState.OfferReceived)
+  // Not the offers the app accepts by itself (a contact card) or is still classifying: the conversation and the
+  // notifications leave those out too.
+  const offers = credentials.filter(
+    (record) => record.state === DidCommCredentialState.OfferReceived && !isOfferTheAppHandles(record)
+  )
   const requests = proofs.filter((record) => record.state === DidCommProofState.RequestReceived)
   const needsYou = offers.length + requests.length > 0
 

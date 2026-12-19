@@ -24,6 +24,7 @@ import { OpenId4VPRequestRecord } from '../modules/openid/types'
 import { useExpiredNotifications } from '../modules/openid/hooks/useExpiredNotifications'
 import { useReplacementNotifications } from '../modules/openid/hooks/useReplacementNotifications'
 import { OpenIDCredentialRecord } from '../modules/openid/credentialRecord'
+import { isOfferTheAppHandles } from '../modules/vrc/utils/offerTags'
 
 /**
  * Module-level store for connection IDs to exclude from notifications.
@@ -198,12 +199,7 @@ export const useNotifications = ({
 
     // Filter offers from excluded connections and RCard (contact card)
     // exchanges — those are auto-accepted plumbing, not user-actionable
-    const filteredOffers = offers.filter(
-      (offer) =>
-        !isExcluded(offer.connectionId) &&
-        !offer.metadata.get('rcardExchange') &&
-        !offer.metadata.get('offerClassifying')
-    )
+    const filteredOffers = offers.filter((offer) => !isExcluded(offer.connectionId) && !isOfferTheAppHandles(offer))
 
     // Filter proofs from excluded connections
     const filteredProofsRequested = proofsRequested.filter((proof) => !isExcluded(proof.connectionId))
