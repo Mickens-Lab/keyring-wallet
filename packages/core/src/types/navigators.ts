@@ -42,6 +42,7 @@ export enum Screens {
   WhatAreConnections = 'What Are Connections',
   WitnessConnections = 'Witness Connections',
   Chat = 'Chat',
+  Exchange = 'Exchange',
   Connection = 'Connection',
   MobileVerifierLoading = 'Mobile Verifier Loading',
   OnTheWay = 'On The Way',
@@ -163,6 +164,7 @@ export type RootStackParams = {
   [Screens.Splash]: undefined
   [Stacks.TabStack]: NavigatorScreenParams<TabStackParams>
   [Screens.Chat]: { connectionId: string }
+  [Screens.Exchange]: { connectionId: string }
   [Stacks.ConnectStack]: NavigatorScreenParams<ConnectStackParams>
   [Stacks.ConnectionStack]: NavigatorScreenParams<DeliveryStackParams>
   [Stacks.SettingStack]: NavigatorScreenParams<SettingStackParams>
@@ -315,6 +317,7 @@ export type ContactStackParams = {
   [Screens.AgentChat]: { agentId: string; name: string }
   [Screens.AgentDetails]: { agentId: string; name: string }
   [Screens.Chat]: { connectionId: string }
+  [Screens.Exchange]: { connectionId: string }
   [Screens.ContactDetails]: { contact: ContactCredentialDetails }
   [Screens.RenameContact]: { connectionId: string }
   [Screens.WhatAreContacts]: undefined

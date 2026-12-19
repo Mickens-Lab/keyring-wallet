@@ -1,8 +1,4 @@
-import {
-  DidCommCredentialExchangeRecord,
-  DidCommProofExchangeRecord,
-  DidCommConnectionRecord
-} from '@credo-ts/didcomm'
+import { DidCommCredentialExchangeRecord, DidCommProofExchangeRecord, DidCommConnectionRecord } from '@credo-ts/didcomm'
 import { CommonActions } from '@react-navigation/native'
 import { StackScreenProps } from '@react-navigation/stack'
 import React, { useCallback, useEffect, useReducer } from 'react'
@@ -132,7 +128,7 @@ const Connection: React.FC<ConnectionProps> = ({ navigation, route }) => {
         navigation.getParent()?.dispatch(
           CommonActions.reset({
             index: 1,
-            routes: [{ name: Stacks.TabStack }, { name: Screens.Chat, params: { connectionId } }],
+            routes: [{ name: Stacks.TabStack }, { name: Screens.Exchange, params: { connectionId } }],
           })
         )
       } else {
@@ -396,7 +392,6 @@ const Connection: React.FC<ConnectionProps> = ({ navigation, route }) => {
           dispatch({ notificationRecord: notification })
           break
         }
-
       }
     }
 

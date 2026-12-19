@@ -79,14 +79,18 @@ describe('findUsedInvitation', () => {
     })
   })
 
-  it('opens the chat for a connection with no relationship, named as the connection is', async () => {
+  it('opens the exchange for a connection with no relationship, named as the connection is', async () => {
     contactFor.mockResolvedValue(null)
     const agent = agentWith({ oob: { id: 'oob-1' }, connections: [{ id: 'conn-1', theirLabel: 'Bob' }] })
 
     const used = await findUsedInvitation(agent as any, refusal('inv-1'))
 
     expect(used?.name).toBe('Bob')
-    expect(used?.open).toEqual({ stack: Stacks.ContactStack, screen: Screens.Chat, params: { connectionId: 'conn-1' } })
+    expect(used?.open).toEqual({
+      stack: Stacks.ContactStack,
+      screen: Screens.Exchange,
+      params: { connectionId: 'conn-1' },
+    })
   })
 
   it('follows a reused connection', async () => {
@@ -115,10 +119,13 @@ describe('telling the person', () => {
     const used = {
       invitationId: 'inv-1',
       name: 'Alice',
-      open: { stack: Stacks.ContactStack as const, screen: Screens.Chat as const, params: { connectionId: 'c' } },
+      open: { stack: Stacks.ContactStack as const, screen: Screens.Exchange as const, params: { connectionId: 'c' } },
     }
     expect(openUsedInvitation(used, { navigate })).toBe(true)
-    expect(navigate).toHaveBeenCalledWith(Stacks.ContactStack, { screen: Screens.Chat, params: { connectionId: 'c' } })
+    expect(navigate).toHaveBeenCalledWith(Stacks.ContactStack, {
+      screen: Screens.Exchange,
+      params: { connectionId: 'c' },
+    })
     expect(usedInvitationToast(used, t)).toMatchObject({
       text1: 'Scan.InvitationAlreadyUsed',
       text2: 'Scan.InvitationAlreadyUsedConnected(Alice)',

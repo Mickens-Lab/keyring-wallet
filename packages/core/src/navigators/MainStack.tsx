@@ -11,6 +11,7 @@ import { TOKENS, useServices } from '../container-api'
 import { useTheme } from '../contexts/theme'
 import HistoryStack from '../modules/history/navigation/HistoryStack'
 import Chat from '../screens/Chat'
+import Exchange from '../modules/vrc/screens/Exchange'
 import { RootStackParams, Screens, Stacks } from '../types/navigators'
 import { testIdWithKey } from '../utils/testable'
 import { useStore } from '../contexts/store'
@@ -109,6 +110,26 @@ const MainStack: React.FC = () => {
           options={({ navigation }) => ({
             headerShown: true,
             title: t('Screens.CredentialOffer'),
+            headerLeft: () => (
+              <IconButton
+                buttonLocation={ButtonLocation.Left}
+                accessibilityLabel={t('Global.Back')}
+                testID={testIdWithKey('BackButton')}
+                onPress={() => {
+                  navigation.navigate(Stacks.TabStack)
+                }}
+                icon="arrow-left"
+              />
+            ),
+          })}
+        />
+        <Stack.Screen
+          name={Screens.Exchange}
+          component={Exchange}
+          options={({ navigation }) => ({
+            headerShown: true,
+            // The screen sets its own title: the contact's name.
+            title: '',
             headerLeft: () => (
               <IconButton
                 buttonLocation={ButtonLocation.Left}

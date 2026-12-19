@@ -47,12 +47,9 @@ import { renderDayPill } from '../components/chat/DayPill'
 import { useNetwork } from '../contexts/network'
 import { useStore } from '../contexts/store'
 import { useTheme } from '../contexts/theme'
-import {
-  isPeerWaitStatus,
-  useChatMessagesByConnection,
-  useVrcFlowInProgress,
-  PROGRESS_MILESTONES,
-} from '../hooks/chat-messages'
+import { useChatMessagesByConnection } from '../hooks/chat-messages'
+import FlowProgressBar from '../modules/vrc/components/FlowProgressBar'
+import { isPeerWaitStatus, useVrcFlowInProgress } from '../modules/vrc/hooks/useVrcFlow'
 import { useConnectionDisplayName } from '../hooks/connections'
 import ContinuityRequestCard from '../modules/vrc/components/ContinuityRequestCard'
 import ConfirmWithSheet from '../modules/trust-tasks/components/ConfirmWithSheet'
@@ -76,92 +73,7 @@ import { useChatDraft } from '../modules/chat/useChatDraft'
 import { timerOf } from '../modules/chat/timer'
 import { registerOtaApplyBlocker } from '../utils/otaApply'
 import { RootStackParams, ContactStackParams, Screens, Stacks, TabStacks } from '../types/navigators'
-import {
-  Alert,
-  Animated,
-  Easing,
-  Platform,
-  ScrollView,
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  ViewToken,
-} from 'react-native'
-
-const PROGRESS_BAR_WIDTH = 200
-
-const FlowProgressBar: React.FC<{ fraction: number; color: string; complete?: boolean }> = ({
-  fraction,
-  color,
-  complete,
-}) => {
-  const progress = useRef(new Animated.Value(0)).current
-
-  // Milestone-driven with creep: snap toward the flow's actual milestone,
-  // then drift toward (never past) the next rung — the waits between
-  // milestones are real multi-second protocol round trips, and a frozen bar
-  // reads as a hang. The creep runs long (60s, longer than any normal phase)
-  // with an ease-out curve, so motion is clearly visible early and only
-  // asymptotically slows — the bar never sits dead still mid-phase.
-  // Monotonic: the creep stops short of the next milestone, so the next real
-  // advance always lands ahead of the drift.
-  useEffect(() => {
-    const next = PROGRESS_MILESTONES.find((m) => m > fraction) ?? 1
-    const creepTarget = fraction + (next - fraction) * 0.9
-    const animation = Animated.sequence([
-      Animated.timing(progress, {
-        toValue: fraction,
-        duration: 600,
-        useNativeDriver: false,
-      }),
-      Animated.timing(progress, {
-        toValue: creepTarget,
-        duration: 60000,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: false,
-      }),
-    ])
-    animation.start()
-    return () => animation.stop()
-  }, [fraction, progress])
-
-  useEffect(() => {
-    if (complete) {
-      Animated.timing(progress, {
-        toValue: 1,
-        duration: 400,
-        useNativeDriver: false,
-      }).start()
-    }
-  }, [complete, progress])
-
-  const width = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, PROGRESS_BAR_WIDTH],
-  })
-
-  return (
-    <View style={progressStyles.track}>
-      <Animated.View style={[progressStyles.fill, { width, backgroundColor: color }]} />
-    </View>
-  )
-}
-
-const progressStyles = StyleSheet.create({
-  track: {
-    width: PROGRESS_BAR_WIDTH,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#E5E7EB',
-    marginTop: 14,
-    overflow: 'hidden',
-  },
-  fill: {
-    height: '100%',
-    borderRadius: 2,
-  },
-})
+import { Alert, Platform, ScrollView, View, StyleSheet, Text, TouchableOpacity, ViewToken } from 'react-native'
 
 type ChatProps = StackScreenProps<ContactStackParams, Screens.Chat> | StackScreenProps<RootStackParams, Screens.Chat>
 

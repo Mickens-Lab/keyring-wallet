@@ -3050,6 +3050,12 @@
     "ChipAgents": "Agentes",
     "RoomsFailed": "Não foi possível ler suas salas. O Keyring tenta de novo em breve."
   },
+  "Exchange": {
+    "Title": "Trocando cartões com {{name}}",
+    "TitleUnnamed": "Trocando cartões",
+    "See": "Ver {{name}}",
+    "Connected": "Você se conectou com {{name}}"
+  },
   "LateStep": {
     "KeepOpenShare": "O Keyring precisa ficar aberto nos dois telefones até terminar: as etapas da outra pessoa não chegam até você com ele fechado.",
     "KeepOpen": "O Keyring precisa ficar aberto nos dois telefones até terminar. As etapas de {{name}} não chegam até você com ele fechado.",
