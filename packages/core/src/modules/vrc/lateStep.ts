@@ -125,6 +125,11 @@ class LateStepStore extends EventEmitter {
     return this.holds.get(connectionId)
   }
 
+  /** The connections with a held step, oldest hold first: what Contacts lists as waiting. */
+  heldConnections(): string[] {
+    return [...this.holds.values()].sort((a, b) => a.heldAt - b.heldAt).map((held) => held.connectionId)
+  }
+
   /** Keep `step` for when the hold is released; false when nothing is held, so the caller runs it now. */
   defer(connectionId: string, step: () => Promise<void>): boolean {
     if (!this.holds.has(connectionId)) return false

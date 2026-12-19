@@ -212,6 +212,11 @@ class VrcFlowStore extends EventEmitter {
     return this.flowStatus.get(connectionId) || 'idle'
   }
 
+  /** The connections with a flow status on record, the longest in its status first. */
+  connectionsWithStatus(): string[] {
+    return [...this.flowStatus.keys()].sort((a, b) => (this.statusSince.get(a) ?? 0) - (this.statusSince.get(b) ?? 0))
+  }
+
   isWitnessedFlow(connectionId: string): boolean {
     return this.isWitnessed.get(connectionId) || false
   }
