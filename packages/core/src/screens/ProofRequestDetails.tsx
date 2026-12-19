@@ -9,7 +9,7 @@ import { MetaOverlay } from '@bifold/oca'
 import { Field } from '@bifold/oca/build/legacy'
 import { OverlayType } from '@bifold/oca/build/types/TypeEnums'
 import { StackScreenProps } from '@react-navigation/stack'
-import React, { memo, useCallback, useEffect, useState } from 'react'
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -185,8 +185,13 @@ const ProofRequestDetails: React.FC<ProofRequestDetailsProps> = ({ route, naviga
     [setCustomPredicateValues, setInvalidPredicate]
   )
 
+  // Once a request has gone to a contact, this screen is on its way out: the contact's page is read before it opens
+  // (openContact), and a second press in that moment must not send the request again.
+  const sent = useRef(false)
+  const [sending, setSending] = useState(false)
+
   const activateProofRequest = useCallback(async () => {
-    if (!template) {
+    if (!template || sent.current) {
       return
     }
 
@@ -196,6 +201,8 @@ const ProofRequestDetails: React.FC<ProofRequestDetailsProps> = ({ route, naviga
     }
 
     if (connectionId) {
+      sent.current = true
+      setSending(true)
       // Send to the specific contact, and go to their page
       sendProofRequest(agent, template, connectionId, customPredicateValues).then((result) => {
         if (result?.proofRecord) {
@@ -235,6 +242,7 @@ const ProofRequestDetails: React.FC<ProofRequestDetailsProps> = ({ route, naviga
             testID={connectionId ? testIdWithKey('SendThisProofRequest') : testIdWithKey('UseProofRequest')}
             buttonType={ButtonType.Primary}
             onPress={() => activateProofRequest()}
+            disabled={sending}
           />
         </View>
         {store.preferences.useDataRetention && (

@@ -48,7 +48,7 @@ const ApproverGlobalListener: React.FC = () => {
           Toast.hide()
           // The contact's page, or the exchange with them while there is no page yet.
           void openContact(agent, prompt.connectionId, (name, params) =>
-            (navigation.navigate as (name: string, params?: object) => void)(name, params),
+            (navigation.navigate as (name: string, params?: object) => void)(name, params)
           )
         },
       })
