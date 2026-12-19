@@ -3135,6 +3135,7 @@
     "RoomsFailed": "Impossible de lire vos salons. Keyring réessaie bientôt."
   },
   "Exchange": {
+    "WaitingForYou": "En attente de votre réponse",
     "Title": "Échange de cartes avec {{name}}",
     "TitleUnnamed": "Échange de cartes",
     "See": "Voir {{name}}",

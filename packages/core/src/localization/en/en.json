@@ -3177,6 +3177,7 @@
     "RoomsFailed": "Couldn't read your rooms. Keyring tries again soon."
   },
   "Exchange": {
+    "WaitingForYou": "Waiting for you",
     "Title": "Exchanging cards with {{name}}",
     "TitleUnnamed": "Exchanging cards",
     "See": "See {{name}}",

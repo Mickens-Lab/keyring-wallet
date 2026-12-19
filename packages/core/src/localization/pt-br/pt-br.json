@@ -3051,6 +3051,7 @@
     "RoomsFailed": "Não foi possível ler suas salas. O Keyring tenta de novo em breve."
   },
   "Exchange": {
+    "WaitingForYou": "Aguardando você",
     "Title": "Trocando cartões com {{name}}",
     "TitleUnnamed": "Trocando cartões",
     "See": "Ver {{name}}",

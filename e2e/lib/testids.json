@@ -960,6 +960,8 @@
     "ExchangeSeeContact": ["src/modules/vrc/screens/Exchange.tsx"],
     "ExchangeStatus": ["src/modules/vrc/screens/Exchange.tsx"],
     "ExchangeViewContacts": ["src/modules/vrc/screens/Exchange.tsx"],
+    "ExchangeViewOffer": ["src/modules/vrc/screens/Exchange.tsx"],
+    "ExchangeViewRequest": ["src/modules/vrc/screens/Exchange.tsx"],
     "ExportButton": ["src/screens/ExportWallet.tsx"],
     "ExportPassword": ["src/screens/ExportWallet.tsx"],
     "ExportPasswordConfirm": ["src/screens/ExportWallet.tsx"],

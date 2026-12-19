@@ -2,8 +2,14 @@
  * The exchange on its own screen: each state the conversation's overlay had is here without the conversation, and
  * each way out leads somewhere. Translations render as their keys.
  */
-import { useConnectionById } from '@bifold/react-hooks'
-import { DidCommConnectionRecord, DidCommDidExchangeRole, DidCommDidExchangeState } from '@credo-ts/didcomm'
+import { useConnectionById, useCredentials, useProofs } from '@bifold/react-hooks'
+import {
+  DidCommConnectionRecord,
+  DidCommCredentialState,
+  DidCommDidExchangeRole,
+  DidCommDidExchangeState,
+  DidCommProofState,
+} from '@credo-ts/didcomm'
 import { useNavigation } from '@react-navigation/native'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import React from 'react'
@@ -13,7 +19,7 @@ import { FLOW_TIMEOUT_MS_NON_WITNESSED } from '../../../../src/modules/vrc/hooks
 import { lateStepStore } from '../../../../src/modules/vrc/lateStep'
 import Exchange from '../../../../src/modules/vrc/screens/Exchange'
 import { vrcFlowStore } from '../../../../src/modules/vrc/witnessStatusStore'
-import { Screens, TabStacks } from '../../../../src/types/navigators'
+import { Screens, Stacks, TabStacks } from '../../../../src/types/navigators'
 import navigationContext from '../../../contexts/navigation'
 import { BasicAppContext } from '../../../helpers/app'
 
@@ -42,12 +48,24 @@ const navigate = () => readNavigation().navigate as jest.Mock
 
 const toContacts = [TabStacks.ContactStack, { screen: Screens.Contacts }]
 
+/** What this phone holds from its contacts: credential exchanges and proof exchanges, as the hooks give them. */
+const holding = (credentials: object[], proofs: object[] = []) => {
+  ;(useCredentials as jest.Mock).mockReturnValue({ records: credentials })
+  ;(useProofs as jest.Mock).mockReturnValue({ records: proofs })
+}
+const offerFrom = (connectionId: string) => ({
+  id: 'cred-1',
+  connectionId,
+  state: DidCommCredentialState.OfferReceived,
+})
+
 describe('The exchange screen', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     jest.useFakeTimers()
     vrcFlowStore.clearFlow(CONN)
     lateStepStore.reset()
+    holding([])
     // @ts-expect-error useConnectionById is a mock here
     useConnectionById.mockReturnValue(connection)
     jest.spyOn(network, 'useNetwork').mockImplementation(() => ({
@@ -61,6 +79,7 @@ describe('The exchange screen', () => {
   })
 
   afterEach(() => {
+    holding([])
     vrcFlowStore.clearFlow(CONN)
     lateStepStore.reset()
     jest.useRealTimers()
@@ -166,5 +185,59 @@ describe('The exchange screen', () => {
 
     fireEvent.press(tree.getByText('LateStep.Finish'))
     expect(tree.getByTestId('com.ariesbifold:id/Exchange-held')).toBeTruthy()
+  })
+
+  // A contact on a build that exchanges by offers sends the relationship card as an offer to accept. The conversation
+  // showed it; opened fresh on such a connection, this screen must not say "connected" and leave no way to it.
+  test('an offer from this contact that waits for an answer is shown, with the way to it', () => {
+    holding([offerFrom(CONN)])
+    const tree = screen()
+    expect(tree.getByTestId('com.ariesbifold:id/Exchange-needsYou')).toBeTruthy()
+    expect(tree.getByText('Exchange.WaitingForYou')).toBeTruthy()
+    expect(tree.queryByText('Exchange.Connected')).toBeNull()
+
+    fireEvent.press(tree.getByText('Chat.ViewOffer'))
+    expect(navigate()).toHaveBeenCalledWith(Stacks.ConnectionStack, {
+      screen: Screens.Connection,
+      params: { credentialId: 'cred-1' },
+    })
+  })
+
+  // The controls: another contact's offer, and an offer already answered, are not this screen's to show.
+  test.each([
+    ['from another contact', { ...offerFrom('conn-other') }],
+    ['already accepted', { ...offerFrom(CONN), state: DidCommCredentialState.Done }],
+  ])('an offer %s is not shown', (_, record) => {
+    holding([record])
+    const tree = screen()
+    expect(tree.getByTestId('com.ariesbifold:id/Exchange-connected')).toBeTruthy()
+    expect(tree.queryByText('Chat.ViewOffer')).toBeNull()
+  })
+
+  test('an exchange is not called confirmed while its offer still waits for an answer', () => {
+    holding([offerFrom(CONN)])
+    const tree = screen()
+    act(() => vrcFlowStore.setStatus(CONN, 'proposed', false))
+    // While this phone or the other one works, the progress is what shows.
+    expect(tree.getByTestId('com.ariesbifold:id/Exchange-working')).toBeTruthy()
+    act(() => {
+      vrcFlowStore.markRcardReceiveComplete(CONN)
+      vrcFlowStore.setStatus(CONN, 'offer-received', false)
+    })
+    expect(tree.getByTestId('com.ariesbifold:id/Exchange-needsYou')).toBeTruthy()
+    expect(tree.queryByText('Chat.RelationshipConfirmedWith')).toBeNull()
+    expect(tree.getByText('Chat.ViewOffer')).toBeTruthy()
+  })
+
+  test('a proof request from this contact that waits for an answer is shown, with the way to it', () => {
+    holding([], [{ id: 'proof-1', connectionId: CONN, state: DidCommProofState.RequestReceived }])
+    const tree = screen()
+    expect(tree.getByTestId('com.ariesbifold:id/Exchange-needsYou')).toBeTruthy()
+
+    fireEvent.press(tree.getByText('Chat.ViewRequest'))
+    expect(navigate()).toHaveBeenCalledWith(Stacks.ConnectionStack, {
+      screen: Screens.Connection,
+      params: { proofId: 'proof-1' },
+    })
   })
 })

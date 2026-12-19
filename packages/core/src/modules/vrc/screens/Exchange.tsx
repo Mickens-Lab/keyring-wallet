@@ -10,6 +10,7 @@
  */
 import type { W3cCredentialRecord } from '@credo-ts/core'
 import { useAgent } from '@bifold/react-hooks'
+import { DidCommCredentialState, DidCommProofState } from '@credo-ts/didcomm'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp, StackScreenProps } from '@react-navigation/stack'
 import React, { useCallback, useEffect, useState } from 'react'
@@ -22,6 +23,8 @@ import { ThemedText } from '../../../components/texts/ThemedText'
 import { useNetwork } from '../../../contexts/network'
 import { useTheme } from '../../../contexts/theme'
 import { useConnectionDisplayName } from '../../../hooks/connections'
+import { useCredentialsByConnectionId } from '../../../hooks/credentials'
+import { useProofsByConnectionId } from '../../../hooks/proofs'
 import { ContactStackParams, RootStackParams, Screens, Stacks, TabStacks } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
 import FlowProgressBar from '../components/FlowProgressBar'
@@ -37,7 +40,15 @@ type ExchangeProps =
   | StackScreenProps<RootStackParams, Screens.Exchange>
 
 /** Which of the screen's states is showing; its `testID` carries it, so a test or a walk can say which one it met. */
-export type ExchangeView = 'held' | 'heldLater' | 'confirmed' | 'didNotFinish' | 'waiting' | 'working' | 'connected'
+export type ExchangeView =
+  | 'held'
+  | 'heldLater'
+  | 'didNotFinish'
+  | 'waiting'
+  | 'working'
+  | 'needsYou'
+  | 'confirmed'
+  | 'connected'
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
@@ -45,6 +56,7 @@ const styles = StyleSheet.create({
   body: { gap: 14, alignSelf: 'stretch' },
   centered: { textAlign: 'center' },
   bar: { alignSelf: 'center' },
+  ask: { gap: 8 },
   warning: { fontSize: 36, textAlign: 'center' },
 })
 
@@ -66,6 +78,14 @@ const ExchangeScreen: React.FC<ExchangeProps> = ({ route }) => {
   const now = useTickingNow(Boolean(heldStep && !heldStep.dismissed) || flow.waitingOnPeer)
   const waitingSince = flow.waitingOnPeer ? vrcFlowStore.getStatusSince(connectionId) : undefined
   const [busy, setBusy] = useState(false)
+
+  // What this contact sent that still needs an answer here. A contact on a build that exchanges by offers sends the
+  // relationship card as an offer to accept, and the conversation was where it showed: without it, the way in is here.
+  const credentials = useCredentialsByConnectionId(connectionId)
+  const proofs = useProofsByConnectionId(connectionId)
+  const offers = credentials.filter((record) => record.state === DidCommCredentialState.OfferReceived)
+  const requests = proofs.filter((record) => record.state === DidCommProofState.RequestReceived)
+  const needsYou = offers.length + requests.length > 0
 
   useEffect(() => {
     assertNetworkConnected()
@@ -123,19 +143,34 @@ const ExchangeScreen: React.FC<ExchangeProps> = ({ route }) => {
     toContacts()
   }, [flow, toContacts])
 
+  const toAsk = useCallback(
+    (params: { credentialId: string } | { proofId: string }) => {
+      const nav = navigation.getParent() ?? navigation
+      ;(nav as unknown as { navigate: (name: string, params?: object) => void }).navigate(Stacks.ConnectionStack, {
+        screen: Screens.Connection,
+        params,
+      })
+    },
+    [navigation]
+  )
+
+  // Something to answer comes before "confirmed" and "connected": neither is the whole truth while it waits.
+  const settled = !flow.inProgress || flow.confirmed
   const view: ExchangeView = heldStep
     ? heldStep.dismissed
       ? 'heldLater'
       : 'held'
-    : !flow.inProgress
-      ? 'connected'
-      : flow.confirmed
-        ? 'confirmed'
-        : flow.timedOut
-          ? 'didNotFinish'
-          : flow.waitingOnPeer
-            ? 'waiting'
-            : 'working'
+    : settled
+      ? needsYou
+        ? 'needsYou'
+        : flow.confirmed
+          ? 'confirmed'
+          : 'connected'
+      : flow.timedOut
+        ? 'didNotFinish'
+        : flow.waitingOnPeer
+          ? 'waiting'
+          : 'working'
 
   let body: React.ReactNode
   switch (view) {
@@ -165,6 +200,46 @@ const ExchangeScreen: React.FC<ExchangeProps> = ({ route }) => {
             buttonType={ButtonType.Primary}
             onPress={() => lateStepStore.reopen(connectionId)}
           />
+          <Button
+            title={t('Chat.ViewContacts')}
+            accessibilityLabel={t('Chat.ViewContacts')}
+            testID={testIdWithKey('ExchangeViewContacts')}
+            buttonType={ButtonType.Secondary}
+            onPress={toContacts}
+          />
+        </>
+      )
+      break
+    case 'needsYou':
+      body = (
+        <>
+          <ThemedText variant="headingThree" style={styles.centered}>
+            {t('Exchange.WaitingForYou')}
+          </ThemedText>
+          {offers.map((record) => (
+            <View key={record.id} style={styles.ask}>
+              <ThemedText style={styles.centered}>{t('CredentialOffer.NewCredentialOffer')}</ThemedText>
+              <Button
+                title={t('Chat.ViewOffer')}
+                accessibilityLabel={t('Chat.ViewOffer')}
+                testID={testIdWithKey('ExchangeViewOffer')}
+                buttonType={ButtonType.Primary}
+                onPress={() => toAsk({ credentialId: record.id })}
+              />
+            </View>
+          ))}
+          {requests.map((record) => (
+            <View key={record.id} style={styles.ask}>
+              <ThemedText style={styles.centered}>{t('ProofRequest.NewProofRequest')}</ThemedText>
+              <Button
+                title={t('Chat.ViewRequest')}
+                accessibilityLabel={t('Chat.ViewRequest')}
+                testID={testIdWithKey('ExchangeViewRequest')}
+                buttonType={ButtonType.Primary}
+                onPress={() => toAsk({ proofId: record.id })}
+              />
+            </View>
+          ))}
           <Button
             title={t('Chat.ViewContacts')}
             accessibilityLabel={t('Chat.ViewContacts')}
