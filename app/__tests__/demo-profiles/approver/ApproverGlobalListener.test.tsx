@@ -1,4 +1,4 @@
-import { ContactCredentialDetails, PendingTrustTaskPrompt, Screens, Stacks, trustTaskPromptStore } from '@bifold/core'
+import { PendingTrustTaskPrompt, trustTaskPromptStore } from '@bifold/core'
 import { useAgent } from '@bifold/react-hooks'
 import { render, waitFor } from '@testing-library/react-native'
 import React from 'react'
@@ -19,11 +19,12 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
 }))
 
-const mockGetContactCredentialDetailsForConnection = jest.fn()
+// What openContact opens (the contact's page, or the exchange while there is none) is core's own test
+// (modules/vrc/utils/__tests__/openContact.test.ts). Here: that a tap asks it, for the sender, with the app's navigation.
+const mockOpenContact = jest.fn()
 jest.mock('@bifold/core', () => ({
   ...jest.requireActual('@bifold/core'),
-  getContactCredentialDetailsForConnection: (...args: unknown[]) =>
-    mockGetContactCredentialDetailsForConnection(...args),
+  openContact: (...args: unknown[]) => mockOpenContact(...args),
 }))
 
 const mockUseAgent = useAgent as jest.MockedFunction<typeof useAgent>
@@ -31,7 +32,6 @@ const mockToastShow = Toast.show as jest.MockedFunction<typeof Toast.show>
 
 const CONNECTION_ID = 'connection-1'
 const AGENT = { w3cCredentials: { getAll: jest.fn().mockResolvedValue([]) } } as any
-const CONTACT: ContactCredentialDetails = { issuer: { id: 'did:peer:alice', name: 'Alice Smith' } }
 
 const PROMPT: PendingTrustTaskPrompt = {
   connectionId: CONNECTION_ID,
@@ -45,7 +45,7 @@ const PROMPT: PendingTrustTaskPrompt = {
 async function tapToast() {
   const onPress = mockToastShow.mock.calls[mockToastShow.mock.calls.length - 1][0].onPress
   onPress?.()
-  await waitFor(() => expect(mockNavigate).toHaveBeenCalled())
+  await waitFor(() => expect(mockOpenContact).toHaveBeenCalled())
 }
 
 describe('ApproverGlobalListener', () => {
@@ -71,28 +71,21 @@ describe('ApproverGlobalListener', () => {
     expect(mockToastShow).not.toHaveBeenCalled()
   })
 
-  it('navigates to the sender’s Contact Details when it can be resolved', async () => {
-    mockGetContactCredentialDetailsForConnection.mockResolvedValue(CONTACT)
+  it('a tap opens the sender through openContact, which navigates with the app’s navigation', async () => {
     render(<ApproverGlobalListener />)
     trustTaskPromptStore.emit('prompt', PROMPT)
 
     await tapToast()
 
-    expect(mockNavigate).toHaveBeenCalledWith(Stacks.ContactStack, {
-      screen: Screens.ContactDetails,
-      params: { contact: CONTACT },
-    })
-  })
-
-  it('falls back to Chat when no contact can be resolved for the connection', async () => {
-    mockGetContactCredentialDetailsForConnection.mockResolvedValue(null)
-    render(<ApproverGlobalListener />)
-    trustTaskPromptStore.emit('prompt', PROMPT)
-
-    await tapToast()
-
-    expect(mockNavigate).toHaveBeenCalledWith(Stacks.ContactStack, {
-      screen: Screens.Chat,
+    expect(mockOpenContact).toHaveBeenCalledTimes(1)
+    const [agent, connectionId, navigate] = mockOpenContact.mock.calls[0]
+    expect(agent).toBe(AGENT)
+    expect(connectionId).toBe(CONNECTION_ID)
+    // Control: nothing has navigated until openContact does.
+    expect(mockNavigate).not.toHaveBeenCalled()
+    navigate('Contacts Stack', { screen: 'Exchange', params: { connectionId: CONNECTION_ID } })
+    expect(mockNavigate).toHaveBeenCalledWith('Contacts Stack', {
+      screen: 'Exchange',
       params: { connectionId: CONNECTION_ID },
     })
   })

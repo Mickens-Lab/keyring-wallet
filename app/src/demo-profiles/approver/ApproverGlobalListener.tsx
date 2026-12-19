@@ -9,25 +9,17 @@
  * alongside `InAppMessageNotifier`, whose own toast pattern
  * (`react-native-toast-message`, tap-to-navigate) this mirrors.
  *
- * Tapping the toast navigates straight to Contact Details for the sender —
- * where `ApproverContactSection` actually renders the pending card — rather
- * than Chat: `getContactCredentialDetailsForConnection` (added to
- * `@bifold/core` alongside this) re-derives the `ContactCredentialDetails`
- * route param Contact Details needs from the connection's W3C credential
- * records, the same resolution `ListContacts.tsx` does per row, just for
- * this one connection. Falls back to Chat only if that resolution comes back
- * empty (no established VRC relationship on file for this connection — the
- * ceremony itself requires one, so this should not normally happen).
+ * Tapping the toast navigates straight to Contact Details for the sender,
+ * where `ApproverContactSection` renders the pending card. `openContact`
+ * (`@bifold/core`) re-derives the `ContactCredentialDetails` route param
+ * Contact Details needs from the connection's W3C credential records, the
+ * same resolution `ListContacts.tsx` does per row, for this one connection.
+ * With no relationship on file for the connection it opens the exchange with
+ * them (the ceremony itself requires a relationship, so this should not
+ * normally happen).
  */
 
-import {
-  PendingTrustTaskPrompt,
-  Screens,
-  Stacks,
-  getContactCredentialDetailsForConnection,
-  trustTaskPromptStore,
-  useAppAgent,
-} from '@bifold/core'
+import { PendingTrustTaskPrompt, openContact, trustTaskPromptStore, useAppAgent } from '@bifold/core'
 import { useNavigation } from '@react-navigation/native'
 import React, { useEffect } from 'react'
 import Toast from 'react-native-toast-message'
@@ -54,25 +46,10 @@ const ApproverGlobalListener: React.FC = () => {
         },
         onPress: () => {
           Toast.hide()
-          void (async () => {
-            const w3cCredentialRecords = await agent.w3cCredentials.getAll()
-            const contact = await getContactCredentialDetailsForConnection(
-              agent,
-              prompt.connectionId,
-              w3cCredentialRecords
-            )
-            if (contact) {
-              navigation.navigate(Stacks.ContactStack, {
-                screen: Screens.ContactDetails,
-                params: { contact },
-              })
-            } else {
-              navigation.navigate(Stacks.ContactStack, {
-                screen: Screens.Chat,
-                params: { connectionId: prompt.connectionId },
-              })
-            }
-          })()
+          // The contact's page, or the exchange with them while there is no page yet.
+          void openContact(agent, prompt.connectionId, (name, params) =>
+            (navigation.navigate as (name: string, params?: object) => void)(name, params),
+          )
         },
       })
     }

@@ -21,6 +21,7 @@ import { TOKENS, useServices } from '../container-api'
 import { useStore } from '../contexts/store'
 import { useTheme } from '../contexts/theme'
 import { useTemplate } from '../hooks/proof-request-templates'
+import { openContact } from '../modules/vrc/utils/openContact'
 import { ProofRequestsStackParams, Screens } from '../types/navigators'
 import { buildFieldsFromAnonCredsProofRequestTemplate } from '../utils/oca'
 import { testIdWithKey } from '../utils/testable'
@@ -195,14 +196,16 @@ const ProofRequestDetails: React.FC<ProofRequestDetailsProps> = ({ route, naviga
     }
 
     if (connectionId) {
-      // Send to specific contact and redirect to the chat with him
+      // Send to the specific contact, and go to their page
       sendProofRequest(agent, template, connectionId, customPredicateValues).then((result) => {
         if (result?.proofRecord) {
           linkProofWithTemplate(agent, result.proofRecord, templateId)
         }
       })
 
-      navigation.getParent()?.navigate(Screens.Chat, { connectionId })
+      void openContact(agent, connectionId, (name, params) =>
+        (navigation.getParent()?.navigate as ((name: string, params?: object) => void) | undefined)?.(name, params)
+      )
     } else {
       // Else redirect to the screen with connectionless request
       navigation.navigate(Screens.ProofRequesting, { templateId, predicateValues: customPredicateValues })

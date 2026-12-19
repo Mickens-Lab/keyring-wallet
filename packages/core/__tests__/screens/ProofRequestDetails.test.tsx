@@ -1,5 +1,5 @@
 import mockRNCNetInfo from '@react-native-community/netinfo/jest/netinfo-mock'
-import { act, fireEvent, render, renderHook } from '@testing-library/react-native'
+import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react-native'
 import React, { PropsWithChildren } from 'react'
 
 import { useNavigation as testUseNavigation } from '../../__mocks__/@react-navigation/native'
@@ -164,17 +164,23 @@ describe('ProofRequestDetails Screen', () => {
     })
   })
 
-  test('Renders correctly when pass connection id and pressing on a send proof request takes the user to a chat', async () => {
+  // With no relationship on file for the connection (as here) that is the exchange with them; with one, their page
+  // (modules/vrc/utils/__tests__/openContact.test.ts has both).
+  test('Renders correctly when pass connection id and pressing on a send proof request takes the user to that contact', async () => {
     const tree = renderView({ templateId, connectionId })
 
     await act(async () => {
       const useButton = tree.getByTestId(testIdWithKey('SendThisProofRequest'))
 
       fireEvent(useButton, 'press')
-
-      expect(navigation.navigate).toBeCalledWith('Chat', {
-        connectionId,
-      })
     })
+
+    await waitFor(() =>
+      expect(navigation.navigate).toBeCalledWith('Contacts Stack', {
+        screen: 'Exchange',
+        params: { connectionId },
+      })
+    )
+    expect(navigation.navigate).not.toBeCalledWith('Chat', expect.anything())
   })
 })

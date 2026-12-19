@@ -20,6 +20,7 @@ import { TOKENS, useServices } from '../container-api'
 import { useTheme } from '../contexts/theme'
 import { BifoldError } from '../types/error'
 import { CredentialMetadata, credentialCustomMetadata } from '../types/metadata'
+import { openContact } from '../modules/vrc/utils/openContact'
 import { ContactStackParams, NotificationStackParams, RootStackParams, Screens, Stacks } from '../types/navigators'
 import { ModalUsage } from '../types/remove'
 import {
@@ -134,11 +135,10 @@ const CredentialDetails: React.FC<CredentialDetailsProps> = ({ navigation, route
 
   const navigateToContactDetails = () => {
     if (credential?.connectionId) {
-      // Keyring's ContactDetails expects a full contact object, so route to Chat by connection id instead
-      navigation.navigate(Stacks.ContactStack, {
-        screen: Screens.Chat,
-        params: { connectionId: credential.connectionId },
-      })
+      // The contact's page takes the whole contact: openContact reads it, and opens the exchange while there is none.
+      void openContact(agent, credential.connectionId, (name, params) =>
+        (navigation.navigate as unknown as (name: string, params?: object) => void)(name, params)
+      )
     }
   }
 
