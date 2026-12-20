@@ -9,8 +9,9 @@
  *
  * @module badges/wire
  */
-import { toInertText } from '../rooms/inertText'
-import { parsePicture, pictureOf } from '../directory/wire'
+import { toInertText } from '../../utils/inertText'
+
+import { parsePicture, pictureOf } from './picture'
 
 import type { BadgeOffer, BadgeSummary, HeldBadge, MyBadges, WallBadge } from './types'
 

@@ -13,6 +13,7 @@
  */
 import type { InertText } from '../rooms/inertText'
 import type { OperationStatus } from '../rooms/types'
+import { PICTURE_MEDIA_TYPES, type CardPicture, type PictureMediaType } from '../badges/picture'
 
 export type { OperationStatus }
 
@@ -28,19 +29,9 @@ export const ROLE_FIELD = 'role'
 /** The base field a member's picture is kept in. */
 export const PICTURE_FIELD = 'avatar'
 
-/** The picture types a phone shows. A card may also name `image/avif`, which is shown as no picture. */
-export const PICTURE_MEDIA_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
-export type PictureMediaType = (typeof PICTURE_MEDIA_TYPES)[number]
-
-/**
- * A picture on a card (`CardBlobRef`, VTC 0.13 and later): the community's own re-encoded copy, named by its digest,
- * never a URL. Its bytes are read with `images/get` and shown only when they match the digest.
- */
-export interface CardPicture {
-  /** Lowercase hex SHA-256 of the stored bytes. */
-  sha256: string
-  mediaType: PictureMediaType
-}
+// A picture's types and its reference: now `badges/picture` (kept here by name for the directory's own callers).
+export { PICTURE_MEDIA_TYPES }
+export type { CardPicture, PictureMediaType }
 
 /**
  * Who a member may show their picture to from Keyring: all members, or administrators only, at most what the community

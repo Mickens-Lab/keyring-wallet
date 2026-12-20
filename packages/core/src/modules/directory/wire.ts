@@ -7,20 +7,17 @@
  * @module directory/wire
  */
 import { TypedArrayEncoder } from '@credo-ts/core'
-import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex } from '@noble/hashes/utils.js'
 
+import { parsePicture, pictureOf, pictureType, PICTURE_MAX_BYTES } from '../badges/picture'
 import { toInertText } from '../rooms/inertText'
 
 import {
   DIRECTORY_AUDIENCES,
   NAME_FIELD,
   PICTURE_FIELD,
-  PICTURE_MEDIA_TYPES,
   ROLE_FIELD,
   type CardEntry,
   type CardField,
-  type CardPicture,
   type CardValue,
   type DirectoryAudience,
   type MemberCard,
@@ -69,41 +66,8 @@ const text = (v: unknown, max: number) => {
   return s ? toInertText(Array.from(s).slice(0, max).join('')) : undefined
 }
 
-const SHA256_HEX = /^[0-9a-f]{64}$/
-const BASE64URL = /^[A-Za-z0-9_-]+$/
-/** The most bytes a stored picture has (`CardBlobRef.size`). */
-export const PICTURE_MAX_BYTES = 262_144
-
-const pictureType = (v: unknown): PictureMediaType | undefined =>
-  (PICTURE_MEDIA_TYPES as readonly unknown[]).includes(v) ? (v as PictureMediaType) : undefined
-
-/** A `CardBlobRef` as a picture to read; undefined for anything else, or a type a phone doesn't show. */
-export function pictureOf(v: unknown): CardPicture | undefined {
-  const ref = obj(v)
-  const digest = str(ref?.sha256)
-  const mediaType = pictureType(ref?.mediaType)
-  return digest && SHA256_HEX.test(digest) && mediaType ? { sha256: digest, mediaType } : undefined
-}
-
-/**
- * An `images/get/0.1` answer as a `data:` URI, only when it is the picture asked for: the answer names its digest, the
- * bytes are within the size a card holds, and their SHA-256 is that digest. Anything else is no picture.
- */
-export function parsePicture(payload: unknown, wanted: CardPicture): string | undefined {
-  const p = obj(payload)
-  const image = pictureOf(p?.image)
-  const data = str(p?.data)
-  if (!image || image.sha256 !== wanted.sha256 || !data || !BASE64URL.test(data)) return undefined
-  let bytes: Uint8Array
-  try {
-    bytes = TypedArrayEncoder.fromBase64Url(data)
-  } catch {
-    return undefined
-  }
-  if (bytes.length === 0 || bytes.length > PICTURE_MAX_BYTES || bytesToHex(sha256(bytes)) !== wanted.sha256)
-    return undefined
-  return `data:${image.mediaType};base64,${TypedArrayEncoder.toBase64(bytes)}`
-}
+// A picture's reference and its bytes: now `badges/picture` (kept here by name for the directory's own callers).
+export { parsePicture, pictureOf, PICTURE_MAX_BYTES }
 
 /**
  * A `data:` URI (the profile photo) as an `images/upload/0.1` payload: its media type, and its bytes base64url without

@@ -1,6 +1,6 @@
 /**
  * The member badges client: the holder's tasks to a community, over the identity the phone joined it with
- * (`agentBadgesBackend`), as the directory and polls ask theirs.
+ * (`agentBadgesBackend`).
  *
  * A community that does not serve badges answers `unsupportedType` (or `unsupportedVersion`): that is `'notServed'`,
  * and the screens show nothing. One that serves them with badges switched off answers `mine/list` empty (VTI-BDG-004).
@@ -13,7 +13,7 @@
  *
  * @module badges/badgeService
  */
-import { refusalCode } from '../rooms/real/wire'
+import { refusalCode } from '../trust-tasks/module/refusalCode'
 
 import { isMemberBadgesOn } from './badgesSwitch'
 import type { BadgeService, BadgeSummary, MyBadges, NotServed, WallBadge, WallHidden } from './types'

@@ -58,6 +58,7 @@ import { memberText } from '../../rooms/components/roomWords'
 import { useRoomsService } from '../../rooms/useRoomsService'
 import type { Room } from '../../rooms/types'
 import { isAgentRoomsEnabled } from '../agentRoomsFlag'
+import { ownAgentOwner } from '../ownAgentOwner'
 import {
   type ConnectedAgentsServices,
   KEEP_LOADED,
@@ -558,13 +559,7 @@ const ownerNameOf = async (services: ConnectedAgentsServices) => {
  * phone's personas than `ownerPersonaDid` names that persona, since the grant is what that persona signed. Exported
  * for tests.
  */
-export function ownAgentOwner(
-  record: Pick<AgentConnection, 'ownerPersonaDid' | 'vdcGrant'>,
-  ownerName: (did: string) => string
-): string {
-  const issuer = record.vdcGrant?.issuer
-  return (typeof issuer === 'string' && ownerName(issuer)) || ownerName(record.ownerPersonaDid)
-}
+export { ownAgentOwner }
 
 /**
  * The Agents section of the room's members (T4): `own` is the owner's agents whose record lists this room, in the

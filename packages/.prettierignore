@@ -16,7 +16,6 @@ core/src/modules/trust-tasks/__tests__/fixtures/acl-schemas-0.3/*.json
 core/src/modules/trust-tasks/__tests__/fixtures/vtc-join-schemas/*.json
 core/src/modules/trust-tasks/__tests__/fixtures/vetting-schemas/*.json
 core/src/modules/trust-tasks/__tests__/fixtures/pcs-vetter-schemas/*.json
-core/src/modules/polls/__tests__/fixtures/polls-schemas/*.json
 core/src/modules/rooms/__tests__/fixtures/rooms-schemas/**/*.json
 core/src/modules/connected-agents/hcp/memories/__tests__/fixtures/hcp-suite-v3-324c4ee/**/*.json
 core/src/modules/connected-agents/hcp/memories/__tests__/fixtures/hcp-suite-v4-6c015127/**/*.json
