@@ -121,6 +121,8 @@ export const TOKENS = {
   'tab.inactive': t('#666666', at(KT, ['export const TabTheme'], /tabBarInactiveTintColor: ColorPalette\.grayscale\.mediumGrey,/)),
   'tab.label.size': t(14, at(KT, ['export const TextTheme', '  label: {'], /fontSize: (\d+)/), at(KT, ['export const TabTheme', 'tabBarTextStyle: {'], /\.\.\.TextTheme\.label,/)),
   'tab.label.contacts': t('Contacts', at(BIFOLD_EN, ['"TabStack": {'], /"Contacts": "([^"]+)"/)),
+  // The app no longer draws a Messages tab. The string stays in the three language files only as this token's anchor,
+  // because the kit's tab bar and the mockups generated from it still show six tabs; it goes when they are redrawn.
   'tab.label.messages': t('Message', at(BIFOLD_EN, ['"TabStack": {'], /"Messages": "([^"]+)"/)),
   'tab.label.qrCode': t('QR Code', at(BIFOLD_EN, ['"TabStack": {'], /"QRCode": "([^"]+)"/)),
   'tab.label.wallet': t('Wallet', at(BIFOLD_EN, ['"TabStack": {'], /"Wallet": "([^"]+)"/)),

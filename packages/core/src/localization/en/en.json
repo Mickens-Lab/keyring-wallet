@@ -1146,6 +1146,7 @@
   "TabStack": {
     "WaitingForAnswer_one": "1 waiting for you",
     "WaitingForAnswer_other": "{{count}} waiting for you",
+    "Messages": "Message",
     "Contacts": "Contacts",
     "Home": "Notifications",
     "Scan": "Scan",

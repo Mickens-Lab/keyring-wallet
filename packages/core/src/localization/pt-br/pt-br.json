@@ -1031,6 +1031,7 @@
   "TabStack": {
     "WaitingForAnswer_one": "1 aguardando você",
     "WaitingForAnswer_other": "{{count}} aguardando você",
+    "Messages": "Mensagens",
     "Home": "Notificações",
     "Scan": "Scanear",
     "QRCode": "Código QR",
