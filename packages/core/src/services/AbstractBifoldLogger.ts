@@ -1,7 +1,13 @@
 import { BaseLogger, LogLevel } from '@credo-ts/core'
 
 import { BifoldError } from '../types/error'
+import { redactMessageBodies } from './logRedaction'
 
+/**
+ * Every level method hands the line's data to `redactMessageBodies` first, so a log line's data never carries a
+ * message's text (services/logRedaction.ts has the rule). A subclass that overrides a level method and writes to
+ * `_log` itself must do the same; RemoteLogger in packages/remote-logs does.
+ */
 export abstract class AbstractBifoldLogger extends BaseLogger {
   public logLevel: LogLevel = LogLevel.Debug
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,23 +33,23 @@ export abstract class AbstractBifoldLogger extends BaseLogger {
   }
 
   public test(message: string, data?: Record<string, unknown>): void {
-    this._log?.test({ message, data })
+    this._log?.test({ message, data: redactMessageBodies(data) })
   }
 
   public trace(message: string, data?: Record<string, unknown>): void {
-    this._log?.trace({ message, data })
+    this._log?.trace({ message, data: redactMessageBodies(data) })
   }
 
   public debug(message: string, data?: Record<string, unknown>): void {
-    this._log?.debug({ message, data })
+    this._log?.debug({ message, data: redactMessageBodies(data) })
   }
 
   public info(message: string, data?: Record<string, unknown>): void {
-    this._log?.info({ message, data })
+    this._log?.info({ message, data: redactMessageBodies(data) })
   }
 
   public warn(message: string, data?: Record<string, unknown>): void {
-    this._log?.warn({ message, data })
+    this._log?.warn({ message, data: redactMessageBodies(data) })
   }
 
   // Allow for overload signatures for error method, I think
@@ -65,7 +71,7 @@ export abstract class AbstractBifoldLogger extends BaseLogger {
       actualError = error
     }
 
-    this._log?.error({ message, data, error: actualError })
+    this._log?.error({ message, data: redactMessageBodies(data), error: actualError })
   }
 
   // Allow for overload signatures for fatal method, I think
@@ -87,7 +93,7 @@ export abstract class AbstractBifoldLogger extends BaseLogger {
       actualError = error
     }
 
-    this._log?.fatal({ message, data, error: actualError })
+    this._log?.fatal({ message, data: redactMessageBodies(data), error: actualError })
   }
 
   public abstract report(bifoldError: BifoldError): void

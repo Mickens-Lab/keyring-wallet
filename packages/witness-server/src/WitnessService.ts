@@ -18,8 +18,6 @@ import {
   JsonTransformer,
   KeyDidRegistrar,
   KeyDidResolver,
-  LogLevel,
-  ConsoleLogger,
   PeerDidNumAlgo,
   PeerDidRegistrar,
   PeerDidResolver,
@@ -90,6 +88,7 @@ import { DataIntegritySuiteModule, demoDocumentLoader, getMirroredJsonLdProofOpt
 // Import vcLibraries for debugging JSON-LD canonicalization
 import { vcLibraries } from '@credo-ts/core'
 
+import { createWitnessAgentLogger } from './RedactingConsoleLogger'
 import { ReportingGraph } from './ReportingGraph'
 import { WitnessTaskSessions } from './trustTasks/WitnessTaskSessions'
 
@@ -356,7 +355,8 @@ export class WitnessService {
     const walletId = `${config.name}-wallet`
 
     const agentConfig: InitConfig = {
-      logger: new ConsoleLogger(config.verbose ? LogLevel.Debug : LogLevel.Warn),
+      // A log line's data never carries a message's text (RedactingConsoleLogger.ts).
+      logger: createWitnessAgentLogger(config.verbose),
     }
 
     this.agent = new Agent({
@@ -1345,7 +1345,9 @@ export class WitnessService {
         console.log(
           `[${this.name}] ← non-protocol message from ${peerName} (connection ${connectionId}): discarded, no reply`
         )
-        await this.deleteMessageRecord(messageId, 'non-protocol')
+        // Its record is deleted even when WITNESS_RETAIN_MESSAGES=true: retention keeps the protocol's messages for
+        // debugging or audit, and this one is neither answered nor read.
+        await this.deleteMessageRecord(messageId, 'non-protocol', { always: true })
       }
     )
   }
@@ -2643,16 +2645,23 @@ export class WitnessService {
    * This is called after each message is handled to preserve user privacy.
    *
    * When retainMessages is false (default), messages are deleted after processing.
-   * When retainMessages is true, messages are kept for debugging/audit purposes.
+   * When retainMessages is true, protocol messages are kept for debugging/audit purposes.
+   * A message that is not a protocol message (a person's words) is deleted either way: its caller passes
+   * `always: true`.
    *
    * Note: This only affects the witness's storage - users' devices retain their own message history.
    *
    * @param messageId - The ID of the BasicMessageRecord to delete
    * @param messageType - The type of message (for logging purposes)
+   * @param options - `always: true` deletes the record even when retainMessages is true
    */
-  private async deleteMessageRecord(messageId: string, messageType: string): Promise<void> {
-    // Skip deletion if message retention is enabled
-    if (this.config.retainMessages) {
+  private async deleteMessageRecord(
+    messageId: string,
+    messageType: string,
+    options: { always?: boolean } = {}
+  ): Promise<void> {
+    // Skip deletion if message retention is enabled, unless this record is never retained
+    if (this.config.retainMessages && !options.always) {
       if (this.config.verbose) {
         console.log(`[${this.name}] 📝 Retaining ${messageType} message (WITNESS_RETAIN_MESSAGES=true)`)
       }

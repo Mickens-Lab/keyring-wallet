@@ -1878,7 +1878,8 @@ export function setupVrcConnectionHandler(agent: Agent) {
 
     const announcement = parseLegacyRelationshipAnnouncement(content)
     if (!announcement) {
-      logger.warn(`Received malformed relationshipDid message: ${content}`)
+      // That it was malformed and how long it was: its words are not logged, whatever they are.
+      logger.warn(`Received malformed relationshipDid message (${content.length} characters)`)
       return
     }
     const { relationshipDid: counterpartyRelationshipDid, counterpartyRceVersion } = announcement
