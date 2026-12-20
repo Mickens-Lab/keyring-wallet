@@ -1,7 +1,8 @@
 /**
- * "Is this you?" in the chat with the person asking: the same question as the prompt (ContinuityCheckModal), kept in
- * their chat until it is answered, so a request that arrived while the app was closed is not lost behind a
- * notification. Confirm sends the challenge back and nothing else; Not now sends nothing. Either answer clears both.
+ * "Is this you?" where the person asking is found: the same question as the prompt (ContinuityCheckModal), kept on
+ * their contact page (and in the chat with them) until it is answered, so a request that arrived while the app was
+ * closed is not lost behind a notification. Confirm sends the challenge back and nothing else; Not now sends nothing.
+ * Either answer clears both.
  *
  * @module vrc/components/ContinuityRequestCard
  */
