@@ -261,7 +261,6 @@ export {
   chatMediaFolder,
   counterpartySpeaksChat,
   deleteChatMessages,
-  useClearChat,
   currentTimer,
   expiredIds,
   setChatTimer,

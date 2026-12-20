@@ -6,7 +6,7 @@
  */
 import { act, renderHook } from '@testing-library/react-native'
 
-import { FLOW_TIMEOUT_MS_NON_WITNESSED, useVrcFlowInProgress } from '../../src/hooks/chat-messages'
+import { FLOW_TIMEOUT_MS_NON_WITNESSED, useVrcFlowInProgress } from '../../src/modules/vrc/hooks/useVrcFlow'
 import { vrcFlowStore, type VrcFlowEnd } from '../../src/modules/vrc/witnessStatusStore'
 
 const CONN = 'conn-outcome'

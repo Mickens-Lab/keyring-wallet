@@ -111,7 +111,7 @@ export async function getVrcNameForConnection(
  *
  * Returns null if this connection has no established VRC relationship on
  * file (no relationship DID, no credential) — the caller should fall back to
- * something connectionId-only (e.g. `Screens.Chat`) in that case.
+ * something connectionId-only (e.g. `Screens.Exchange`) in that case.
  */
 /**
  * The name of an issuer no credential names: "Unknown ..." and the last 8 characters of its id, in the app's language

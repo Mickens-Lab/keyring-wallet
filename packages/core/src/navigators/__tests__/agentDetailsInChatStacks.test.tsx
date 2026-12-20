@@ -1,8 +1,8 @@
 /**
- * An agent's details, opened from its chat in Messages and in Contacts, with REAL navigators in the app's shape, the
- * real Messages and Contacts stacks and the real chat screen: the chat's Details opens them in the same stack, and Back
- * returns to the chat. Before, they opened on the My Agent tab, which unmounted the chat's tab, and Back went to the AI
- * agents. The details are a probe; the chat's hooks are stood in for.
+ * An agent's details, opened from its chat in Contacts, with REAL navigators in the app's shape, the real Contacts
+ * stack and the real chat screen: the chat's Details opens them in the same stack, and Back returns to the chat.
+ * Before, they opened on the My Agent tab, which unmounted the chat's tab, and Back went to the AI agents. The details
+ * are a probe; the chat's hooks are stood in for.
  */
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { NavigationContainer } from '@react-navigation/native'
@@ -15,7 +15,6 @@ import { setAgentConnectEnabled } from '../../modules/connected-agents/agentConn
 import { Screens, Stacks, TabStacks } from '../../types/navigators'
 import { testIdWithKey } from '../../utils/testable'
 import ContactStack from '../ContactStack'
-import MessageStack from '../MessageStack'
 import MyAgentStack from '../MyAgentStack'
 
 jest.unmock('@react-navigation/native')
@@ -25,7 +24,6 @@ jest.mock('react-native-keychain', () => ({ ACCESS_CONTROL: {}, ACCESSIBLE: {}, 
 jest.mock('../VtaStack', () => ({ vtaScreens: () => null }))
 // The wrapper is left out here: the probes need none of its services. requestsAndDetailsRoots.test.tsx has the real one.
 jest.mock('../inConnectedAgentsRoot', () => ({ inConnectedAgentsRoot: (Screen: unknown) => Screen }))
-jest.mock('../withAgentChats', () => ({ withAgentChats: (Screen: unknown) => Screen }))
 function mockProbe(testID: string) {
   const R = jest.requireActual('react')
   const { Text } = jest.requireActual('react-native')
@@ -35,7 +33,6 @@ function mockProbe(testID: string) {
       R.createElement(Text, { testID }, route?.params?.agentId ?? testID),
   }
 }
-jest.mock('../../screens/Messages', () => mockProbe('messages'))
 jest.mock('../../modules/vrc/screens/ListContacts', () => mockProbe('contacts'))
 jest.mock('../../modules/vrc/components/WitnessHeaderButton', () => ({ __esModule: true, default: () => null }))
 jest.mock('../../components/tour/AttachTourStep', () => ({
@@ -66,7 +63,6 @@ const Tabs = createBottomTabNavigator()
 const TabStack = () => (
   <Tabs.Navigator screenOptions={{ unmountOnBlur: true }}>
     <Tabs.Screen name={TabStacks.ContactStack} component={ContactStack} />
-    <Tabs.Screen name={TabStacks.MessageStack} component={MessageStack} />
     <Tabs.Screen name={TabStacks.MyAgentStack} component={MyAgentStack} />
   </Tabs.Navigator>
 )
@@ -97,10 +93,7 @@ const where = (state: any): { tab?: string; stack: string[] } => {
 beforeEach(() => setAgentConnectEnabled(true))
 afterEach(() => setAgentConnectEnabled(false))
 
-describe.each([
-  ['Messages', TabStacks.MessageStack, Screens.Messages],
-  ['Contacts', TabStacks.ContactStack, Screens.Contacts],
-])('from an agent chat in %s', (_, tab, list) => {
+describe.each([['Contacts', TabStacks.ContactStack, Screens.Contacts]])('from an agent chat in %s', (_, tab, list) => {
   it("the chat's Details opens the details in the same stack, and Back returns to the chat", async () => {
     const { view, navRef } = await show()
     act(() =>
@@ -129,14 +122,12 @@ describe.each([
   })
 })
 
-it('CONTROL: with agent connect off, neither stack registers the details', async () => {
+it('CONTROL: with agent connect off, the Contacts stack does not register the details', async () => {
   setAgentConnectEnabled(false)
   const { view, navRef } = await show()
-  for (const tab of [TabStacks.ContactStack, TabStacks.MessageStack]) {
-    act(() => navRef.current.navigate(Stacks.TabStack, { screen: tab }))
-    await settle()
-    const tabs = navRef.current.getRootState().routes[0].state
-    expect(tabs.routes[tabs.index].state.routeNames).not.toContain(Screens.AgentDetails)
-  }
+  act(() => navRef.current.navigate(Stacks.TabStack, { screen: TabStacks.ContactStack }))
+  await settle()
+  const tabs = navRef.current.getRootState().routes[0].state
+  expect(tabs.routes[tabs.index].state.routeNames).not.toContain(Screens.AgentDetails)
   view.unmount()
 })

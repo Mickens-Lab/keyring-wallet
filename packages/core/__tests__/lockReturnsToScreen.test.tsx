@@ -24,10 +24,10 @@ jest.mock('../src/container-api', () => ({
   useServices: () => [jest.fn(), { info: jest.fn(), warn: jest.fn(), error: jest.fn() }],
 }))
 
-const chatOpen = {
+const credentialOpen = {
   type: 'stack',
   index: 1,
-  routes: [{ name: Stacks.TabStack }, { name: Screens.Chat, params: { connectionId: 'conn-1' } }],
+  routes: [{ name: Stacks.TabStack }, { name: Screens.CredentialDetails, params: { credentialId: 'cred-1' } }],
 }
 
 function lockWith(reason: LockoutReason) {
@@ -49,14 +49,17 @@ describe('the screen after a lock', () => {
   beforeEach(() => {
     ref.resetRoot.mockClear()
     setReturnNavigationRef(ref as any)
-    noteNavigationState(chatOpen as any)
+    noteNavigationState(credentialOpen as any)
   })
 
-  it('an inactivity lock comes back to the open chat', () => {
+  it('an inactivity lock comes back to the open credential', () => {
     lockWith(LockoutReason.Timeout)
     expect(restoreReturnState(Screens.MyAgent)).toBe(true)
     const state = ref.resetRoot.mock.calls[0][0]
-    expect(state.routes[state.index]).toMatchObject({ name: Screens.Chat, params: { connectionId: 'conn-1' } })
+    expect(state.routes[state.index]).toMatchObject({
+      name: Screens.CredentialDetails,
+      params: { credentialId: 'cred-1' },
+    })
   })
 
   it('a log out does not', () => {

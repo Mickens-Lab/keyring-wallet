@@ -10,7 +10,6 @@ import IconButton, { ButtonLocation } from '../components/buttons/IconButton'
 import { TOKENS, useServices } from '../container-api'
 import { useTheme } from '../contexts/theme'
 import HistoryStack from '../modules/history/navigation/HistoryStack'
-import Chat from '../screens/Chat'
 import Exchange from '../modules/vrc/screens/Exchange'
 import { RootStackParams, Screens, Stacks } from '../types/navigators'
 import { testIdWithKey } from '../utils/testable'
@@ -103,25 +102,6 @@ const MainStack: React.FC = () => {
             title: t('Screens.CredentialDetails'),
             ...ScreenOptionsDictionary[Screens.OpenIDCredentialDetails],
           }}
-        />
-        <Stack.Screen
-          name={Screens.Chat}
-          component={Chat}
-          options={({ navigation }) => ({
-            headerShown: true,
-            title: t('Screens.CredentialOffer'),
-            headerLeft: () => (
-              <IconButton
-                buttonLocation={ButtonLocation.Left}
-                accessibilityLabel={t('Global.Back')}
-                testID={testIdWithKey('BackButton')}
-                onPress={() => {
-                  navigation.navigate(Stacks.TabStack)
-                }}
-                icon="arrow-left"
-              />
-            ),
-          })}
         />
         <Stack.Screen
           name={Screens.Exchange}

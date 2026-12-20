@@ -18,7 +18,7 @@ beforeEach(() => {
   landsOn = Screens.MyAgent
 })
 
-// MainStack's state with a chat open on top of the tabs (Contacts tab focused).
+// MainStack's state with a credential open on top of the tabs (Contacts tab focused).
 const tabs = (contactRoutes: any[] = [{ name: Screens.Contacts }]) => ({
   type: 'tab',
   index: 1,
@@ -27,12 +27,12 @@ const tabs = (contactRoutes: any[] = [{ name: Screens.Contacts }]) => ({
     { name: TabStacks.ContactStack, state: { type: 'stack', index: contactRoutes.length - 1, routes: contactRoutes } },
   ],
 })
-const mainWithChat = () => ({
+const mainWithCredential = () => ({
   type: 'stack',
   index: 1,
   routes: [
     { name: Stacks.TabStack, state: tabs() },
-    { name: Screens.Chat, params: { connectionId: 'conn-1' } },
+    { name: Screens.CredentialDetails, params: { credentialId: 'cred-1' } },
   ],
 })
 // MainStack's state with the My Agent tab focused and `agentRoutes` in its stack, as TabStack nests it: a
@@ -45,10 +45,9 @@ const mainInMyAgent = (agentRoutes: any[]) => ({
       name: Stacks.TabStack,
       state: {
         type: 'tab',
-        index: 4,
+        index: 3,
         routes: [
           { name: TabStacks.ContactStack },
-          { name: TabStacks.MessageStack },
           { name: TabStacks.ConnectStack },
           { name: TabStacks.CredentialStack },
           {
@@ -61,7 +60,7 @@ const mainInMyAgent = (agentRoutes: any[]) => ({
     },
   ],
 })
-const agentStackOf = (state: any) => state.routes[0].state.routes[4].state
+const agentStackOf = (state: any) => state.routes[0].state.routes[3].state
 const community = { name: Screens.VtiCommunity, params: { communityDid: 'did:example:community' } }
 // A flow in the My Agent stack that is not put back (not in RESTORABLE).
 const devices = { name: Screens.VtaDevices }
@@ -70,10 +69,14 @@ const onboarding = { type: 'stack', index: 0, routes: [{ name: Screens.EnterPIN 
 const makeRef = (ready = true) => ({ isReady: jest.fn(() => ready), resetRoot: jest.fn() })
 
 describe('restorableState', () => {
-  it('keeps an open chat, with its params, and the tabs under it', () => {
-    const state = restorableState(mainWithChat() as any, landsOn) as any
+  it('keeps an open credential, with its params, and the tabs under it', () => {
+    const state = restorableState(mainWithCredential() as any, landsOn) as any
     expect(state.index).toBe(1)
-    expect(state.routes[1]).toEqual({ name: Screens.Chat, params: { connectionId: 'conn-1' }, state: undefined })
+    expect(state.routes[1]).toEqual({
+      name: Screens.CredentialDetails,
+      params: { credentialId: 'cred-1' },
+      state: undefined,
+    })
     expect(state.routes[0].state.index).toBe(1)
   })
 
@@ -144,7 +147,7 @@ describe('restorableState in the My Agent stack', () => {
 
   it('keeps a community opened from the agent home, with its params, over the home, and the tab focused', () => {
     const state = restorableState(mainInMyAgent([{ name: Screens.VtaAgent }, community]) as any, landsOn) as any
-    expect(state.routes[0].state.index).toBe(4)
+    expect(state.routes[0].state.index).toBe(3)
     const agent = agentStackOf(state)
     expect(agent.routes.map((r: any) => r.name)).toEqual([Screens.VtaAgent, Screens.VtiCommunity])
     expect(agent.index).toBe(1)
@@ -161,7 +164,7 @@ describe('restorableState in the My Agent stack', () => {
 
   it('brings the tab back with no screen when nothing above the home is kept (a flow opened from it)', () => {
     const state = restorableState(mainInMyAgent([{ name: Screens.VtaAgent }, devices]) as any, landsOn) as any
-    expect(state.routes[0].state.index).toBe(4)
+    expect(state.routes[0].state.index).toBe(3)
     expect(agentStackOf(state)).toBeUndefined()
   })
 
@@ -192,8 +195,8 @@ describe('coming back after a lock', () => {
     setReturnNavigationRef(ref as any)
   })
 
-  it('an inactivity lock comes back to the open chat, once', () => {
-    noteNavigationState(mainWithChat() as any)
+  it('an inactivity lock comes back to the open credential, once', () => {
+    noteNavigationState(mainWithCredential() as any)
     keepReturnState()
     // The PIN screens replace MainStack: their state must not replace what was kept.
     noteNavigationState(onboarding as any)
@@ -201,7 +204,10 @@ describe('coming back after a lock', () => {
     expect(restoreReturnState(landsOn)).toBe(true)
     expect(ref.resetRoot).toHaveBeenCalledTimes(1)
     const restored = ref.resetRoot.mock.calls[0][0]
-    expect(restored.routes[restored.index]).toMatchObject({ name: Screens.Chat, params: { connectionId: 'conn-1' } })
+    expect(restored.routes[restored.index]).toMatchObject({
+      name: Screens.CredentialDetails,
+      params: { credentialId: 'cred-1' },
+    })
 
     // A later unlock without a new lock has nothing to restore.
     expect(restoreReturnState(landsOn)).toBe(false)
@@ -223,7 +229,7 @@ describe('coming back after a lock', () => {
   })
 
   it('a log out does not come back', () => {
-    noteNavigationState(mainWithChat() as any)
+    noteNavigationState(mainWithCredential() as any)
     dropReturnState()
     expect(restoreReturnState(landsOn)).toBe(false)
     expect(ref.resetRoot).not.toHaveBeenCalled()
@@ -238,7 +244,7 @@ describe('coming back after a lock', () => {
   it('does nothing before the container is ready', () => {
     const notReady = makeRef(false)
     setReturnNavigationRef(notReady as any)
-    noteNavigationState(mainWithChat() as any)
+    noteNavigationState(mainWithCredential() as any)
     keepReturnState()
     expect(restoreReturnState(landsOn)).toBe(false)
     expect(notReady.resetRoot).not.toHaveBeenCalled()

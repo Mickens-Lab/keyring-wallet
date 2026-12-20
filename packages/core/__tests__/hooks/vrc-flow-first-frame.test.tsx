@@ -8,7 +8,7 @@ import i18next from 'i18next'
 import { renderHook } from '@testing-library/react-native'
 import { useLayoutEffect } from 'react'
 
-import { useVrcFlowInProgress } from '../../src/hooks/chat-messages'
+import { useVrcFlowInProgress } from '../../src/modules/vrc/hooks/useVrcFlow'
 import en from '../../src/localization/en/en.json'
 import { vrcFlowStore } from '../../src/modules/vrc/witnessStatusStore'
 

@@ -1,15 +1,7 @@
 /**
- * The agent chat (plan §7.9; backlog 2 R3): the view's header, bubbles, states and composer (frames 27 and 28); its
- * route's container over `useAgentChat`; its registration in MessageStack behind the switch; and the agent rows in
- * Messages (frames 26 and 29), merged by time with the people, under All and Agents only.
+ * The agent chat (plan §7.9; backlog 2 R3): the view's header, bubbles, states and composer (frames 27 and 28), and
+ * its route's container over `useAgentChat`. Its registration in the stacks is navigators/__tests__'s.
  */
-import { useBasicMessages, useConnections } from '@bifold/react-hooks'
-import {
-  DidCommConnectionRecord,
-  DidCommConnectionType,
-  DidCommDidExchangeRole,
-  DidCommDidExchangeState,
-} from '@credo-ts/didcomm'
 import { act, fireEvent, render, within } from '@testing-library/react-native'
 import React from 'react'
 import { StyleSheet } from 'react-native'
@@ -18,16 +10,11 @@ import { GiftedChat, Send } from 'react-native-gifted-chat'
 import type * as reactI18next from 'react-i18next'
 
 import { BasicAppContext } from '../../../../__tests__/helpers/app'
-import { testDefaultState } from '../../../../__tests__/contexts/store'
-import { StoreContext } from '../../../contexts/store'
-import MessageStack from '../../../navigators/MessageStack'
 import AgentChatScreen, { openAgentDetails } from '../../../screens/agents/AgentChatScreen'
-import Messages from '../../../screens/Messages'
 import { Screens, Stacks, TabStacks } from '../../../types/navigators'
 import { getActiveChatConnectionId, setActiveChatConnectionId } from '../../../utils/activeChatTracker'
 import { testIdWithKey } from '../../../utils/testable'
 import { setAgentConnectEnabled } from '../agentConnectFlag'
-import type { AgentMessageRow } from '../chat/messageRows'
 import type { UseAgentChat } from '../chat/useAgentChat'
 import { ChatMessage } from '../../../components/chat/ChatMessage'
 import { AgentChatHeaderTitle } from '../components/AgentChatHeaderTitle'
@@ -37,7 +24,7 @@ import { ThemeProvider } from '../../../contexts/theme'
 import { bifoldTheme } from '../../../theme'
 import AgentChatView, { type AgentChatViewProps, DELIVERY_KEY } from '../screens/AgentChatView'
 
-// The hooks fb-C4 gives, stood in for: the chat service, one agent's chat, and the Messages rows.
+// The hooks fb-C4 gives, stood in for: the chat service and one agent's chat.
 let mockService: object | undefined
 let mockChat: UseAgentChat
 const mockUseAgentChat = jest.fn((agentId: string) => {
@@ -52,49 +39,11 @@ jest.mock('../chat/useAgentChat', () => ({
 // Whether the person is looking at the chat (focused, app in the foreground): true unless a test says otherwise.
 let mockAttended = true
 jest.mock('../../../components/chat/useChatAttended', () => ({ useChatAttended: () => mockAttended }))
-let mockAgentRows: AgentMessageRow[] = []
-// The stack's navigator, as a plain list of its screens: what is under test is which routes it registers.
-jest.mock('@react-navigation/stack', () => {
-  const { createElement, Fragment } = jest.requireActual('react')
-  return {
-    ...jest.requireActual('@react-navigation/stack'),
-    createStackNavigator: () => ({
-      Navigator: ({ children }: { children: React.ReactNode }) => createElement(Fragment, null, children),
-      Screen: () => null,
-    }),
-  }
-})
-jest.mock('../chat/messageRows', () => ({
-  ...jest.requireActual('../chat/messageRows'),
-  useAgentMessageRows: () => mockAgentRows,
-}))
-
-// What Messages reads besides the agent rows, as MessagesRows.test.tsx stands them in.
-jest.mock('../../vrc/contacts/useContactLinks', () => ({ useContactLinks: () => new Map() }))
-jest.mock('../../vrc/contacts/useContactFacts', () => ({
-  ...jest.requireActual('../../vrc/contacts/useContactFacts'),
-  useConnectionRelationships: () =>
-    new Map([
-      ['conn-ada', 'did:ada:1'],
-      ['conn-bob', 'did:bob:1'],
-    ]),
-}))
-jest.mock('../../../hooks/chat-messages', () => ({
-  ...jest.requireActual('../../../hooks/chat-messages'),
-  useChatMessagesByConnection: () => [],
-}))
-let mockUnread: { unreadByConnection: Record<string, number>; totalUnread: number } = {
-  unreadByConnection: {},
-  totalUnread: 0,
-}
-jest.mock('../../../hooks/useUnreadMessages', () => ({
-  useUnreadMessages: () => mockUnread,
-}))
 
 const formatTime = (iso: string) => iso.slice(11, 16)
 const id = (key: string) => testIdWithKey(key)
 
-/** gifted-chat draws its list and composer only after its first layout with a height (as Chat.test.tsx does). */
+/** gifted-chat draws its list and composer only after its first layout with a height. */
 const laidOut = (tree: ReturnType<typeof render>) => {
   fireEvent(tree.getByTestId('GC_WRAPPER'), 'layout', {
     nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } },
@@ -788,238 +737,6 @@ describe('AgentChatScreen', () => {
   })
 })
 
-describe('MessageStack registers the agent chat with the switch on only', () => {
-  // The stack's screens, as it hands them to the navigator.
-  const registered = () => {
-    const tree = render(
-      <BasicAppContext>
-        <MessageStack />
-      </BasicAppContext>
-    )
-    const routes: string[] = []
-    const walk = (node: unknown) => {
-      if (!node || typeof node !== 'object') return
-      const props = (node as { props?: Record<string, unknown> }).props
-      if (props && typeof props.name === 'string') routes.push(props.name)
-      for (const child of (node as { children?: unknown[] }).children ?? []) walk(child)
-    }
-    walk(tree.UNSAFE_root)
-    tree.unmount()
-    return routes
-  }
-
-  // control: with the switch off, no agent route
-  test('control: off, no AgentChat route', () => {
-    expect(registered()).not.toContain(Screens.AgentChat)
-  })
-
-  test('on, the AgentChat route is there', () => {
-    setAgentConnectEnabled(true)
-    expect(registered()).toContain(Screens.AgentChat)
-  })
-
-  // 283.5: Messages had no root above it, so no agent was listed, and its AgentChat route had none either.
-  test('Messages is registered inside withAgentChats, and the AgentChat route inside its own root', () => {
-    setAgentConnectEnabled(true)
-    const tree = render(
-      <BasicAppContext>
-        <MessageStack />
-      </BasicAppContext>
-    )
-    const components = new Map<string, string | undefined>()
-    const walk = (node: unknown) => {
-      if (!node || typeof node !== 'object') return
-      const props = (node as { props?: Record<string, unknown> }).props
-      if (props && typeof props.name === 'string') {
-        components.set(props.name, (props.component as { displayName?: string } | undefined)?.displayName)
-      }
-      for (const child of (node as { children?: unknown[] }).children ?? []) walk(child)
-    }
-    walk(tree.UNSAFE_root)
-    tree.unmount()
-    expect(components.get(Screens.Messages)).toMatch(/^WithAgentChats\(/)
-    expect(components.get(Screens.AgentChat)).toMatch(/^InConnectedAgentsRoot\(/)
-  })
-})
-
-describe('Messages: the agent rows (frames 26 and 29)', () => {
-  const connection = (connectionId: string, label: string) =>
-    new DidCommConnectionRecord({
-      id: connectionId,
-      createdAt: new Date(Date.UTC(2026, 10, 20, 10)),
-      state: DidCommDidExchangeState.Completed,
-      role: DidCommDidExchangeRole.Requester,
-      theirLabel: label,
-      connectionTypes: [] as DidCommConnectionType[],
-    })
-  const records = [connection('conn-ada', 'Ada'), connection('conn-bob', 'Bob')]
-  // Ada wrote at 10:00, Bob at 08:00 on the 27th; the agents' last messages fall around them.
-  const said = [
-    { connectionId: 'conn-ada', createdAt: new Date('2026-11-27T10:00:00.000Z') },
-    { connectionId: 'conn-bob', createdAt: new Date('2026-11-27T08:00:00.000Z') },
-  ]
-  const AGENTS: AgentMessageRow[] = [
-    {
-      agentId: 'did:key:z6MkNotes',
-      name: 'Notes helper',
-      lastText: 'Saved to Education.',
-      lastAt: '2026-11-27T09:00:00.000Z',
-    },
-    {
-      agentId: 'did:key:z6MkPlan',
-      name: 'Planner',
-      connectionId: 'agent-chat:did:key:z6MkPlan',
-      lastText: 'Done.',
-      lastAt: '2026-11-27T11:00:00.000Z',
-    },
-    { agentId: 'did:key:z6MkNew', name: 'New agent' },
-  ]
-
-  const navigation = { setOptions: jest.fn(), navigate: jest.fn(), getParent: () => ({ navigate: jest.fn() }) }
-  const list = () =>
-    render(
-      <StoreContext.Provider value={[testDefaultState, () => undefined]}>
-        <BasicAppContext>
-          <Messages navigation={navigation as never} />
-        </BasicAppContext>
-      </StoreContext.Provider>
-    )
-  /** The list's rows in order, people and agents: each row's kind. */
-  const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
-  const ROWS = new RegExp(`^(${escaped(id('Contact'))}|${escaped(id('AgentContactCard'))})$`)
-  const rowKinds = (tree: ReturnType<typeof render>) =>
-    tree.queryAllByTestId(ROWS).map((row) => (row.props.testID === id('Contact') ? 'person' : 'agent'))
-
-  beforeEach(() => {
-    mockAgentRows = AGENTS
-    mockUnread = { unreadByConnection: {}, totalUnread: 0 }
-    ;(useConnections as jest.Mock).mockReturnValue({ records, loading: false })
-    ;(useBasicMessages as jest.Mock).mockImplementation(() => ({ records: said }))
-  })
-
-  // control: with the switch off, no agent row, whatever the hook would give
-  test('control: off, no agent row, and the people as before', () => {
-    const tree = list()
-    expect(rowKinds(tree)).toEqual(['person', 'person'])
-  })
-
-  test('on, the agents are merged by time with the people; one with no message yet comes last', () => {
-    setAgentConnectEnabled(true)
-    const tree = list()
-    // Planner (11:00), Ada (10:00), Notes helper (09:00), Bob (08:00), New agent (no message yet).
-    expect(rowKinds(tree)).toEqual(['agent', 'person', 'agent', 'person', 'agent'])
-    const cards = tree.getAllByTestId(id('AgentContactCard'))
-    expect(cards[0]).toHaveTextContent(/Planner.*Done\./)
-    expect(cards[1]).toHaveTextContent(/Notes helper.*Saved to Education\./)
-    expect(cards[2]).toHaveTextContent(/New agent/)
-  })
-
-  // 283.14 (Alberto's phone): an agent's new message gave its row no time and no unread look, while the tab badge
-  // counted it. The row now reads its count where the badge does, by the chat's connection, and says its time.
-  // control: Messages passing no `unread` (or reading another key) fails the first; passing no `time` fails the parts.
-  test('an agent row with an unread message shows the count and its time; read, it shows neither count nor bold', () => {
-    setAgentConnectEnabled(true)
-    mockUnread = { unreadByConnection: { 'agent-chat:did:key:z6MkPlan': 1 }, totalUnread: 1 }
-    const tree = list()
-    const parts = () =>
-      tree.getAllByTestId(id('AgentContactCard')).map((c) => String(c.props.accessibilityLabel).split(', '))
-    // Planner: name, mark, line, time, "unread"; Notes helper: no count; New agent: no message, so no time either.
-    expect(parts().map((p) => p.length)).toEqual([5, 4, 3])
-    expect(parts()[0][4]).toBe('MessagesList.Unread')
-    expect(tree.getAllByTestId(id('AgentContactCard'))[0]).toHaveTextContent(/1$/)
-    // Opened and seen (AgentChatScreen marks it): the badge's count goes, and the row's with it.
-    mockUnread = { unreadByConnection: {}, totalUnread: 0 }
-    tree.rerender(
-      <StoreContext.Provider value={[testDefaultState, () => undefined]}>
-        <BasicAppContext>
-          <Messages navigation={navigation as never} />
-        </BasicAppContext>
-      </StoreContext.Provider>
-    )
-    expect(parts().map((p) => p.length)).toEqual([4, 4, 3])
-    expect(tree.getAllByTestId(id('AgentContactCard'))[0]).not.toHaveTextContent(/1$/)
-  })
-
-  test('an agent’s row opens its chat', () => {
-    setAgentConnectEnabled(true)
-    const tree = list()
-    fireEvent.press(tree.getAllByTestId(id('AgentContactCard'))[0])
-    expect(navigation.navigate).toHaveBeenCalledWith(Screens.AgentChat, {
-      agentId: 'did:key:z6MkPlan',
-      name: 'Planner',
-    })
-  })
-
-  test('a person’s row renders as before, with agents beside it', () => {
-    const off = list()
-    const before = off.getAllByTestId(id('Contact')).map((row) => JSON.stringify(row.props.accessibilityLabel))
-    off.unmount()
-    setAgentConnectEnabled(true)
-    const on = list()
-    expect(on.getAllByTestId(id('Contact')).map((row) => JSON.stringify(row.props.accessibilityLabel))).toEqual(before)
-  })
-
-  // 283.7 (Alberto: "people and all but not agents"): an Agents chip, and People is the people.
-  describe('the Agents chip', () => {
-    const chipIds = (tree: ReturnType<typeof render>) =>
-      tree
-        .queryAllByTestId(/MessagesChip(All|People|Agents|Community)$/)
-        .map((c) => String(c.props.testID).split('MessagesChip')[1])
-
-    test('All, People, Agents; Agents lists only the agents, People only the people', () => {
-      setAgentConnectEnabled(true)
-      const tree = list()
-      expect(chipIds(tree)).toEqual(['All', 'People', 'Agents'])
-      fireEvent.press(tree.getByTestId(id('MessagesChipAgents')))
-      expect(rowKinds(tree)).toEqual(['agent', 'agent', 'agent'])
-      fireEvent.press(tree.getByTestId(id('MessagesChipPeople')))
-      expect(rowKinds(tree)).toEqual(['person', 'person'])
-      // All keeps both.
-      fireEvent.press(tree.getByTestId(id('MessagesChipAll')))
-      expect(rowKinds(tree)).toEqual(['agent', 'person', 'agent', 'person', 'agent'])
-    })
-
-    test('agents: the chip bar shows, with All, People and Agents', () => {
-      setAgentConnectEnabled(true)
-      const tree = list()
-      expect(tree.getByTestId(id('MessagesChips'))).toBeTruthy()
-      expect(chipIds(tree)).toEqual(['All', 'People', 'Agents'])
-    })
-
-    test('CONTROL: no agent row: no Agents chip, and no chip bar at all, as before', () => {
-      mockAgentRows = []
-      setAgentConnectEnabled(true)
-      const none = list()
-      expect(none.queryByTestId(id('MessagesChips'))).toBeNull()
-      expect(chipIds(none)).toEqual([])
-    })
-
-    test('the last agent going while Agents is picked falls back to All', () => {
-      setAgentConnectEnabled(true)
-      const tree = list()
-      fireEvent.press(tree.getByTestId(id('MessagesChipAgents')))
-      expect(rowKinds(tree)).toEqual(['agent', 'agent', 'agent'])
-      mockAgentRows = []
-      tree.rerender(
-        <StoreContext.Provider value={[testDefaultState, () => undefined]}>
-          <BasicAppContext>
-            <Messages navigation={navigation as never} />
-          </BasicAppContext>
-        </StoreContext.Provider>
-      )
-      // With no agent row there is no chip to tell apart, so no chip bar; the list is All's: the people.
-      expect(chipIds(tree)).toEqual([])
-      expect(rowKinds(tree)).toEqual(['person', 'person'])
-    })
-
-    test('CONTROL: agent connect off: no Agents chip, whatever the rows', () => {
-      const tree = list()
-      expect(chipIds(tree)).toEqual([])
-    })
-  })
-})
-
-// F3 (run 1 on 283; canvas frame 10b): the stack's header, as a contact chat's, with the agent's own title.
 describe('the agent chat header (F3)', () => {
   const title = (props: Partial<React.ComponentProps<typeof AgentChatHeaderTitle>> = {}) =>
     render(
@@ -1113,8 +830,12 @@ describe('the agent chat header (F3)', () => {
       expect(n.navigate).toHaveBeenCalledWith(Screens.AgentDetails, { agentId: AGENT, name: 'Notes' })
     })
 
-    test("from Messages, My Agent's details over its own screens, as the Contacts rows open them", () => {
-      const n = nav({ routeNames: [Screens.Chat, Screens.AgentChat], routes: [{ name: Screens.AgentChat }], index: 0 })
+    test("from a stack with no details of its own, My Agent's details over its own screens, as the Contacts rows open them", () => {
+      const n = nav({
+        routeNames: [Screens.Contacts, Screens.AgentChat],
+        routes: [{ name: Screens.AgentChat }],
+        index: 0,
+      })
       openAgentDetails(n, AGENT, 'Notes')
       expect(n.navigate).toHaveBeenCalledWith(Stacks.TabStack, {
         screen: TabStacks.MyAgentStack,

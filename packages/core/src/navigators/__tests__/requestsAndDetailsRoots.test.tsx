@@ -1,7 +1,7 @@
 /**
  * The routes this change adds are inside the agent-connect root, with the REAL wrapper (a mocked one hides a route
  * registered without it): Requests in the My Agent tab, whose root registers the record hook an HCP grant approved there
- * needs, and the agent's details in Messages and Contacts. As contactsAgentChatRoot.test.tsx does for the chat.
+ * needs, and the agent's details in Contacts. As contactsAgentChatRoot.test.tsx does for the chat.
  */
 import { render } from '@testing-library/react-native'
 import React from 'react'
@@ -10,7 +10,6 @@ import { BasicAppContext } from '../../../__tests__/helpers/app'
 import { setAgentConnectEnabled } from '../../modules/connected-agents/agentConnectFlag'
 import { Screens } from '../../types/navigators'
 import ContactStack from '../ContactStack'
-import MessageStack from '../MessageStack'
 import MyAgentStack from '../MyAgentStack'
 import VtaStack from '../VtaStack'
 
@@ -65,18 +64,12 @@ it('CONTROL: with agent connect off, the My Agent tab registers the VTA screens,
   expect(components.get(Screens.VtaRequests)).not.toBe('InConnectedAgentsRoot(VtaRequests)')
 })
 
-it.each([
-  ['Messages', <MessageStack key="m" />],
-  ['Contacts', <ContactStack key="c" />],
-])('the agent details in %s are inside their own root', (_, stack) => {
+it('the agent details in Contacts are inside their own root', () => {
   setAgentConnectEnabled(true)
-  expect(registered(stack).get(Screens.AgentDetails)).toBe('InConnectedAgentsRoot(AgentDetailsScreen)')
+  expect(registered(<ContactStack />).get(Screens.AgentDetails)).toBe('InConnectedAgentsRoot(AgentDetailsScreen)')
 })
 
-it.each([
-  ['Messages', <MessageStack key="m" />],
-  ['Contacts', <ContactStack key="c" />],
-])('CONTROL: with agent connect off, %s registers no agent details', (_, stack) => {
+it('CONTROL: with agent connect off, Contacts registers no agent details', () => {
   setAgentConnectEnabled(false)
-  expect(registered(stack).has(Screens.AgentDetails)).toBe(false)
+  expect(registered(<ContactStack />).has(Screens.AgentDetails)).toBe(false)
 })

@@ -1,16 +1,19 @@
 /**
  * Disappearing messages, deleted when due (rich-messaging-plan.md §4.6). Each timed message carries its `expiresAt`:
- * set at send for this phone's own messages, and at first display for received ones (shown.ts). The sweep deletes
- * every message whose time has come, with its reactions and media file (history.ts), and remembers the ids so a reply
- * can say its original expired (expired.ts). It deletes for good.
+ * set at send for this phone's own messages. The sweep deletes every message whose time has come, with its reactions
+ * and media file (history.ts), and remembers the ids so a reply can say its original expired (expired.ts). It deletes
+ * for good.
  *
  * The rule for a received message, exactly:
- * 1. Its clock starts when it is first shown (chatEventsShown).
- * 2. Backstop: if it was never reported shown but the chat marked it seen (seen.ts, when the chat was open with it
- *    unread), the sweep starts its clock at that seen time. This covers a lost display report. A message can be
- *    marked seen before its row is on screen, so it may disappear earlier than `expiresIn` after it was first on
- *    screen, never later. It is not the first-display rule; it is the fallback for when that report never arrived.
- * 3. A message neither shown nor seen is never deleted by its timer, however old.
+ * 1. Its clock starts when the chat marks it seen (seen.ts, when the chat is open with it unread): the sweep starts
+ *    it at that seen time. A message can be marked seen before its row is on screen, so it may disappear earlier than
+ *    `expiresIn` after it was first on screen, never later.
+ * 2. A message never seen is never deleted by its timer, however old.
+ *
+ * The conversation screen with a person, which reported each message's first display and started its clock then, is
+ * removed in this fork, and only an agent's chat marks messages seen now. So a timed message RECEIVED FROM A PERSON
+ * (an older build can still send one) falls under rule 2: it is stored, shown nowhere, and not deleted by its timer;
+ * the Keep messages sweep (retention.ts) is what removes it. What such a message should get is an open decision.
  *
  * @module chat/expiry
  */

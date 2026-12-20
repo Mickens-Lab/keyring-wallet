@@ -1,8 +1,8 @@
 /**
- * "Confirm it's you" as a card in the chat (ConfirmChatCard, useConfirmChatItems; mocks RstEUM32… A3–A9): each state
- * on both phones, what each button calls, and that nothing shows with the switch off or either remote off: not the
- * items, and not the card itself. The protocol is tested in confirmItsYou.test.ts; the contact row and sheet in
- * confirmItsYouScreens.test.tsx.
+ * "Confirm it's you" as a card (ConfirmChatCard; mocks RstEUM32… A3–A9) and the records it is drawn from
+ * (useConfirmRecords): each state on both phones, what each button calls, and that nothing shows with the switch off
+ * or either remote off: no record is read, and the card itself draws nothing. The protocol is tested in
+ * confirmItsYou.test.ts; the contact row and sheet in confirmItsYouScreens.test.tsx.
  */
 import { act, fireEvent, render, renderHook } from '@testing-library/react-native'
 import i18next from 'i18next'
@@ -14,7 +14,6 @@ import { useAgent } from '@bifold/react-hooks'
 import { BasicAppContext } from '../../../../__tests__/helpers/app'
 import en from '../../../localization/en'
 import { ColorPalette } from '../../../theme'
-import { Role } from '../../../types/chat'
 import { testIdWithKey } from '../../../utils/testable'
 import * as confirmItsYou from '../confirmItsYou'
 import { CONFIRM_ITS_YOU_REMOTE_OFF, setConfirmItsYouEnabled } from '../module/confirmItsYouFlag'
@@ -26,7 +25,7 @@ import ConfirmChatCard, {
   theirStatusOf,
   type ConfirmChatEntry,
 } from '../screens/ConfirmChatCard'
-import { useConfirmChatItems } from '../screens/useConfirmChatItems'
+import { useConfirmRecords } from '../screens/useConfirmRecords'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 
@@ -72,6 +71,31 @@ const show = async (entry: ConfirmChatEntry, onChanged?: () => void) => {
   )
   await act(async () => undefined)
   return tree
+}
+/**
+ * One connection's cards drawn from its records and from nothing else: this phone's requests, newest first (the
+ * newest a full card), then the contact's. Nothing outside re-renders it, so only the hook's own clock and reads can.
+ * `seen` is given the hook's `tick` (its clock's count) at each render.
+ */
+const Cards = ({ seen }: { seen?: (tick: number) => void }) => {
+  const { asks, theirs, reload, tick } = useConfirmRecords(CONN)
+  seen?.(tick)
+  return (
+    <>
+      {asks.map((mine, index) => (
+        <ConfirmChatCard
+          key={mine.threadId}
+          entry={{ side: 'mine', ask: mine, newest: index === 0 }}
+          connectionId={CONN}
+          name="Jordan"
+          onChanged={reload}
+        />
+      ))}
+      {theirs && (
+        <ConfirmChatCard entry={{ side: 'theirs', ...theirs }} connectionId={CONN} name="Jordan" onChanged={reload} />
+      )}
+    </>
+  )
 }
 /** The jest t() returns the key; this records what each key was given, so a time or a count can be read. */
 const i18nArgs = () => {
@@ -120,21 +144,25 @@ beforeEach(() => {
 afterAll(() => setConfirmItsYouEnabled(false))
 
 describe('hidden when off', () => {
-  test.each(OFFS)('with %s: no items, nothing read (control: on, the items are there)', async (_label, turnOff) => {
+  test.each(OFFS)('with %s: no records, nothing read (control: on, they are there)', async (_label, turnOff) => {
     const read = jest.spyOn(confirmItsYou, 'confirmAsksOn').mockResolvedValue([ask()])
     confirmItsYou.confirmPromptStore.set(prompt())
     turnOff()
-    const off = renderHook(() => useConfirmChatItems(CONN, 'Jordan'))
+    const off = renderHook(() => useConfirmRecords(CONN))
     await act(async () => undefined)
-    expect(off.result.current).toEqual([])
+    expect(off.result.current.on).toBe(false)
+    expect(off.result.current.asks).toEqual([])
+    expect(off.result.current.theirs).toBeUndefined()
     expect(read).not.toHaveBeenCalled()
 
     CONFIRM_ITS_YOU_REMOTE_OFF.off = false
     SEDI_KERI_REMOTE_OFF.off = false
     setConfirmItsYouEnabled(true)
-    const on = renderHook(() => useConfirmChatItems(CONN, 'Jordan'))
+    const on = renderHook(() => useConfirmRecords(CONN))
     await act(async () => undefined)
-    expect(on.result.current).toHaveLength(2)
+    expect(on.result.current.on).toBe(true)
+    expect(on.result.current.asks).toHaveLength(1)
+    expect(on.result.current.theirs).toBeDefined()
   })
 
   test.each(OFFS)('with %s: the card itself draws nothing, on either side (control: on, it draws)', async (_l, off) => {
@@ -154,20 +182,15 @@ describe('hidden when off', () => {
   })
 })
 
-describe('the items', () => {
-  test("mine are this phone's, newest first as a full card; the contact's prompt is theirs; all are cards, not messages", async () => {
+describe('the records', () => {
+  test("mine are this phone's, newest first; the contact's prompt is theirs", async () => {
     jest.spyOn(confirmItsYou, 'confirmAsksOn').mockResolvedValue([ask({ threadId: 'new' }), ask({ threadId: 'old' })])
-    confirmItsYou.confirmPromptStore.set(prompt())
-    const { result } = renderHook(() => useConfirmChatItems(CONN, 'Jordan'))
+    const live = prompt()
+    confirmItsYou.confirmPromptStore.set(live)
+    const { result } = renderHook(() => useConfirmRecords(CONN))
     await act(async () => undefined)
-    const items = result.current
-    expect(items.map((item) => [item._id, item.user._id, item.confirmCard])).toEqual([
-      ['confirm-ask-new', Role.me, true],
-      ['confirm-ask-old', Role.me, true],
-      [expect.stringMatching(/^confirm-prompt-c-jordan-/), Role.them, true],
-    ])
-    // None of them is a chat event or a stored message, so none can be reacted to, replied to or deleted for me.
-    expect(items.some((item) => item.chatEventId || item.basicMessageId)).toBe(false)
+    expect(result.current.asks.map((mine) => mine.threadId)).toEqual(['new', 'old'])
+    expect(result.current.theirs).toEqual({ prompt: live })
   })
 
   test('with no live prompt, the kept record is read for that connection (an answered one shows as answered)', async () => {
@@ -175,10 +198,16 @@ describe('the items', () => {
     findAllByQuery.mockResolvedValue([
       { content: { ...prompt({ open: false, answered: 'notMe' }), answeredAt: '2026-11-12T10:41:00Z' } },
     ])
-    const { result } = renderHook(() => useConfirmChatItems(CONN, 'Jordan'))
+    const { result } = renderHook(() => useConfirmRecords(CONN))
     await act(async () => undefined)
     expect(findAllByQuery).toHaveBeenCalledWith({ recordType: confirmItsYou.CONFIRM_PROMPT, connectionId: CONN })
-    const tree = render(<BasicAppContext>{result.current[0].renderEvent()}</BasicAppContext>)
+    const theirs = result.current.theirs
+    expect(theirs).toMatchObject({
+      prompt: { connectionId: CONN, open: false, answered: 'notMe' },
+      answeredAt: '2026-11-12T10:41:00Z',
+    })
+    if (!theirs) throw new Error('no kept record was read')
+    const tree = await show({ side: 'theirs', ...theirs })
     // Settled, so it starts as one line; the record opens on a tap.
     expect(tree.getByTestId(id(ConfirmChatCardIds.theirLine))).toBeTruthy()
     await act(async () => {
@@ -196,10 +225,10 @@ describe('the items', () => {
         .spyOn(confirmItsYou, 'confirmAsksOn')
         .mockResolvedValue([ask({ expiresAt: new Date(Date.now() + 2 * MIN).toISOString() })])
       // One live tree, driven only by the hook: nothing outside re-renders it, so only the hook's own clock can.
-      const Chat = () => <>{useConfirmChatItems(CONN, 'Jordan').map((item) => item.renderEvent())}</>
+      const ticks: number[] = []
       const tree = render(
         <BasicAppContext>
-          <Chat />
+          <Cards seen={(tick) => ticks.push(tick)} />
         </BasicAppContext>
       )
       await act(async () => undefined)
@@ -208,9 +237,12 @@ describe('the items', () => {
         jest.advanceTimersByTime(MIN)
       })
       expect(statusOf(tree)).toBe('ConfirmItsYou.WaitingTitle')
+      const before = ticks[ticks.length - 1]
       await act(async () => {
         jest.advanceTimersByTime(MIN + 100)
       })
+      // The hook's own clock drew it again (its count went up); no event was fired.
+      expect(ticks[ticks.length - 1]).toBeGreaterThan(before)
       // Row F (11-16): settled on screen, it is the compact no-answer card.
       expect(tree.getByTestId(id(ConfirmChatCardIds.mineLine))).toBeTruthy()
       expect(tree.getByText('ConfirmItsYou.CompactNoAnswer')).toBeTruthy()
@@ -503,13 +535,12 @@ describe('when, on both phones', () => {
     expect(answered.queryByTestId(id(ConfirmChatCardIds.expiresTheirs))).toBeNull()
   })
 
-  test('both waiting in one chat (I asked them, they asked me): each time left has its own id, once', async () => {
+  test('both waiting with one contact (I asked them, they asked me): each time left has its own id, once', async () => {
     jest.spyOn(confirmItsYou, 'confirmAsksOn').mockResolvedValue([ask()])
     confirmItsYou.confirmPromptStore.set(prompt())
-    const Chat = () => <>{useConfirmChatItems(CONN, 'Jordan').map((item) => item.renderEvent())}</>
     const tree = render(
       <BasicAppContext>
-        <Chat />
+        <Cards />
       </BasicAppContext>
     )
     await act(async () => undefined)
@@ -537,7 +568,7 @@ describe('the safety net: read again when the app comes back to the front', () =
       return { remove: jest.fn() }
     }) as never)
     const read = jest.spyOn(confirmItsYou, 'confirmAsksOn').mockResolvedValue([])
-    renderHook(() => useConfirmChatItems(CONN, 'Jordan'))
+    renderHook(() => useConfirmRecords(CONN))
     await act(async () => undefined)
     const before = read.mock.calls.length
     expect(listeners).toHaveLength(1)

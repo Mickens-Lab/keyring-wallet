@@ -35,13 +35,9 @@ export enum Screens {
   DataRetention = 'Data Retention',
   Tours = 'Tours',
   Contacts = 'Contacts',
-  Messages = 'Messages',
-  NewMessage = 'New Message',
   ContactDetails = 'Contact Details',
   WhatAreContacts = 'What Are Contacts',
-  WhatAreConnections = 'What Are Connections',
   WitnessConnections = 'Witness Connections',
-  Chat = 'Chat',
   Exchange = 'Exchange',
   Connection = 'Connection',
   MobileVerifierLoading = 'Mobile Verifier Loading',
@@ -132,7 +128,6 @@ export enum Stacks {
   CredentialStack = 'Credentials Stack',
   SettingStack = 'Settings Stack',
   ContactStack = 'Contacts Stack',
-  MessageStack = 'Messages Stack',
   ProofRequestsStack = 'Proof Requests Stack',
   NotificationStack = 'Notifications Stack',
   ConnectionStack = 'Connection Stack',
@@ -141,7 +136,6 @@ export enum Stacks {
 }
 
 export enum TabStacks {
-  MessageStack = 'Tab Message Stack',
   ContactStack = 'Tab Contact Stack',
   HomeStack = 'Tab Home Stack',
   ConnectStack = 'Tab Connect Stack',
@@ -153,13 +147,11 @@ export enum TabStacks {
 export type RootStackParams = {
   [Screens.Splash]: undefined
   [Stacks.TabStack]: NavigatorScreenParams<TabStackParams>
-  [Screens.Chat]: { connectionId: string }
   [Screens.Exchange]: { connectionId: string }
   [Stacks.ConnectStack]: NavigatorScreenParams<ConnectStackParams>
   [Stacks.ConnectionStack]: NavigatorScreenParams<DeliveryStackParams>
   [Stacks.SettingStack]: NavigatorScreenParams<SettingStackParams>
   [Stacks.ContactStack]: NavigatorScreenParams<ContactStackParams>
-  [Stacks.MessageStack]: NavigatorScreenParams<MessageStackParams>
   [Stacks.ProofRequestsStack]: NavigatorScreenParams<ProofRequestsStackParams>
   [Stacks.NotificationStack]: NavigatorScreenParams<NotificationStackParams>
   [Stacks.HistoryStack]: NavigatorScreenParams<HistoryStackParams>
@@ -169,7 +161,6 @@ export type RootStackParams = {
 }
 
 export type TabStackParams = {
-  [TabStacks.MessageStack]: NavigatorScreenParams<MessageStackParams>
   [TabStacks.ContactStack]: NavigatorScreenParams<ContactStackParams>
   [TabStacks.HomeStack]: NavigatorScreenParams<HomeStackParams>
   [TabStacks.ConnectStack]: NavigatorScreenParams<ConnectStackParams>
@@ -284,12 +275,10 @@ export type ContactStackParams = {
   // Agent connect (developer switch on only): an agent's chat, from its row in Contacts, and its details from the chat.
   [Screens.AgentChat]: { agentId: string; name: string }
   [Screens.AgentDetails]: { agentId: string; name: string }
-  [Screens.Chat]: { connectionId: string }
   [Screens.Exchange]: { connectionId: string }
   [Screens.ContactDetails]: { contact: ContactCredentialDetails }
   [Screens.RenameContact]: { connectionId: string }
   [Screens.WhatAreContacts]: undefined
-  [Screens.WhatAreConnections]: undefined
   [Screens.WitnessConnections]: undefined
   [Screens.CredentialDetails]: { credentialId: string }
   [Screens.OpenIDCredentialDetails]: { credentialId: string; type: OpenIDCredentialType }
@@ -297,25 +286,6 @@ export type ContactStackParams = {
   [Screens.ProofDetails]: { recordId: string; isHistory?: boolean }
   [Screens.ProofRequest]: { proofId: string }
   [Screens.JSONDetails]: { jsonBlob: any }
-}
-
-export type MessageStackParams = {
-  [Screens.Messages]: undefined
-  [Screens.NewMessage]: undefined
-  [Screens.Chat]: { connectionId: string }
-  [Screens.ContactDetails]: { contact: ContactCredentialDetails }
-  [Screens.RenameContact]: { connectionId: string }
-  [Screens.WhatAreContacts]: undefined
-  [Screens.WhatAreConnections]: undefined
-  [Screens.CredentialDetails]: { credentialId: string }
-  [Screens.CredentialOffer]: { credentialId: string }
-  [Screens.ProofDetails]: { recordId: string; isHistory?: boolean }
-  [Screens.ProofRequest]: { proofId: string }
-  [Screens.JSONDetails]: { jsonBlob: any }
-  // Agent connect (developer switch on only): an agent's chat, from its row in Messages (§7.9), and its details from
-  // the chat.
-  [Screens.AgentChat]: { agentId: string; name: string }
-  [Screens.AgentDetails]: { agentId: string; name: string }
 }
 
 export type ProofRequestsStackParams = {
@@ -412,7 +382,6 @@ export type DeliveryStackParams = {
   [Screens.ProofRequest]: { proofId: string }
   [Screens.OnTheWay]: { credentialId: string }
   [Screens.Declined]: { credentialId: string }
-  [Screens.Chat]: { connectionId: string }
   [Screens.OpenIDCredentialOffer]: {
     credential: SdJwtVcRecord | W3cCredentialRecord | MdocRecord | W3cV2CredentialRecord
   }
