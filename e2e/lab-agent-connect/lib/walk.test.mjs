@@ -238,8 +238,3 @@ test("the review-index row: the next number after the plan's last companion row"
   assert.match(row, /, 2 not walked \|$/);
   assert.match(reviewIndexRow(29, "x.md", run({ pair: { outcome: "paired", agentDid: "did:key:z" } })), /the pairing paired; /);
 });
-
-test("the real plan's review index gives a row number past every companion it lists", () => {
-  const text = readFileSync(join(repoRoot, "docs", "plans", "agent-connect-plan.md"), "utf8");
-  assert.ok(nextReviewRow(text) >= 29);
-});

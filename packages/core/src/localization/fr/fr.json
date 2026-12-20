@@ -1085,7 +1085,6 @@
   "TabStack": {
     "WaitingForAnswer_one": "1 en attente",
     "WaitingForAnswer_other": "{{count}} en attente",
-    "Messages": "Messages",
     "Home": "Notifications",
     "Scan": "Numériser",
     "QRCode": "Code QR",
@@ -2875,12 +2874,6 @@
   "MessagesList": {
     "Unread_one": "{{count}} message non lu",
     "Unread_other": "{{count}} messages non lus",
-    "Delete": "Supprimer",
-    "DeleteTitle": "Supprimer votre discussion avec {{name}} ?",
-    "DeleteBody": "Tous les messages et toutes les photos qu'elle contient sont supprimés de ce téléphone. Vous pouvez annuler pendant quelques secondes.",
-    "DeleteTheyKeep": "{{name}} garde sa copie. Rien ne lui est envoyé.",
-    "DeleteContactStays": "{{name}} reste dans vos contacts. La discussion revient ici dès que l'un de vous écrit à nouveau.",
-    "DeleteConfirm": "Supprimer la discussion",
     "Undo": "Annuler"
   },
   "Exchange": {

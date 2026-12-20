@@ -1146,7 +1146,6 @@
   "TabStack": {
     "WaitingForAnswer_one": "1 waiting for you",
     "WaitingForAnswer_other": "{{count}} waiting for you",
-    "Messages": "Message",
     "Contacts": "Contacts",
     "Home": "Notifications",
     "Scan": "Scan",
@@ -2919,12 +2918,6 @@
   "MessagesList": {
     "Unread_one": "{{count}} unread message",
     "Unread_other": "{{count}} unread messages",
-    "Delete": "Delete",
-    "DeleteTitle": "Delete your chat with {{name}}?",
-    "DeleteBody": "Every message and photo in it is deleted from this phone. You can undo it for a few seconds.",
-    "DeleteTheyKeep": "{{name}} keeps their copy. Nothing is sent to them.",
-    "DeleteContactStays": "{{name}} stays in your contacts. The chat comes back here when either of you writes again.",
-    "DeleteConfirm": "Delete chat",
     "Undo": "Undo"
   },
   "Exchange": {

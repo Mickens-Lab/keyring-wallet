@@ -161,7 +161,7 @@ uses the directory only to show names in rooms.
 
 ### Planned
 
-These have plans in [`docs/plans/`](docs/plans/README.md) but are not in the app:
+These are planned but are not in the app:
 meeting someone over Bluetooth instead of a QR code, holding KERI credentials,
 chat over DIDComm v2, and more.
 
@@ -198,9 +198,6 @@ PGP/GPG web of trust that projects such as the Linux kernel use to vouch for the
 maintainers: a relationship credential exchanged between two phones can stand in for
 a key-signing. Keyring showed the phone side of it, working with OpenVTC.
 
-The design work behind this lives in
-[`docs/plans/openvtc-integration-plan.md`](docs/plans/openvtc-integration-plan.md).
-
 ## Repository layout
 
 ```
@@ -229,7 +226,7 @@ keyring-wallet/
 ├── deploy/               # Services Keyring runs: OTA update server, push gateway, short links
 ├── tsp-reference/        # Runnable reference steps behind the OpenVTC plan
 ├── scripts/              # Install helpers, demo, OTA and release tools (incl. the framework's CI scripts)
-└── docs/                 # Guides, design notes and plans; docs/framework/ is the framework's
+└── docs/                 # Guides and design notes; docs/framework/ is the framework's
 ```
 
 `app/` and every `packages/*` folder are workspaces of one Yarn install. The app
@@ -417,11 +414,6 @@ build that will ship. See [`docs/RELEASE_GATE.md`](docs/RELEASE_GATE.md) and
 | Run the demo from scratch | [`docs/DEMO_QUICKSTART.md`](docs/DEMO_QUICKSTART.md) |
 | Run a witnessed exchange demo | [`docs/DEMO_RUNBOOK_WITNESSED_EXCHANGE.md`](docs/DEMO_RUNBOOK_WITNESSED_EXCHANGE.md) |
 | How hardware attestation works | [`docs/HARDWARE_ATTESTATION_FLOW.md`](docs/HARDWARE_ATTESTATION_FLOW.md) |
-| Plans for upcoming work | [`docs/plans/README.md`](docs/plans/README.md) |
-| OpenVTC, TSP and Trust Tasks | [`docs/plans/openvtc-integration-plan.md`](docs/plans/openvtc-integration-plan.md) |
-| Rooms | [`docs/plans/openvtc-rooms-plan.md`](docs/plans/openvtc-rooms-plan.md) |
-| Chat | [`docs/plans/rich-messaging-plan.md`](docs/plans/rich-messaging-plan.md) |
-| Push notifications | [`docs/plans/push-notifications-plan.md`](docs/plans/push-notifications-plan.md) |
 | Inviting people to a community | [`docs/COMMUNITY_ADMIN_INVITING.md`](docs/COMMUNITY_ADMIN_INVITING.md) |
 | Links that open Keyring | [`docs/UNIVERSAL_LINKING_SETUP.md`](docs/UNIVERSAL_LINKING_SETUP.md) |
 | The framework upgrade (React Native, Credo) | [`UPGRADE_PROGRESS.md`](UPGRADE_PROGRESS.md) |

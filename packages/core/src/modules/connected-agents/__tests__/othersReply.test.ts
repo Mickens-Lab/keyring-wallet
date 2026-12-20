@@ -22,10 +22,6 @@ const readJson = (...parts: string[]) => JSON.parse(readFileSync(join(__dirname,
 const vector = readJson('..', 'vectors', 'others-reply.json') as Vector
 const localeFile = (locale: Locale) =>
   readJson('..', '..', '..', 'localization', locale, `${locale}.json`) as { ConnectedAgents: { OthersReply?: unknown } }
-const PLAN = readFileSync(
-  join(__dirname, '..', '..', '..', '..', '..', '..', 'docs', 'plans', 'agent-connect-plan.md'),
-  'utf8'
-)
 
 /** The locales whose `ConnectedAgents.OthersReply` is not the vector's string, exactly. */
 function driftedLocales(
@@ -42,30 +38,11 @@ function isIsoDate(value: string) {
   return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === value
 }
 
-/** §3.13's table rows, `| <locale> | "<text>" |`, inside that section only. */
-function planTable(): Partial<Record<Locale, string>> {
-  const start = PLAN.indexOf('### 3.13 "Answers other people"')
-  const end = PLAN.indexOf('\n### ', start + 1)
-  const section = PLAN.slice(start, end)
-  const rows: Partial<Record<Locale, string>> = {}
-  for (const locale of LOCALES) {
-    const match = new RegExp(`^\\| ${locale.replace('-', '\\-')} \\| "(.*)" \\|$`, 'm').exec(section)
-    if (match) rows[locale] = match[1]
-  }
-  return rows
-}
-
 describe('the fixed reply to another person, against vectors/others-reply.json (§3.13)', () => {
   it('is the version this reader knows, with exactly the three locales Keyring is localized in', () => {
     expect(vector.version).toBe(1)
     expect(Object.keys(vector).sort()).toEqual(['description', 'en', 'fr', 'pt-br', 'source', 'version'])
     expect(Object.keys(vector.source).sort()).toEqual([...LOCALES].sort())
-  })
-
-  it("is §3.13's table, verbatim", () => {
-    const table = planTable()
-    expect(Object.keys(table).sort()).toEqual([...LOCALES].sort())
-    for (const locale of LOCALES) expect(vector[locale]).toBe(table[locale])
   })
 
   it('names its source per locale: the English is the plan, fr and pt-br are PROPOSED or reviewed on a date', () => {

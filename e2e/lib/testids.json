@@ -773,9 +773,6 @@
       "src/modules/openid/screens/OpenIDCredentialOffer.tsx",
       "src/screens/CredentialOffer.tsx"
     ],
-    "DeleteChatCancel": ["src/components/listItems/DeleteChatSheet.tsx"],
-    "DeleteChatConfirm": ["src/components/listItems/DeleteChatSheet.tsx"],
-    "DeleteChatSheet": ["src/components/listItems/DeleteChatSheet.tsx"],
     "DeleteMemoryConfirm": ["src/modules/connected-agents/screens/DeleteMemorySheet.tsx"],
     "DeleteMemoryKeep": ["src/modules/connected-agents/screens/DeleteMemorySheet.tsx"],
     "DeleteMemoryOutcome": ["src/modules/connected-agents/screens/DeleteMemorySheet.tsx"],

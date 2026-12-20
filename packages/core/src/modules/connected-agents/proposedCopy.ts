@@ -1,13 +1,10 @@
 /**
- * The ConnectedAgents.* strings whose words the plan does not have yet (docs/plans/agent-connect-plan.md §6). Each
- * waits on the step 7.7 plan-line PR and is named there by the finding beside it; a screen that shows one says so in
- * a TODO naming the same finding. When the plan owner rules, the words change in the three locale files and the key
- * leaves this list; a key the plan drops is removed from the locale files too.
+ * The ConnectedAgents.* strings whose words are proposals, not yet settled, each with the finding it waits on; a
+ * screen that shows one says so in a TODO naming the same finding. When a proposal is settled, the words change in
+ * the three locale files and the key leaves this list; a dropped key is removed from the locale files too.
  *
- * A test derives the rule from the plan itself: every ConnectedAgents.* string is either quoted in §6 (settled), cut
- * from a §6 string by the plan's own no-room rule ({@link NO_ROOM_FORMS}), or listed here; and a string listed here
- * that §6 now quotes fails until it leaves the list. A change to settled words (P-h, "Personalise") is not listed:
- * the shipped words are the plan's until the ruling changes §6.
+ * A test holds every key listed here, in {@link NO_ROOM_FORMS} and in {@link SETTLED_ELSEWHERE} to a string the
+ * English locale file carries.
  *
  * @module connected-agents/proposedCopy
  */

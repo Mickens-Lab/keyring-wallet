@@ -77,19 +77,9 @@ Note: emulators/simulators cannot do hardware attestation — the app silently f
 
 `UPGRADE_PROGRESS.md` at the root is the authoritative hand-off document for the upstream sync effort (RN/React/credo-ts upgrades, VC 2.0 issuance, bifold "branch swap" strategy). Read it before touching upgrade-related work, and update it at phase gates. Related design docs live in `docs/` (e.g. `HARDWARE_ATTESTATION_FLOW.md`, `CRYPTO_SUITE_FOLLOWUP.md`).
 
-## Planning documents
-
-`docs/plans/` holds plans for workstreams that are not yet in code. Each plan is one file plus a companion folder of dated, attributed review documents.
-
-The active one is **`docs/plans/openvtc-integration-plan.md`** — aligning Keyring with the OpenVTC / First Person Project ecosystem: TSP as transport, Trust Tasks as the operation layer, and the VRC/witness/attestation work moving onto both. Read it before touching TSP, Trust Tasks, a VRC-exchange recast, or PNM/CNM. It owns two subtask plans, both under `openvtc-integration-plan/`: `trust_tasks_subtask.md` carries the VRC/witness detail and per-step acceptance criteria, and `pnm_cnm_subtask.md` carries the PNM/CNM client — how PNM commands reach a VTA, the client architecture, and its phases.
-
-`docs/plans/CLAUDE.md` covers how these documents are written — read it before editing one, and note that plans state current design in the present tense while reasoning and superseded positions live in the dated companions.
-
-Every plan and companion has two parts: a short human `## Overview` (with diagrams, mockups for UI work, and a test summary) and a numbered precision section with everything an implementer needs. The precision section is written and checked first; the overview is then written with the `technical-plan-humanizer` skill (`.claude/skills/technical-plan-humanizer/SKILL.md`). The order of work, the completeness checklist and the Mermaid/SVG convention are in `docs/plans/CLAUDE.md`; a skeleton is in `docs/plans/PLAN_TEMPLATE.md`. The parts are marked `<!-- plan-part: human -->` and `<!-- plan-part: precision -->`, each with a banner. **When implementing from a plan, read the human part for orientation only and implement from the precision part**; if they disagree, the precision part wins and the overview needs fixing (`docs/plans/CLAUDE.md`, "Reading a plan (for agents)"). Mockups are generated from the app's theme by `scripts/plans/mockup-kit`. New plans carry `<!-- plan-format: tiers -->`: P0/P1/P2 are iterative MVPs that each work on their own and never depend on a later tier; every step has an owner, a tier and a row in the stack table (lanes, a dependency graph with the critical path); an upstream-dependent item has a same-tier fallback; upstream asks (`VTI-Qn`/`VTI-NN`, registered in `docs/VTI_UPSTREAM_FINDINGS.md`) are recorded in the plan with what they block and the fallback, not filed or tracked (`docs/plans/CLAUDE.md`, "Tiers, lanes and upstream asks").
-
 ## OpenVTC/TSP upstream clones
 
-The OpenVTC integration work (see Planning documents above) reads real
+The OpenVTC integration work reads real
 upstream source, not just documentation. Those repos live in `external/`
 (gitignored), cloned and pinned to exact commits by `node
 scripts/openvtc/setup-external.mjs` — see the `openvtc-workspace` skill and
@@ -100,8 +90,7 @@ scripts/openvtc/setup-external.mjs` — see the `openvtc-workspace` skill and
 happens to exist on the machine.** A sibling clone elsewhere is not managed
 by the pin tooling and can silently sit on any commit, including one older
 than the pin — this has actually happened, produced a wrong conclusion, and
-took a user catching it to surface (see `docs/plans/openvtc-integration-plan/2026-09-02-bam.md`'s
-correction section). If `external/` doesn't have the clone yet, run
+took a user catching it to surface. If `external/` doesn't have the clone yet, run
 `setup-external.mjs` rather than reaching for one elsewhere.
 
 ## Proving VTI work, and watching upstream
