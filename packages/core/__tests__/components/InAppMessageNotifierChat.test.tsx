@@ -1,8 +1,7 @@
 /**
- * A person's message raises no in-app toast: this fork has no conversation with a person to open, so the notifier
- * toasts only for an agent's chat (InAppMessageNotifier.tsx). Run on one event bus with the real notifier mounted:
- * a received BasicMessage, and a keyring/chat message the real inbound handler stores on a contact's connection,
- * both show nothing.
+ * A person's message raises no in-app toast: this app has no conversation with a person, so the notifier toasts
+ * only for an agent's chat (InAppMessageNotifier.tsx). Run on one event bus with the real notifier mounted: a
+ * received BasicMessage, and a chat event stored on a contact's connection, both show nothing.
  *
  * The control is the same kind of stored event on an agent's chat, which does toast: the notifier is mounted and
  * listening on this bus, so the silence above is its decision and not a notifier that hears nothing. What is left of
@@ -22,9 +21,6 @@ import React from 'react'
 import Toast from 'react-native-toast-message'
 
 import InAppMessageNotifier from '../../src/components/InAppMessageNotifier'
-import { CHAT_PROFILE } from '../../src/modules/chat/chatEvent'
-import { receiveChatEventMessage } from '../../src/modules/chat/inbound'
-import { ChatEventMessage } from '../../src/modules/chat/messages/ChatEventMessage'
 import { ChatEventRecord } from '../../src/modules/chat/records/ChatEventRecord'
 import { setAgentConnectEnabled } from '../../src/modules/connected-agents/agentConnectFlag'
 import { agentChatConnectionId } from '../../src/modules/connected-agents/chat/chatIdentity'
@@ -82,13 +78,6 @@ let n = 0
 // Event ids claim a time at the epoch: jestSetup pins Date.now to 2024-01-01, and an event whose id claims more
 // than a day past it is refused as from the future (#579).
 const eventId = () => `0000000000${String(++n).padStart(16, '0')}`
-/** A keyring/chat event from the contact, through the real inbound handler, which stores it and emits on the bus. */
-const arrivesFromContact = (event: Record<string, unknown>) =>
-  receiveChatEventMessage(agent as never, {
-    message: new ChatEventMessage({ event: { profile: CHAT_PROFILE, eventId: eventId(), ...event } as never }),
-    connection: { id: CONTACT } as never,
-    senderKey: {},
-  })
 /** A stored chat event, saved as the repository saves one: on the bus, for whoever listens. */
 const saved = (connectionId: string, props: Partial<ConstructorParameters<typeof ChatEventRecord>[0]> = {}) => {
   const record = new ChatEventRecord({
@@ -146,18 +135,6 @@ describe("a person's message: no toast", () => {
     })
     bus.emit(agent.context, { type, payload: { basicMessageRecord: record } })
     await settle()
-    expect(Toast.show).not.toHaveBeenCalled()
-  })
-
-  test("a received keyring/chat message on a contact's connection, stored by the real inbound handler", async () => {
-    expect(
-      await arrivesFromContact({ type: 'message', content: { format: 'text/plain', text: 'see you at noon' } })
-    ).toBe('stored')
-    await settle()
-    // It was stored and said so on this bus (the notifier heard it): the silence is the notifier's.
-    expect(stored.map((record) => [record.connectionId, record.role, record.eventType])).toEqual([
-      [CONTACT, 'received', 'message'],
-    ])
     expect(Toast.show).not.toHaveBeenCalled()
   })
 

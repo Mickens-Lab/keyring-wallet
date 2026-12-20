@@ -122,17 +122,12 @@ async function logIssuedCredentialSnapshot(
  *       that block signable. A pre-v5 peer has no bundled copy of the new
  *       context, so it still gets the legacy entry. v5 implies v4.
  *
- * - v6: `keyring/chat/1.0` (rich-messaging-plan.md §4.5). A v6 peer is sent
- *       chat events instead of plain BasicMessages for chat
- *       (`counterpartySpeaksChat` in modules/chat). Announced only by a build
- *       that shows chat events in the timeline; contacts made earlier learn
- *       of it from the one-time capability notice (modules/chat/notice.ts),
- *       since this handshake is sent once per relationship. v6 implies v5.
- *
- * This build announces v5, not v6: it has no conversation with a person and shows no chat event, so it must not
- * say that it speaks `keyring/chat/1.0`. A contact on a build with chat then sends it plain BasicMessages, never a
- * chat event, exactly as to a build from before chat; a contact that learned v6 from an earlier build of this app
- * is told by the refusal of its next chat event (modules/chat/noPersonChat.ts). v5 keeps everything below it.
+ * - v6: NOT spoken by this app. Other Keyring builds use it to say that they
+ *       hold a conversation with a person (`keyring/chat/1.0` chat events in
+ *       place of plain BasicMessages). This app has no such conversation, so
+ *       it announces v5: a v6 contact then sends it plain BasicMessages, as
+ *       to any v5 build, and those are not kept (modules/chat/noPersonChat.ts).
+ *       A contact's own v6 is read as v5: nothing here looks above 5.
  *
  * The version is announced in the relationshipDid handshake message
  * (`vrc:rceVersion:<n>`). A peer that doesn't announce one is treated as v1,

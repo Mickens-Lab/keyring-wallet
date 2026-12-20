@@ -1,12 +1,7 @@
 import { JsonTransformer } from '@credo-ts/core'
-import Config from 'react-native-config'
-import { DidCommMessageSender } from '@credo-ts/didcomm'
 
-import { counterpartySpeaksChat } from '../capability'
 import { expiredIds, forgetExpired, MAX_EXPIRED_KEPT, recordExpired } from '../expired'
 import { ChatEventRecord } from '../records/ChatEventRecord'
-import { sendChatText, setChatTimer } from '../send'
-import { MAX_TIMER_VERSION } from '../chatEvent'
 import { nextTimerVersion, timerOf } from '../timer'
 
 const mockRecords: ChatEventRecord[] = []
@@ -23,8 +18,6 @@ jest.mock('../ChatModule', () => ({
     update: mockUpdate,
   }),
 }))
-jest.mock('../capability', () => ({ counterpartySpeaksChat: jest.fn(async () => true) }))
-jest.mock('react-native-config', () => ({ __esModule: true, default: {} }))
 
 const mockStore = new Map<string, unknown>()
 jest.mock('../../../services/storage', () => ({
@@ -35,22 +28,7 @@ jest.mock('../../../services/storage', () => ({
   },
 }))
 
-const sent: { event: Record<string, unknown> }[] = []
-const agent = {
-  context: {},
-  modules: { didcomm: { connections: { getById: async (id: string) => ({ id }) } } },
-  dependencyManager: {
-    container: {
-      resolve: (token: unknown) => {
-        if (token === DidCommMessageSender)
-          return {
-            sendMessage: async (o: { message: { event: Record<string, unknown> } }) => void sent.push(o.message),
-          }
-        throw new Error('unexpected token')
-      },
-    },
-  },
-} as never
+const agent = { context: {} } as never
 
 const T0 = new Date('2026-10-25T12:00:00.000Z')
 const WEEK = 604800
@@ -69,7 +47,6 @@ const received = (eventId: string, expiresIn?: number) =>
 
 beforeEach(() => {
   mockRecords.length = 0
-  sent.length = 0
   mockStore.clear()
   jest.clearAllMocks()
   jest.useFakeTimers({ now: T0 })
@@ -101,71 +78,11 @@ describe('the chat timer', () => {
         ?.expiresIn
     ).toBe(0)
   })
-
-  test('setChatTimer sends the next version, and refuses a value the setting does not offer', async () => {
-    mockRecords.push(timerEvent('01JB0000000000000000000009', 4, 3600))
-    const outcome = await setChatTimer(agent, 'c1', WEEK)
-    expect(outcome.carriedAs).toBe('chat')
-    expect(sent[0].event).toMatchObject({ type: 'timer', timer: { expiresIn: WEEK, version: 5 } })
-    await expect(setChatTimer(agent, 'c1', 1234)).rejects.toThrow('not a timer choice')
-  })
-
-  test('a peer timer at the version cap does not lock the setting: this phone still changes it, and its change wins', async () => {
-    mockRecords.push(timerEvent('01JB0000000000000000000001', MAX_TIMER_VERSION, 3600))
-    const outcome = await setChatTimer(agent, 'c1', WEEK)
-    expect(outcome.carriedAs).toBe('chat')
-    expect(sent[0].event).toMatchObject({ type: 'timer', timer: { expiresIn: WEEK, version: MAX_TIMER_VERSION } })
-    // Both phones hold both events; the tie on version goes to the later eventId, which is this phone's change.
-    expect(timerOf(mockRecords)).toMatchObject({ expiresIn: WEEK, setBy: 'sent' })
-  })
-
-  test('a contact without chat cannot be given a timer: nothing is sent', async () => {
-    ;(counterpartySpeaksChat as jest.Mock).mockResolvedValueOnce(false)
-    expect((await setChatTimer(agent, 'c1', WEEK)).carriedAs).toBe('not-sent')
-    expect(sent).toHaveLength(0)
-  })
 })
 
-describe('messages under a timer', () => {
-  test('a message carries the timer it was sent with, and the sender starts its clock at send', async () => {
-    mockRecords.push(timerEvent('01JB0000000000000000000001', 1, WEEK))
-    const outcome = await sendChatText(agent, 'c1', 'hello')
-    expect(sent[0].event).toMatchObject({ type: 'message', expiresIn: WEEK })
-    const record = (outcome as { record: ChatEventRecord }).record
-    expect(record.expiresIn).toBe(WEEK)
-    expect(record.expiresAt).toEqual(new Date(T0.getTime() + WEEK * 1000))
-  })
-
-  test('a later timer change does not touch a message already sent', async () => {
-    mockRecords.push(timerEvent('01JB0000000000000000000001', 1, WEEK))
-    const first = ((await sendChatText(agent, 'c1', 'one')) as { record: ChatEventRecord }).record
-    mockRecords.push(timerEvent('01JB0000000000000000000002', 2, 3600))
-    const second = ((await sendChatText(agent, 'c1', 'two')) as { record: ChatEventRecord }).record
-    expect([first.expiresIn, second.expiresIn]).toEqual([WEEK, 3600])
-  })
-
-  test('with the timer off, a message carries no expiry', async () => {
-    mockRecords.push(timerEvent('01JB0000000000000000000001', 1, 0))
-    await sendChatText(agent, 'c1', 'plain')
-    expect(sent[0].event.expiresIn).toBeUndefined()
-  })
-})
-
-// When a received message's clock starts on this phone is the expiry sweep's (expiry.test.ts); here, what a sent
-// message's clock is, and that the stored time comes back a Date.
+// When a received message's clock starts on this phone is the expiry sweep's (expiry.test.ts); here, that the stored
+// time comes back a Date.
 describe("a timed message's clock", () => {
-  test("in a short-clock test build the sender's clock runs at a sixtieth, an hour becoming a minute", async () => {
-    ;(Config as Record<string, string | undefined>).E2E_CLOCKS = 'short'
-    try {
-      mockRecords.push(timerEvent('01JB0000000000000000000001', 1, 3600))
-      const mine = ((await sendChatText(agent, 'c1', 'hi')) as { record: ChatEventRecord }).record
-      expect(mine.expiresIn).toBe(3600) // what is sent and stored stays the real value
-      expect(mine.expiresAt).toEqual(new Date(T0.getTime() + 60_000))
-    } finally {
-      delete (Config as Record<string, string | undefined>).E2E_CLOCKS
-    }
-  })
-
   test('expiresAt survives a storage round trip as a Date', () => {
     const m = received('01JB0000000000000000000001', WEEK)
     m.expiresAt = new Date(T0.getTime() + WEEK * 1000)

@@ -134,7 +134,7 @@ const Chat: React.FC<AgentChatScreenProps> = ({ navigation, route }) => {
           style={style}
         />
       ),
-      // The contact chat's header button (InfoIcon's), so its colour is the header's own (review of #1384, eb).
+      // The header's own button component, so its colour is the header's.
       headerRight: () => (
         <IconButton
           buttonLocation={ButtonLocation.Right}
