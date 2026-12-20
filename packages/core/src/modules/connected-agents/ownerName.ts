@@ -1,6 +1,5 @@
 /**
- * "Belongs to" on an agent's details (run 1 on 283, F6). Its own module, so the provider does not import the rooms
- * hooks (which import the provider), and a screen test fakes it on its own.
+ * "Belongs to" on an agent's details (run 1 on 283, F6). Its own module, so a screen test fakes it on its own.
  *
  * @module connected-agents/ownerName
  */
@@ -8,12 +7,12 @@ import { useEffect, useState } from 'react'
 
 import { useOptionalConnectedAgentsServices } from './ConnectedAgentsProvider'
 import { personaInText } from './personaNames'
-import { ownAgentOwner } from './rooms/hooks'
+import { ownAgentOwner } from './ownAgentOwner'
 import { usePersonaNames } from './usePersonaNames'
 
 /**
  * The name of the persona an agent belongs to, for "Belongs to" (run 1 on 283, F6: nothing set it, so every agent's
- * line ended blank). Named as the room's member list names it (`ownAgentOwner`): the stored grant's issuer, else the
+ * line ended blank). Named by `ownAgentOwner`: the stored grant's issuer, else the
  * record's `ownerPersonaDid`, by the phone's persona of that DID. Undefined while it is read, for an agent not found,
  * and when no persona of this phone names it. Reads the phone's own store only, never the VTA.
  */

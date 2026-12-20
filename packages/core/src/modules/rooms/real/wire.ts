@@ -18,6 +18,7 @@ import {
 } from '../types'
 
 import { CHAT_PROFILE } from '../../chat/chatEvent'
+import { refusalCode } from '../../trust-tasks/module/refusalCode'
 
 import type { SenderCheck } from './files/sender'
 import type { BlobManifest } from './files/stream'
@@ -417,17 +418,8 @@ export function parseCurate(
   return { key, version, status: p?.status as RecordMeta['status'] }
 }
 
-/**
- * The code a refusal carried, without its task prefix: a task's own code where the refusal names one in its
- * `details`, else the framework's. Undefined for anything that is not a refusal (no answer, a dropped
- * connection), which a caller passes on unchanged. Both legs refuse with a `VtiRefusal`.
- */
-export function refusalCode(error: unknown): string | undefined {
-  if (!(error instanceof Error) || error.name !== 'VtiRefusal') return undefined
-  const e = error as Error & { code?: unknown; details?: unknown }
-  const named = str(obj(e.details)?.code) ?? str(e.code)
-  return named?.slice(named.lastIndexOf(':') + 1)
-}
+// The code a refusal carried: now beside the community client (kept here by name for the rooms' own callers).
+export { refusalCode }
 
 /**
  * The reason an agent gives for a record it could not open, when it is one Keyring knows.

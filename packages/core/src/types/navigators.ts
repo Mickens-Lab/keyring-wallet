@@ -193,7 +193,6 @@ export type MyAgentStackParams = {
   // A member's view of a community's directory: its members, and their own card there.
   [Screens.CommunityMembers]: { communityDid: string }
   [Screens.CommunityCard]: { communityDid: string }
-  // One poll, and its ballot: `communityDid` is the community the member reaches it through.
   [Screens.BadgeDetail]: {
     communityDid: string
     badgeId: string

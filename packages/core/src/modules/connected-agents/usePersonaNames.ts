@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useStore } from '../../contexts/store'
-import { myNameFrom } from '../rooms/useMyName'
+import { myNameFrom } from '../trust-tasks/module/myName'
 import { GenericRecordsIdentityStore } from '../trust-tasks/module/VtiIdentityStore'
 import { loadJoinedProfileId } from '../trust-tasks/module/vtiJoinSeed'
 import { communityLabelAloneOf } from '../trust-tasks/screens/communityName'
