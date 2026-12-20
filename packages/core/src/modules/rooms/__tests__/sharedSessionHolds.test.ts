@@ -106,7 +106,6 @@ import {
   VtiSessionHeld,
   vtiAgent,
 } from '../../trust-tasks/module/vtiAgent'
-import { createAgentPollsBackend, isPollsListing } from '../../polls/agentPollsBackend'
 import { createAgentRoomsBackend, isRoomsListing } from '../real/agentRoomsBackend'
 
 const logger = { info: jest.fn(), warn: jest.fn(), debug: jest.fn(), error: jest.fn() }
@@ -335,28 +334,6 @@ describe('the session claim', () => {
     })
     await expect(poll(B)).rejects.toBeInstanceOf(VtiSessionHeld)
     expect(vtiAgent.getState().did).toBe(A.persona)
-  })
-
-  it('the polls backend claims nothing on a listing read, and does on a ticket request (the wiring)', async () => {
-    const holding = jest.spyOn(vtiAgent, 'holding').mockImplementation(async () => undefined as never)
-    try {
-      const polls = createAgentPollsBackend(agent, { mediatorDid: 'did:peer:lab' })
-      await polls.communityTask(A.community, 'https://trusttasks.org/spec/vtc/elections/list/0.3', {})
-      await polls.communityTask(A.community, 'https://trusttasks.org/spec/vtc/elections/show/0.2', {})
-      await polls.communityTask(A.community, 'https://trusttasks.org/spec/vtc/elections/tickets/issue/0.1', {})
-      await polls.sendCompleted(A.community, {})
-      expect(holding.mock.calls.map((call) => call[4]?.claims)).toEqual([false, false, true, true])
-      // A listing read takes its turn (rooms slow, 11-04); a ticket request holds as an ordinary caller.
-      expect(holding.mock.calls.map((call) => call[4]?.listing)).toEqual([true, true, undefined, undefined])
-    } finally {
-      holding.mockRestore()
-    }
-  })
-
-  it('names the polls listing reads, which claim nothing, and not a ticket request', () => {
-    expect(isPollsListing('https://trusttasks.org/spec/vtc/elections/list/0.3')).toBe(true)
-    expect(isPollsListing('https://trusttasks.org/spec/vtc/elections/show/0.2')).toBe(true)
-    expect(isPollsListing('https://trusttasks.org/spec/vtc/elections/tickets/issue/0.1')).toBe(false)
   })
 
   it(`gives a poll refused by the claim alone the next turn, after ${VTI_TURN_AFTER_REFUSALS} refusals running`, async () => {

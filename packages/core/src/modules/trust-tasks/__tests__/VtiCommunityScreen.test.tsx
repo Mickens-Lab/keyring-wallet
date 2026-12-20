@@ -418,7 +418,7 @@ describe('the community screen, for a member', () => {
     }
   })
 
-  it("a member sees this community's Badges, between Polls and Rooms; someone not a member sees none", async () => {
+  it("a member sees this community's Badges, above Rooms; someone not a member sees none", async () => {
     setBadgeServiceForTests(createFakeBadgeService())
     mockRoomsService = {
       isSample: false,
