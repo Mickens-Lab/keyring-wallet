@@ -1,5 +1,5 @@
 import mockRNCNetInfo from '@react-native-community/netinfo/jest/netinfo-mock'
-import { act, fireEvent, render, renderHook } from '@testing-library/react-native'
+import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react-native'
 import React, { PropsWithChildren } from 'react'
 
 import { useNavigation as testUseNavigation } from '../../__mocks__/@react-navigation/native'
@@ -84,6 +84,13 @@ jest.mock('axios', () => ({
 jest.useFakeTimers({ legacyFakeTimers: true })
 jest.spyOn(global, 'setTimeout')
 
+// The send itself is the verifier package's: counted here, so a press that sends twice shows.
+const mockSendProofRequest = jest.fn(async (..._args: unknown[]) => undefined)
+jest.mock('@bifold/verifier', () => ({
+  ...jest.requireActual('@bifold/verifier'),
+  sendProofRequest: (...args: unknown[]) => mockSendProofRequest(...args),
+}))
+
 // @ts-expect-error some weird type
 readFile.mockResolvedValue(JSON.stringify(templates))
 // @ts-expect-error useTemplates will be replaced with a mock which does have this method
@@ -164,17 +171,47 @@ describe('ProofRequestDetails Screen', () => {
     })
   })
 
-  test('Renders correctly when pass connection id and pressing on a send proof request takes the user to a chat', async () => {
+  // With no relationship on file for the connection (as here) that is the exchange with them; with one, their page
+  // (modules/vrc/utils/__tests__/openContact.test.ts has both).
+  test('Renders correctly when pass connection id and pressing on a send proof request takes the user to that contact', async () => {
     const tree = renderView({ templateId, connectionId })
 
     await act(async () => {
       const useButton = tree.getByTestId(testIdWithKey('SendThisProofRequest'))
 
       fireEvent(useButton, 'press')
-
-      expect(navigation.navigate).toBeCalledWith('Chat', {
-        connectionId,
-      })
     })
+
+    await waitFor(() =>
+      expect(navigation.navigate).toBeCalledWith('Contacts Stack', {
+        screen: 'Exchange',
+        params: { connectionId },
+      })
+    )
+    expect(navigation.navigate).not.toBeCalledWith('Chat', expect.anything())
+    // The control for the test below: one press, one request.
+    expect(mockSendProofRequest).toHaveBeenCalledTimes(1)
+  })
+
+  // The contact's page is read before it opens, so the screen stays a moment after the request has gone: a second
+  // press in that moment must not send the request again.
+  test('pressing send twice sends the proof request once, and goes to that contact once', async () => {
+    const tree = renderView({ templateId, connectionId })
+
+    await act(async () => {
+      const useButton = tree.getByTestId(testIdWithKey('SendThisProofRequest'))
+
+      fireEvent(useButton, 'press')
+      fireEvent(useButton, 'press')
+    })
+
+    await waitFor(() => expect(navigation.navigate).toBeCalledWith('Contacts Stack', expect.anything()))
+    expect(mockSendProofRequest).toHaveBeenCalledTimes(1)
+    expect(navigation.navigate).toBeCalledTimes(1)
+    // And the button says it is done with: a press after the screen has drawn again does nothing either.
+    await act(async () => {
+      fireEvent(tree.getByTestId(testIdWithKey('SendThisProofRequest')), 'press')
+    })
+    expect(mockSendProofRequest).toHaveBeenCalledTimes(1)
   })
 })

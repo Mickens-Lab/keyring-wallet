@@ -1,6 +1,6 @@
 import { DidCommCredentialExchangeRecord as CredentialRecord } from '@credo-ts/didcomm'
 import { useNavigation } from '@react-navigation/native'
-import { fireEvent, render, act } from '@testing-library/react-native'
+import { fireEvent, render, act, waitFor } from '@testing-library/react-native'
 
 import React, { useMemo } from 'react'
 
@@ -120,12 +120,13 @@ describe('displays a home screen', () => {
       const button = (await findAllByTestId(testIdWithKey('ViewBasicMessage')))[0]
       expect(button).toBeDefined()
       fireEvent(button, 'press')
+    })
 
-      expect(navigation.getParent()?.navigate).toHaveBeenCalledTimes(1)
-      expect(navigation.getParent()?.navigate).toHaveBeenCalledWith('Contacts Stack', {
-        screen: 'Chat',
-        params: { connectionId: 'c426f2dc-0ffc-4252-b7d6-2304755f84d9' },
-      })
+    // No conversation to open: the exchange with them, as this connection has no relationship on file.
+    await waitFor(() => expect(navigation.getParent()?.navigate).toHaveBeenCalledTimes(1))
+    expect(navigation.getParent()?.navigate).toHaveBeenCalledWith('Contacts Stack', {
+      screen: 'Exchange',
+      params: { connectionId: 'c426f2dc-0ffc-4252-b7d6-2304755f84d9' },
     })
   })
 })

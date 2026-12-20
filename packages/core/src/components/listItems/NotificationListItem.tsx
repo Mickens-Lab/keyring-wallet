@@ -24,6 +24,7 @@ import { useTheme } from '../../contexts/theme'
 import { BifoldError } from '../../types/error'
 import { GenericFn } from '../../types/fn'
 import { BasicMessageMetadata, basicMessageCustomMetadata } from '../../types/metadata'
+import { openContact } from '../../modules/vrc/utils/openContact'
 import { HomeStackParams, Screens, Stacks } from '../../types/navigators'
 import { CustomNotification, CustomNotificationRecord } from '../../types/notification'
 import { ModalUsage } from '../../types/remove'
@@ -222,7 +223,6 @@ const NotificationListItem: React.FC<NotificationListItemProps> = ({
     toggleDeclineModalVisible()
   }, [customNotification, dispatch, toggleDeclineModalVisible])
 
-
   const commonRemoveModal = () => {
     let usage: ModalUsage | undefined
     let onSubmit: GenericFn | undefined
@@ -349,10 +349,9 @@ const NotificationListItem: React.FC<NotificationListItemProps> = ({
     switch (notificationType) {
       case NotificationType.BasicMessage:
         onPress = () => {
-          navigation.getParent()?.navigate(Stacks.ContactStack, {
-            screen: Screens.Chat,
-            params: { connectionId: (notification as DidCommBasicMessageRecord).connectionId },
-          })
+          void openContact(agent, (notification as DidCommBasicMessageRecord).connectionId, (name, params) =>
+            (navigation.getParent()?.navigate as ((name: string, params?: object) => void) | undefined)?.(name, params)
+          )
         }
         onClose = dismissBasicMessage
         break
@@ -416,6 +415,7 @@ const NotificationListItem: React.FC<NotificationListItemProps> = ({
     setAction(() => onPress)
     setCloseAction(() => onClose)
   }, [
+    agent,
     navigation,
     notification,
     notificationType,
