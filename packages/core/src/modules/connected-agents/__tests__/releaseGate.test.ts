@@ -182,6 +182,10 @@ const ROOMS_SETTER = /\bsetAgentRoomsEnabled\b/
 const ROOM_PRESENT_NAMED = /[`'"]room-present[`'"]/
 const ROOM_OPEN_NAMED = /[`'"](?:room-open|roomOpen)[`'"]/
 const ADD_EXPORT = /export\s+(?:async\s+)?function\s+addAgentToRoom\b|export\s+const\s+addAgentToRoom\b/
+// A string naming one of a community's rooms task types (`…/vtc/rooms/…`), in any quote a source can use.
+const ROOMS_TASK_NAMED = /[`'"][^`'"\n]*vtc\/rooms\/[^`'"\n]*[`'"]/
+/** Condition 5's one allowed file: the community client's list of read tasks, which still names two rooms reads. */
+export const ROOMS_TASK_ALLOWED = join('packages', 'core', 'src', 'modules', 'trust-tasks', 'module', 'vtiAgent.ts')
 /**
  * Condition 3's one exception: the type declaration in the package's `rooms/types.ts`, which names the capability
  * upstream has. Only the declaration itself, up to its end, is set aside.
@@ -355,6 +359,13 @@ export function roomGate(
       : f.text
     if (ROOM_OPEN_NAMED.test(text)) missing.push(`room condition 3: ${f.path} names room-open (never an agent's)`)
   }
+  // 5. Always: no live source names a community's rooms task type in a string, but the read list in vtiAgent.ts. The
+  // rooms were removed (2026-12-20), and with them condition 2's demand that a room add exist. This is the tripwire in
+  // its place: code that sends a rooms task again, under any name, fails here, and whoever brings the rooms back
+  // restores that demand with them. A comment does not count (`live` has comments blanked).
+  for (const f of live)
+    if (!f.path.endsWith(ROOMS_TASK_ALLOWED) && ROOMS_TASK_NAMED.test(f.text))
+      missing.push(`room condition 5: ${f.path} names a vtc/rooms/ task type (the rooms were removed)`)
   // 4. The native read (D16), while the rooms switch could be on by default. Strict: a flag file not found counts as on.
   // On for everyone counts too: the app's start-up turning it on with the literal true (Alberto, 2026-12-02). Alberto's
   // exception to D16 of that day (`D16_EXCEPTION`) sets aside exactly fr and pt-br.
@@ -937,6 +948,38 @@ describe("the release gate's room conditions (backlog 3, fb-P1h)", () => {
     const files = treeFiles()
     expect(files.find((f) => f.path.endsWith(ROOM_OPEN_EXCEPTION.file))).toBeUndefined()
     expect(roomGate(files, nativeOfTree()).missing.filter((m) => m.startsWith('room condition 3'))).toEqual([])
+  })
+
+  it('condition 5: a rooms task type in a string fails, in any file but the read list; a comment does not', () => {
+    const sender = (text: string, file = 'roomsAgain.ts'): SourceFile => ({ path: join(root, 'anywhere', file), text })
+    const literal = "export const ACCEPT = 'https://trusttasks.org/spec/vtc/rooms/offers/accept/0.1'"
+    // The control: the wired tree, which names no rooms task type, passes.
+    expect(roomGate(wired(), native).missing).toEqual([])
+    const named = sender(literal)
+    expect(roomGate([...wired(), named], native).missing).toEqual([
+      `room condition 5: ${named.path} names a vtc/rooms/ task type (the rooms were removed)`,
+    ])
+    // A template literal counts as a quoted one does.
+    const templated = sender(
+      'export const list = (v: string) => `https://trusttasks.org/spec/vtc/rooms/offers/list/${v}`'
+    )
+    expect(roomGate([...wired(), templated], native).missing).toHaveLength(1)
+    // The same words in a comment are not code that sends anything.
+    const commented = sender(`// was ${literal}\n/* vtc/rooms/offers/accept */\nexport const nothing = 1`)
+    expect(roomGate([...wired(), commented], native).missing).toEqual([])
+    // The one file allowed to name them: the community client's read list.
+    const readList: SourceFile = { path: ROOMS_TASK_ALLOWED, text: literal }
+    expect(roomGate([...wired(), readList], native).missing).toEqual([])
+    // Asked whether the switch is reachable or not, as condition 3 is.
+    expect(roomGate([flagOff, named], native).missing).toEqual([
+      `room condition 5: ${named.path} names a vtc/rooms/ task type (the rooms were removed)`,
+    ])
+  })
+
+  it('condition 5: the real tree names a rooms task type only in the read list', () => {
+    const files = treeFiles()
+    expect(files.some((f) => f.path.endsWith(ROOMS_TASK_ALLOWED))).toBe(true)
+    expect(roomGate(files, nativeOfTree()).missing.filter((m) => m.startsWith('room condition 5'))).toEqual([])
   })
 
   it('conditions 1 and 3 read every quote: a template literal and a double-quoted string count', () => {
