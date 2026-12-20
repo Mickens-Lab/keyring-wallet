@@ -1,6 +1,7 @@
 /**
- * What waits for an answer, above the Wallet's credentials: credential offers and proof requests, each opening the
- * screen that answers it. Translations render as their keys.
+ * What waits for this person, above the Wallet's credentials: credential offers and proof requests, each opening the
+ * screen that answers it, and the answers to proof requests this phone sent, each opening what was received.
+ * Translations render as their keys.
  */
 import { useCredentialByState, useProofByState } from '@bifold/react-hooks'
 import { DidCommCredentialState, DidCommProofState } from '@credo-ts/didcomm'
@@ -13,20 +14,30 @@ import {
   addExcludedNotificationConnectionId,
   clearExcludedNotificationConnectionIds,
 } from '../../src/hooks/notifications'
-import { waitingForYou, walletTabBadge } from '../../src/hooks/useWaitingForYou'
+import { ANSWERED_STATES, waitingForYou, walletTabBadge } from '../../src/hooks/useWaitingForYou'
 import { Screens, Stacks } from '../../src/types/navigators'
 import { BasicAppContext } from '../helpers/app'
 
 const record = (id: string, connectionId: string, at: number, tags: Record<string, unknown> = {}) =>
   ({ id, connectionId, createdAt: new Date(at), metadata: { get: (key: string) => tags[key] } }) as any
 
-/** What the agent holds: offers received and proof requests received, as the two hooks give them by state. */
-const holding = (offers: object[], requests: object[]) => {
+/** A proof exchange this phone asked for, answered: whether it verified, and whether its details were opened. */
+const answer = (id: string, connectionId: string, at: number, isVerified: boolean | undefined, seen = false) =>
+  ({
+    ...record(id, connectionId, at, { customMetadata: seen ? { details_seen: true } : {} }),
+    isVerified,
+  }) as any
+
+/**
+ * What the agent holds: offers received, proof requests received, and the proof exchanges answered or done, as the
+ * hooks give them by state.
+ */
+const holding = (offers: object[], requests: object[], answered: object[] = []) => {
   ;(useCredentialByState as jest.Mock).mockImplementation((state: string) =>
     state === DidCommCredentialState.OfferReceived ? offers : []
   )
   ;(useProofByState as jest.Mock).mockImplementation((state: string | string[]) =>
-    state === DidCommProofState.RequestReceived ? requests : []
+    state === DidCommProofState.RequestReceived ? requests : state === ANSWERED_STATES ? answered : []
   )
 }
 
@@ -76,6 +87,47 @@ describe('Waiting for you, above the Wallet', () => {
       screen: Screens.Connection,
       params: { proofId: 'proof-1' },
     })
+  })
+
+  test('an answer to a request this phone sent has a row under its own heading, which opens what was received', () => {
+    holding([], [], [answer('proof-9', 'conn-a', 1000, true)])
+    const tree = list()
+    expect(tree.getByText('Credentials.AnswersToYou')).toBeTruthy()
+    // Nothing to answer: that heading is not there.
+    expect(tree.queryByText('Credentials.WaitingForYou')).toBeNull()
+
+    fireEvent.press(tree.getByTestId('com.ariesbifold:id/WaitingAnswer'))
+    expect(navigate()).toHaveBeenLastCalledWith(Stacks.ContactStack, {
+      screen: Screens.ProofDetails,
+      params: { recordId: 'proof-9', isHistory: true },
+    })
+  })
+
+  test('with something to answer and an answer received, each is under its own heading', () => {
+    holding([record('cred-1', 'conn-a', 2000)], [], [answer('proof-9', 'conn-a', 1000, false)])
+    const tree = list()
+    expect(tree.getByText('Credentials.WaitingForYou')).toBeTruthy()
+    expect(tree.getByText('Credentials.AnswersToYou')).toBeTruthy()
+    expect(tree.getByTestId('com.ariesbifold:id/WaitingOffer')).toBeTruthy()
+    expect(tree.getByTestId('com.ariesbifold:id/WaitingAnswer')).toBeTruthy()
+  })
+
+  // The first is the control: checked (verified or not) and not opened, it is listed.
+  test('an answer is listed until its details were opened; what this phone itself answered never is', () => {
+    addExcludedNotificationConnectionId('conn-witness')
+    const waiting = waitingForYou(
+      [],
+      [],
+      [
+        answer('verified', 'conn-a', 5, true),
+        answer('not-verified', 'conn-a', 4, false),
+        answer('opened', 'conn-a', 3, true, true),
+        // A request this phone answered: done, and never checked here.
+        answer('mine', 'conn-a', 2, undefined),
+        answer('from-witness', 'conn-witness', 1, true),
+      ]
+    )
+    expect(waiting.map((item) => `${item.kind}:${item.id}`)).toEqual(['answer:verified', 'answer:not-verified'])
   })
 
   test('newest first, offers and requests together', () => {

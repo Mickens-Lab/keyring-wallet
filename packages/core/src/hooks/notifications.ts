@@ -144,6 +144,16 @@ export type NotificationItemType =
 
 export type NotificationReturnType = Array<NotificationItemType>
 
+/**
+ * An answer to a proof request this phone sent, checked and not yet looked at: the record says whether it verified
+ * (a request this phone answered never does), and its details have not been opened.
+ */
+export const isUnseenProofAnswer = (proof: DidCommProofExchangeRecord): boolean => {
+  if (proof.isVerified === undefined) return false
+  const metadata = proof.metadata.get(ProofMetadata.customMetadata) as ProofCustomMetadata
+  return !metadata?.details_seen
+}
+
 export const useNotifications = ({
   openIDUri,
   openIDPresentationUri,
@@ -209,13 +219,7 @@ export const useNotifications = ({
       if (isExcluded(proof.connectionId)) {
         return false
       }
-      if (proof.isVerified === undefined) {
-        return false
-      }
-
-      const metadata = proof.metadata.get(ProofMetadata.customMetadata) as ProofCustomMetadata
-
-      return !metadata?.details_seen
+      return isUnseenProofAnswer(proof)
     })
 
     const revoked = credsDone.filter((cred: CredentialRecord) => {

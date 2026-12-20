@@ -597,6 +597,8 @@
   },
   "Credentials": {
     "WaitingForYou": "En attente de votre réponse",
+    "AnswersToYou": "Réponses à vos demandes",
+    "AnswerReceived": "Informations reçues",
     "CredentialsNotFound": "Justificatifs non trouvés",
     "CredentialDetails": "Détails des attestations",
     "EmptyList": "Votre portefeuille est vide. Vos attestations acceptés seront ajoutés ici.",
@@ -1086,8 +1088,8 @@
     "ForAgentMatchCode": "Le téléphone de {{asker}} affiche le même code :"
   },
   "TabStack": {
-    "WaitingForAnswer_one": "1 en attente de votre réponse",
-    "WaitingForAnswer_other": "{{count}} en attente de votre réponse",
+    "WaitingForAnswer_one": "1 en attente",
+    "WaitingForAnswer_other": "{{count}} en attente",
     "Messages": "Messages",
     "Home": "Notifications",
     "Scan": "Numériser",

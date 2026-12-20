@@ -2329,8 +2329,6 @@
     "VtaStatusLine": ["src/modules/trust-tasks/screens/VtaStatus.tsx"],
     "VtaStatusText": ["src/modules/trust-tasks/screens/VtaStatus.tsx"],
     "WaitingForYou": ["src/components/misc/WaitingForYouList.tsx"],
-    "WaitingOffer": ["src/components/misc/WaitingForYouList.tsx"],
-    "WaitingRequest": ["src/components/misc/WaitingForYouList.tsx"],
     "Wallet": ["src/navigators/TabStack.tsx"],
     "WhatAreConnections?": ["src/modules/vrc/components/EmptyListConnections.tsx"],
     "WhatAreContacts?": ["src/modules/vrc/components/EmptyContactsList.tsx"],
@@ -2616,6 +2614,9 @@
     },
     {
       "src/components/misc/ScanTab.tsx": "title"
+    },
+    {
+      "src/components/misc/WaitingForYouList.tsx": "testID"
     },
     {
       "src/components/modals/CommonRemoveModal.tsx": "testIdForAccessabilityLabel(title)"

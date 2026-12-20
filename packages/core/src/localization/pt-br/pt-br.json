@@ -552,6 +552,8 @@
   },
   "Credentials": {
     "WaitingForYou": "Aguardando você",
+    "AnswersToYou": "Respostas aos seus pedidos",
+    "AnswerReceived": "Informações recebidas",
     "CredentialsNotFound": "Credenciais não encontradas",
     "CredentialDetails": "Detalhes da Credencial",
     "EmptyList": "Sua carteira está vazia. Suas credenciais aceitas serão adicionadas aqui.",
@@ -1032,8 +1034,8 @@
     "ForAgentMatchCode": "O telefone de {{asker}} mostra o mesmo código:"
   },
   "TabStack": {
-    "WaitingForAnswer_one": "1 aguardando sua resposta",
-    "WaitingForAnswer_other": "{{count}} aguardando sua resposta",
+    "WaitingForAnswer_one": "1 aguardando você",
+    "WaitingForAnswer_other": "{{count}} aguardando você",
     "Messages": "Mensagens",
     "Home": "Notificações",
     "Scan": "Scanear",
