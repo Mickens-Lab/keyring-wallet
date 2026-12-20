@@ -1,9 +1,9 @@
 /**
- * "Confirm it's you", as a card in the chat with the contact (confirmItsYou.ts; mocks RstEUM32… frames A3–A9).
+ * "Confirm it's you", as a card on the contact's page (confirmItsYou.ts; mocks RstEUM32… frames A3–A9). The name is
+ * from when it was drawn in a conversation; this app has none.
  *
- * The card is not a chat message: it mirrors the request's own state, read from the records Confirm it's you already
- * keeps (this phone's asks, and the contact's prompt), so it is never in a chat export or backup, Clear chat leaves the
- * request alone, and it follows the request's expiry, not the chat's disappearing-messages timer.
+ * The card mirrors the request's own state, read from the records Confirm it's you already keeps (this phone's asks,
+ * and the contact's prompt), and it follows the request's expiry.
  *
  * Mine (this phone asked): waiting, with Cancel (here only: a late answer is then ignored); confirmed; not confirmed,
  * a solid red card with what to do now; no answer, with Ask again (a new request); cancelled. An older request is one

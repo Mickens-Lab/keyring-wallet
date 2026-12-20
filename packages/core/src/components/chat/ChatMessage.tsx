@@ -26,8 +26,8 @@ export interface ExtendedChatMessage extends IMessage {
   /** Its current reactions, folded in (at most one per person). */
   reactions?: ChatReaction[]
   /**
-   * The event it replies to, and what of it is shown: its text; that it disappeared on its timer; that it is not on
-   * this phone; or nothing yet, while which originals disappeared is being read.
+   * The event it replies to, and what of it is shown: its text; that it is gone; that it is not on this phone; or
+   * nothing yet, while that is being read.
    */
   inReplyTo?: string
   replyTo?: { text: string; author?: string } | { expired: true } | { unavailable: true } | { unread: true }

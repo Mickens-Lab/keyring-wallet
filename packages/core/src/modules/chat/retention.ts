@@ -33,8 +33,8 @@ export function keepCutoff(keep: KeepMessages | undefined, now: Date): Date | nu
 
 /**
  * Delete every chat message made on this phone before the cutoff, in every chat. Age is the record's local
- * creation time, never the sender's clock. Timer and other non-message events stay: they are a chat's state, not
- * its history. Returns how many messages were deleted.
+ * creation time, never the sender's clock. Events that are not messages stay: they are a chat's state, not its
+ * history. Returns how many messages were deleted.
  */
 export async function sweepOldMessages(
   agent: Agent,

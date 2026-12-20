@@ -58,9 +58,9 @@ export const withOta = <P extends object>(
   // returns: each reads what hot-updater has staged right then (stagedUpdate.ts).
   onReturnLocked(async (awayMs) => {
     // Taken now, before anything is awaited. Locking out unmounts the screens that
-    // hold a blocker (a chat with an unsent draft), and with an update staged the
-    // metadata read below lasts long enough for that unmount to release them: read
-    // only after it, a draft never held a staged update back (a 273 device, 10-26).
+    // hold a blocker, and with an update staged the metadata read below lasts long
+    // enough for that unmount to release them: read only after it, a blocker never
+    // held a staged update back (a 273 device, 10-26).
     const blockersAtReturn = otaApplyBlockerReasons()
     // bifold drops a listener's failure without a word; logged here, so a return
     // that stopped checking shows in a problem report.
@@ -106,7 +106,7 @@ export const withOta = <P extends object>(
       // shows here instead of failing silently. The key composed here is always
       // there to compare with the metadata file's, staged or not, and so are the
       // blockers held at the return, whatever decided it: what a device check
-      // reads to see a flow (a chat draft) still held behind the lock screen.
+      // reads to see a flow still held behind the lock screen.
       log('return', {
         staged: staged.id ?? null,
         awayMinutes: Math.round(awayMs / 60000),

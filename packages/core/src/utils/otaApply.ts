@@ -8,8 +8,8 @@
  * long the app was away; the app decides.
  *
  * Anything a reload would lose registers a blocker while it lasts: a request to the
- * VTA waiting on its reply, a sign-in between claim and answer, an unsent chat
- * draft. While any is open, the app doesn't apply. It looks again at the next
+ * VTA waiting on its reply, a sign-in between claim and answer. While any is
+ * open, the app doesn't apply. It looks again at the next
  * return (nothing is deferred), and a cold start applies as it always has.
  * A relationship exchange needs no blocker: an interrupted one is resumed after a
  * restart (resumeInterruptedExchanges in trust-tasks/ceremony.ts).

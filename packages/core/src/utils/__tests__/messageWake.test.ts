@@ -222,16 +222,17 @@ describe('resolving a tap', () => {
       expect(handle.d.openChat).toHaveBeenCalledWith('new-contact')
     })
 
-    it('the connection it opened for a new contact gets no toast', async () => {
+    it('a toast that waited while a new contact was opened is let go once the tap is resolved', async () => {
       const invites = invitations()
       const handle = deps({ nextConnection: invites.nextConnection })
-      let releasedWith: string | undefined = 'not released'
+      let released = false
       handle.d.pickUpNow = jest.fn(async () => {
-        messageWakeHold.after((opened) => (releasedWith = opened))
+        messageWakeHold.after(() => (released = true))
+        expect(released).toBe(false)
         invites.answer('new-contact')
       })
       await openMessageWake(handle.d)
-      expect(releasedWith).toBe('new-contact')
+      expect(released).toBe(true)
     })
 
     it('their proposal arriving with the answer: consent comes first, nothing is pushed over it', async () => {
@@ -454,17 +455,18 @@ describe('resolving a tap', () => {
   it('a list that never takes focus: nothing opens, and the toasts are let go', async () => {
     const list = listFocus(false)
     const handle = deps({}, list)
-    let releasedWith: string | undefined = 'not released'
+    let released = false
     handle.d.openList = jest.fn(() => {
       // A message lands while the tap is waiting for the list.
-      messageWakeHold.after((opened) => (releasedWith = opened))
+      messageWakeHold.after(() => (released = true))
+      expect(released).toBe(false)
     })
     await expect(openMessageWake(handle.d)).resolves.toBe('notShown')
     expect(handle.d.pickUpNow).not.toHaveBeenCalled()
     expect(handle.d.openChat).not.toHaveBeenCalled()
     expect(messageWakeFetching.get()).toBe(false)
     expect(messageWakeHold.isHolding()).toBe(false)
-    expect(releasedWith).toBeUndefined()
+    expect(released).toBe(true)
   })
 
   // A second tap within the window used to start a second run, whose end

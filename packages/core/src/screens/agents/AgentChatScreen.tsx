@@ -8,8 +8,7 @@
  *
  * A container only: it reads the hook and passes props.
  * - Each message the person sent carries the hook's delivery state, and "Try again" is the hook's `retry`.
- * - A message the agent sent with no text (a photo or a file, not carried in P0) shows `Chat.UnsupportedAttachment`,
- *   as a person's chat does.
+ * - A message the agent sent with no text (a photo or a file, not carried in P0) shows `Chat.UnsupportedAttachment`.
  * - The agent's mention reports (backlog 3 T5) pass through as the hook gives them; the view draws each as its own line.
  * - "Belongs to {owner}": `useAgentOwnerName` (F6), from the phone's records and personas; left out with none.
  * - The agent's suggested notes (plugin #110) pass through as the hook gives them. Whether one can be added is the
@@ -120,7 +119,7 @@ const Chat: React.FC<AgentChatScreenProps> = ({ navigation, route }) => {
   const headerHeight = useContext(HeaderHeightContext) ?? 0
   const openDetails = useCallback(() => openAgentDetails(navigation, agentId, name), [navigation, agentId, name])
 
-  // The stack's header, as a contact chat's (Chat.tsx): the title opens the details, and so does Details on its right.
+  // The stack's header: the title opens the details, and so does Details on its right.
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
@@ -147,15 +146,15 @@ const Chat: React.FC<AgentChatScreenProps> = ({ navigation, route }) => {
     })
   }, [navigation, name, ownerName, openDetails, t])
 
-  // While the person is looking at the chat, its replies are seen: the Messages badge stops counting them (283.5).
-  // Again whenever the messages change, since one may have just arrived; as the contact chat does (Chat.tsx).
+  // While the person is looking at the chat, its replies are seen: the unread count stops counting them (283.5).
+  // Again whenever the messages change, since one may have just arrived.
   const attended = useChatAttended()
   useEffect(() => {
     if (attended && service) void service.markSeen(agentId).catch(() => undefined)
   }, [attended, service, agentId, chat.messages])
 
-  // The chat someone is looking at, so the agent's replies raise no toast while it is open, as a contact chat
-  // (Chat.tsx): only while attended, and clearing only its own entry.
+  // The chat someone is looking at, so the agent's replies raise no toast while it is open: only while attended, and
+  // clearing only its own entry.
   useEffect(() => {
     if (!attended) return
     const connectionId = agentChatConnectionId(agentId)

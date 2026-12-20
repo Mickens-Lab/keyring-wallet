@@ -1,6 +1,7 @@
 /**
- * Names are drawn as typed: the app's own i18next (`initLanguages`) does not HTML-escape values, so a room, a person or
- * a persona called "Maya's room" reads "Maya's room" in a Text or an accessibility label, never "Maya&#39;s room".
+ * Names are drawn as typed: the app's own i18next (`initLanguages`) does not HTML-escape values, so a person, a
+ * persona or a community called "O'Brien College" reads "O'Brien College" in a Text or an accessibility label, never
+ * "O&#39;Brien College".
  * React Native draws text, not markup, and no t() result reaches HTML or script (`noHtmlSinks.test.ts`).
  *
  * Read with the app's real words in each language, through the app's own init. CONTROL: an i18next with its own
@@ -14,16 +15,14 @@ jest.mock('react-native-localize', () => ({
   findBestAvailableLanguage: () => ({ languageTag: 'en', isRTL: false }),
 }))
 
-const ROOM = "Maya's room"
 const PERSON = 'Sam "Ace" O\'Neil & co'
 const PERSONA = "Ada at O'Brien College"
 
-/** Each call: a person, a room or a persona's name, as a screen asks for it, with no flag of its own. */
+/** Each call: a person, a persona or a community's name, as a screen asks for it, with no flag of its own. */
 const CALLS: [string, Record<string, unknown>, string][] = [
-  ['Rooms.NoticeAdmitted', { room: ROOM }, ROOM],
-  ['Rooms.RowLabel', { room: ROOM, preview: 'Hello' }, ROOM],
-  ['Rooms.OfferConfirmBody', { room: ROOM, who: PERSONA }, PERSONA],
-  ['Rooms.PostRewrote', { name: PERSON }, PERSON],
+  ['ContactDetails.MergeOfferBody', { name: PERSONA }, PERSONA],
+  ['ContactDetails.MergeConfirmTitle', { name: PERSON }, PERSON],
+  ['ContactDetails.MergedByYou', { name: PERSON }, PERSON],
   ['Chat.RelationshipConfirmedWith', { name: PERSON }, PERSON],
   ['ConnectedAgents.PersonaInCommunity', { community: "O'Brien College" }, "O'Brien College"],
 ]
@@ -60,7 +59,7 @@ describe("the app's i18next draws names as typed", () => {
   })
 
   it('a value is never read as a key to look up (skipOnVariables): a name like $t(…) stays as typed', () => {
-    const odd = '$t(Rooms.NoticeAdmitted)'
-    expect(i18n.t('Rooms.PostRewrote', { name: odd })).toContain(odd)
+    const odd = '$t(ContactDetails.MergedByYou)'
+    expect(i18n.t('ContactDetails.MergeConfirmTitle', { name: odd })).toContain(odd)
   })
 })
