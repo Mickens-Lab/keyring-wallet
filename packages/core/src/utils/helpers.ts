@@ -13,7 +13,6 @@ import {
 import { parseDid } from '@credo-ts/core'
 import { useConnectionById } from '@bifold/react-hooks'
 import {
-  DidCommBasicMessageRecord,
   DidCommConnectionRecord,
   DidCommCredentialExchangeRecord,
   DidCommCredentialState,
@@ -23,7 +22,6 @@ import {
   DidCommOutOfBandRecord,
   DidCommCredentialPreviewAttribute,
   DidCommOutOfBandRole,
-  DidCommBasicMessageRole,
   DidCommDidExchangeState,
 } from '@credo-ts/didcomm'
 import { BrandingOverlay, CaptureBaseAttributeType } from '@bifold/oca'
@@ -1535,10 +1533,6 @@ export function getProofEventLabel(record: DidCommProofExchangeRecord) {
     default:
       return ''
   }
-}
-
-export function getMessageEventRole(record: DidCommBasicMessageRecord) {
-  return record.role === DidCommBasicMessageRole.Sender ? Role.me : Role.them
 }
 
 export function generateRandomWalletName() {

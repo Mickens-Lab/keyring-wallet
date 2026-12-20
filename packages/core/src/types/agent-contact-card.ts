@@ -16,8 +16,8 @@ export interface AgentContactCardProps {
    */
   time?: string
   /**
-   * In Messages (283.14): how many of the chat's messages are unread, from `useUnreadMessages` as for people. Above 0 the
-   * row is drawn as a person's unread row: the name and line in bold, the time in the brand colour, and the count.
+   * How many of the agent's chat messages are unread (`agentUnread`). Above 0 the row is drawn as unread: the name and
+   * line in bold, the time in the brand colour, and the count.
    */
   unread?: number
   onPress: () => void

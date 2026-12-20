@@ -73,11 +73,15 @@ beforeEach(async () => {
 })
 afterEach(() => setAgentConnectEnabled(false))
 
+/**
+ * A tap that opens `opened` once its pickup is done, or settles on the list when there is none. The wake opens a
+ * connection only for something that waits on it; a "Confirm it's you" request stands for that here.
+ */
 const wakeOpening = (opened: string | undefined, during: () => Promise<void>): MessageWakeDeps => ({
   openList: () => undefined,
   pickUpNow: during,
   nextMessage: () => ({ arrived: new Promise(() => undefined), cancel: () => undefined }),
-  newestUnread: async () => opened,
+  confirmPending: () => opened,
   openChat: (id) => setActiveChatConnectionId(id),
   listFocus: { focused: () => true, blurs: () => 0, subscribe: () => () => undefined },
   sleep: async () => undefined,

@@ -1,12 +1,14 @@
 /**
- * The home-screen notification cards (app/src/hooks/notifications.ts) leave
- * out protocol traffic carried as basic messages, using bifold's one shared
- * predicate. The wallet's own JSON-only copy let the relationship-DID
- * announcement through as a card.
+ * What counts as protocol traffic carried as a basic message, by the
+ * framework's one predicate as the app imports it. The home-screen
+ * notification cards used it to leave such traffic out; they no longer read
+ * basic messages at all. The framework still tells the two apart with it: a
+ * plain message from a person is deleted as it is stored, and protocol traffic
+ * is kept.
  */
 import { isProtocolMessage } from '@bifold/core'
 
-describe('notification cards: what counts as protocol traffic', () => {
+describe('what counts as protocol traffic', () => {
   it('the relationship-DID announcement a new contact sends', () => {
     expect(isProtocolMessage('This is my relationship DID: vrc:relationshipDid:did:peer:2.abc vrc:rceVersion:4')).toBe(
       true

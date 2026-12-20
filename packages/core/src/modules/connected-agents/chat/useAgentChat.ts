@@ -802,10 +802,9 @@ export class AgentChatService {
   }
 
   /**
-   * Mark agent `agentId`'s unread received messages seen, as the contact chat does while it is open (`Chat.tsx`,
-   * `markChatEventsSeen`). The Messages tab's badge counts every chat's unread received messages, this one's too
-   * (`useUnreadMessages`), so until this ran the agent's replies counted for ever (283.5: a badge of 3 with nothing to
-   * view). Only the unseen are written, so a call with none writes nothing.
+   * Mark agent `agentId`'s unread received messages seen. The agent's row in Contacts and the Contacts tab count its
+   * unread received messages (`agentUnread`), so until this runs the agent's replies count for ever (283.5: a badge of
+   * 3 with nothing to view). Only the unseen are written, so a call with none writes nothing.
    */
   public async markSeen(agentId: string): Promise<void> {
     const record = await this.deps.store.get(agentId)

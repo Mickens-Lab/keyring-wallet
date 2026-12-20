@@ -705,10 +705,6 @@
     "Credential": "credential",
     "Credentials": "credentials",
     "InYourWallet": "in your wallet",
-    "NewMessage": "New message",
-    "SentMessage": "sent a message",
-    "ReceivedMessage": "You received a new message",
-    "ViewMessage": "View message",
     "ScanOfferAddCard": "Scan an offer to add a card to your wallet"
   },
   "Scan": {

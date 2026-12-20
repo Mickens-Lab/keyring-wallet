@@ -663,10 +663,6 @@
     "Credential": "attestation",
     "Credentials": "attestations",
     "InYourWallet": "dans votre portefeuille",
-    "NewMessage": "Nouveau message",
-    "SentMessage": "Envoyer un message",
-    "ReceivedMessage": "Vous avez reçu un nouveau message",
-    "ViewMessage": "Voir le message",
     "ScanOfferAddCard": "Scan an offer to add a card to your wallet (FR)"
   },
   "Scan": {

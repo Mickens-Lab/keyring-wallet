@@ -1,19 +1,17 @@
 /**
  * A tapped message notification resolved after the tap (utils/messageWake.ts):
- * which chat it opens, in what order, and that a person who has moved on by
- * then stays where they are.
+ * what it opens, in what order, which stored message ends its wait, and that a
+ * person who has moved on by then stays where they are.
  */
-import type { DidCommBasicMessageRecord } from '@credo-ts/didcomm'
+import { RepositoryEventTypes } from '@credo-ts/core'
 
 import { addExcludedNotificationConnectionId, clearExcludedNotificationConnectionIds } from '../../hooks/notifications'
 import type { ChatEventRecord } from '../../modules/chat/records/ChatEventRecord'
-import { BasicMessageMetadata } from '../../types/metadata'
 import {
   appMessageWakeDeps,
   messageWakeFetching,
   messageWakeHold,
-  newestUnreadAcross,
-  newestUnreadConnection,
+  nextReceivedMessage,
   openMessageWake,
   type MessageWakeDeps,
   type MessagesListFocus,
@@ -21,25 +19,14 @@ import {
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 
-const message = (connectionId: string, at: string, opts: { seen?: boolean; content?: string } = {}) =>
-  ({
-    connectionId,
-    content: opts.content ?? 'hello',
-    createdAt: new Date(at),
-    role: 'receiver',
-    metadata: {
-      get: (key: string) => (key === BasicMessageMetadata.customMetadata && opts.seen ? { seen: true } : undefined),
-    },
-  }) as unknown as DidCommBasicMessageRecord
-
 /** A stored keyring/chat event, as the chat repository returns one. */
 const chatEvent = (
   connectionId: string,
   at: string,
-  opts: { seen?: boolean; role?: 'received' | 'sent'; eventType?: string } = {}
+  opts: { seen?: boolean; role?: 'received' | 'sent'; eventType?: string; type?: string } = {}
 ) =>
   ({
-    type: 'ChatEventRecord',
+    type: opts.type ?? 'ChatEventRecord',
     connectionId,
     role: opts.role ?? 'received',
     eventType: opts.eventType ?? 'message',
@@ -47,85 +34,84 @@ const chatEvent = (
     metadata: { get: (key: string) => (key === '_keyring/chatSeen' && opts.seen ? { at } : undefined) },
   }) as unknown as ChatEventRecord
 
-describe('which chat a tap opens, BasicMessages and keyring/chat messages together', () => {
+/**
+ * The message a tap waits for (nextReceivedMessage): a chat event as it is stored, read by the rule an agent's
+ * unread count uses. Only an agent's chat stores chat events; a plain message from a person is not waited for.
+ */
+describe('which stored message ends the wait', () => {
   afterEach(() => clearExcludedNotificationConnectionIds())
 
-  it('a keyring/chat message newer than any BasicMessage: its chat', () => {
-    expect(
-      newestUnreadAcross([message('ada', '2026-10-20T10:00:00Z')], [chatEvent('cal', '2026-10-20T10:05:00Z')])
-    ).toBe('cal')
+  /** An agent whose record store says what it saved, as Credo's event bus does. */
+  const store = () => {
+    const listeners = new Set<(event: unknown) => void>()
+    const types: string[] = []
+    const agent = {
+      events: {
+        observable: (type: string) => ({
+          subscribe: (listener: (event: unknown) => void) => {
+            types.push(type)
+            listeners.add(listener)
+            return { unsubscribe: () => listeners.delete(listener) }
+          },
+        }),
+      },
+    }
+    return {
+      agent: agent as never,
+      types,
+      listening: () => listeners.size,
+      save: (record: unknown) => listeners.forEach((listener) => listener({ payload: { record } })),
+    }
+  }
+  /** Whether the wait has ended, once anything already resolved has had its turn. */
+  const ended = async (arrived: Promise<void>) => {
+    let done = false
+    void arrived.then(() => (done = true))
+    await new Promise((resolve) => setImmediate(resolve))
+    return done
+  }
+
+  it('a received message not yet seen ends it, heard from the record store alone', async () => {
+    const { agent, types, save } = store()
+    const next = nextReceivedMessage(agent)
+    // One listener, for stored records: no BasicMessage event is listened to.
+    expect(types).toEqual([RepositoryEventTypes.RecordSaved])
+    expect(await ended(next.arrived)).toBe(false)
+    save(chatEvent('cal', '2026-10-20T10:01:00Z'))
+    expect(await ended(next.arrived)).toBe(true)
   })
 
-  it('a BasicMessage newer than any keyring/chat message: its chat', () => {
-    expect(
-      newestUnreadAcross([message('ada', '2026-10-20T10:09:00Z')], [chatEvent('cal', '2026-10-20T10:05:00Z')])
-    ).toBe('ada')
+  it('a seen message, a reaction, one this phone sent or a record of another kind does not', async () => {
+    const { agent, save } = store()
+    const next = nextReceivedMessage(agent)
+    save(chatEvent('dee', '2026-10-20T10:02:00Z', { seen: true }))
+    save(chatEvent('eve', '2026-10-20T10:03:00Z', { eventType: 'reaction' }))
+    save(chatEvent('fay', '2026-10-20T10:04:00Z', { role: 'sent' }))
+    save(chatEvent('gil', '2026-10-20T10:05:00Z', { type: 'BasicMessageRecord' }))
+    save(undefined)
+    expect(await ended(next.arrived)).toBe(false)
+    // CONTROL: the same wait ends on a message that is unread.
+    save(chatEvent('cal', '2026-10-20T10:06:00Z'))
+    expect(await ended(next.arrived)).toBe(true)
   })
 
-  it('reads keyring/chat as the badge does: a seen message, a reaction or one this phone sent is not unread', () => {
-    const events = [
-      chatEvent('cal', '2026-10-20T10:01:00Z'),
-      chatEvent('dee', '2026-10-20T10:02:00Z', { seen: true }),
-      chatEvent('eve', '2026-10-20T10:03:00Z', { eventType: 'reaction' }),
-      chatEvent('fay', '2026-10-20T10:04:00Z', { role: 'sent' }),
-    ]
-    expect(newestUnreadAcross([], events)).toBe('cal')
-  })
-
-  it('a connection left out of notifications is not picked, for either kind', () => {
+  it('a message on a connection left out of notifications does not', async () => {
     addExcludedNotificationConnectionId('cal')
-    addExcludedNotificationConnectionId('ada')
-    expect(
-      newestUnreadAcross(
-        [message('ada', '2026-10-20T10:09:00Z'), message('bob', '2026-10-20T10:00:00Z')],
-        [chatEvent('cal', '2026-10-20T10:05:00Z')]
-      )
-    ).toBe('bob')
+    const { agent, save } = store()
+    const next = nextReceivedMessage(agent)
+    save(chatEvent('cal', '2026-10-20T10:05:00Z'))
+    expect(await ended(next.arrived)).toBe(false)
+    // CONTROL: one on any other connection does.
+    save(chatEvent('bob', '2026-10-20T10:06:00Z'))
+    expect(await ended(next.arrived)).toBe(true)
   })
 
-  it('none when nothing of either kind is unread', () => {
-    expect(
-      newestUnreadAcross(
-        [message('ada', '2026-10-20T10:00:00Z', { seen: true })],
-        [chatEvent('cal', '2026-10-20T10:05:00Z', { seen: true })]
-      )
-    ).toBeUndefined()
-    expect(newestUnreadAcross([], [])).toBeUndefined()
-  })
-})
-
-describe('which chat a tap opens', () => {
-  it('the connection whose unread message is newest, whoever has more of them', () => {
-    const messages = [
-      message('ada', '2026-10-20T10:00:00Z'),
-      message('ada', '2026-10-20T10:01:00Z'),
-      message('bob', '2026-10-20T10:02:00Z'),
-    ]
-    expect(newestUnreadConnection(messages)).toBe('bob')
-  })
-
-  it('reads as the Messages badge does: a seen message or a protocol message is not unread', () => {
-    const messages = [
-      message('ada', '2026-10-20T10:00:00Z'),
-      message('bob', '2026-10-20T10:05:00Z', { seen: true }),
-      message('cal', '2026-10-20T10:06:00Z', { content: '{"@type":"https://didcomm.org/x"}' }),
-    ]
-    expect(newestUnreadConnection(messages)).toBe('ada')
-  })
-
-  it('the relationship-DID announcement a new contact sends is not unread chat', () => {
-    const messages = [
-      message('ada', '2026-10-20T10:00:00Z'),
-      message('new', '2026-10-20T10:07:00Z', {
-        content: 'This is my relationship DID: vrc:relationshipDid:did:peer:2.abc vrc:rceVersion:4',
-      }),
-    ]
-    expect(newestUnreadConnection(messages)).toBe('ada')
-  })
-
-  it('none when nothing is unread', () => {
-    expect(newestUnreadConnection([message('ada', '2026-10-20T10:00:00Z', { seen: true })])).toBeUndefined()
-    expect(newestUnreadConnection([])).toBeUndefined()
+  it('cancel stops listening', () => {
+    const { agent, listening } = store()
+    const next = nextReceivedMessage(agent)
+    expect(listening()).toBe(1)
+    next.cancel()
+    expect(listening()).toBe(0)
   })
 })
 
@@ -169,7 +155,6 @@ describe('resolving a tap', () => {
         calls.push('pickup')
       }),
       nextMessage: jest.fn(() => ({ arrived: new Promise<void>((resolve) => (arrive = resolve)), cancel: jest.fn() })),
-      newestUnread: jest.fn(async () => 'bob'),
       openChat: jest.fn((id: string) => calls.push(`chat:${id}`)),
       listFocus: list.focus,
       sleep: async () => undefined,
@@ -179,10 +164,11 @@ describe('resolving a tap', () => {
     return { d, calls, list, move: () => list.leave(), arrive: () => arrive() }
   }
 
-  it('shows the list first, picks up, then opens the newest unread chat', async () => {
+  it('shows the list first, then picks up; with nothing waiting it stays on the list and opens nothing', async () => {
     const { d, calls } = deps()
-    await expect(openMessageWake(d)).resolves.toBe('chat')
-    expect(calls).toEqual(['list', 'pickup', 'chat:bob'])
+    await expect(openMessageWake(d)).resolves.toBe('list')
+    expect(calls).toEqual(['list', 'pickup'])
+    expect(d.openChat).not.toHaveBeenCalled()
   })
 
   it('says it is fetching while it does, and stops saying so after', async () => {
@@ -213,11 +199,10 @@ describe('resolving a tap', () => {
   }
 
   describe('with a relationship exchange in play (a shared link opened later)', () => {
-    it('a proposal waiting for consent: stays on the list for the consent sheet, opens no chat', async () => {
+    it('a proposal waiting for consent: stays on the list for the consent sheet, opens nothing', async () => {
       const { d, calls } = deps({ consentPending: () => true })
       await expect(openMessageWake(d)).resolves.toBe('consent')
       expect(calls).toEqual(['list', 'pickup'])
-      expect(d.newestUnread).not.toHaveBeenCalled()
     })
 
     it('an exchange signing or witnessing on this phone: pushes nothing over it', async () => {
@@ -226,7 +211,7 @@ describe('resolving a tap', () => {
       expect(calls).toEqual(['list', 'pickup'])
     })
 
-    it('someone answers an invitation: their chat opens at once, ahead of older unread chat', async () => {
+    it('someone answers an invitation: the exchange with them opens at once, without waiting for the pickup', async () => {
       const invites = invitations()
       const handle = deps({ nextConnection: invites.nextConnection })
       handle.d.pickUpNow = jest.fn(() => {
@@ -235,10 +220,9 @@ describe('resolving a tap', () => {
       })
       await expect(openMessageWake(handle.d)).resolves.toBe('newContact')
       expect(handle.d.openChat).toHaveBeenCalledWith('new-contact')
-      expect(handle.d.newestUnread).not.toHaveBeenCalled()
     })
 
-    it('the chat it opened for a new contact gets no toast', async () => {
+    it('the connection it opened for a new contact gets no toast', async () => {
       const invites = invitations()
       const handle = deps({ nextConnection: invites.nextConnection })
       let releasedWith: string | undefined = 'not released'
@@ -250,7 +234,7 @@ describe('resolving a tap', () => {
       expect(releasedWith).toBe('new-contact')
     })
 
-    it('their proposal arriving with the answer: consent comes first, no chat is pushed over it', async () => {
+    it('their proposal arriving with the answer: consent comes first, nothing is pushed over it', async () => {
       const invites = invitations()
       let consent = false
       const handle = deps({ nextConnection: invites.nextConnection, consentPending: () => consent })
@@ -283,14 +267,13 @@ describe('resolving a tap', () => {
   })
 
   describe('with a continuity question ("Is this you?") waiting', () => {
-    it('opens the chat that holds it, ahead of newer plain unread chat', async () => {
+    it("opens the asker's connection", async () => {
       const { d, calls } = deps({ continuityPending: () => 'alice' })
       await expect(openMessageWake(d)).resolves.toBe('continuity')
       expect(calls).toEqual(['list', 'pickup', 'chat:alice'])
-      expect(d.newestUnread).not.toHaveBeenCalled()
     })
 
-    it('the question arriving during the pickup ends the wait at once and opens its chat', async () => {
+    it("the question arriving during the pickup ends the wait at once and opens the asker's connection", async () => {
       let ask: () => void = () => undefined
       let waiting: string | undefined
       const handle = deps({
@@ -316,15 +299,14 @@ describe('resolving a tap', () => {
     })
   })
 
-  describe('with a "Confirm it\'s you" request waiting (it has no chat message: the unread rule never finds it)', () => {
-    it("opens the asker's chat, ahead of newer plain unread chat", async () => {
+  describe('with a "Confirm it\'s you" request waiting (it has no message of its own)', () => {
+    it("opens the asker's connection", async () => {
       const { d, calls } = deps({ confirmPending: () => 'sam' })
       await expect(openMessageWake(d)).resolves.toBe('confirm')
       expect(calls).toEqual(['list', 'pickup', 'chat:sam'])
-      expect(d.newestUnread).not.toHaveBeenCalled()
     })
 
-    it('the request arriving during the pickup ends the wait at once and opens its chat', async () => {
+    it("the request arriving during the pickup ends the wait at once and opens the asker's connection", async () => {
       let ask: () => void = () => undefined
       let waiting: string | undefined
       const cancel = jest.fn()
@@ -351,22 +333,20 @@ describe('resolving a tap', () => {
       expect(continuity.calls).toEqual(['list', 'pickup', 'chat:alice'])
     })
 
-    it('none waiting: the newest unread chat, as before (control for the rows above)', async () => {
+    it('none waiting: it stays on the list and opens nothing (control for the rows above)', async () => {
       const { d, calls } = deps({ confirmPending: () => undefined })
-      await expect(openMessageWake(d)).resolves.toBe('chat')
-      expect(calls).toEqual(['list', 'pickup', 'chat:bob'])
+      await expect(openMessageWake(d)).resolves.toBe('list')
+      expect(calls).toEqual(['list', 'pickup'])
     })
   })
 
   /**
-   * The app's wiring gives no `newestUnread` (appMessageWakeDeps): this fork has no conversation with a person, so
-   * a tap opens only the contact who asks something of this phone or has just answered an invitation, and otherwise
-   * stays on the list. What is opened is opened through the one `openChat` the wiring is given (`openContact`).
+   * This app has no conversation with a person, so a tap opens only the contact who asks something of this phone or
+   * has just answered an invitation, and otherwise stays on the list. What is opened is opened through the one
+   * `openChat` the wiring is given (`openContact`).
    */
-  describe("wired as the app wires it: no newestUnread, a connection opened by the caller's openContact", () => {
-    const wired = (over: Partial<MessageWakeDeps> = {}) => deps({ newestUnread: undefined, ...over })
-
-    it('the wiring itself: Contacts as the list, the given openContact to open with, and no newestUnread', () => {
+  describe("wired as the app wires it: a connection opened by the caller's openContact", () => {
+    it('the wiring itself: Contacts as the list, the given openContact to open with, and no rule for a newest unread chat', () => {
       const navigate = jest.fn()
       const openContact = jest.fn()
       const app = appMessageWakeDeps({
@@ -375,7 +355,7 @@ describe('resolving a tap', () => {
         names: { tabStack: 'Tab Stack', listStack: 'Tab Contact Stack' },
         openContact,
       })
-      expect(app.newestUnread).toBeUndefined()
+      expect(app).not.toHaveProperty('newestUnread')
       app.openList()
       expect(navigate.mock.calls).toEqual([['Tab Stack', { screen: 'Tab Contact Stack' }]])
       app.openChat('conn-1')
@@ -386,42 +366,30 @@ describe('resolving a tap', () => {
 
     it('someone answers an invitation: that connection is opened', async () => {
       const invites = invitations()
-      const handle = wired({ nextConnection: invites.nextConnection })
+      const handle = deps({ nextConnection: invites.nextConnection })
       handle.d.pickUpNow = jest.fn(async () => invites.answer('new-contact'))
       await expect(openMessageWake(handle.d)).resolves.toBe('newContact')
       expect(handle.calls).toEqual(['list', 'chat:new-contact'])
     })
 
     it('a continuity question waits: its connection is opened', async () => {
-      const { d, calls } = wired({ continuityPending: () => 'alice' })
+      const { d, calls } = deps({ continuityPending: () => 'alice' })
       await expect(openMessageWake(d)).resolves.toBe('continuity')
       expect(calls).toEqual(['list', 'pickup', 'chat:alice'])
     })
 
     it('a "Confirm it\'s you" request is open: its connection is opened', async () => {
-      const { d, calls } = wired({ confirmPending: () => 'sam' })
+      const { d, calls } = deps({ confirmPending: () => 'sam' })
       await expect(openMessageWake(d)).resolves.toBe('confirm')
       expect(calls).toEqual(['list', 'pickup', 'chat:sam'])
     })
 
     it('nothing waits: it stays on the list, and nothing is opened', async () => {
-      const { d, calls } = wired({ continuityPending: () => undefined, confirmPending: () => undefined })
+      const { d, calls } = deps({ continuityPending: () => undefined, confirmPending: () => undefined })
       await expect(openMessageWake(d)).resolves.toBe('list')
       expect(calls).toEqual(['list', 'pickup'])
       expect(d.openChat).not.toHaveBeenCalled()
     })
-
-    it('CONTROL: the same tap given a newestUnread still opens it', async () => {
-      const { d, calls } = deps({ continuityPending: () => undefined, confirmPending: () => undefined })
-      await expect(openMessageWake(d)).resolves.toBe('chat')
-      expect(calls).toEqual(['list', 'pickup', 'chat:bob'])
-    })
-  })
-
-  it('stays on the list when nothing is unread', async () => {
-    const { d, calls } = deps({ newestUnread: jest.fn(async () => undefined) })
-    await expect(openMessageWake(d)).resolves.toBe('list')
-    expect(calls).toEqual(['list', 'pickup'])
   })
 
   it('does not move a person who went anywhere while the messages came in', async () => {
@@ -433,18 +401,23 @@ describe('resolving a tap', () => {
     expect(handle.d.openChat).not.toHaveBeenCalled()
   })
 
-  it('a message that lands first opens its chat without waiting for the whole pickup', async () => {
-    const handle = deps()
+  it('a message that lands first ends the wait, without waiting for the whole pickup', async () => {
+    // Neither the pickup nor the long wait ends by itself here: only the message's arrival can settle the tap.
+    const handle = deps({
+      sleep: (ms: number) => (ms >= 1000 ? new Promise<void>(() => undefined) : Promise.resolve()),
+    })
     handle.d.pickUpNow = jest.fn(() => {
       handle.arrive()
       return new Promise<void>(() => undefined)
     })
-    await expect(openMessageWake(handle.d)).resolves.toBe('chat')
+    await expect(openMessageWake(handle.d)).resolves.toBe('list')
+    // It stops listening once the tap is resolved.
+    expect((handle.d.nextMessage as jest.Mock).mock.results[0].value.cancel).toHaveBeenCalled()
   })
 
   // VTRM-RFH2 (build 265): on a cold or background tap the list took focus
   // late, and the check that read navigation state never saw it.
-  it('waits for the list to say it has focus, however late, then opens the chat', async () => {
+  it('waits for the list to say it has focus, however late, then picks up and settles', async () => {
     const list = listFocus(false)
     const handle = deps(
       { sleep: (ms: number) => (ms >= 1000 ? new Promise<void>(() => undefined) : Promise.resolve()) },
@@ -457,7 +430,9 @@ describe('resolving a tap', () => {
     try {
       const run = openMessageWake(handle.d)
       await jest.advanceTimersByTimeAsync(1500)
-      await expect(run).resolves.toBe('chat')
+      // Not 'notShown': the late focus was waited for, and the tap went on to its pickup.
+      await expect(run).resolves.toBe('list')
+      expect(handle.d.pickUpNow).toHaveBeenCalledTimes(1)
     } finally {
       jest.useRealTimers()
     }
@@ -471,7 +446,9 @@ describe('resolving a tap', () => {
       setTimeout(() => list.take(), 0)
     })
     handle.d.sleep = (ms: number) => (ms >= 1000 ? new Promise<void>(() => undefined) : Promise.resolve())
-    await expect(openMessageWake(handle.d)).resolves.toBe('chat')
+    // Not 'moved': the focus arriving late is no move, so the tap went on to its pickup.
+    await expect(openMessageWake(handle.d)).resolves.toBe('list')
+    expect(handle.d.pickUpNow).toHaveBeenCalledTimes(1)
   })
 
   it('a list that never takes focus: nothing opens, and the toasts are let go', async () => {
@@ -506,17 +483,22 @@ describe('resolving a tap', () => {
     expect(messageWakeHold.isHolding()).toBe(true)
     expect(handle.d.openList).toHaveBeenCalledTimes(1)
     finish()
-    await expect(first).resolves.toBe('chat')
-    await expect(second).resolves.toBe('chat')
+    await expect(first).resolves.toBe('list')
+    await expect(second).resolves.toBe('list')
     expect(messageWakeHold.isHolding()).toBe(false)
     // And the next tap after it starts a run of its own.
     const third = deps()
-    await expect(openMessageWake(third.d)).resolves.toBe('chat')
+    await expect(openMessageWake(third.d)).resolves.toBe('list')
     expect(third.d.openList).toHaveBeenCalledTimes(1)
   })
 
   it('a pickup that fails still settles, and on what is there', async () => {
-    const { d } = deps({ pickUpNow: jest.fn(async () => Promise.reject(new Error('mediator down'))) })
-    await expect(openMessageWake(d)).resolves.toBe('chat')
+    const failing = () => jest.fn(async () => Promise.reject(new Error('mediator down')))
+    const nothing = deps({ pickUpNow: failing() })
+    await expect(openMessageWake(nothing.d)).resolves.toBe('list')
+    // A question already on the phone is still opened.
+    const asked = deps({ pickUpNow: failing(), continuityPending: () => 'alice' })
+    await expect(openMessageWake(asked.d)).resolves.toBe('continuity')
+    expect(asked.calls).toEqual(['list', 'chat:alice'])
   })
 })

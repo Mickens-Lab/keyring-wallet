@@ -617,10 +617,6 @@
     "Credential": "credencial",
     "Credentials": "credenciais",
     "InYourWallet": "em sua carteira",
-    "NewMessage": "Nova mensagem",
-    "SentMessage": "enviou uma mensagem",
-    "ReceivedMessage": "Você recebeu uma nova mensagem",
-    "ViewMessage": "Visualizar mensagem",
     "ScanOfferAddCard": "Scan an offer to add a card to your wallet (PT-BR)"
   },
   "Scan": {

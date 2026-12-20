@@ -354,11 +354,6 @@ const Connection: React.FC<ConnectionProps> = ({ navigation, route }) => {
       }
 
       for (const notification of notifications) {
-        // no action taken for BasicMessageRecords
-        if (notification.type === 'BasicMessageRecord') {
-          continue
-        }
-
         assertNotOpenIdRecord(notification)
 
         const notifConnectionId = (notification as NotCustomNotification).connectionId

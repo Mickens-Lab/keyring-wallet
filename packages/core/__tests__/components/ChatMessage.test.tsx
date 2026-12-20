@@ -278,7 +278,6 @@ describe('chat lines and replies', () => {
     expect(StyleSheet.flatten(image.props.imageStyle)).toMatchObject({ width: 220, height: 165 })
   })
 
-  // A photo is stored only once it really went (send.ts), so a stored photo of this phone's says Sent beside its time.
   test('a tall photo is bounded by height, and a missing size draws a square', () => {
     expect(bubbleImageSize({ width: 1200, height: 1600 })).toEqual({ width: 210, height: 280 })
     expect(bubbleImageSize({ width: 100, height: 50 })).toEqual({ width: 100, height: 50 })

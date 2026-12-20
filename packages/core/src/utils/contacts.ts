@@ -1,20 +1,20 @@
-import { DidCommBasicMessageRecord, DidCommConnectionRecord, DidCommCredentialExchangeRecord, DidCommProofExchangeRecord } from '@credo-ts/didcomm'
+import { DidCommConnectionRecord, DidCommCredentialExchangeRecord, DidCommProofExchangeRecord } from '@credo-ts/didcomm'
 import { BifoldAgent } from './agent'
 
 interface ConnectionWithMessages {
   conn: DidCommConnectionRecord
-  msgs: (DidCommBasicMessageRecord | DidCommCredentialExchangeRecord | DidCommProofExchangeRecord)[]
+  msgs: (DidCommCredentialExchangeRecord | DidCommProofExchangeRecord)[]
 }
 
 interface ConnectionWithLatestMessage {
   conn: DidCommConnectionRecord
-  latestMsg: DidCommBasicMessageRecord | DidCommCredentialExchangeRecord | DidCommProofExchangeRecord
+  latestMsg: DidCommCredentialExchangeRecord | DidCommProofExchangeRecord
 }
 
 /**
- * Function to fetch contacts (connections) in order of latest chat message without using hooks
+ * Function to fetch contacts (connections) in order of latest credential or proof exchange without using hooks
  * @param agent - Credo agent
- * @returns ConnectionRecord[] sorted by most recent message
+ * @returns ConnectionRecord[] sorted by most recent exchange
  */
 export const fetchContactsByLatestMessage = async (
   agent: BifoldAgent,
@@ -25,7 +25,6 @@ export const fetchContactsByLatestMessage = async (
       async (conn: DidCommConnectionRecord): Promise<ConnectionWithMessages> => ({
         conn,
         msgs: [
-          ...(await agent.modules.didcomm.basicMessages.findAllByQuery({ connectionId: conn.id })),
           ...(await agent.modules.didcomm.proofs.findAllByQuery({ connectionId: conn.id })),
           ...(await agent.modules.didcomm.credentials.findAllByQuery({ connectionId: conn.id })),
         ],
@@ -42,8 +41,8 @@ export const fetchContactsByLatestMessage = async (
           const curDate = cur.updatedAt || cur.createdAt
           return accDate > curDate ? acc : cur
         },
-        // Initial value if no messages exist for this connection is a placeholder with the date the connection was created
-        { createdAt: pair.conn.createdAt } as DidCommBasicMessageRecord | DidCommCredentialExchangeRecord | DidCommProofExchangeRecord
+        // Initial value if no exchanges exist for this connection is a placeholder with the date the connection was created
+        { createdAt: pair.conn.createdAt } as DidCommCredentialExchangeRecord | DidCommProofExchangeRecord
       ),
     }
   })
