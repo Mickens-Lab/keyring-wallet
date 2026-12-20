@@ -48,7 +48,7 @@ test('off the list: workflows, scripts, package files, lockfiles, agent files, d
     'yarn.lock',
     'app/package.json',
     'app/README.md',
-    'packages/witness-server/examples/event-context.md',
+    'packages/witness-server/NETWORK.md',
     'eslint-rules/README.md',
     'docs/plans/agent-connect-plan.md',
     'docs/plans/agent-connect-plan/mockups/mockups.ts',

@@ -226,97 +226,6 @@ export interface WitnessServerConfig {
    * Default: false (messages are deleted after processing)
    */
   retainMessages: boolean
-
-  // ============================================
-  // LLM Configuration
-  // ============================================
-
-  /**
-   * Enable AI-powered responses via LangChain.js + Claude.
-   * When enabled, the witness will respond intelligently to user messages
-   * using context from organization, event, and app capabilities files.
-   * Default: false
-   */
-  llmEnabled: boolean
-
-  /**
-   * Which LLM provider to talk to.
-   * - 'anthropic' (default): Claude via the Anthropic API.
-   * - 'deepseek': DeepSeek via its OpenAI-compatible API.
-   * These are different wire formats, so this selects the client that gets
-   * built — an Anthropic client pointed at DeepSeek's base URL will not work.
-   */
-  llmProvider: 'anthropic' | 'deepseek'
-
-  /**
-   * API key for the selected provider.
-   * Required when llmEnabled is true.
-   * Set via WITNESS_LLM_API_KEY (or the legacy WITNESS_ANTHROPIC_API_KEY).
-   */
-  anthropicApiKey?: string
-
-  /**
-   * Custom base URL for Anthropic API (e.g., for proxy usage).
-   * Optional - defaults to Anthropic's official API endpoint.
-   */
-  anthropicBaseUrl?: string
-
-  /**
-   * Anthropic model to use for LLM responses.
-   * Optional - defaults to 'claude-sonnet-4-20250514' (Claude Sonnet 4.6).
-   */
-  anthropicModel?: string
-
-  /**
-   * Maximum tokens for LLM responses.
-   * Optional - defaults to 500 (kept concise for DIDComm messages).
-   */
-  anthropicMaxTokens?: number
-
-  /**
-   * Temperature for LLM responses (0-1).
-   * Optional - some models don't support this parameter, so it's only set if provided.
-   */
-  anthropicTemperature?: number
-
-  /**
-   * Path to markdown file describing the witness organization.
-   */
-  llmContextOrganization?: string
-
-  /**
-   * Path to markdown file describing the specific event.
-   */
-  llmContextEvent?: string
-
-  /**
-   * Path to markdown file describing app capabilities and witness context.
-   */
-  llmContextCapabilities?: string
-
-  /**
-   * Maximum number of LLM requests per user per time window.
-   * Default: 10
-   */
-  llmRateLimitPerUser: number
-
-  /**
-   * Time window in seconds for per-user rate limiting.
-   * Default: 60 (1 minute)
-   */
-  llmRateLimitUserWindow: number
-
-  /**
-   * Maximum number of LLM requests across all users per time window.
-   * Default: 100
-   */
-  llmRateLimitGlobal: number
-
-  /**
-   * Time window in seconds for global rate limiting.
-   * Default: 60 (1 minute)
-   */
-  llmRateLimitGlobalWindow: number
 }
 
 /**
@@ -438,46 +347,6 @@ export function loadConfig(): WitnessServerConfig {
     )
   }
 
-  // LLM Configuration
-  const llmEnabled = process.env.WITNESS_LLM_ENABLED === 'true' // Default: false
-
-  // Provider selection. 'anthropic' (default) talks to Claude directly;
-  // 'deepseek' talks to DeepSeek's OpenAI-compatible API, which is a different
-  // wire format — pointing the Anthropic client at it does NOT work, so the
-  // provider decides which client gets built (see LLMService).
-  const rawProvider = (process.env.WITNESS_LLM_PROVIDER || 'anthropic').toLowerCase()
-  if (rawProvider !== 'anthropic' && rawProvider !== 'deepseek') {
-    throw new Error(`WITNESS_LLM_PROVIDER must be 'anthropic' or 'deepseek', got '${rawProvider}'`)
-  }
-  const llmProvider = rawProvider as 'anthropic' | 'deepseek'
-
-  // Generic names are preferred; the WITNESS_ANTHROPIC_* names are kept as
-  // fallbacks so existing setups keep working unchanged.
-  const anthropicApiKey = process.env.WITNESS_LLM_API_KEY || process.env.WITNESS_ANTHROPIC_API_KEY || undefined
-  const anthropicBaseUrl = process.env.WITNESS_LLM_BASE_URL || process.env.WITNESS_ANTHROPIC_BASE_URL || undefined
-  const anthropicModel = process.env.WITNESS_LLM_MODEL || process.env.WITNESS_ANTHROPIC_MODEL || undefined
-  const anthropicMaxTokens = process.env.WITNESS_ANTHROPIC_MAX_TOKENS
-    ? parseInt(process.env.WITNESS_ANTHROPIC_MAX_TOKENS, 10)
-    : undefined
-  const anthropicTemperature = process.env.WITNESS_ANTHROPIC_TEMPERATURE
-    ? parseFloat(process.env.WITNESS_ANTHROPIC_TEMPERATURE)
-    : undefined
-  const llmContextOrganization = process.env.WITNESS_CONTEXT_ORGANIZATION || undefined
-  const llmContextEvent = process.env.WITNESS_CONTEXT_EVENT || undefined
-  const llmContextCapabilities = process.env.WITNESS_CONTEXT_CAPABILITIES || undefined
-  const llmRateLimitPerUser = parseInt(process.env.WITNESS_LLM_RATE_LIMIT_PER_USER || '10', 10)
-  const llmRateLimitUserWindow = parseInt(process.env.WITNESS_LLM_RATE_LIMIT_USER_WINDOW || '60', 10)
-  const llmRateLimitGlobal = parseInt(process.env.WITNESS_LLM_RATE_LIMIT_GLOBAL || '100', 10)
-  const llmRateLimitGlobalWindow = parseInt(process.env.WITNESS_LLM_RATE_LIMIT_GLOBAL_WINDOW || '60', 10)
-
-  // Validate LLM configuration if enabled
-  if (llmEnabled && !anthropicApiKey) {
-    throw new Error(
-      `WITNESS_LLM_ENABLED is true but no API key is set for provider '${llmProvider}'. ` +
-        'Set WITNESS_LLM_API_KEY (or WITNESS_ANTHROPIC_API_KEY), or disable LLM features.'
-    )
-  }
-
   return {
     port,
     webPort,
@@ -510,20 +379,6 @@ export function loadConfig(): WitnessServerConfig {
     credentialShape,
     localityVenueClaim,
     retainMessages,
-    llmEnabled,
-    llmProvider,
-    anthropicApiKey,
-    anthropicBaseUrl,
-    anthropicModel,
-    anthropicMaxTokens,
-    anthropicTemperature,
-    llmContextOrganization,
-    llmContextEvent,
-    llmContextCapabilities,
-    llmRateLimitPerUser,
-    llmRateLimitUserWindow,
-    llmRateLimitGlobal,
-    llmRateLimitGlobalWindow,
   }
 }
 
@@ -562,20 +417,6 @@ export const defaultConfig: WitnessServerConfig = {
   localityVenueClaim: undefined,
   credentialShape: 'vsc',
   retainMessages: false,
-  llmEnabled: false,
-  llmProvider: 'anthropic',
-  anthropicApiKey: undefined,
-  anthropicBaseUrl: undefined,
-  anthropicModel: undefined,
-  anthropicMaxTokens: undefined,
-  anthropicTemperature: undefined,
-  llmContextOrganization: undefined,
-  llmContextEvent: undefined,
-  llmContextCapabilities: undefined,
-  llmRateLimitPerUser: 10,
-  llmRateLimitUserWindow: 60,
-  llmRateLimitGlobal: 100,
-  llmRateLimitGlobalWindow: 60,
 }
 
 /**

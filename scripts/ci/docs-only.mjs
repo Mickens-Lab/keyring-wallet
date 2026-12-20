@@ -28,8 +28,8 @@ import { fileURLToPath } from 'node:url'
 const DOCS_EXT = /\.(md|markdown|txt|png|jpe?g|gif|webp|svg|pdf|puml)$/i
 
 // Outside docs/, a *.md file is docs unless it sits under a tree whose heavy jobs read or lint it: app/ (the app's
-// prettier checks **/*.md there), packages/ (the framework's prettier checks changed *.md; witness-server's tests
-// read its examples/*.md), scripts/ and eslint-rules/ (code, never docs).
+// prettier checks **/*.md there), packages/ (the framework's prettier checks changed *.md), scripts/ and
+// eslint-rules/ (code, never docs).
 const CODE_ROOTS = ['app/', 'packages/', 'scripts/', 'eslint-rules/']
 
 // Files that look like documents but change behaviour: agent instruction files, wherever they are.
