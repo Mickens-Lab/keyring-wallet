@@ -79,30 +79,28 @@ export const messageWakeFetching = {
   },
 }
 
-// While a tap is being resolved, the in-app message toast waits: a message
-// that lands before the chat opens would otherwise toast for the very chat
-// about to open (InAppMessageNotifier shows one unless that chat is active).
-// When the tap is resolved, what waited is let through, except for the chat
-// it opened.
+// While a tap is being resolved, the in-app message toast waits, so nothing is shown over the page the tap is about
+// to open. When the tap is resolved, what waited is let through (InAppMessageNotifier then shows it unless that
+// agent's chat is open).
 let holding = false
-let held: ((opened: string | undefined) => void)[] = []
+let held: (() => void)[] = []
 export const messageWakeHold = {
   /** Whether a tap is being resolved now. */
   isHolding: () => holding,
-  /** Run `then` when the tap is resolved, with the connection whose chat it opened, if any. */
-  after: (then: (opened: string | undefined) => void) => {
-    if (!holding) then(undefined)
+  /** Run `then` when the tap is resolved; at once when none is being resolved. */
+  after: (then: () => void) => {
+    if (!holding) then()
     else held.push(then)
   },
 }
 const startHold = () => {
   holding = true
 }
-const releaseHold = (opened: string | undefined) => {
+const releaseHold = () => {
   holding = false
   const waiting = held
   held = []
-  waiting.forEach((then) => then(opened))
+  waiting.forEach((then) => then())
 }
 
 /**
@@ -209,13 +207,12 @@ export function openMessageWake(deps: MessageWakeDeps): Promise<MessageWakeOutco
   }
   inFlight = (async () => {
     startHold()
-    let opened: string | undefined
     try {
-      return await resolveWake(deps, (id) => (opened = id))
+      return await resolveWake(deps)
     } finally {
       // Together, so no tap can join a run whose hold has already gone.
       inFlight = undefined
-      releaseHold(opened)
+      releaseHold()
     }
   })()
   return inFlight
@@ -239,7 +236,7 @@ function untilFocused(focus: MessagesListFocus, ms: number, sleep: (ms: number) 
   })
 }
 
-async function resolveWake(deps: MessageWakeDeps, opening: (id: string) => void): Promise<MessageWakeOutcome> {
+async function resolveWake(deps: MessageWakeDeps): Promise<MessageWakeOutcome> {
   const sleep = deps.sleep ?? defaultSleep
   deps.openList()
   setFetching(true)
@@ -291,21 +288,18 @@ async function resolveWake(deps: MessageWakeDeps, opening: (id: string) => void)
   }
   const newContact = connection?.latest()
   if (newContact) {
-    opening(newContact)
     deps.openChat(newContact)
     return 'newContact'
   }
   // A continuity question waits on its asker's page, with no message of its own: open that page.
   const asking = deps.continuityPending?.()
   if (asking) {
-    opening(asking)
     deps.openChat(asking)
     return 'continuity'
   }
   // So does a Confirm it's you request: no message of its own either, and it runs out (15 minutes by default).
   const confirming = deps.confirmPending?.()
   if (confirming) {
-    opening(confirming)
     deps.openChat(confirming)
     return 'confirm'
   }
