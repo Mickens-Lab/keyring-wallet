@@ -9,6 +9,7 @@ import { isAgentConnectEnabled } from '../modules/connected-agents/agentConnectF
 import AgentChatScreen from '../screens/agents/AgentChatScreen'
 import AgentDetailsScreen from '../screens/agents/AgentDetailsScreen'
 import Chat from '../screens/Chat'
+import Exchange from '../modules/vrc/screens/Exchange'
 import ContactDetails from '../modules/vrc/screens/ContactDetails'
 import WitnessHeaderButton from '../modules/vrc/components/WitnessHeaderButton'
 import CredentialDetails from '../screens/CredentialDetails'
@@ -86,6 +87,14 @@ const ContactStack: React.FC = () => {
         component={Chat}
         options={{
           ...ScreenOptionsDictionary[Screens.Chat],
+        }}
+      />
+      <Stack.Screen
+        name={Screens.Exchange}
+        component={Exchange}
+        options={{
+          title: '',
+          ...ScreenOptionsDictionary[Screens.Exchange],
         }}
       />
       <Stack.Screen

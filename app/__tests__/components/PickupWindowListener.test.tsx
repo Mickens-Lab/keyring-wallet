@@ -1,3 +1,4 @@
+import { Screens } from '@bifold/core'
 import { useAgent } from '@bifold/react-hooks'
 import { render } from '@testing-library/react-native'
 import React from 'react'
@@ -10,9 +11,10 @@ jest.mock('@bifold/react-hooks')
 jest.mock('@/utils/pickupBoost', () => ({ ...jest.requireActual('@/utils/pickupBoost'), startPickupBoost: jest.fn() }))
 // The root navigation, with Home in front: no screen that holds the window open.
 const mockUnsubscribeState = jest.fn()
+const mockHomeInFront = () => ({ index: 0, routes: [{ name: 'Home' }] })
 const mockNavigation = {
   getParent: () => undefined,
-  getState: () => ({ index: 0, routes: [{ name: 'Home' }] }),
+  getState: mockHomeInFront,
   addListener: jest.fn(() => mockUnsubscribeState),
 }
 jest.mock('@react-navigation/native', () => ({
@@ -53,6 +55,20 @@ describe('PickupWindowListener', () => {
     expect(stop).toHaveBeenCalledTimes(1)
     expect(remove).toHaveBeenCalledTimes(1)
     expect(mockUnsubscribeState).toHaveBeenCalledTimes(1)
+  })
+
+  // The exchange a scan opens is where a person waits for the other phone's steps. Left out of the held screens, those
+  // steps arrive on the slow poll and the exchange stalls. With Home in front, above, the window is opened once.
+  it('holds the window open while the exchange screen is in front', () => {
+    mockUseAgent.mockReturnValue({ agent: {} as any } as any)
+    mockNavigation.getState = () => ({ index: 1, routes: [{ name: 'Tab Stack' }, { name: Screens.Exchange }] })
+    try {
+      const { unmount } = render(<PickupWindowListener />)
+      expect(boost.mock.calls.length).toBeGreaterThan(1)
+      unmount()
+    } finally {
+      mockNavigation.getState = mockHomeInFront
+    }
   })
 
   it('does nothing without an agent', () => {

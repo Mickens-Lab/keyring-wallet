@@ -3176,6 +3176,13 @@
     "ChipAgents": "Agents",
     "RoomsFailed": "Couldn't read your rooms. Keyring tries again soon."
   },
+  "Exchange": {
+    "WaitingForYou": "Waiting for you",
+    "Title": "Exchanging cards with {{name}}",
+    "TitleUnnamed": "Exchanging cards",
+    "See": "See {{name}}",
+    "Connected": "You're connected with {{name}}"
+  },
   "LateStep": {
     "KeepOpenShare": "Keyring has to stay open on both phones until this finishes: the other person's steps can't reach you while it's closed.",
     "KeepOpen": "Keyring has to stay open on both phones until this finishes. {{name}}'s steps can't reach you while it's closed.",

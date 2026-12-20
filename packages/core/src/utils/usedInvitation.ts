@@ -31,8 +31,8 @@ export interface UsedInvitation {
   connectionId?: string
   /** That contact's name, as Contacts shows it. */
   name?: string
-  /** Where tapping through goes: the contact's page for a relationship, else its chat. */
-  open?: { stack: Stacks.ContactStack; screen: Screens.ContactDetails | Screens.Chat; params: object }
+  /** Where tapping through goes: the contact's page for a relationship, else the exchange with them. */
+  open?: { stack: Stacks.ContactStack; screen: Screens.ContactDetails | Screens.Exchange; params: object }
 }
 
 interface DidcommApis {
@@ -81,7 +81,7 @@ export async function findUsedInvitation(
       invitationId,
       connectionId: connection.id,
       name: connection.alias || connection.theirLabel,
-      open: { stack: Stacks.ContactStack, screen: Screens.Chat, params: { connectionId: connection.id } },
+      open: { stack: Stacks.ContactStack, screen: Screens.Exchange, params: { connectionId: connection.id } },
     }
   } catch {
     return { invitationId }

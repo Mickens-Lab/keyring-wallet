@@ -364,7 +364,7 @@ const QRScanner: React.FC<Props> = ({
 
     if (connected && record?.id) {
       navigation.getParent()?.navigate(Stacks.ContactStack, {
-        screen: Screens.Chat,
+        screen: Screens.Exchange,
         params: { connectionId: record.id },
       })
     }

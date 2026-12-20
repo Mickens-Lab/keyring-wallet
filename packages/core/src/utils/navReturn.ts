@@ -37,6 +37,7 @@ const RESTORABLE: ReadonlySet<string> = new Set<string>([
   Screens.Messages,
   Screens.ContactDetails,
   Screens.Chat,
+  Screens.Exchange,
   Screens.WhatAreContacts,
   Screens.WhatAreConnections,
   Screens.WitnessConnections,

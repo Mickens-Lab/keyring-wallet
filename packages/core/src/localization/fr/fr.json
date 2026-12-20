@@ -3134,6 +3134,13 @@
     "ChipAgents": "Agents",
     "RoomsFailed": "Impossible de lire vos salons. Keyring réessaie bientôt."
   },
+  "Exchange": {
+    "WaitingForYou": "En attente de votre réponse",
+    "Title": "Échange de cartes avec {{name}}",
+    "TitleUnnamed": "Échange de cartes",
+    "See": "Voir {{name}}",
+    "Connected": "Vous êtes connecté à {{name}}"
+  },
   "LateStep": {
     "KeepOpenShare": "Keyring doit rester ouvert sur les deux téléphones jusqu'à la fin : les étapes de l'autre personne ne peuvent pas vous parvenir quand il est fermé.",
     "KeepOpen": "Keyring doit rester ouvert sur les deux téléphones jusqu'à la fin. Les étapes de {{name}} ne peuvent pas vous parvenir quand il est fermé.",

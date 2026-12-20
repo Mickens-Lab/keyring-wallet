@@ -6,10 +6,10 @@
 import { readFileSync } from 'fs'
 import path from 'path'
 
-import { flowStatusKey } from '../../src/hooks/chat-messages'
 import en from '../../src/localization/en/en.json'
 import fr from '../../src/localization/fr/fr.json'
 import ptBr from '../../src/localization/pt-br/pt-br.json'
+import { flowStatusKey } from '../../src/modules/vrc/hooks/useVrcFlow'
 import type { VrcFlowStatus } from '../../src/modules/vrc/witnessStatusStore'
 
 const LOCALES = { en, fr, 'pt-BR': ptBr } as Record<string, unknown>
@@ -31,10 +31,10 @@ const STATUSES: VrcFlowStatus[] = [
   'offer-received',
 ]
 
-/** Every literal 'Chat.…' key the files name, in t('…') and in setStatusKey('…') or a returned key. */
+/** Every literal 'Chat.…' or 'Exchange.…' key the files name, in t('…') and in setStatusKey('…') or a returned key. */
 function keysNamedIn(file: string): string[] {
   const source = readFileSync(path.join(__dirname, '../../src', file), 'utf8')
-  return [...new Set([...source.matchAll(/'(Chat\.[A-Za-z.]+)'/g)].map((m) => m[1]))]
+  return [...new Set([...source.matchAll(/'((?:Chat|Exchange)\.[A-Za-z.]+)'/g)].map((m) => m[1]))]
 }
 
 describe('the chat speaks every language it is set to', () => {
@@ -45,7 +45,14 @@ describe('the chat speaks every language it is set to', () => {
       )
     )
   )
-  const named = ['hooks/chat-messages.tsx', 'screens/Chat.tsx', 'components/chat/ChatMessage.tsx'].flatMap(keysNamedIn)
+  // The exchange's words moved out of the chat's files with the exchange: its hook and its screen are read too.
+  const named = [
+    'hooks/chat-messages.tsx',
+    'screens/Chat.tsx',
+    'components/chat/ChatMessage.tsx',
+    'modules/vrc/hooks/useVrcFlow.ts',
+    'modules/vrc/screens/Exchange.tsx',
+  ].flatMap(keysNamedIn)
 
   test.each(Object.keys(LOCALES))('every overlay status has its words in %s', (language) => {
     for (const key of flowKeys) expect([key, typeof resolve(LOCALES[language], key)]).toEqual([key, 'string'])
@@ -71,6 +78,8 @@ describe('the chat speaks every language it is set to', () => {
         'Chat.Connected.Before',
         'Chat.ViewContacts',
         'Chat.AcceptOfferQuestion',
+        'Exchange.Title',
+        'Exchange.Connected',
       ])
     )
     expect(flowKeys.size).toBeGreaterThanOrEqual(16)

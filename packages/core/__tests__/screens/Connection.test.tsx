@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useNavigation } from '@react-navigation/native'
+import { CommonActions, useNavigation } from '@react-navigation/native'
 import { fireEvent, render, waitFor, act } from '@testing-library/react-native'
 import React from 'react'
 
 import ConnectionModal from '../../src/screens/Connection'
+import { Screens, Stacks } from '../../src/types/navigators'
 import { testIdWithKey } from '../../src/utils/testable'
 import timeTravel from '../helpers/timetravel'
 import { BasicAppContext } from '../helpers/app'
@@ -194,7 +195,7 @@ describe('Connection Screen', () => {
     expect(navigation.getParent()?.dispatch).toBeCalledTimes(0)
   })
 
-  test('Invalid goal code, navigate to chat', async () => {
+  test('Invalid goal code, navigate to the exchange', async () => {
     const oobRecordId = '6e739679-db69-4228-9fdf-d1b8cc2431aa'
     const navigation = useNavigation()
     const element = (
@@ -214,5 +215,10 @@ describe('Connection Screen', () => {
     })
 
     expect(navigation.navigate).toBeCalledTimes(0)
+    // Over the tabs it opens the exchange with the new contact, and no conversation.
+    expect(CommonActions.reset).toHaveBeenCalledWith({
+      index: 1,
+      routes: [{ name: Stacks.TabStack }, { name: Screens.Exchange, params: { connectionId: expect.any(String) } }],
+    })
   })
 })
