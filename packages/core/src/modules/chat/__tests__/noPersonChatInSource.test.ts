@@ -15,6 +15,12 @@
  * sends a person: it carries no words the asker typed. The names of a typed note (its check, its cap, its words on
  * screen, its test ids, the request type that carried one) are in no live source, no language file and no test-id
  * list, and its screens have no box to type in.
+ *
+ * The third part holds it for member badges (modules/badges, trust-tasks/module/badgeCredentials.ts): an offer and a
+ * badge card show what the community says about the badge, and no words the giver wrote. A community's answer and a
+ * badge credential may carry such words (an award's note, an evidence entry's narrative); nothing reads either, no
+ * screen has a place for them, and their words on screen and test ids are in no live source, language file or test-id
+ * list.
  */
 import fs from 'fs'
 import path from 'path'
@@ -206,6 +212,147 @@ describe('no words typed to a person: "Confirm it\'s you" carries no note', () =
       expect(text).toContain('"ConfirmItsYouSend"')
       expect(NOTE_TEST_IDS.test('    "ConfirmItsYouNote": ["src/x.tsx"],')).toBe(true)
       expect(NOTE_TEST_IDS.test(text)).toBe(false)
+    }
+  )
+})
+
+/** A name of the note a badge's giver could write, or of what read or drew one; lines it matches; living lines it leaves alone. */
+const BADGE_NOTE_GONE: [string, RegExp, string[], string[]][] = [
+  [
+    'the words for a badge note',
+    /\b(Badges\.NoteToYou|BadgeCard\.Notes(Private)?)\b/,
+    ["{t('Badges.NoteToYou')}", "{t('BadgeCard.Notes')}", "{t('BadgeCard.NotesPrivate')}"],
+    // A longer key that only starts the same way is another key.
+    ["{t('BadgeCard.NotesOff')}", "{t('Badges.NoteToYourself')}", "{t('Badges.OfferedToYou')}"],
+  ],
+  [
+    'the test ids of a badge note',
+    /\b(CommunityBadgeOfferNote|BadgeCardNotes|BadgesIds\.offerNote)\b|\bofferNote\s*:/,
+    [
+      "offerNote: 'CommunityBadgeOfferNote',",
+      "testID={testIdWithKey('BadgeCardNotes')}",
+      'testID={testIdWithKey(BadgesIds.offerNote)}',
+    ],
+    ["offer: 'CommunityBadgeOffer',", "offerExpires: 'CommunityBadgeOfferExpires',", "testIdWithKey('BadgeCardName')"],
+  ],
+  [
+    'a note read from an offer or its award (`offer.note`, `award.note`)',
+    /\b(offer|award)\??\.note\b/,
+    ['{offer.note ? (', 'const note = text(award?.note, 500)', '<ThemedText>{`“${offer.note}”`}</ThemedText>'],
+    ['<ThemedText style={styles.note}>', 'offer.name', 'offer.notePad'],
+  ],
+  [
+    "a narrative read from anything but a badge's criteria (an evidence entry's is the giver's words)",
+    /(?<!criteria(\)\?)?)(\.narrative\b|\[['"`]narrative['"`]\])/,
+    ['const note = text(e.narrative)', 'entry?.narrative', "e['narrative']"],
+    [
+      'const criteria = text(object(achievement.criteria)?.narrative)',
+      "/** The Achievement's `criteria.narrative`. */",
+    ],
+  ],
+]
+
+const BADGES = path.join(CORE_SRC, 'modules/badges')
+const BADGE_CREDENTIALS = path.join(TRUST_TASKS, 'module/badgeCredentials.ts')
+/** Every live file of member badges: the client, its screens, the Wallet's card, and the reader of a badge credential. */
+const badgeFiles = [...files.filter((file) => file.startsWith(BADGES + path.sep)), BADGE_CREDENTIALS]
+/** A file's code lines: no comment line, and no comment at a line's end. */
+const codeLines = (text: string): string[] =>
+  text
+    .split('\n')
+    .filter((line) => !/^\s*(\/\*|\*|\/\/)/.test(line))
+    .map((line) => line.replace(/\s\/\/ .*$/, ''))
+const NOTE_WORD = /\bnotes?\b/i
+
+describe("no words a badge's giver wrote: an offer and a badge card carry no note", () => {
+  test('the scan read the files it is about, and each pattern matches what it is meant to and nothing more', () => {
+    for (const file of [
+      'wire.ts',
+      'types.ts',
+      'fakeBadgeService.ts',
+      'components/Badges.ids.ts',
+      'components/CommunityBadgesSection.tsx',
+      'wallet/BadgeCardDetails.tsx',
+    ])
+      expect(badgeFiles).toContain(path.join(BADGES, file))
+    expect(files).toContain(BADGE_CREDENTIALS)
+    expect(badgeFiles.length).toBeGreaterThanOrEqual(15)
+    for (const [what, pattern, gone, living] of BADGE_NOTE_GONE) {
+      for (const line of gone) expect([what, line, pattern.test(line)]).toEqual([what, line, true])
+      for (const line of living) expect([what, line, pattern.test(line)]).toEqual([what, line, false])
+    }
+  })
+
+  test.each(BADGE_NOTE_GONE)('%s is named nowhere in live source', (_what, pattern) => {
+    const hits = files.filter((file) => pattern.test(fs.readFileSync(file, 'utf8')))
+    expect(hits.map((file) => path.relative(REPO, file))).toEqual([])
+  })
+
+  test('no code line of member badges names a note (control: a line that does is seen, a comment is not)', () => {
+    expect(codeLines('  const note = text(award?.note, 500)\n').some((line) => NOTE_WORD.test(line))).toBe(true)
+    expect(
+      codeLines('  evidence: { note?: string; acceptedAt?: string }[]\n').some((line) => NOTE_WORD.test(line))
+    ).toBe(true)
+    expect(
+      codeLines('    note: { color: grey },\n  const notes = view.evidence\n').filter((line) => NOTE_WORD.test(line))
+    ).toHaveLength(2)
+    expect(codeLines(' * The note its giver wrote is not read.\n  // a note\n  const a = 1 // no note\n')).toEqual([
+      '  const a = 1',
+      '',
+    ])
+    const hits = badgeFiles.flatMap((file) =>
+      codeLines(fs.readFileSync(file, 'utf8'))
+        .filter((line) => NOTE_WORD.test(line))
+        .map((line) => `${path.relative(REPO, file)}: ${line.trim()}`)
+    )
+    expect(hits).toEqual([])
+  })
+
+  test('no screen of member badges has a box to type in (control: a screen with one is seen)', () => {
+    const box = /\bTextInput\b/
+    const screens = badgeFiles.filter((file) => file.endsWith('.tsx'))
+    expect(screens.length).toBeGreaterThanOrEqual(6)
+    expect(
+      screens.filter((file) => box.test(fs.readFileSync(file, 'utf8'))).map((file) => path.basename(file))
+    ).toEqual([])
+    expect(box.test(fs.readFileSync(path.join(TRUST_TASKS, 'screens/SignIn.tsx'), 'utf8'))).toBe(true)
+  })
+
+  test.each(['en', 'fr', 'pt-br'])('%s has no words for a badge note (control: both blocks are read)', (lang) => {
+    const file = path.join(CORE_SRC, `localization/${lang}/${lang}.json`)
+    const words = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, Record<string, unknown>>
+    expect(typeof words.Badges.OfferedToYou).toBe('string')
+    expect(typeof words.BadgeCard.GivenBy).toBe('string')
+    const named = /note/i
+    expect(named.test('NoteToYou') && named.test('Notes') && named.test('NotesPrivate')).toBe(true)
+    expect(Object.keys(words.Badges).filter((key) => named.test(key))).toEqual([])
+    expect(Object.keys(words.BadgeCard).filter((key) => named.test(key))).toEqual([])
+  })
+
+  test('the app has no words of its own for one either (control: its language files are read)', () => {
+    const own = files.filter((file) => file.startsWith(path.join(APP, 'src/localization') + path.sep))
+    expect(own.length).toBeGreaterThanOrEqual(3)
+    // 'Notes' alone is left out: a word any screen may use for something else.
+    const named = /\b(NoteToYou|NotesPrivate)\b/
+    expect(named.test("NoteToYou: 'Their note to you',")).toBe(true)
+    const hits = own.filter((file) => named.test(fs.readFileSync(file, 'utf8')))
+    expect(hits.map((file) => path.relative(REPO, file))).toEqual([])
+  })
+
+  test.each(['packages/core/testids.json', 'e2e/lib/testids.json'])(
+    '%s lists no test id of a badge note (control: it lists the offer and the card)',
+    (manifest) => {
+      const ids = /"(CommunityBadgeOfferNote|BadgeCardNotes|BadgesIds\.offerNote)"/
+      const text = fs.readFileSync(path.join(REPO, manifest), 'utf8')
+      expect(text).toContain('"CommunityBadgeOffer"')
+      expect(text).toContain('"BadgeCardGivenBy"')
+      expect(text).toContain('"BadgesIds.offer"')
+      expect(ids.test('    "CommunityBadgeOfferNote": ["src/modules/badges/components/Badges.ids.ts"],')).toBe(true)
+      expect(ids.test('    "BadgeCardNotes": ["src/modules/badges/wallet/BadgeCardDetails.tsx"],')).toBe(true)
+      expect(ids.test('      "src/modules/badges/components/CommunityBadgesSection.tsx": "BadgesIds.offerNote"')).toBe(
+        true
+      )
+      expect(ids.test(text)).toBe(false)
     }
   )
 })

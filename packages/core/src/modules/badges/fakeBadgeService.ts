@@ -47,7 +47,6 @@ export function createFakeBadgeService(
         ...FAKE_BADGES.organiser,
         awardId: 'awd_2',
         offeredAt: '2026-11-16T09:00:00Z',
-        note: 'For the meetup.',
         givenBy: 'Sam',
       },
     ],

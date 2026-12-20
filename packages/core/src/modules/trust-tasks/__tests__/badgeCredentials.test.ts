@@ -116,8 +116,24 @@ describe('what the Wallet card shows (badgeCardView)', () => {
       imageMediaType: 'image/png',
       issuedAt: '2026-11-10T09:00:00Z',
       validUntil: '2026-12-10T09:00:00Z',
-      evidence: [{ note: 'Thanks for the help with the rooms.', acceptedAt: '2026-11-10T08:59:00Z' }],
+      evidence: [{ acceptedAt: '2026-11-10T08:59:00Z' }],
     })
+  })
+
+  it("reads none of the words a giver wrote: an evidence entry's narrative is in no part of the view", () => {
+    const words = 'Thank you for a year of Saturdays.'
+    const vc = badgeCredential({ note: words })
+    // Control: the credential, as the community issued it, carries the words.
+    expect((vc.evidence as { narrative: string }[])[0].narrative).toBe(words)
+    const view = badgeCardView(vc)
+    expect(view.evidence).toEqual([{ acceptedAt: '2026-11-10T08:59:00Z' }])
+    expect(JSON.stringify(view)).not.toMatch(/Saturdays|Thank you/)
+    // One entry, not a list of them: the same.
+    const single = badgeCardView({ ...vc, evidence: (vc.evidence as unknown[])[0] })
+    expect(single.evidence).toEqual([{ acceptedAt: '2026-11-10T08:59:00Z' }])
+    expect(JSON.stringify(single)).not.toMatch(/Saturdays|Thank you/)
+    // The stored credential is not rewritten: it still holds what the community signed.
+    expect(JSON.stringify(vc)).toContain(words)
   })
 
   it('names no picture to load for a badge shown outside: no digest, and never its URL', () => {
@@ -148,7 +164,8 @@ describe('what the Wallet card shows (badgeCardView)', () => {
     (description) => {
       const vc = badgeCredential()
       ;(vc.evidence as Record<string, unknown>[])[0].description = description
-      expect(badgeCardView(vc).evidence).toEqual([{ note: 'Thanks for the help with the rooms.' }])
+      expect(badgeCardView(vc).evidence).toEqual([{}])
+      expect(JSON.stringify(badgeCardView(vc))).not.toContain(description)
     }
   )
 

@@ -3,7 +3,6 @@ export const BadgesIds = {
   section: 'CommunityBadges',
   onlyYou: 'CommunityBadgesOnlyYou',
   offer: 'CommunityBadgeOffer',
-  offerNote: 'CommunityBadgeOfferNote',
   offerExpires: 'CommunityBadgeOfferExpires',
   accept: 'CommunityBadgeAccept',
   decline: 'CommunityBadgeDecline',

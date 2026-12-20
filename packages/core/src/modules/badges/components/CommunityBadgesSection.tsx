@@ -7,8 +7,8 @@
  * (it answers with nothing, VTI-BDG-004, so an empty answer reads the same), and a release that killed them
  * (`badgesSwitch`) all show no section at all, as polls does.
  *
- * The words: a badge is a badge, from the community, never "verified" or "checked". An offer's note is the giver's to
- * this member, and shows on the offer only. Nothing here is shared outside the community.
+ * The words: a badge is a badge, from the community, never "verified" or "checked". An offer shows the badge, the
+ * community and the giver's name, and no words its giver wrote. Nothing here is shared outside the community.
  *
  * @module badges/components/CommunityBadgesSection
  */
@@ -159,14 +159,6 @@ export const CommunityBadgesSection: React.FC<{ communityDid: string }> = ({ com
               </View>
             </View>
             {offer.description ? <ThemedText>{offer.description}</ThemedText> : null}
-            {offer.note ? (
-              <View style={{ gap: 2 }} testID={testIdWithKey(BadgesIds.offerNote)}>
-                <ThemedText variant="caption" style={muted}>
-                  {t('Badges.NoteToYou')}
-                </ThemedText>
-                <ThemedText>{`“${offer.note}”`}</ThemedText>
-              </View>
-            ) : null}
             {offer.expiresAt && Number.isFinite(Date.parse(offer.expiresAt)) ? (
               <ThemedText variant="caption" style={muted} testID={testIdWithKey(BadgesIds.offerExpires)}>
                 {t('Badges.AnswerBy', { date: localDate(offer.expiresAt) })}

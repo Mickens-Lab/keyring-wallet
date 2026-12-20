@@ -55,8 +55,8 @@ export interface BadgeCardView {
   /** `validFrom`. */
   issuedAt?: string
   validUntil?: string
-  /** One per accepted award: the giver's note, and when it was accepted. The holder's own; shown on their card only. */
-  evidence: { note?: string; acceptedAt?: string }[]
+  /** One per accepted award: when it was accepted. The words its giver wrote are not read from the credential. */
+  evidence: { acceptedAt?: string }[]
 }
 
 const typesOf = (vc: Json): string[] =>
@@ -127,9 +127,8 @@ export function badgeCardView(vc: Json): BadgeCardView {
     .map(object)
     .filter((e): e is Json => e !== undefined)
     .map((e) => {
-      const note = text(e.narrative)
       const acceptedAt = acceptedAtOf(e.description)
-      return { ...(note ? { note } : {}), ...(acceptedAt ? { acceptedAt } : {}) }
+      return acceptedAt ? { acceptedAt } : {}
     })
   const view: BadgeCardView = {
     badgeKey: badgeKeyOf(vc) ?? `${communityDid}|${text(vc.id) ?? ''}`,

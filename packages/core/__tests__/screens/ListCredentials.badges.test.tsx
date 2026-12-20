@@ -6,7 +6,7 @@
  * shape.
  */
 import { W3cCredentialRecord } from '@credo-ts/core'
-import { render } from '@testing-library/react-native'
+import { fireEvent, render } from '@testing-library/react-native'
 import React from 'react'
 import { useCredentials } from '@bifold/react-hooks'
 
@@ -80,6 +80,16 @@ function wallet(records: W3cCredentialRecord[]) {
   )
 }
 
+/** Every string in a drawn tree, its text and its props alike. */
+const stringsIn = (node: unknown, seen = new WeakSet<object>()): string => {
+  if (typeof node === 'string') return node
+  if (!node || typeof node !== 'object' || seen.has(node)) return ''
+  seen.add(node)
+  return Object.values(node)
+    .map((value) => stringsIn(value, seen))
+    .join('\n')
+}
+
 const SHIPPED_IN_WALLET = { ...BADGES_IN_WALLET }
 
 describe('the Wallet’s badge cards', () => {
@@ -102,6 +112,22 @@ describe('the Wallet’s badge cards', () => {
     expect(tree.getByTestId(id('BadgeCardName')).props.children).toBe('Helper')
     expect(tree.queryByTestId('OrdinaryCard')).toBeNull()
     expect(tree.queryByTestId(id('CommunityPass'))).toBeNull()
+  })
+
+  test('a badge card and its details draw none of the narrative its credential holds', async () => {
+    const record = badge()
+    // Control: the stored credential carries the words a giver wrote.
+    expect(JSON.stringify(record.credentialInstances[0].credential)).toContain('Thanks for the help with the rooms.')
+    const tree = wallet([record])
+    await tree.findAllByTestId(id('BadgeCard'))
+    expect(stringsIn(tree.toJSON())).not.toMatch(/Thanks for the help|with the rooms/)
+    fireEvent.press(tree.getByTestId(id('BadgeCardOpen')))
+    expect(tree.getByTestId(id('BadgeCardDetails'))).toBeTruthy()
+    const drawn = stringsIn(tree.toJSON())
+    // Control: the same read sees what the details do draw.
+    expect(drawn).toContain('Answers questions in the help room.')
+    expect(drawn).not.toMatch(/Thanks for the help|with the rooms/)
+    expect(tree.queryByText(/Thanks for the help|with the rooms/)).toBeNull()
   })
 
   test('beside a community’s passes and an ordinary credential, each keeps its own kind', async () => {

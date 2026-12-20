@@ -3409,9 +3409,7 @@
     "AllCards": "Toutes les cartes",
     "GivenBy": "Donné par",
     "EarnedOn": "Obtenu",
-    "ValidUntil": "Valable jusqu’au",
-    "Notes": "Mots de la personne qui l’a donné",
-    "NotesPrivate": "Vous seul voyez ces mots."
+    "ValidUntil": "Valable jusqu’au"
   },
   "Badges": {
     "Badges": "Badges",
@@ -3421,7 +3419,6 @@
     "OfferedToYou": "Proposé pour vous",
     "FromCommunity": "Un badge de {{community}}",
     "FromCommunityBy": "Un badge de {{community}}, proposé par {{name}}",
-    "NoteToYou": "Son message pour vous",
     "AnswerBy": "Répondre avant le {{date}}",
     "WhatAnswersDo": "Acceptez pour l'ajouter à vos badges dans {{community}}. Si vous refusez, personne n'est prévenu.",
     "AnswerFailed": "Ça n'a pas abouti. Réessayez.",

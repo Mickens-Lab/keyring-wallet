@@ -38,12 +38,11 @@ export interface HeldBadge extends BadgeSummary {
   credentialValidUntil?: string
 }
 
-/** An award waiting for the member's answer. `note` is the giver's, seen by the member only. */
+/** An award waiting for the member's answer. It carries no words its giver wrote. */
 export interface BadgeOffer extends BadgeSummary {
   awardId: string
   offeredAt: string
   expiresAt?: string
-  note?: string
   /** The giver's name as the directory shows it to this member, when it does. Never a DID. */
   givenBy?: string
 }

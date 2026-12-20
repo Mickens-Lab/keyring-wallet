@@ -3453,9 +3453,7 @@
     "AllCards": "All cards",
     "GivenBy": "Given by",
     "EarnedOn": "Earned",
-    "ValidUntil": "Valid until",
-    "Notes": "Notes from the giver",
-    "NotesPrivate": "Only you see these notes."
+    "ValidUntil": "Valid until"
   },
   "Badges": {
     "Badges": "Badges",
@@ -3465,7 +3463,6 @@
     "OfferedToYou": "Offered to you",
     "FromCommunity": "A badge from {{community}}",
     "FromCommunityBy": "A badge from {{community}}, offered by {{name}}",
-    "NoteToYou": "Their note to you",
     "AnswerBy": "Answer by {{date}}",
     "WhatAnswersDo": "Accept to add it to your badges in {{community}}. Decline and nobody is told.",
     "AnswerFailed": "That didn't go through. Try again.",
