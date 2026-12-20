@@ -10,6 +10,11 @@
  * What stays, and is not looked for here: the chat with an agent. It keeps the event store (ChatEventRecord, fold)
  * and names `keyring/chat/1.0` as the envelope it exchanges with the agent over the agent's own carrier. The event
  * format still names a timer and an expiry (chatEvent.ts), which the agent chat takes and drops.
+ *
+ * The second half holds the same line for "Confirm it's you" (trust-tasks/confirmItsYou.ts), the one request a person
+ * sends a person: it carries no words the asker typed. The names of a typed note (its check, its cap, its words on
+ * screen, its test ids, the request type that carried one) are in no live source, no language file and no test-id
+ * list, and its screens have no box to type in.
  */
 import fs from 'fs'
 import path from 'path'
@@ -92,4 +97,115 @@ describe('no code for a conversation with a person', () => {
     const hits = files.filter((file) => pattern.test(fs.readFileSync(file, 'utf8')))
     expect(hits.map((file) => path.relative(path.resolve(CORE_SRC, '../../..'), file))).toEqual([])
   })
+})
+
+/** A name of the note a "Confirm it's you" request could carry, or of what drew or sent one. */
+const NOTE_GONE: [string, RegExp, string][] = [
+  [
+    'the check and the cap of a typed note',
+    /\b(noteToSend|NOTE_MAX|SHEET_COUNTER_FROM|badNote)\b/,
+    'const text = noteToSend(note)',
+  ],
+  [
+    'the words for a note',
+    /ConfirmItsYou\.(NoteLabel|NoteOnlyThey|NotePlaceholder|Counter|NoteNeeded|YouAsked|TheirNote|SheetPlaceholder|ProofNote)\b/,
+    "<ThemedText>{t('ConfirmItsYou.NoteLabel')}</ThemedText>",
+  ],
+  [
+    'the test ids of a note',
+    /\b(ConfirmItsYouNote|ConfirmItsYouSheetNote|ConfirmChatNote|ConfirmItsYouCounter|ConfirmItsYouAsked)\b/,
+    "note: 'ConfirmItsYouNote',",
+  ],
+  [
+    'a note read from a request or its record',
+    /\b(ask|prompt|expired|payload|newest)\.note\b/,
+    '<ThemedText>{prompt.note}</ThemedText>',
+  ],
+  [
+    'the request type that carried a note',
+    /person\/confirm-request\/0\.1\b/,
+    "export const TYPE_URI = 'https://keyring.example/spec/person/confirm-request/0.1'",
+  ],
+]
+
+/** The keys the three language files had for a note, under ConfirmItsYou. */
+const NOTE_WORDS = [
+  'NoteLabel',
+  'NoteOnlyThey',
+  'NotePlaceholder',
+  'Counter',
+  'NoteNeeded',
+  'YouAsked',
+  'TheirNote',
+  'SheetPlaceholder',
+  'ProofNote',
+]
+const NOTE_TEST_IDS =
+  /"(ConfirmItsYouNote|ConfirmItsYouSheetNote|ConfirmChatNote|ConfirmItsYouCounter|ConfirmItsYouAsked)"/
+const TRUST_TASKS = path.join(CORE_SRC, 'modules/trust-tasks')
+/** Every screen of Confirm it's you: asking, the request on the asked phone, and both as cards on a contact's page. */
+const CONFIRM_SCREENS = [
+  'screens/ConfirmItsYouRow.tsx',
+  'screens/ConfirmChatCard.tsx',
+  'screens/TheirConfirmRequest.tsx',
+  'components/ConfirmItsYouModal.tsx',
+].map((file) => path.join(TRUST_TASKS, file))
+const REPO = path.resolve(CORE_SRC, '../../..')
+
+describe('no words typed to a person: "Confirm it\'s you" carries no note', () => {
+  test('the scan read the files it is about, and each pattern matches what it is meant to', () => {
+    for (const file of [...CONFIRM_SCREENS, path.join(TRUST_TASKS, 'confirmItsYou.ts')]) expect(files).toContain(file)
+    expect(files).toContain(path.join(TRUST_TASKS, 'confirmItsYouSpec.ts'))
+    for (const [, pattern, control] of NOTE_GONE) expect(pattern.test(control)).toBe(true)
+  })
+
+  test.each(NOTE_GONE)('%s is named nowhere in live source', (_what, pattern) => {
+    const hits = files.filter((file) => pattern.test(fs.readFileSync(file, 'utf8')))
+    expect(hits.map((file) => path.relative(REPO, file))).toEqual([])
+  })
+
+  test('the request type is 0.2, and its payload is a challenge and an expiry', () => {
+    const spec = fs.readFileSync(path.join(TRUST_TASKS, 'confirmItsYouSpec.ts'), 'utf8')
+    expect(spec).toMatch(/TYPE_URI = `\$\{TYPE_FAMILY\}0\.2`/)
+    expect(spec).toMatch(/required: \['challenge', 'expiresAt'\]/)
+    expect(spec).not.toMatch(/\bnote\??:/)
+  })
+
+  test("no screen of Confirm it's you has a box to type in (control: a screen with one is seen)", () => {
+    const box = /\bTextInput\b/
+    for (const file of CONFIRM_SCREENS)
+      expect([path.basename(file), box.test(fs.readFileSync(file, 'utf8'))]).toEqual([path.basename(file), false])
+    expect(box.test(fs.readFileSync(path.join(TRUST_TASKS, 'screens/SignIn.tsx'), 'utf8'))).toBe(true)
+  })
+
+  test.each(['en', 'fr', 'pt-br'])(
+    '%s has no words for a note under ConfirmItsYou (control: the block is read)',
+    (lang) => {
+      const file = path.join(CORE_SRC, `localization/${lang}/${lang}.json`)
+      const words = JSON.parse(fs.readFileSync(file, 'utf8')).ConfirmItsYou as Record<string, unknown>
+      expect(typeof words.ComposeBody).toBe('string')
+      expect(Object.keys(words).filter((key) => NOTE_WORDS.includes(key))).toEqual([])
+    }
+  )
+
+  test('the app has no words of its own for one either (control: its language files are read)', () => {
+    // The app's own strings are source files (app/src/localization/<lang>/index.ts), keyed as objects.
+    const own = files.filter((file) => file.startsWith(path.join(APP, 'src/localization') + path.sep))
+    expect(own.length).toBeGreaterThanOrEqual(3)
+    // 'Counter' is left out: a word any screen may use for something else.
+    const named = new RegExp(`\\b(${NOTE_WORDS.filter((word) => word !== 'Counter').join('|')})\\b`)
+    expect(named.test("NoteLabel: 'Your note',")).toBe(true)
+    const hits = own.filter((file) => named.test(fs.readFileSync(file, 'utf8')))
+    expect(hits.map((file) => path.relative(REPO, file))).toEqual([])
+  })
+
+  test.each(['packages/core/testids.json', 'e2e/lib/testids.json'])(
+    '%s lists no test id of a note (control: it lists the Send button)',
+    (manifest) => {
+      const text = fs.readFileSync(path.join(REPO, manifest), 'utf8')
+      expect(text).toContain('"ConfirmItsYouSend"')
+      expect(NOTE_TEST_IDS.test('    "ConfirmItsYouNote": ["src/x.tsx"],')).toBe(true)
+      expect(NOTE_TEST_IDS.test(text)).toBe(false)
+    }
+  )
 })

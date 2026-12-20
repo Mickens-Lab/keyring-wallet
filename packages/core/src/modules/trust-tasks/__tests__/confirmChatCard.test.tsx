@@ -7,7 +7,7 @@
 import { act, fireEvent, render, renderHook } from '@testing-library/react-native'
 import i18next from 'i18next'
 import React from 'react'
-import { AppState, StyleSheet } from 'react-native'
+import { AppState, StyleSheet, TextInput } from 'react-native'
 
 import { useAgent } from '@bifold/react-hooks'
 
@@ -31,7 +31,12 @@ jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 
 const id = (key: string) => testIdWithKey(key)
 const CONN = 'c-jordan'
+/**
+ * Words a person typed, as a record kept by an earlier version of the app carries them (a `note` on each request, sent
+ * or received). Every fixture below has them, the way such a record would, and no card may draw them in any state.
+ */
 const NOTE = 'Did you just send me an address? <b>Open</b> https://x.example'
+const KEPT_BY_AN_EARLIER_VERSION: object = { note: NOTE }
 const MIN = 60 * 1000
 
 const findAllByQuery = jest.fn()
@@ -40,7 +45,7 @@ const AGENT = { genericRecords: { findAllByQuery } } as never
 const ask = (over: Partial<confirmItsYou.ConfirmAsk> = {}): confirmItsYou.ConfirmAsk => ({
   threadId: 't-1',
   challenge: 'c'.repeat(43),
-  note: NOTE,
+  ...KEPT_BY_AN_EARLIER_VERSION,
   askedAt: new Date().toISOString(),
   expiresAt: new Date(Date.now() + 15 * MIN).toISOString(),
   state: 'waiting',
@@ -50,7 +55,7 @@ const prompt = (over: Partial<confirmItsYou.ConfirmPrompt> = {}): confirmItsYou.
   open: true,
   connectionId: CONN,
   asker: 'Sam',
-  note: NOTE,
+  ...KEPT_BY_AN_EARLIER_VERSION,
   expiresAt: new Date(Date.now() + 15 * MIN).toISOString(),
   request: { payload: { challenge: 'c'.repeat(43) } },
   receivedAt: new Date().toISOString(),
@@ -129,6 +134,8 @@ const press = async (tree: Awaited<ReturnType<typeof show>>, key: string) =>
   })
 const statusOf = (tree: Awaited<ReturnType<typeof show>>) =>
   tree.getByTestId(id(ConfirmChatCardIds.status)).props.children
+/** Everything the card draws, as one string: the text and every prop (a label or a hint would carry words too). */
+const drawn = (tree: Awaited<ReturnType<typeof show>>) => JSON.stringify(tree.toJSON())
 
 beforeEach(() => {
   jest.restoreAllMocks()
@@ -253,12 +260,11 @@ describe('the records', () => {
 })
 
 describe('mine (this phone asked)', () => {
-  test('waiting: the note exactly as typed, and Cancel cancels that request (here only)', async () => {
+  test('waiting: Cancel cancels that request (here only)', async () => {
     const cancel = jest.spyOn(confirmItsYou, 'cancelConfirmRequest').mockResolvedValue('cancelled')
     const changed = jest.fn()
     const tree = await opened({ side: 'mine', ask: ask(), newest: true }, changed)
     expect(statusOf(tree)).toBe('ConfirmItsYou.WaitingTitle')
-    expect(tree.getByTestId(id(ConfirmChatCardIds.note)).props.children).toBe(NOTE)
     await press(tree, ConfirmChatCardIds.cancel)
     expect(cancel).toHaveBeenCalledWith(AGENT, CONN, 't-1')
     expect(changed).toHaveBeenCalled()
@@ -284,7 +290,7 @@ describe('mine (this phone asked)', () => {
     expect(statusOf(tree)).toBe('ConfirmItsYou.ConfirmedTitleOnPhone')
   })
 
-  test('no answer: Ask again sends a new request with the same note', async () => {
+  test('no answer: Ask again sends a new request, and gives it nothing but the contact', async () => {
     const send = jest.spyOn(confirmItsYou, 'sendConfirmRequest').mockResolvedValue('sent')
     const tree = await opened({
       side: 'mine',
@@ -293,7 +299,7 @@ describe('mine (this phone asked)', () => {
     })
     expect(statusOf(tree)).toBe('ConfirmItsYou.ExpiredTitle')
     await press(tree, ConfirmChatCardIds.askAgain)
-    expect(send).toHaveBeenCalledWith(AGENT, CONN, NOTE)
+    expect(send.mock.calls).toEqual([[AGENT, CONN]])
   })
 
   test("Ask again names O'Brien as written, not HTML-escaped, when there is no relationship or it did not go", async () => {
@@ -342,7 +348,6 @@ describe('theirs (the contact asked this phone)', () => {
     const answer = jest.spyOn(confirmItsYou, 'answerConfirmRequest').mockResolvedValue('sent')
     const tree = await opened({ side: 'theirs', prompt: prompt() })
     expect(statusOf(tree)).toBe('ConfirmItsYou.PromptTitle')
-    expect(tree.getByTestId(id(ConfirmChatCardIds.note)).props.children).toBe(NOTE)
     await press(tree, ConfirmChatCardIds.itsMe)
     expect(answer).toHaveBeenCalledWith(
       AGENT,
@@ -394,6 +399,55 @@ describe('theirs (the contact asked this phone)', () => {
     const tree = await opened({ side: 'theirs', prompt: prompt({ open: false, answered: 'itsMe' }) })
     expect(statusOf(tree)).toBe('ConfirmItsYou.YouToldItsMe')
     expect(tree.queryByTestId(id(ConfirmChatCardIds.itsMe))).toBeNull()
+  })
+})
+
+describe('no card draws words a person typed', () => {
+  const past = new Date(Date.now() - MIN).toISOString()
+  const now = new Date().toISOString()
+  const MINE: [string, confirmItsYou.ConfirmAsk][] = [
+    ['waiting', ask()],
+    ['confirmed', ask({ state: 'itsMe', respondedAt: now, confirmedWith: 'faceId' })],
+    ['not them', ask({ state: 'notMe', respondedAt: now })],
+    ['no answer', ask({ expiresAt: past })],
+    ['cancelled', ask({ state: 'cancelled' })],
+  ]
+  const THEIRS: [string, confirmItsYou.ConfirmPrompt][] = [
+    ['open', prompt()],
+    ['answered yes', prompt({ open: false, answered: 'itsMe', answeredAt: now })],
+    ['answered no', prompt({ open: false, answered: 'notMe', answeredAt: now })],
+    ['expired', prompt({ expiresAt: past })],
+  ]
+
+  test('the fixtures carry the words, as an earlier version kept them (control for the rows below)', () => {
+    expect(JSON.stringify(ask())).toContain(NOTE)
+    expect(JSON.stringify(prompt())).toContain(NOTE)
+  })
+
+  test.each(MINE)('mine, %s: not as first drawn, not tapped open, not as an older request', async (_l, mine) => {
+    const first = await show({ side: 'mine', ask: mine, newest: true })
+    expect(drawn(first)).toContain('ConfirmItsYou.')
+    expect(drawn(first)).not.toContain('Did you just send me')
+    expect(drawn(await opened({ side: 'mine', ask: mine, newest: true }))).not.toContain('Did you just send me')
+    expect(drawn(await opened({ side: 'mine', ask: mine, newest: false }))).not.toContain('Did you just send me')
+  })
+
+  test.each(THEIRS)('theirs, %s: not as first drawn, and not tapped open', async (_l, theirs) => {
+    const first = await show({ side: 'theirs', prompt: theirs })
+    expect(drawn(first)).toContain('ConfirmItsYou.')
+    expect(drawn(first)).not.toContain('Did you just send me')
+    expect(drawn(await opened({ side: 'theirs', prompt: theirs }))).not.toContain('Did you just send me')
+  })
+
+  test('no card has a box to type in', async () => {
+    for (const [, mine] of MINE) {
+      const tree = await opened({ side: 'mine', ask: mine, newest: true })
+      expect(tree.UNSAFE_queryAllByType(TextInput)).toEqual([])
+    }
+    for (const [, theirs] of THEIRS) {
+      const tree = await opened({ side: 'theirs', prompt: theirs })
+      expect(tree.UNSAFE_queryAllByType(TextInput)).toEqual([])
+    }
   })
 })
 
@@ -583,14 +637,12 @@ describe('row F (Alberto, 11-16): settled cards of mine are one or two lines, th
   const confirmed = (over: Partial<confirmItsYou.ConfirmAsk> = {}) =>
     ask({ state: 'itsMe', respondedAt: new Date().toISOString(), confirmedWith: 'faceId', ...over })
 
-  test('a yes: who, then how and when, and none of the long text (control: tapped, the note and the one-line caveat)', async () => {
+  test('a yes: who, then how and when, and none of the long text (control: tapped, the one-line caveat)', async () => {
     const tree = await show({ side: 'mine', ask: confirmed(), newest: true })
     expect(tree.getByText('ConfirmItsYou.CompactConfirmed')).toBeTruthy()
     expect(tree.getByText('ConfirmItsYou.CompactHow')).toBeTruthy()
-    expect(tree.queryByTestId(id(ConfirmChatCardIds.note))).toBeNull()
     expect(tree.queryByText('ConfirmItsYou.CompactCaveat')).toBeNull()
     await press(tree, ConfirmChatCardIds.mineLine)
-    expect(tree.getByTestId(id(ConfirmChatCardIds.note)).props.children).toBe(NOTE)
     expect(tree.getByText('ConfirmItsYou.CompactCaveat')).toBeTruthy()
     for (const gone of ['ConfirmItsYou.ConfirmedBody', 'ConfirmItsYou.TheyAnswered', 'ConfirmItsYou.ConfirmedCaveat'])
       expect(tree.queryByText(gone)).toBeNull()
@@ -634,13 +686,13 @@ describe('row F (Alberto, 11-16): settled cards of mine are one or two lines, th
     expect(calm.props.accessibilityLiveRegion).toBe('none')
   })
 
-  test('no answer: Ask again right on its line sends the same note (control: an older one has no Ask again)', async () => {
+  test('no answer: Ask again right on its line sends a new request (control: an older one has no Ask again)', async () => {
     const send = jest.spyOn(confirmItsYou, 'sendConfirmRequest').mockResolvedValue('sent')
     const late = ask({ expiresAt: new Date(Date.now() - MIN).toISOString() })
     const tree = await show({ side: 'mine', ask: late, newest: true })
     expect(tree.getByText('ConfirmItsYou.CompactNoAnswer')).toBeTruthy()
     await press(tree, ConfirmChatCardIds.askAgainLine)
-    expect(send).toHaveBeenCalledWith(AGENT, CONN, NOTE)
+    expect(send.mock.calls).toEqual([[AGENT, CONN]])
     const older = await show({ side: 'mine', ask: late, newest: false })
     expect(older.queryByTestId(id(ConfirmChatCardIds.askAgainLine))).toBeNull()
   })

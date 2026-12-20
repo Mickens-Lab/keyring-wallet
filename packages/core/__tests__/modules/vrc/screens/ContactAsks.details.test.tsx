@@ -72,7 +72,6 @@ const confirmAsk = (over: Partial<ConfirmPrompt> = {}): ConfirmPrompt => ({
   open: true,
   connectionId: 'conn-first',
   asker: 'Alice',
-  note: 'Did you call me?',
   expiresAt: new Date(Date.now() + 15 * MIN).toISOString(),
   request: {},
   receivedAt: new Date().toISOString(),

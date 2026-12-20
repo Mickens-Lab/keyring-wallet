@@ -3,11 +3,12 @@
  * GVGac4je… frames 3a–3c, 5). Shown when a contact's request arrives, verified under the relationship this phone has
  * with them, and never one that failed that check or is past its time.
  *
- * The note is shown exactly as the asker typed it, as plain text. "Confirm" and "No, that wasn't me" both ask for
- * the phone's own lock first (Face ID, fingerprint, or the phone's PIN or passcode): not confirmed, nothing is sent and
- * the request stays. Once sent, the sheet says what was sent and when. Not now sends nothing and hides that one
- * request until the app starts again (it is kept, and comes back then while it is still open). A later request from
- * the same contact is a new question and shows its own sheet.
+ * The sheet says who asks, in this phone's own words: a request carries nothing the asker wrote, and nothing typed by
+ * another person is drawn here. "Confirm" and "No, that wasn't me" both ask for the phone's own lock first (Face ID,
+ * fingerprint, or the phone's PIN or passcode): not confirmed, nothing is sent and the request stays. Once sent, the
+ * sheet says what was sent and when. Not now sends nothing and hides that one request until the app starts again (it
+ * is kept, and comes back then while it is still open). A later request from the same contact is a new question and
+ * shows its own sheet.
  *
  * When the request's time runs out with the sheet up, the sheet stays and says "This request has expired", with no
  * way left to answer, until Close (the same when an answer is tried just after the time ran out). Local only: nothing
@@ -23,7 +24,7 @@
 import { useAgent } from '@bifold/react-hooks'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScrollView, StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import Button, { ButtonType } from '../../../components/buttons/Button'
@@ -47,7 +48,6 @@ import { releaseWarn } from '../module/releaseLog'
 
 export const ConfirmItsYouModalIds = {
   sheet: 'ConfirmItsYouSheet',
-  note: 'ConfirmItsYouSheetNote',
   itsMe: 'ConfirmItsYouItsMe',
   expired: 'ConfirmItsYouExpired',
   close: 'ConfirmItsYouClose',
@@ -231,14 +231,6 @@ const ConfirmItsYouModal: React.FC = () => {
       borderTopLeftRadius: 20,
     },
     container: { paddingHorizontal: 24, paddingBottom: 24, paddingTop: 24, gap: 12 },
-    quote: {
-      borderWidth: 1,
-      borderColor: ColorPalette.grayscale.lightGrey,
-      borderRadius: 12,
-      paddingVertical: 12,
-      paddingHorizontal: 14,
-      gap: 4,
-    },
     centred: { textAlign: 'center' },
     muted: { color: ColorPalette.grayscale.mediumGrey },
     error: { color: ColorPalette.semantic.error, textAlign: 'center' },
@@ -292,10 +284,6 @@ const ConfirmItsYouModal: React.FC = () => {
           >
             {t('ConfirmItsYou.ExpiredPromptTitle')}
           </ThemedText>
-          <View style={styles.quote}>
-            <ThemedText style={styles.muted}>{t('ConfirmItsYou.TheirNote', words)}</ThemedText>
-            <ThemedText style={styles.muted}>{expired.note}</ThemedText>
-          </View>
           <ThemedText>{t('ConfirmItsYou.ExpiredPromptBody', words)}</ThemedText>
           <Button
             title={t('ConfirmItsYou.Close')}
@@ -319,11 +307,6 @@ const ConfirmItsYouModal: React.FC = () => {
               gets before they choose. The name is the one this phone knows the contact by, never one the request
               carries (confirmItsYou.ts handleConfirmRequest). */}
           <ThemedText>{t('ConfirmItsYou.PromptExplains', words)}</ThemedText>
-          <View style={styles.quote}>
-            <ThemedText style={styles.muted}>{t('ConfirmItsYou.TheirNote', words)}</ThemedText>
-            {/* Exactly as the asker typed it: plain text, never links or markup. */}
-            <ThemedText testID={testIdWithKey(ConfirmItsYouModalIds.note)}>{prompt.note}</ThemedText>
-          </View>
           <ThemedText>{t('ConfirmItsYou.AnswerOnlyForYou', words)}</ThemedText>
           {said ? (
             <ThemedText style={styles.error} testID={testIdWithKey(ConfirmItsYouModalIds.failed)}>

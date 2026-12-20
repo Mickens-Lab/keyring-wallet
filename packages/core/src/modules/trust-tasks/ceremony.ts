@@ -70,7 +70,7 @@ import { handleContinuityRequest, handleContinuityResponse } from '../vrc/contac
 import * as approverRoleSpec from './approverRoleSpec'
 import { handleRoleOfferRequest, handleRoleOfferResponse, handleRoleRemoved, handleRoleStepDown } from './approverRole'
 import * as confirmItsYouSpec from './confirmItsYouSpec'
-import { handleConfirmRequest, handleConfirmResponse } from './confirmItsYou'
+import { confirmNotRead, handleConfirmRequest, handleConfirmResponse } from './confirmItsYou'
 import type { VwcPresentationBundle } from './outcomeEvidence'
 import { createDidCommV1Carriage } from './module/DidCommV1Carriage'
 import { setupNoPersonChat } from '../chat/noPersonChat'
@@ -766,6 +766,18 @@ export function setupTrustTasksInbound(agent: Agent): void {
   const handleInboundDocument: CarriageDocumentHandler = async (document, context) => {
     const type = String(document.type ?? '')
     const logger = agent.config.logger
+
+    // Confirm it's you, in a version this phone does not read or with a payload that is not exactly the spec's: not
+    // read, and not kept either (every branch below keeps what it turns away). First, so it holds with or without a
+    // connection. Nothing is sent back. The log says why and on which connection, and nothing the document carried
+    // (not its type either: past the type's own prefix, that is the sender's text).
+    const unread = confirmNotRead(document)
+    if (unread) {
+      logger.warn(
+        `${LOG_PREFIX} a Confirm it's you document on connection ${context.connectionId ?? '(none)'} not taken and not kept: ${unread}`
+      )
+      return
+    }
 
     // Case 2 (binding §4.8.1): the dedicated carriage delivers even when the
     // sender binds to no known connection. Retain for diagnostics; never act.
