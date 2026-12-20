@@ -10,9 +10,9 @@ import { Subject } from 'rxjs'
 
 import { useAgent } from '@bifold/react-hooks'
 
-import { useUnreadMessages } from '../../../hooks/useUnreadMessages'
+import { isUnreadKeyringChatEvent } from '../../../hooks/useUnreadMessages'
 import { ChatEventRecord, type ChatEventRecordProps } from '../records/ChatEventRecord'
-import { chatEventsStore, READ_RETRY_DELAYS_MS, useChatEvents } from '../chatEventsStore'
+import { chatEventsStore, READ_RETRY_DELAYS_MS, useAllChatEvents, useChatEvents } from '../chatEventsStore'
 import { isUnreadChatEvent, markChatEventsSeen } from '../seen'
 import { foldChatEvents, ORPHAN_MAX_AGE_MS } from '../fold'
 import { deleteChatMessages } from '../history'
@@ -73,6 +73,13 @@ const event = (props: Partial<ChatEventRecordProps> & Pick<ChatEventRecordProps,
   })
 const message = (connectionId: string, text: string, props: Partial<ChatEventRecordProps> = {}) =>
   event({ connectionId, eventType: 'message', content: { format: 'text/plain', text }, ...props })
+
+/**
+ * A chat's unread count, as an agent's row counts it (connected-agents/chat/agentUnread.ts): every chat's stored
+ * events as the store gives them to a screen, by the one unread rule.
+ */
+const unreadIn = (all: ReadonlyMap<string, ChatEventRecord[]> | undefined, connectionId: string) =>
+  (all?.get(connectionId) ?? []).filter(isUnreadKeyringChatEvent).length
 
 const attach = async () => {
   await act(async () => {
@@ -272,15 +279,15 @@ describe('records as storage gives them back', () => {
 describe("a chat's history deleted", () => {
   test("the whole chat: its events leave the store, and its unread count with them; another chat's stay", async () => {
     mockRecords = [message('A', 'one'), message('A', 'two'), message('B', 'other')]
-    const { result } = renderHook(() => ({ unread: useUnreadMessages(), a: useChatEvents('A') }))
+    const { result } = renderHook(() => ({ all: useAllChatEvents(), a: useChatEvents('A') }))
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
-    expect(result.current.unread.unreadByConnection.A).toBe(2)
+    expect(unreadIn(result.current.all, 'A')).toBe(2)
     await act(async () => {
       await deleteChatMessages(agent as never, 'A')
       await new Promise((resolve) => setTimeout(resolve, 0))
     })
     expect(result.current.a).toEqual([])
-    expect(result.current.unread.unreadByConnection.A ?? 0).toBe(0)
+    expect(unreadIn(result.current.all, 'A')).toBe(0)
     expect(chatEventsStore.chat('B')).toHaveLength(1)
   })
 
@@ -368,15 +375,14 @@ describe('what counts as unread', () => {
       message('A', 'two'),
       event({ connectionId: 'A', eventType: 'reaction', target: 'x', emoji: '👍' }),
     ]
-    const { result } = renderHook(() => ({ unread: useUnreadMessages(), events: useChatEvents('A') }))
+    const { result } = renderHook(() => ({ all: useAllChatEvents(), events: useChatEvents('A') }))
     // The store tells its watchers on the next tick (changes that land together are told once).
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
-    // No BasicMessage of the test agent is in chat A: what counts here is the chat events alone.
-    expect(result.current.unread.unreadByConnection.A).toBe(2)
+    expect(unreadIn(result.current.all, 'A')).toBe(2)
     await act(async () => {
       await markChatEventsSeen(agent as never, 'A')
       await new Promise((resolve) => setTimeout(resolve, 0))
     })
-    expect(result.current.unread.unreadByConnection.A ?? 0).toBe(0)
+    expect(unreadIn(result.current.all, 'A')).toBe(0)
   })
 })

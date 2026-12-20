@@ -24,9 +24,7 @@
  *      card is, and the sheet pops over it;
  *    - otherwise stay on Contacts, whose bars list what still waits.
  *
- * There is no conversation with a person to open: this fork has none. A
- * caller may still give `newestUnread` (the rule the old Messages badge
- * counted by); the app's wiring does not.
+ * There is no conversation with a person to open: this app has none.
  *
  * A person who has gone anywhere by then is not moved: the tap brought them to
  * the list, and what they did next wins.
@@ -37,19 +35,14 @@ import { RepositoryEventTypes, type Agent, type BaseEvent } from '@credo-ts/core
 import { useFocusEffect } from '@react-navigation/native'
 import { useCallback } from 'react'
 import {
-  DidCommBasicMessageEventTypes,
-  DidCommBasicMessageRole,
   DidCommConnectionEventTypes,
   DidCommDidExchangeRole,
   DidCommDidExchangeState,
-  type DidCommBasicMessageRecord,
-  type DidCommBasicMessageStateChangedEvent,
-  type DidCommBasicMessageV2StateChangedEvent,
   type DidCommConnectionStateChangedEvent,
 } from '@credo-ts/didcomm'
 
 import { isConnectionExcludedFromNotifications } from '../hooks/notifications'
-import { isUnreadChatMessage, isUnreadKeyringChatEvent } from '../hooks/useUnreadMessages'
+import { isUnreadKeyringChatEvent } from '../hooks/useUnreadMessages'
 import { ChatEventRecord } from '../modules/chat/records/ChatEventRecord'
 import { confirmEvents, confirmPromptStore } from '../modules/trust-tasks/confirmItsYou'
 import { isConfirmItsYouEnabled } from '../modules/trust-tasks/module/confirmItsYouFlag'
@@ -67,40 +60,6 @@ export const MESSAGE_WAKE_WAIT_MS = 8_000
 export const MESSAGE_WAKE_LANDING_MS = 5_000
 /** After the pickup has ended with nothing new, how long a message still in processing may take to land. */
 export const MESSAGE_WAKE_GRACE_MS = 1_000
-
-/** The connection whose newest unread chat message is the newest of all, if any is unread. */
-export function newestUnreadConnection(
-  messages: DidCommBasicMessageRecord[],
-  isUnread: (message: DidCommBasicMessageRecord) => boolean = isUnreadChatMessage
-): string | undefined {
-  let newest: DidCommBasicMessageRecord | undefined
-  for (const message of messages) {
-    if (!isUnread(message)) continue
-    if (!newest || new Date(message.createdAt).getTime() > new Date(newest.createdAt).getTime()) newest = message
-  }
-  return newest?.connectionId
-}
-
-/**
- * The connection of the newest unread message of all, BasicMessages and keyring/chat messages together, each by the
- * badge's own rule. Both kinds are timed by when this phone stored them (createdAt), so they compare on one clock.
- * Never by the sender's own time (a chat event's clientTs): a peer could then make its message win every tap by
- * claiming a time in the future.
- */
-export function newestUnreadAcross(
-  basicMessages: DidCommBasicMessageRecord[],
-  chatEvents: ChatEventRecord[]
-): string | undefined {
-  let newest: { connectionId: string; at: number } | undefined
-  const consider = (connectionId: string, createdAt: Date) => {
-    const at = new Date(createdAt).getTime()
-    if (!newest || at > newest.at) newest = { connectionId, at }
-  }
-  for (const message of basicMessages)
-    if (isUnreadChatMessage(message)) consider(message.connectionId, message.createdAt)
-  for (const event of chatEvents) if (isUnreadKeyringChatEvent(event)) consider(event.connectionId, event.createdAt)
-  return newest?.connectionId
-}
 
 // "Fetching new messages", for the Messages list to say while a tap is resolved.
 let fetching = false
@@ -214,8 +173,6 @@ export interface MessageWakeDeps {
   nextConfirmPrompt?(): { arrived: Promise<void>; cancel(): void }
   /** The connection of the newest "Confirm it's you" request still open, if any: the asker's. */
   confirmPending?(): string | undefined
-  /** The connection to open when nothing else decides, read once the messages are in. Absent: stay on the list. */
-  newestUnread?(): Promise<string | undefined>
   /** Open that connection: its contact's page, or the exchange with it while there is no page yet. */
   openChat(connectionId: string): void
   /** The list's own report of its focus ({@link messagesListFocus}). */
@@ -228,7 +185,6 @@ export interface MessageWakeDeps {
 }
 
 export type MessageWakeOutcome =
-  | 'chat'
   | 'newContact'
   | 'continuity'
   | 'confirm'
@@ -339,25 +295,21 @@ async function resolveWake(deps: MessageWakeDeps, opening: (id: string) => void)
     deps.openChat(newContact)
     return 'newContact'
   }
-  // A continuity question waits in its chat (it has no message of its own there), so it is opened before plain unread.
+  // A continuity question waits on its asker's page, with no message of its own: open that page.
   const asking = deps.continuityPending?.()
   if (asking) {
     opening(asking)
     deps.openChat(asking)
     return 'continuity'
   }
-  // So does a Confirm it's you request: no chat message of its own either, and it runs out (15 minutes by default).
+  // So does a Confirm it's you request: no message of its own either, and it runs out (15 minutes by default).
   const confirming = deps.confirmPending?.()
   if (confirming) {
     opening(confirming)
     deps.openChat(confirming)
     return 'confirm'
   }
-  const connectionId = await deps.newestUnread?.().catch(() => undefined)
-  if (!connectionId) return 'list'
-  opening(connectionId)
-  deps.openChat(connectionId)
-  return 'chat'
+  return 'list'
 }
 
 /**
@@ -381,35 +333,19 @@ export async function pickUpNow(agent: Agent, timeoutMs: number = MESSAGE_WAKE_W
   })
 }
 
-/** The next chat message this phone receives: a BasicMessage from either DIDComm version, or a keyring/chat message. */
+/**
+ * The next message an agent's chat receives. A chat event is stored once, when it arrives; a reaction, a redaction or
+ * what this phone sent never ends the wait. (A plain message from a person is not waited for: it is not kept.)
+ */
 export function nextReceivedMessage(agent: Agent): { arrived: Promise<void>; cancel(): void } {
   let cancel = () => undefined as void
   const arrived = new Promise<void>((resolve) => {
-    const received = (record: DidCommBasicMessageRecord) => {
-      if (record.role === DidCommBasicMessageRole.Receiver && isUnreadChatMessage(record)) resolve()
-    }
-    // Credo's own event types, one per DIDComm version.
-    const v1 = agent.events
-      .observable<DidCommBasicMessageStateChangedEvent>(DidCommBasicMessageEventTypes.DidCommBasicMessageStateChanged)
-      .subscribe((event) => received(event.payload.basicMessageRecord))
-    const v2 = agent.events
-      .observable<DidCommBasicMessageV2StateChangedEvent>(
-        DidCommBasicMessageEventTypes.DidCommBasicMessageV2StateChanged
-      )
-      .subscribe((event) => received(event.payload.basicMessageRecord))
-    // A keyring/chat message is stored once, when it arrives; a reaction, a redaction or what this phone sent never
-    // ends the wait.
-    // The role and type are checked here as in newestUnread's query, not left to the unread rule alone.
     const chat = agent.events.observable<BaseEvent>(RepositoryEventTypes.RecordSaved).subscribe((event) => {
       const record = (event.payload as { record?: ChatEventRecord } | undefined)?.record
       if (record?.type !== ChatEventRecord.type || record.role !== 'received' || record.eventType !== 'message') return
       if (isUnreadKeyringChatEvent(record)) resolve()
     })
-    cancel = () => {
-      v1.unsubscribe()
-      v2.unsubscribe()
-      chat.unsubscribe()
-    }
+    cancel = () => chat.unsubscribe()
   })
   return { arrived, cancel: () => cancel() }
 }

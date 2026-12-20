@@ -6,7 +6,7 @@
 import { act, render, waitFor, within } from '@testing-library/react-native'
 import React from 'react'
 import { container } from 'tsyringe'
-import { useAgent, useBasicMessages, useConnections } from '@bifold/react-hooks'
+import { useAgent, useConnections } from '@bifold/react-hooks'
 
 import ContactDetails from '../../../../src/modules/vrc/screens/ContactDetails'
 import { ContainerProvider } from '../../../../src/container-api'
@@ -39,9 +39,6 @@ const mockRelationships = new Map([
 jest.mock('../../../../src/modules/vrc/contacts/useContactFacts', () => ({
   ...jest.requireActual('../../../../src/modules/vrc/contacts/useContactFacts'),
   useConnectionRelationships: () => mockRelationships,
-}))
-jest.mock('../../../../src/hooks/useUnreadMessages', () => ({
-  useUnreadMessages: () => ({ unreadByConnection: {}, totalUnread: 0 }),
 }))
 
 const mockUseAgent = useAgent as jest.MockedFunction<typeof useAgent>
@@ -112,7 +109,6 @@ describe("what a contact asks of this phone, on the contact's page", () => {
     setConfirmItsYouEnabled(true)
     store = memoryGenericRecords()
     ;(useConnections as jest.Mock).mockReturnValue({ records: connections, loading: false })
-    ;(useBasicMessages as jest.Mock).mockReturnValue({ records: [] })
     mockUseAgent.mockReturnValue({
       agent: {
         config: { logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() } },

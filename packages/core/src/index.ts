@@ -202,8 +202,8 @@ export type {
   IGradientTheme,
 } from './theme'
 export type { GenericFn } from './types/fn'
-export { BasicMessageMetadata, CredentialMetadata } from './types/metadata'
-export type { basicMessageCustomMetadata, credentialCustomMetadata } from './types/metadata'
+export { CredentialMetadata } from './types/metadata'
+export type { credentialCustomMetadata } from './types/metadata'
 export type { ContactStackParams, NotificationStackParams, OnboardingStackParams } from './types/navigators'
 export type { WalletSecret } from './types/security'
 export type {

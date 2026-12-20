@@ -50,8 +50,9 @@ const Home: React.FC<HomeProps> = () => {
   const [showTourPopup, setShowTourPopup] = useState(false)
   const screenIsFocused = useIsFocused()
   const refreshTimerRef = useRef<NodeJS.Timeout | null>(null)
-  const isOpenIDNotification = (type: any) => type === OpenIDCustomNotificationType.CredentialExpired ||
-        type === OpenIDCustomNotificationType.CredentialReplacementAvailable
+  const isOpenIDNotification = (type: any) =>
+    type === OpenIDCustomNotificationType.CredentialExpired ||
+    type === OpenIDCustomNotificationType.CredentialReplacementAvailable
 
   const styles = StyleSheet.create({
     flatlist: {
@@ -62,9 +63,7 @@ const Home: React.FC<HomeProps> = () => {
   const DisplayListItemType = useCallback(
     (item: any): React.ReactNode => {
       let component: React.ReactNode
-      if (item.type === 'BasicMessageRecord') {
-        component = <NotificationListItem notificationType={NotificationType.BasicMessage} notification={item} />
-      } else if (item.type === 'CredentialRecord') {
+      if (item.type === 'CredentialRecord') {
         let notificationType = NotificationType.CredentialOffer
         if (item.revocationNotification) {
           notificationType = NotificationType.Revocation
@@ -78,13 +77,8 @@ const Home: React.FC<HomeProps> = () => {
             customNotification={customNotification}
           />
         )
-      } else if(isOpenIDNotification(item.type)) {
-        component = (
-          <OpenIDNotificationCard 
-            notification={item}
-            type={item.type}
-          />
-        )
+      } else if (isOpenIDNotification(item.type)) {
+        component = <OpenIDNotificationCard notification={item} type={item.type} />
       } else {
         component = <NotificationListItem notificationType={NotificationType.ProofRequest} notification={item} />
       }

@@ -1,7 +1,6 @@
 import { MdocRecord, SdJwtVcRecord, W3cCredentialRecord, W3cV2CredentialRecord } from '@credo-ts/core'
-import { useBasicMessages, useCredentialByState, useProofByState } from '@bifold/react-hooks'
+import { useCredentialByState, useProofByState } from '@bifold/react-hooks'
 import {
-  DidCommBasicMessageRecord,
   DidCommCredentialExchangeRecord as CredentialRecord,
   DidCommCredentialState,
   DidCommProofExchangeRecord,
@@ -10,14 +9,8 @@ import {
 import { ProofCustomMetadata, ProofMetadata } from '@bifold/verifier'
 import { useEffect, useMemo, useState } from 'react'
 
-import {
-  BasicMessageMetadata,
-  CredentialMetadata,
-  basicMessageCustomMetadata,
-  credentialCustomMetadata,
-} from '../types/metadata'
+import { CredentialMetadata, credentialCustomMetadata } from '../types/metadata'
 import { useOpenID } from '../modules/openid/hooks/openid'
-import { isProtocolMessage } from '../utils/protocolMessage'
 import { CustomNotification } from '../types/notification'
 import { OpenIDNotificationData } from '../modules/openid/features/notifications/types'
 import { OpenId4VPRequestRecord } from '../modules/openid/types'
@@ -131,7 +124,6 @@ export type NotificationsInputProps = {
 }
 
 export type NotificationItemType =
-  | DidCommBasicMessageRecord
   | CredentialRecord
   | DidCommProofExchangeRecord
   | CustomNotification
@@ -164,7 +156,6 @@ export const useNotifications = ({
   )
 
   const [notifications, setNotifications] = useState<NotificationReturnType>([])
-  const { records: basicMessages } = useBasicMessages()
   const offers = useCredentialByState(DidCommCredentialState.OfferReceived)
   const proofsRequested = useProofByState(DidCommProofState.RequestReceived)
   const credsReceived = useCredentialByState(DidCommCredentialState.CredentialReceived)
@@ -183,29 +174,6 @@ export const useNotifications = ({
       if (!connectionId) return false
       return excludedConnectionIds.has(connectionId)
     }
-
-    // get all unseen messages, leaving out protocol traffic carried as basic messages
-    const unseenMessages: DidCommBasicMessageRecord[] = basicMessages.filter((msg) => {
-      if (isExcluded(msg.connectionId)) {
-        return false
-      }
-      if (isProtocolMessage(msg.content)) {
-        return false
-      }
-      const meta = msg.metadata.get(BasicMessageMetadata.customMetadata) as basicMessageCustomMetadata
-      return !meta?.seen
-    })
-
-    // add one unseen message per contact to notifications
-    const contactsWithUnseenMessages: string[] = []
-    const messagesToShow: DidCommBasicMessageRecord[] = []
-
-    unseenMessages.forEach((msg) => {
-      if (!contactsWithUnseenMessages.includes(msg.connectionId)) {
-        contactsWithUnseenMessages.push(msg.connectionId)
-        messagesToShow.push(msg)
-      }
-    })
 
     // Filter offers from excluded connections and RCard (contact card)
     // exchanges — those are auto-accepted plumbing, not user-actionable
@@ -240,7 +208,6 @@ export const useNotifications = ({
     }
 
     const notif = [
-      ...messagesToShow,
       ...filteredOffers,
       ...filteredProofsRequested,
       ...validProofsDone,
@@ -252,7 +219,6 @@ export const useNotifications = ({
 
     setNotifications(notif)
   }, [
-    basicMessages,
     credsReceived,
     proofsDone,
     proofsRequested,

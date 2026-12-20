@@ -1,9 +1,7 @@
 import { AnonCredsProofRequest } from '@credo-ts/anoncreds'
-import { Agent, CredoError } from '@credo-ts/core'
-import { useAgent, useConnectionById } from '@bifold/react-hooks'
+import { CredoError } from '@credo-ts/core'
+import { useAgent } from '@bifold/react-hooks'
 import {
-  DidCommBasicMessageRecord,
-  DidCommBasicMessageRepository,
   DidCommProofExchangeRecord,
   DidCommProofState,
   DidCommRequestPresentationV2Message,
@@ -23,12 +21,10 @@ import { useStore } from '../../contexts/store'
 import { useTheme } from '../../contexts/theme'
 import { BifoldError } from '../../types/error'
 import { GenericFn } from '../../types/fn'
-import { BasicMessageMetadata, basicMessageCustomMetadata } from '../../types/metadata'
-import { openContact } from '../../modules/vrc/utils/openContact'
 import { HomeStackParams, Screens, Stacks } from '../../types/navigators'
 import { CustomNotification, CustomNotificationRecord } from '../../types/notification'
 import { ModalUsage } from '../../types/remove'
-import { getConnectionName, parsedSchema } from '../../utils/helpers'
+import { parsedSchema } from '../../utils/helpers'
 import { testIdWithKey } from '../../utils/testable'
 import Button, { ButtonType } from '../buttons/Button'
 import { InfoBoxType } from '../misc/InfoBox'
@@ -40,7 +36,6 @@ import { useUpgradeExpiredCredential } from '../../modules/openid/hooks/useUpgra
 const iconSize = 30
 
 export enum NotificationType {
-  BasicMessage = 'BasicMessage',
   CredentialOffer = 'Offer',
   ProofRequest = 'ProofRecord',
   Revocation = 'Revocation',
@@ -50,11 +45,7 @@ export enum NotificationType {
 
 export interface NotificationListItemProps {
   notificationType: NotificationType
-  notification:
-    | DidCommBasicMessageRecord
-    | DidCommCredentialExchangeRecord
-    | DidCommProofExchangeRecord
-    | CustomNotificationRecord
+  notification: DidCommCredentialExchangeRecord | DidCommProofExchangeRecord | CustomNotificationRecord
   customNotification?: CustomNotification
 }
 
@@ -72,14 +63,6 @@ type StyleConfig = {
   iconName: string
 }
 
-const markMessageAsSeen = async (agent: Agent, record: DidCommBasicMessageRecord) => {
-  const meta = record.metadata.get(BasicMessageMetadata.customMetadata) as basicMessageCustomMetadata
-  record.metadata.set(BasicMessageMetadata.customMetadata, { ...meta, seen: true })
-  const basicMessageRepository: DidCommBasicMessageRepository =
-    agent.context.dependencyManager.resolve(DidCommBasicMessageRepository)
-  await basicMessageRepository.update(agent.context, record)
-}
-
 const defaultDetails: DisplayDetails = {
   type: InfoBoxType.Info,
   title: undefined,
@@ -95,7 +78,7 @@ const NotificationListItem: React.FC<NotificationListItemProps> = ({
   const navigation = useNavigation<StackNavigationProp<HomeStackParams>>()
   const openReplacementOffer = useOpenIdReplacementNavigation()
   const { upgrade } = useUpgradeExpiredCredential()
-  const [store, dispatch] = useStore()
+  const [, dispatch] = useStore()
   const { t } = useTranslation()
   const { ColorPalette } = useTheme()
   const { agent } = useAgent()
@@ -103,13 +86,6 @@ const NotificationListItem: React.FC<NotificationListItemProps> = ({
   const [action, setAction] = useState<any>()
   const [closeAction, setCloseAction] = useState<any>()
   const [logger] = useServices([TOKENS.UTIL_LOGGER])
-  const connectionId =
-    notification instanceof DidCommBasicMessageRecord ||
-    notification instanceof DidCommCredentialExchangeRecord ||
-    notification instanceof DidCommProofExchangeRecord
-      ? (notification.connectionId ?? '')
-      : ''
-  const connection = useConnectionById(connectionId)
   const [details, setDetails] = useState<DisplayDetails>(defaultDetails)
   const [styleConfig, setStyleConfig] = useState<StyleConfig>({
     containerStyle: {
@@ -198,12 +174,6 @@ const NotificationListItem: React.FC<NotificationListItemProps> = ({
     }
   }, [agent, notification, notificationType])
 
-  const dismissBasicMessage = useCallback(async () => {
-    if (agent && notificationType === NotificationType.BasicMessage) {
-      markMessageAsSeen(agent, notification as DidCommBasicMessageRecord)
-    }
-  }, [agent, notification, notificationType])
-
   const declineCredentialOffer = useCallback(async () => {
     try {
       const credentialId = (notification as DidCommCredentialExchangeRecord).id
@@ -257,17 +227,8 @@ const NotificationListItem: React.FC<NotificationListItemProps> = ({
   useEffect(() => {
     const getDetails = async () => {
       const { name, version } = parsedSchema(notification as DidCommCredentialExchangeRecord)
-      const theirLabel = getConnectionName(connection, store.preferences.alternateContactNames)
       let details
       switch (notificationType) {
-        case NotificationType.BasicMessage:
-          details = {
-            type: InfoBoxType.Info,
-            title: t('Home.NewMessage'),
-            body: theirLabel ? `${theirLabel} ${t('Home.SentMessage')}` : t('Home.ReceivedMessage'),
-            buttonTitle: t('Home.ViewMessage'),
-          }
-          break
         case NotificationType.CredentialOffer:
           details = {
             type: InfoBoxType.Info,
@@ -332,29 +293,12 @@ const NotificationListItem: React.FC<NotificationListItemProps> = ({
     } else {
       getDetails()
     }
-  }, [
-    notification,
-    notificationType,
-    logger,
-    connection,
-    store.preferences.alternateContactNames,
-    t,
-    agent,
-    customNotification,
-  ])
+  }, [notification, notificationType, logger, t, agent, customNotification])
 
   useEffect(() => {
     let onPress: () => void
     let onClose: () => void
     switch (notificationType) {
-      case NotificationType.BasicMessage:
-        onPress = () => {
-          void openContact(agent, (notification as DidCommBasicMessageRecord).connectionId, (name, params) =>
-            (navigation.getParent()?.navigate as ((name: string, params?: object) => void) | undefined)?.(name, params)
-          )
-        }
-        onClose = dismissBasicMessage
-        break
       case NotificationType.CredentialOffer:
         onPress = () => {
           navigation.getParent()?.navigate(Stacks.ConnectionStack, {
@@ -415,12 +359,10 @@ const NotificationListItem: React.FC<NotificationListItemProps> = ({
     setAction(() => onPress)
     setCloseAction(() => onClose)
   }, [
-    agent,
     navigation,
     notification,
     notificationType,
     toggleDeclineModalVisible,
-    dismissBasicMessage,
     customNotification,
     openReplacementOffer,
     upgrade,
@@ -496,12 +438,9 @@ const NotificationListItem: React.FC<NotificationListItemProps> = ({
         >
           {details.title}
         </ThemedText>
-        {[
-          NotificationType.BasicMessage,
-          NotificationType.Custom,
-          NotificationType.ProofRequest,
-          NotificationType.CredentialOffer,
-        ].includes(notificationType) && (
+        {[NotificationType.Custom, NotificationType.ProofRequest, NotificationType.CredentialOffer].includes(
+          notificationType
+        ) && (
           <View>
             <TouchableOpacity
               accessibilityLabel={t('Global.Dismiss')}

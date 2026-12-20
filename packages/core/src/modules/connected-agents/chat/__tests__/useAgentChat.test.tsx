@@ -680,10 +680,9 @@ describe("an agent's opaque event ids (until the plugin sends ULIDs)", () => {
   })
 })
 
-// 283.5: the Messages tab's badge counts every chat's unread received messages (useUnreadMessages, by
-// isUnreadKeyringChatEvent), the agent chat's too, and nothing marked the agent's replies seen: a badge of 3 with
-// nothing to view. The screen calls markSeen while the chat is attended, from My Agent or from Messages alike
-// (AgentChatScreen, the same in both stacks).
+// 283.5: the badge counts an agent chat's unread received messages (agentUnread, by isUnreadKeyringChatEvent), and
+// nothing marked the agent's replies seen: a badge of 3 with nothing to view. The screen calls markSeen while the
+// chat is attended (AgentChatScreen).
 describe('seen (the Messages badge)', () => {
   const unread = async (t: ReturnType<typeof setup>) => (await t.stored()).filter(isUnreadKeyringChatEvent).length
 

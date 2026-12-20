@@ -1,6 +1,6 @@
 import { DidCommCredentialExchangeRecord as CredentialRecord } from '@credo-ts/didcomm'
 import { useNavigation } from '@react-navigation/native'
-import { fireEvent, render, act, waitFor } from '@testing-library/react-native'
+import { fireEvent, render, act } from '@testing-library/react-native'
 
 import React, { useMemo } from 'react'
 
@@ -9,7 +9,7 @@ import Home from '../../src/screens/Home'
 import { testIdWithKey } from '../../src/utils/testable'
 import { BasicAppContext } from '../helpers/app'
 
-import { useBasicMessages, useCredentialByState, useProofByState } from '@bifold/react-hooks'
+import { useCredentialByState, useProofByState } from '@bifold/react-hooks'
 
 jest.useFakeTimers()
 
@@ -22,8 +22,6 @@ describe('displays a home screen', () => {
 
   // eslint-disable-next-line jest/no-disabled-tests
   test.skip('defaults to no notifications', async () => {
-    // @ts-expect-error This is a mock object and the fn exists
-    useBasicMessages.mockReturnValue({ records: [] as BasicMessageRecord[] })
     // @ts-expect-error This is a mock object and the fn exists
     useCredentialByState.mockImplementation(() => {
       return useMemo(() => [] as CredentialRecord[], [])
@@ -105,28 +103,6 @@ describe('displays a home screen', () => {
         screen: 'Connection',
         params: { proofId: '5658ee3f-04dc-487a-8524-3e070c820b8e' },
       })
-    })
-  })
-
-  test('touch basic message navigation correctly', async () => {
-    const navigation = useNavigation()
-    const { findAllByTestId } = render(
-      <BasicAppContext>
-        <Home route={{} as any} navigation={useNavigation()} />
-      </BasicAppContext>
-    )
-
-    await act(async () => {
-      const button = (await findAllByTestId(testIdWithKey('ViewBasicMessage')))[0]
-      expect(button).toBeDefined()
-      fireEvent(button, 'press')
-    })
-
-    // No conversation to open: the exchange with them, as this connection has no relationship on file.
-    await waitFor(() => expect(navigation.getParent()?.navigate).toHaveBeenCalledTimes(1))
-    expect(navigation.getParent()?.navigate).toHaveBeenCalledWith('Contacts Stack', {
-      screen: 'Exchange',
-      params: { connectionId: 'c426f2dc-0ffc-4252-b7d6-2304755f84d9' },
     })
   })
 })

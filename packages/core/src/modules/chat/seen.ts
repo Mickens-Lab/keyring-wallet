@@ -1,7 +1,6 @@
 /**
  * Whether a received chat message has been seen: a flag kept in the record's
- * own metadata, as a BasicMessage's is (`BasicMessageMetadata.customMetadata`).
- * There is no read mark, so no order (event ids sort by the sender's clock) can
+ * own metadata. There is no read mark, so no order (event ids sort by the sender's clock) can
  * make a message seen or unseen by mistake, and the flag survives a restart
  * with the event it belongs to.
  *

@@ -231,7 +231,7 @@ const tap = (agent: never) =>
 /**
  * Resolves once the Contacts list reports it no longer has focus.
  *
- * If "a person who goes elsewhere after the list took focus is not moved" fails again (Received "chat"), suspect
+ * If "a person who goes elsewhere after the list took focus is not moved" fails again (Received "newContact"), suspect
  * this wait first. The flake it replaced (run 40184117411) never reproduced locally, so #578's fix rests on removing
  * the ordering assumption, not on a reproduction.
  */
@@ -334,9 +334,8 @@ describe('a tapped message notification, driven as the app drives it', () => {
 })
 
 /**
- * A person's message has no conversation to open: the tap settles on Contacts, whatever is unread. (The rule that
- * chose the newest unread chat, `newestUnreadAcross`, is still exported and has its own rows in messageWake.test.ts;
- * the app's wiring gives the wake none.)
+ * A person's message has no conversation to open: the tap settles on Contacts, whatever arrived. The wake has no rule
+ * that chooses a chat to open, and a plain message does not end its wait (the app deletes one as it is stored).
  */
 describe("a tap for a person's message: nothing of theirs to open", () => {
   it('two contacts with unread BasicMessages, one stored and one waiting: it stays on Contacts', async () => {

@@ -122,10 +122,10 @@ export async function deleteChatMessages(agent: Agent, connectionId: string, ids
  *
  * The named events match on role and eventId, so a received event that reuses the eventId of one this phone sent
  * (or the reverse) is never taken with it: Delete for me on the peer's message, or its timer, cannot remove this
- * phone's own. Inbound refuses such a pair (inbound.ts), but a phone that already holds one is not repaired by that.
- * Following targets stays role-blind, as it must: a reaction from the peer targets a message this phone sent. So in a
- * pair that predates that refusal, a reaction to the kept half may still go with the deleted one: a target carries no
- * role, and nothing records which half it meant. The messages themselves are safe.
+ * phone's own. A phone that already holds such a pair is not repaired by anything here.
+ * Following targets stays role-blind, as it must: a reaction from the peer targets a message this phone sent. So in
+ * such a pair, a reaction to the kept half may still go with the deleted one: a target carries no role, and nothing
+ * records which half it meant. The messages themselves are safe.
  */
 function withDependents(events: ChatEventRecord[], named: ChatEventKey[]): ChatEventRecord[] {
   const doomed = new Set(events.filter((e) => named.some((n) => n.role === e.role && n.eventId === e.eventId)))

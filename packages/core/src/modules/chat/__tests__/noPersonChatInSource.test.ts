@@ -1,7 +1,9 @@
 /**
  * A tripwire: this app has no conversation with a person, and no code for one. The DIDComm chat between two phones
  * (its two message types, its handlers, its send path, its per-contact record) was deleted; this test fails if any
- * of it is named again in live source, in the framework or in the app.
+ * of it is named again in live source, in the framework or in the app. So was the code that read a stored plain
+ * message as chat: the rule that counted one as unread, the choice of a chat to open by its newest unread message, and
+ * the notification row for one.
  *
  * What stays, and is not looked for here: the chat with an agent. It keeps the event store (ChatEventRecord, fold,
  * timer) and names `keyring/chat/1.0` as the envelope it exchanges with the agent over the agent's own carrier.
@@ -21,6 +23,9 @@ const GONE: [string, RegExp][] = [
   ['the capability check', /\b(counterpartySpeaksChat|CHAT_MIN_RCE_VERSION)\b/],
   ['the per-contact chat record', /\bChatPeer(Record|Repository)\b/],
   ['the send path', /\b(sendChatText|sendChatPhoto|setChatTimer|sendCapabilityNoticeIfNeeded)\b/],
+  ['the unread rule for a plain message', /\bisUnreadChatMessage\b/],
+  ['the choice of a chat by its newest unread message', /\b(newestUnreadConnection|newestUnreadAcross)\b/],
+  ['the notification row for a plain message', /\bNotificationType\.BasicMessage\b/],
 ]
 
 const isTest = (file: string) => /(__tests__|__mocks__|\.test\.)/.test(file)
@@ -61,6 +66,9 @@ describe('no code for a conversation with a person', () => {
       'await counterpartySpeaksChat(agent, connectionId)',
       'new ChatPeerRecord({ connectionId })',
       "await sendChatText(agent, connectionId, 'hi')",
+      'if (isUnreadChatMessage(message)) unread += 1',
+      'return newestUnreadAcross(basicMessages, chatEvents)',
+      '<NotificationListItem notificationType={NotificationType.BasicMessage} notification={item} />',
     ]
     GONE.forEach(([, pattern], index) => expect(pattern.test(control[index])).toBe(true))
   })

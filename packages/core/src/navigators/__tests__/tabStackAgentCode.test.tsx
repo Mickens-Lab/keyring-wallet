@@ -150,7 +150,6 @@ jest.mock('../../modules/trust-tasks/screens/removedNotice', () => ({ useVtiRemo
 jest.mock('../../modules/trust-tasks/screens/turnedDownNotice', () => ({ useVtiTurnedDownNotice: () => undefined }))
 jest.mock('../../modules/trust-tasks/module/savedCommunityNames', () => ({ useSavedCommunityNames: () => undefined }))
 jest.mock('../../modules/trust-tasks/screens/useCommunity', () => ({ useChosenCommunityDid: () => undefined }))
-jest.mock('../../hooks/useUnreadMessages', () => ({ useUnreadMessages: () => ({ totalUnread: 0 }) }))
 
 const KEY = `did:key:z6Mk${'h'.repeat(44)}`
 const HCP = `https://link.trustoverip.org/t#_from=${KEY}&_id=3f2b8c1a-6d4e-4f5a-9b7c-8d9e0f1a2b3c&_type=%2Fvti%2Fflow%2Fhcp-connect%2F0.1`
@@ -290,7 +289,7 @@ describe('a tapped message notification (keyring://messages)', () => {
     deps.openList()
     expect(mockNavigation.navigate.mock.calls).toEqual([[Stacks.TabStack, { screen: TabStacks.ContactStack }]])
     // Nothing chooses "the newest unread chat": with nothing asked of this phone, the tap stays on Contacts.
-    expect(deps.newestUnread).toBeUndefined()
+    expect(deps).not.toHaveProperty('newestUnread')
 
     // A connection the wake decides to open (someone asks something, or has just answered an invitation) goes
     // through openContact: with no relationship on file yet, the exchange with them.
