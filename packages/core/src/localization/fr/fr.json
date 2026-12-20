@@ -596,6 +596,7 @@
     "ContactsLink": "vos Contacts"
   },
   "Credentials": {
+    "WaitingForYou": "En attente de votre réponse",
     "CredentialsNotFound": "Justificatifs non trouvés",
     "CredentialDetails": "Détails des attestations",
     "EmptyList": "Votre portefeuille est vide. Vos attestations acceptés seront ajoutés ici.",
@@ -1085,6 +1086,8 @@
     "ForAgentMatchCode": "Le téléphone de {{asker}} affiche le même code :"
   },
   "TabStack": {
+    "WaitingForAnswer_one": "1 en attente de votre réponse",
+    "WaitingForAnswer_other": "{{count}} en attente de votre réponse",
     "Messages": "Messages",
     "Home": "Notifications",
     "Scan": "Numériser",

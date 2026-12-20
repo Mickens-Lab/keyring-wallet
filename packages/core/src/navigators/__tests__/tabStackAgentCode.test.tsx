@@ -69,6 +69,9 @@ jest.mock('../../contexts/store', () => {
 jest.mock('@bifold/react-hooks', () => ({
   ...jest.requireActual('@bifold/react-hooks'),
   useAgent: () => ({ agent: mockAgent }),
+  // The Wallet tab counts what waits for an answer (hooks/useWaitingForYou): nothing here, and no agent provider.
+  useCredentialByState: () => [],
+  useProofByState: () => [],
 }))
 const mockAgent = { config: { logger: { warn: jest.fn() } }, modules: {}, context: {} }
 jest.mock('../../modules/chat/expiry', () => ({ useChatExpirySweep: () => undefined }))
