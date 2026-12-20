@@ -26,8 +26,7 @@ type AnyState = NavigationState | PartialState<NavigationState>
  * Screens that are safe to open again with the same params. Every stack and tab is a container and allowed.
  * Neither agent screen is here: the My Agent tab comes back with no screen of its own, so its stack lands
  * on the agent home for the link state at unlock, never on the old panel for a linked person (225 gate).
- * The one exception is the home under a room or a community opened from it (see restorableState). A room
- * offer is not here: it is an action, so it lands on the screen below.
+ * The one exception is the home under a community opened from it (see restorableState).
  */
 const RESTORABLE: ReadonlySet<string> = new Set<string>([
   ...Object.values(Stacks),
@@ -56,10 +55,6 @@ const RESTORABLE: ReadonlySet<string> = new Set<string>([
   Screens.ProofRequests,
   Screens.ProofDetails,
   Screens.JSONDetails,
-  Screens.RoomsHome,
-  Screens.Room,
-  Screens.RoomInfo,
-  Screens.RoomPart,
   Screens.VtiCommunity,
 ])
 
@@ -105,9 +100,9 @@ export const dropReturnState = (): void => {
  * nothing is left.
  *
  * A stack whose first screen is the agent home (`landsOn`: agentHomeScreen()
- * for the link state at unlock, read by the caller) keeps it under a room or
- * a community opened from it, so the person comes back to that room with the
- * home below it. With nothing kept above it the tab comes back with no screen,
+ * for the link state at unlock, read by the caller) keeps it under a community
+ * opened from it, so the person comes back to that community with the home
+ * below it. With nothing kept above it the tab comes back with no screen,
  * as before, and a home that is no longer the home for the link state cuts the
  * stack there.
  */

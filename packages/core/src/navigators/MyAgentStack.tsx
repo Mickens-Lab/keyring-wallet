@@ -28,7 +28,7 @@ import { MyAgentStackParams, Screens } from '../types/navigators'
 import { useDefaultStackOptions } from './defaultStackOptions'
 import { holdingAgentCode } from './holdingAgentCode'
 import { inConnectedAgentsRoot } from './inConnectedAgentsRoot'
-import { roomScreens, vtaScreens } from './VtaStack'
+import { vtaScreens } from './VtaStack'
 
 interface MyAgentStackProps {
   route?: RouteProp<ParamListBase>
@@ -52,7 +52,7 @@ const Requests = inConnectedAgentsRoot(VtaRequests)
 
 /**
  * The My Agent tab. With agent connect's developer switch off, the VTA's screens (`VtaStack.tsx`'s lists), as always.
- * With it on (§7.8), the tab opens on the AI agents, with the rooms beside them, and the VTA's screens move under
+ * With it on (§7.8), the tab opens on the AI agents, and the VTA's screens move under
  * Settings as "My VTA" (`VtaStack`), all but Requests: the tab's badge counts what waits, so Requests is here, opened
  * from the AI agents' row, a notification and My VTA's card (`requestsRoute`).
  */
@@ -100,12 +100,10 @@ const MyAgentStack: React.FC<MyAgentStackProps> = ({ route, navigation }) => {
     return (
       <Stack.Navigator initialRouteName={landsOn} screenOptions={{ ...defaultStackOptions }}>
         {vtaScreens(Stack, { title: t, options: ScreenOptionsDictionary, config })}
-        {roomScreens(Stack, { t, options: ScreenOptionsDictionary })}
       </Stack.Navigator>
     )
 
-  // Agent connect (docs/plans/agent-connect-plan.md §6, §7.8): the AI agents first, and the rooms registered here
-  // too, so a room opened from this tab still shows here.
+  // Agent connect (docs/plans/agent-connect-plan.md §6, §7.8): the AI agents first.
   return (
     <Stack.Navigator initialRouteName={Screens.AiAgents} screenOptions={{ ...defaultStackOptions }}>
       <Stack.Screen
@@ -195,7 +193,6 @@ const MyAgentStack: React.FC<MyAgentStackProps> = ({ route, navigation }) => {
         component={Requests}
         options={{ title: t('Screens.VtaRequests'), ...ScreenOptionsDictionary[Screens.VtaRequests] }}
       />
-      {roomScreens(Stack, { t, options: ScreenOptionsDictionary })}
     </Stack.Navigator>
   )
 }

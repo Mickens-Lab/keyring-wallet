@@ -178,7 +178,6 @@ const translation = {
     "EnableSharedConnectInvite": "Mostrar um código para outras pessoas escanearem (experimental; precisa da opção acima)",
     "EnableD63Pairing": "Parear agentes com um número do terminal (experimental)",
     "EnableOpenIdLinks": "Abrir ofertas de credenciais e pedidos de apresentação OpenID (experimental)",
-    "EnableRoomNameWriting": "Me dar um nome nas salas (experimental)",
     "LinkedAgentsPreview": "Prévia dos agentes vinculados (dados de exemplo)",
     "EnableTrustedApprovers": "Aprovadores de confiança: alguém de confiança aprova por você (experimental). Ative nos dois telefones: enquanto estiver desativado, os pedidos para ser aprovador são ignorados.",
     "EnableStateVerifiedApprovers": "Aprovadores verificados pelo estado: verificar o cartão de guardião de um aprovador (experimental)",

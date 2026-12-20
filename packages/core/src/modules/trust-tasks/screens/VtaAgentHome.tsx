@@ -44,11 +44,6 @@ import { openRequests } from '../module/vtiLinks'
 import { isAgentRoomsEnabled } from '../../connected-agents/agentRoomsFlag'
 import { isHcpEnabled } from '../../connected-agents/hcp/hcpFlag'
 import { useHcpLane } from '../../connected-agents/hcp/useHcpLane'
-import { RoomsCard } from '../../rooms/components/RoomsCard'
-import { useMyRooms } from '../../rooms/useMyRooms'
-import { useRereadOnReturn } from '../../rooms/useRereadOnReturn'
-import { useRoomOffersBadge } from '../../rooms/useRoomOffersCount'
-import { useRoomsService } from '../../rooms/useRoomsService'
 
 import { DevicesCard } from './DevicesCard'
 import { ErasedNotice, RemovedPhoneCard } from './RemovedPhoneCard'
@@ -347,14 +342,6 @@ const VtaAgentHome: React.FC = () => {
   // card shows it. Each card told it after painting, one render late.
   const held = holdings ? communitiesHeld(holdings) : []
   const journeys = useCommunityJourneysOf(held)
-  // Rooms, while the rooms flag is on: one card, its rooms read here, its offers badge read from the poll the tab
-  // navigator runs while an agent is linked and the app is in the foreground (nothing pushes an offer).
-  const roomsService = useRoomsService()
-  const myRooms = useMyRooms(roomsService)
-  // Read again on coming back here, and on returning to the app after a read that failed: the first read alone
-  // kept a failure until the screen was left (a tester's run, 10-29).
-  useRereadOnReturn(myRooms)
-  const roomOffers = useRoomOffersBadge()
 
   // Only what still waits: a decided or expired request is not listed. The
   // same rule as the badge on the My Agent tab (waitingRequests.ts).
@@ -1110,18 +1097,6 @@ const VtaAgentHome: React.FC = () => {
             </ThemedText>
           ) : null}
         </View>
-
-        {roomsService ? (
-          <>
-            <SectionRule />
-            <RoomsCard
-              service={roomsService}
-              myRooms={myRooms}
-              offersCount={roomOffers}
-              onOpen={() => go(Screens.RoomsHome)}
-            />
-          </>
-        ) : null}
 
         <SectionRule />
         <DevicesCard onPress={() => go(Screens.VtaDevices)} />

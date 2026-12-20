@@ -10,9 +10,7 @@ import { taskDigestMultibase } from '@bifold/trust-tasks'
 import type { Agent } from '@credo-ts/core'
 import i18n from 'i18next'
 
-import type { RoomsService } from '../rooms/types'
 import { signDocumentProof, verifyDocumentProof } from '../trust-tasks/documentProof'
-import { type AgentNameDocument, verifiedAgentName } from '../trust-tasks/module/agentLabel'
 import { getKeyed, putKeyed } from '../trust-tasks/module/keyedRecords'
 import { consentPendingOf, VTA_TASK, type VtaClient } from '../trust-tasks/module/VtaClient'
 import { GenericRecordsCommunityStore } from '../trust-tasks/module/VtiCommunityStore'
@@ -76,10 +74,6 @@ import {
 } from './memories'
 import { deleteMemoryItem, listMemoryItems, type MemoryWritePort, newNoteKey, saveMemoryItem } from './memoryItems'
 import { reconcileAgents, removeAgentEntries, type RevokeDeps, type RevokeVta } from './revoke'
-import { addAgentToRoom, type RoomAddPorts, type RoomAgentsPort, settleRoomAdds } from './rooms/addToRoom'
-import { roomRecordAgentsSetting } from './rooms/communitySetting'
-import { DELEGATION_MEMBER, WEBVH_PREFIX } from './rooms/delegationRecord'
-import { KeyedRoomAddIntentStore } from './rooms/roomIntent'
 import { roomContextsOf } from './status'
 import { AgentConnectionStore, KeyedLockoutStore, KeyedSpentRequestStore } from './store'
 import type { AgentConnection } from './types'
@@ -114,35 +108,6 @@ export type BoundControl = Pick<
   Partial<Pick<AgentControl, 'sendIntroduction'>> &
   // What the agent sent and was accepted. Optional for the same reason: without it an answer is found at a reconcile.
   Partial<Pick<AgentControl, 'onReceipt'>>
-
-/**
- * The rooms service's reads the rooms port's delegation read uses (§3.16), asked for at each read: the service the app
- * registered then, or undefined (none registered).
- */
-export type RoomRecordSource = () =>
-  | Pick<RoomsService, 'recordFeaturesIn' | 'memberProfileOf' | 'memberProfiles'>
-  | undefined
-
-/**
- * A room author's verified agent name (§3.16 layer 3), as `VtaClient.agentLabel` reads a VTA's: the DID document's
- * `alsoKnownAs` claims, each counted only when it resolves forward to the same DID (`verifiedAgentName`). Only for a
- * `did:webvh`: any other DID answers undefined at once, with nothing resolved or fetched. Never throws: a document
- * that cannot be resolved, or a name that does not check out, is no name. `fetchImpl` is for tests.
- */
-export function verifiedAgentNameOf(
-  agent: Pick<Agent, 'dids'>,
-  fetchImpl?: Parameters<typeof verifiedAgentName>[2]
-): (did: string) => Promise<string | undefined> {
-  return async (did) => {
-    if (!did.startsWith(WEBVH_PREFIX)) return undefined
-    try {
-      const doc = await agent.dids.resolveDidDocument(did)
-      return await verifiedAgentName(did, doc as AgentNameDocument, fetchImpl)
-    } catch {
-      return undefined
-    }
-  }
-}
 
 /**
  * Step 7.23's give port (the brief's K23-c), over the same VTA session; K23-e's `useGiveCredential` calls it. With the
@@ -329,10 +294,6 @@ function errorLine(error: unknown): string {
  *
  * `hcp` is given only with `isHcpEnabled()` (`ConnectedAgentsRoot` builds it): the reconcile then also runs
  * `reconcileHcpApprovals` over those ports. Without it no HCP port is built and the reconcile has no HCP step.
- *
- * `roomRecords` is the rooms service registered now, asked at each read (`ConnectedAgentsRoot` passes the container's):
- * the rooms port reads an author's delegation through it (§3.16). Without it, or without the reads it needs, nothing
- * is read and no author is `verified`.
  */
 export function connectedAgentsServices(
   agent: Agent,
@@ -341,7 +302,6 @@ export function connectedAgentsServices(
   personas: PersonaSource,
   clock: () => number = Date.now,
   hcp?: HcpPorts,
-  roomRecords?: RoomRecordSource,
   limits: ReconcileLimits = {}
 ): ConnectedAgentsServicesWithCredentials {
   const stepMs = limits.stepMs ?? RECONCILE_STEP_TIMEOUT_MS
@@ -351,8 +311,7 @@ export function connectedAgentsServices(
     vtaDid,
     session
   )
-  const agentNameOf = verifiedAgentNameOf(agent)
-  // Every grant, re-issue and room add names the persona's key by its VTA keyId, read from the persona record.
+  // Every grant and re-issue names the persona's key by its VTA keyId, read from the persona record.
   const signingKeyIdOf = personaKeyIdFrom(personas)
   const connections = new AgentConnectionStore(agent)
   // The pairings a Connect screen is driving in this session, by the key each entry was made for.
@@ -443,67 +402,6 @@ export function connectedAgentsServices(
     locale: () => locale,
     untold: (agentId) => untold.add(agentId),
   })
-  const roomIntents = new KeyedRoomAddIntentStore(agent)
-  // Ruling 7's interim: the room-record member `agents`. No listing Keyring reads carries it yet, so every room reads
-  // `notStated` until a community sets it.
-  const communitySetting: RoomAddPorts['communitySetting'] = async () => roomRecordAgentsSetting(undefined)
-  // The persona store's context for the persona (as `personaForCommunity` reads it for polls).
-  const personaContextOf: RoomAddPorts['personaContextOf'] = async (personaDid) =>
-    (await personas()).find((p) => p.did === personaDid)?.contextId
-  // The room profile's listing as this phone reads it, for the offer (room-offer 1.2). An unresolved read sends none.
-  const recordMembersOf: RoomAddPorts['recordMembersOf'] = async (roomId) => {
-    const reader = isAgentRoomsEnabled() ? roomRecords?.() : undefined
-    if (!reader?.recordFeaturesIn) return undefined
-    const features = await reader.recordFeaturesIn(roomId)
-    return features.unresolved ? undefined : features.listed
-  }
-  const roomPorts = (bound: RoomAddPorts['control']): RoomAddPorts => ({
-    clock,
-    access,
-    connections,
-    vdcSign,
-    signingKeyIdOf,
-    intents: roomIntents,
-    control: bound,
-    communitySetting,
-    personaContextOf,
-    vtaDid,
-    recordMembersOf,
-  })
-  const rooms: RoomAgentsPort = {
-    add: (input) =>
-      !isAgentRoomsEnabled()
-        ? Promise.resolve({ ok: false, code: 'notOffered' })
-        : control
-          ? addAgentToRoom(roomPorts(control), input)
-          : Promise.resolve({ ok: false, code: 'unreachable' }),
-    communitySetting,
-    personaContextOf,
-    // §3.16 layer 2 (backlog 6, DLG-P): the author's `memberProfile` body, read only where the room's profile lists
-    // `delegation` (`verifyDelegationRecord` then answers `notListed`, and the record is not read). Nothing is read
-    // with the P1 switch off or with no rooms service registered.
-    memberDelegation: async (roomId, authorDid) => {
-      const reader = isAgentRoomsEnabled() ? roomRecords?.() : undefined
-      if (!reader?.recordFeaturesIn || !reader.memberProfileOf) return undefined
-      const { listed } = await reader.recordFeaturesIn(roomId)
-      if (!listed.includes(DELEGATION_MEMBER)) return { profileBody: {}, roomListsDelegation: false }
-      const profileBody = await reader.memberProfileOf(roomId, authorDid)
-      return profileBody ? { profileBody, roomListsDelegation: true } : undefined
-    },
-    // The same for every author in the room, for the member list's Agents section (backlog 6, DLG-L).
-    memberDelegations: async (roomId) => {
-      const reader = isAgentRoomsEnabled() ? roomRecords?.() : undefined
-      if (!reader?.recordFeaturesIn || !reader.memberProfiles) return undefined
-      const { listed } = await reader.recordFeaturesIn(roomId)
-      if (!listed.includes(DELEGATION_MEMBER)) return { roomListsDelegation: false, profiles: [] }
-      return { roomListsDelegation: true, profiles: await reader.memberProfiles(roomId) }
-    },
-    // As the chat's control checks an acceptance (`chat/control.ts`, `defaultVdcVerifier`).
-    verifyVdc: (credential, controller) =>
-      verifyDocumentProof(agent, credential, controller, { proofPurpose: 'assertionMethod' }),
-    // §3.16 layer 3 (backlog 6, DLG-N): nothing is resolved or fetched with the P1 switch off.
-    verifiedName: (did) => (isAgentRoomsEnabled() ? agentNameOf(did) : Promise.resolve(undefined)),
-  }
   // Step 7.16's delete (#1090). The delete is sent with `waitForConsent: false`; `approvalRules.test.ts` scans only
   // `trust-tasks/module`, so `services.test.ts` checks it.
   const deletePorts: DeleteMemoryPorts = {
@@ -673,11 +571,7 @@ export function connectedAgentsServices(
       if (endsNotWritten > 0) releaseWarn(`${PAIRING_LOG_PREFIX} ${endsNotWritten} pairing end(s) not written`)
     })
     await step(scope, 'revoke', (g) => reconcileAgents(g(revokeDeps)))
-    // The room adds a crash cut short (fb-P1c's repair, `settleRoomAdds`), right after `reconcileAgents`. Only with the
-    // chat's control bound: it sends the offer, so without it the intents wait for the next reconcile.
-    // P1's steps run only with `isAgentRoomsEnabled()` (final review): nothing P1 is done with the switch off.
     const bound = control
-    if (bound && isAgentRoomsEnabled()) await step(scope, 'roomAdds', (g) => settleRoomAdds(g(roomPorts(bound))))
     // Each active agent's settings against what its intent carried (fb-P1e): a change lost before its intent. Before
     // the resend, so a locale change is one send, not the old locale's resend and then the new one.
     if (bound) await step(scope, 'settings', (g) => syncSettings(g(bound), g))
@@ -905,7 +799,6 @@ export function connectedAgentsServices(
       })
       return driver
     },
-    rooms,
     bindControl: (next) => {
       control = next
       // In sequence (review of #1469, IN-1228): an agent connected before any control was bound is introduced, and

@@ -38,7 +38,6 @@ import EmojiPickerSheet from '../modules/chat/emoji/EmojiPickerSheet'
 import { type ChatMessageIds, deleteChatMessages } from '../modules/chat/history'
 import { loadChatDraft, saveChatDraft } from '../modules/chat/draft'
 import { removeReaction, sendChatText, sendReaction } from '../modules/chat/send'
-import { failureCategory } from '../modules/rooms/roomsLogWords'
 import type { ChatSendOutcome } from '../modules/chat/send'
 import { chatEventsShown } from '../modules/chat/shown'
 import { renderActions } from '../components/chat/ChatActions'
@@ -76,6 +75,9 @@ import { RootStackParams, ContactStackParams, Screens, Stacks, TabStacks } from 
 import { Alert, Platform, ScrollView, View, StyleSheet, Text, TouchableOpacity, ViewToken } from 'react-native'
 
 type ChatProps = StackScreenProps<ContactStackParams, Screens.Chat> | StackScreenProps<RootStackParams, Screens.Chat>
+
+/** What kind of failure, for a log line: the error's name only, never its words (they can name the contact). */
+const failureKind = (error: unknown): string => (error instanceof Error && error.name) || 'error'
 
 const ChatScreen: React.FC<ChatProps> = ({ route }) => {
   if (!route?.params) {
@@ -333,7 +335,7 @@ const ChatScreen: React.FC<ChatProps> = ({ route }) => {
       // them to that contact. With that chat gone from the screen, the notice says which chat and where the words are.
       const notSent = async (error: unknown) => {
         // The kind only: an agent's or transport's words can name the contact.
-        agent.config?.logger?.warn(`[Chat] a message was not sent: ${failureCategory(error)}`)
+        agent.config?.logger?.warn(`[Chat] a message was not sent: ${failureKind(error)}`)
         if (chatOnScreen.current === connectionId) {
           Toast.show({ type: ToastType.Error, text1: t('Chat.MessageNotSent') })
           composer.putBack(message.text)
@@ -355,7 +357,7 @@ const ChatScreen: React.FC<ChatProps> = ({ route }) => {
             visibilityTime: 8000,
           })
         } catch (keepError) {
-          agent.config?.logger?.warn(`[Chat] a message not sent was not kept: ${failureCategory(keepError)}`)
+          agent.config?.logger?.warn(`[Chat] a message not sent was not kept: ${failureKind(keepError)}`)
           Toast.show({
             type: ToastType.Error,
             text1: t('Chat.MessageNotSentLost', { name: theirLabel, interpolation: { escapeValue: false } }),

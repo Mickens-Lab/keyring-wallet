@@ -23,7 +23,6 @@ import { ToastType } from '../../../components/toast/BaseToast'
 import { useTheme } from '../../../contexts/theme'
 import { Screens, type MyAgentStackParams } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
-import { CommunityDirectorySection } from '../../directory/components/CommunityDirectorySection'
 import { GenericRecordsCommunityStore } from '../module/VtiCommunityStore'
 import { GenericRecordsIdentityStore } from '../module/VtiIdentityStore'
 import { canSignAs, communitiesSharing, personaForCommunity } from '../module/sharedIdentity'
@@ -34,9 +33,6 @@ import { GenericRecordsVettingStore } from '../module/vtiVetting'
 import { communityTarget } from '../module/vtiCommunityLink'
 import { joinKnown, readFailed, useCommunityJourney, vetterGrantKnown } from '../module/communityJourney'
 import { CommunityBadgesSection } from '../../badges/components/CommunityBadgesSection'
-import { CommunityRoomsSection } from '../../rooms/components/CommunityRoomsSection'
-import { afterLeavingCommunity } from '../../rooms/roomsLeave'
-import { useRoomsService } from '../../rooms/useRoomsService'
 
 import { communityLabelAnsweredOf, communityLabelOf, communityLabelStartOf, unnamedRef } from './communityName'
 import { CommunityMark } from './CommunityMark'
@@ -77,7 +73,6 @@ const VtiCommunity: React.FC = () => {
   const [refusalCode, setRefusalCode] = useState<string>()
   const [showDetails, setShowDetails] = useState(false)
   const { agent } = useAgent()
-  const roomsService = useRoomsService()
   const navigation = useNavigation()
   // Where this phone stands with the community: a member is not asked to apply.
   const { journey, refresh } = useCommunityJourney(agent, communityDid)
@@ -181,8 +176,6 @@ const VtiCommunity: React.FC = () => {
         communityDid,
         { disposition: keep }
       )
-      // Its rooms go from every list now, and its members' names and the photo sent there with them.
-      await afterLeavingCommunity(agent, communityDid, roomsService)
       // The community answered, so it is named plainly here: its published
       // name, else the link's name without "(not confirmed …)", which after
       // "You left" read as if the leave itself was unconfirmed.
@@ -230,7 +223,7 @@ const VtiCommunity: React.FC = () => {
       setLeaving(false)
       setConfirmingLeave(false)
     }
-  }, [agent, communityDid, navigation, keep, t, toastBottomOffset, roomsService])
+  }, [agent, communityDid, navigation, keep, t, toastBottomOffset])
 
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: ColorPalette.brand.primaryBackground },
@@ -361,12 +354,8 @@ const VtiCommunity: React.FC = () => {
             holderVtaDid={heldElsewhere}
           />
         ) : null}
-        {/* A member's rooms and room offers in this community, beside membership and vetting (rooms flag on only). */}
         {/* The member's badges here: offers to answer, the badges they hold, their kudos (member badges plan). */}
         {membership ? <CommunityBadgesSection communityDid={communityDid} /> : null}
-        {membership ? <CommunityRoomsSection communityDid={communityDid} /> : null}
-        {/* The community's member directory: its members, and the member's own card there. */}
-        {membership ? <CommunityDirectorySection communityDid={communityDid} /> : null}
 
         {membership || heldElsewhere || standingUnknown ? null : (
           <Text style={{ ...TextTheme.headingFour, color: TextTheme.normal.color }}>{t('MyAgent.WhatIsAsked')}</Text>

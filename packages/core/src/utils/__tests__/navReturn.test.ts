@@ -35,8 +35,8 @@ const mainWithChat = () => ({
     { name: Screens.Chat, params: { connectionId: 'conn-1' } },
   ],
 })
-// MainStack's state with the My Agent tab focused and `agentRoutes` in its stack, as TabStack nests it: the
-// rooms screens are in MyAgentStack, above the agent home it lands on. The other tabs unmount on blur.
+// MainStack's state with the My Agent tab focused and `agentRoutes` in its stack, as TabStack nests it: a
+// community is in MyAgentStack, above the agent home it lands on. The other tabs unmount on blur.
 const mainInMyAgent = (agentRoutes: any[]) => ({
   type: 'stack',
   index: 0,
@@ -62,7 +62,9 @@ const mainInMyAgent = (agentRoutes: any[]) => ({
   ],
 })
 const agentStackOf = (state: any) => state.routes[0].state.routes[4].state
-const room = { name: Screens.Room, params: { roomId: 'room-1' } }
+const community = { name: Screens.VtiCommunity, params: { communityDid: 'did:example:community' } }
+// A flow in the My Agent stack that is not put back (not in RESTORABLE).
+const devices = { name: Screens.VtaDevices }
 const onboarding = { type: 'stack', index: 0, routes: [{ name: Screens.EnterPIN }] }
 
 const makeRef = (ready = true) => ({ isReady: jest.fn(() => ready), resetRoot: jest.fn() })
@@ -135,108 +137,37 @@ describe('restorableState', () => {
   })
 })
 
-// MainStack's state with the Messages tab focused and `messageRoutes` in its stack: a room opened from its row in
-// Messages is in MessageStack (rooms in Messages, R2).
-const mainInMessages = (messageRoutes: any[]) => ({
-  type: 'stack',
-  index: 0,
-  routes: [
-    {
-      name: Stacks.TabStack,
-      state: {
-        type: 'tab',
-        index: 1,
-        routes: [
-          { name: TabStacks.ContactStack },
-          {
-            name: TabStacks.MessageStack,
-            state: { type: 'stack', index: messageRoutes.length - 1, routes: messageRoutes },
-          },
-        ],
-      },
-    },
-  ],
-})
-const messageStackOf = (state: any) => state.routes[0].state.routes[1].state
-
-describe('restorableState in a room opened from Messages', () => {
-  it('keeps the room, its details and the part open over them, with their params, and the Messages tab focused', () => {
-    const info = { name: Screens.RoomInfo, params: { roomId: 'room-1' } }
-    const notes = { name: Screens.RoomPart, params: { roomId: 'room-1', part: 'notes' } }
-    const state = restorableState(
-      mainInMessages([{ name: Screens.Messages }, room, info, notes]) as any,
-      landsOn
-    ) as any
-    expect(state.routes[0].state.index).toBe(1)
-    const messages = messageStackOf(state)
-    expect(messages.routes.map((r: any) => r.name)).toEqual([
-      Screens.Messages,
-      Screens.Room,
-      Screens.RoomInfo,
-      Screens.RoomPart,
-    ])
-    expect(messages.index).toBe(3)
-    expect(messages.routes[3].params).toEqual({ roomId: 'room-1', part: 'notes' })
-  })
-
-  it('cuts a room offer off, and lands on Messages below it (control: the screens above are kept)', () => {
-    const offer = { name: Screens.RoomOffer, params: { offerRef: 'offer-1' } }
-    const messages = messageStackOf(
-      restorableState(mainInMessages([{ name: Screens.Messages }, offer]) as any, landsOn)
-    )
-    expect(messages.routes.map((r: any) => r.name)).toEqual([Screens.Messages])
-    expect(messages.index).toBe(0)
-  })
-})
-
-describe('restorableState in rooms (the My Agent stack)', () => {
+describe('restorableState in the My Agent stack', () => {
   beforeEach(() => {
     landsOn = Screens.VtaAgent
   })
 
-  it('keeps a room opened from Rooms, with its params, over the agent home, and the tab focused', () => {
-    const state = restorableState(
-      mainInMyAgent([{ name: Screens.VtaAgent }, { name: Screens.RoomsHome }, room]) as any,
-      landsOn
-    ) as any
+  it('keeps a community opened from the agent home, with its params, over the home, and the tab focused', () => {
+    const state = restorableState(mainInMyAgent([{ name: Screens.VtaAgent }, community]) as any, landsOn) as any
     expect(state.routes[0].state.index).toBe(4)
     const agent = agentStackOf(state)
-    expect(agent.routes.map((r: any) => r.name)).toEqual([Screens.VtaAgent, Screens.RoomsHome, Screens.Room])
-    expect(agent.index).toBe(2)
-    expect(agent.routes[2].params).toEqual({ roomId: 'room-1' })
-  })
-
-  it('keeps a room opened from its community, and the community with its params', () => {
-    const community = { name: Screens.VtiCommunity, params: { communityDid: 'did:example:community' } }
-    const agent = agentStackOf(
-      restorableState(mainInMyAgent([{ name: Screens.VtaAgent }, community, room]) as any, landsOn)
-    )
-    expect(agent.routes.map((r: any) => r.name)).toEqual([Screens.VtaAgent, Screens.VtiCommunity, Screens.Room])
+    expect(agent.routes.map((r: any) => r.name)).toEqual([Screens.VtaAgent, Screens.VtiCommunity])
+    expect(agent.index).toBe(1)
     expect(agent.routes[1].params).toEqual({ communityDid: 'did:example:community' })
   })
 
-  it('cuts a room offer off, and lands on Rooms below it', () => {
-    const offer = { name: Screens.RoomOffer, params: { offerRef: 'offer-1' } }
+  it('cuts a flow off, and lands on the community below it', () => {
     const agent = agentStackOf(
-      restorableState(mainInMyAgent([{ name: Screens.VtaAgent }, { name: Screens.RoomsHome }, offer]) as any, landsOn)
+      restorableState(mainInMyAgent([{ name: Screens.VtaAgent }, community, devices]) as any, landsOn)
     )
-    expect(agent.routes.map((r: any) => r.name)).toEqual([Screens.VtaAgent, Screens.RoomsHome])
+    expect(agent.routes.map((r: any) => r.name)).toEqual([Screens.VtaAgent, Screens.VtiCommunity])
     expect(agent.index).toBe(1)
   })
 
-  it('brings the tab back with no screen when nothing above the home is kept (an offer opened from it)', () => {
-    const offer = { name: Screens.RoomOffer, params: { offerRef: 'offer-1' } }
-    const state = restorableState(mainInMyAgent([{ name: Screens.VtaAgent }, offer]) as any, landsOn) as any
+  it('brings the tab back with no screen when nothing above the home is kept (a flow opened from it)', () => {
+    const state = restorableState(mainInMyAgent([{ name: Screens.VtaAgent }, devices]) as any, landsOn) as any
     expect(state.routes[0].state.index).toBe(4)
     expect(agentStackOf(state)).toBeUndefined()
   })
 
   it('cuts at a home that is no longer the home: unlinked during the lock, the tab lands by link state', () => {
     landsOn = Screens.MyAgent
-    const state = restorableState(
-      mainInMyAgent([{ name: Screens.VtaAgent }, { name: Screens.RoomsHome }, room]) as any,
-      landsOn
-    ) as any
+    const state = restorableState(mainInMyAgent([{ name: Screens.VtaAgent }, community]) as any, landsOn) as any
     expect(agentStackOf(state)).toBeUndefined()
   })
 
@@ -277,15 +208,18 @@ describe('coming back after a lock', () => {
     expect(ref.resetRoot).toHaveBeenCalledTimes(1)
   })
 
-  it('an inactivity lock in a room comes back to that room (agentHomeScreen() at unlock)', () => {
+  it('an inactivity lock in a community comes back to that community (agentHomeScreen() at unlock)', () => {
     landsOn = Screens.VtaAgent
-    noteNavigationState(mainInMyAgent([{ name: Screens.VtaAgent }, { name: Screens.RoomsHome }, room]) as any)
+    noteNavigationState(mainInMyAgent([{ name: Screens.VtaAgent }, community]) as any)
     keepReturnState()
     noteNavigationState(onboarding as any)
 
     expect(restoreReturnState(landsOn)).toBe(true)
     const agent = agentStackOf(ref.resetRoot.mock.calls[0][0])
-    expect(agent.routes[agent.index]).toMatchObject({ name: Screens.Room, params: { roomId: 'room-1' } })
+    expect(agent.routes[agent.index]).toMatchObject({
+      name: Screens.VtiCommunity,
+      params: { communityDid: 'did:example:community' },
+    })
   })
 
   it('a log out does not come back', () => {

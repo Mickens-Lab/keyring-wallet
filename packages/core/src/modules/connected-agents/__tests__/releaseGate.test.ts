@@ -336,9 +336,11 @@ export function roomGate(
     for (const f of live)
       if (ROOM_PRESENT_NAMED.test(f.text) && !calls(f.path, 'requireAiAgentKind'))
         missing.push(`room condition 1: ${f.path} names room-present and does not call requireAiAgentKind(`)
-    // 2. addAgentToRoom is exported from a file that calls both checks.
+    // 2. A file that exports addAgentToRoom calls both checks. The room add was removed with the rooms (2026-12-20),
+    // so no file exports it today and none is required; one that comes back under that name is held to both checks.
+    // Before the removal a tree with no room add failed here. A room add brought back under another name is not seen
+    // by this condition.
     const adds = live.filter((f) => ADD_EXPORT.test(bare.get(f.path) ?? ''))
-    if (adds.length === 0) missing.push('room condition 2: no file exports addAgentToRoom')
     for (const f of adds) {
       if (!calls(f.path, 'requireAiAgentKind'))
         missing.push(`room condition 2: ${f.path} does not call requireAiAgentKind(`)
@@ -883,12 +885,13 @@ describe("the release gate's room conditions (backlog 3, fb-P1h)", () => {
     expect(roomGate(swap(add, { text: noSetting }), native).missing).toEqual([
       `room condition 2: ${add.path} does not call communityAgentsSetting(`,
     ])
+    // With no room add at all (the tree since the rooms were removed) nothing is asked of one.
     expect(
       roomGate(
         wired().filter((f) => f !== add),
         native
       ).missing
-    ).toEqual(['room condition 2: no file exports addAgentToRoom'])
+    ).toEqual([])
   })
 
   it('conditions 1 and 2 are not asked while the switch is unreachable; control: reachable, they are', () => {
@@ -929,16 +932,11 @@ describe("the release gate's room conditions (backlog 3, fb-P1h)", () => {
     ])
   })
 
-  it('condition 3: without the exception, the real tree fails on rooms/types.ts', () => {
+  it('condition 3: the real tree names room-open nowhere, so the exception sets nothing aside today', () => {
+    // rooms/types.ts, the one file the exception names, was removed with the rooms.
     const files = treeFiles()
-    const real = files.find((f) => f.path.endsWith(ROOM_OPEN_EXCEPTION.file))
-    expect(real).toBeDefined()
-    // The same file, at a path the exception does not name: the declaration now counts.
-    const moved = { ...real!, path: real!.path.replace(/types\.ts$/, 'typesMoved.ts') }
-    const tree = files.map((f) => (f === real ? moved : f))
-    expect(roomGate(tree, nativeOfTree()).missing).toEqual([
-      `room condition 3: ${moved.path} names room-open (never an agent's)`,
-    ])
+    expect(files.find((f) => f.path.endsWith(ROOM_OPEN_EXCEPTION.file))).toBeUndefined()
+    expect(roomGate(files, nativeOfTree()).missing.filter((m) => m.startsWith('room condition 3'))).toEqual([])
   })
 
   it('conditions 1 and 3 read every quote: a template literal and a double-quoted string count', () => {
@@ -1013,10 +1011,7 @@ describe("the release gate's room conditions (backlog 3, fb-P1h)", () => {
       expect(roomGate([flagOff, types, grant], native)).toEqual({ roomsReachable: false, missing: [] })
       expect(roomGate([flagOff, types, grant, direct], native)).toEqual({
         roomsReachable: true,
-        missing: [
-          `room condition 1: ${grant.path} names room-present and does not call requireAiAgentKind(`,
-          'room condition 2: no file exports addAgentToRoom',
-        ],
+        missing: [`room condition 1: ${grant.path} names room-present and does not call requireAiAgentKind(`],
       })
       // In the tree: the real container-imp.ts swapped for the fixture, every other caller of the setter set aside.
       const files = treeFiles()

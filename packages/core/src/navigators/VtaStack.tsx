@@ -6,9 +6,6 @@
  * - `VtaStack`, with it on: the same screens, moved under Settings as "My VTA" (`Screens.MyVta` in `SettingStack`),
  *   while the My Agent tab opens on the AI agents.
  *
- * The list is `vtaScreens` then `roomScreens`, in today's order. The rooms are registered in both stacks with the
- * switch on, so a room opened from the tab still shows there (§6).
- *
  * One difference in the moved stack, by §7.8 and D20: the VTA's home, titled "My Agent" in the tab (now the AI agents'
  * tab), is titled "My VTA" there (`VTA_TITLE_KEYS`). The other VTA screens carry their own titles ("My VTA", "Link your
  * VTA", "Set up your VTA", 2026-12-02), which the moved stack keeps. Everything else is the same names, options and
@@ -25,12 +22,6 @@ import { isHcpEnabled } from '../modules/connected-agents/hcp/hcpFlag'
 import { hcpLanguageOf } from '../modules/connected-agents/hcp/screens/useHcpCopy'
 import { hcpWhatItSawText } from '../modules/connected-agents/hcp/whatItSaw/view'
 import BadgeDetail from '../modules/badges/screens/BadgeDetail'
-import CommunityCard from '../modules/directory/screens/CommunityCard'
-import CommunityMemberCard from '../modules/directory/screens/CommunityMemberCard'
-import CommunityMembers from '../modules/directory/screens/CommunityMembers'
-import RoomOffer from '../modules/rooms/screens/RoomOffer'
-import { roomPartTitle } from '../modules/rooms/screens/RoomPart'
-import RoomsHome from '../modules/rooms/screens/RoomsHome'
 import GuardianCardReceive from '../modules/sedi/holder/GuardianCardReceive'
 import StateOfficeCodes from '../modules/sedi/identity/StateOfficeCodes'
 import { vtaAgent } from '../modules/trust-tasks/module/vtaAgent'
@@ -66,7 +57,6 @@ import { MyAgentStackParams, Screens } from '../types/navigators'
 
 import { useDefaultStackOptions } from './defaultStackOptions'
 import { inConnectedAgentsRoot } from './inConnectedAgentsRoot'
-import { RoomInfoWithAgents, RoomPartWithAgents, RoomWithAgents } from './roomsWithAgents'
 
 type Stack = ReturnType<typeof createStackNavigator<MyAgentStackParams>>
 type Config = TokenMapping[typeof TOKENS.CONFIG]
@@ -116,21 +106,6 @@ export function vtaScreens(
         name={Screens.BadgeDetail}
         component={BadgeDetail}
         options={{ title: title('Badges.Badge'), ...options[Screens.BadgeDetail] }}
-      />
-      <Stack.Screen
-        name={Screens.CommunityMembers}
-        component={CommunityMembers}
-        options={{ title: title('Screens.CommunityMembers'), ...options[Screens.CommunityMembers] }}
-      />
-      <Stack.Screen
-        name={Screens.CommunityMemberCard}
-        component={CommunityMemberCard}
-        options={{ title: title('Screens.CommunityMemberCard'), ...options[Screens.CommunityMemberCard] }}
-      />
-      <Stack.Screen
-        name={Screens.CommunityCard}
-        component={CommunityCard}
-        options={{ title: title('Screens.CommunityCard'), ...options[Screens.CommunityCard] }}
       />
       <Stack.Screen
         name={Screens.VtiVetting}
@@ -270,45 +245,6 @@ export function vtaScreens(
   )
 }
 
-/** The rooms' screens: reached only from the entry points the rooms flag shows. */
-export function roomScreens(
-  Stack: Stack,
-  { t, options }: { t: (key: string) => string; options: ScreenOptions }
-): React.ReactElement {
-  return (
-    <>
-      <Stack.Screen
-        name={Screens.RoomsHome}
-        component={RoomsHome}
-        options={{ title: t('Rooms.Rooms'), ...options[Screens.RoomsHome] }}
-      />
-      <Stack.Screen
-        name={Screens.Room}
-        component={RoomWithAgents}
-        options={{ title: t('Rooms.Room'), ...options[Screens.Room] }}
-      />
-      <Stack.Screen
-        name={Screens.RoomInfo}
-        component={RoomInfoWithAgents}
-        options={{ title: t('Rooms.Details'), ...options[Screens.RoomInfo] }}
-      />
-      <Stack.Screen
-        name={Screens.RoomPart}
-        component={RoomPartWithAgents}
-        options={({ route }) => ({
-          title: roomPartTitle(t as Parameters<typeof roomPartTitle>[0], route.params?.part),
-          ...options[Screens.RoomPart],
-        })}
-      />
-      <Stack.Screen
-        name={Screens.RoomOffer}
-        component={RoomOffer}
-        options={{ title: t('Rooms.Offer'), ...options[Screens.RoomOffer] }}
-      />
-    </>
-  )
-}
-
 /** "Your memories" (step 7.16) in the moved stack, inside the agent-connect services as in `MyAgentStack`. */
 const AgentMemories = inConnectedAgentsRoot(AgentMemoriesScreen)
 /** One memory, opened from a row of "Your memories" (step 7.31 part 2), in the same root. */
@@ -350,7 +286,6 @@ const VtaStack: React.FC<VtaStackProps> = () => {
   return (
     <Stack.Navigator initialRouteName={agentHomeScreen(link)} screenOptions={{ ...defaultStackOptions }}>
       {vtaScreens(Stack, deps)}
-      {roomScreens(Stack, { t, options: ScreenOptionsDictionary })}
       <Stack.Screen
         name={Screens.AgentMemories}
         component={AgentMemories}

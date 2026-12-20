@@ -51,10 +51,6 @@ const COVERAGE = 'versionCoverage'
 const FLOOR: Record<string, string | null> = {
   'device/heartbeat': 'modules/trust-tasks/module/vtaDevices.ts',
   'device/register': null,
-  'rooms/keys/browse': 'modules/rooms/real/agentRoomsService.ts',
-  'rooms/keys/act': 'modules/rooms/real/wire.ts',
-  'rooms/records/put': 'modules/rooms/real/agentRoomsService.ts',
-  'vtc/rooms/offers/list': 'modules/rooms/real/wire.ts',
   'vta/contexts/delete': 'modules/trust-tasks/module/VtaClient.ts',
   'auth/step-up/approve-response': 'modules/trust-tasks/module/stepUp.ts',
 }
@@ -393,7 +389,10 @@ describe('every family Keyring knows at more than one version is sent from a lad
 
   it('a coverage set is not a ladder: nothing it holds counts as a family laddered in its file', () => {
     expect(found.ladders.has('guard/cover')).toBe(false)
-    expect(found.ladders.get('rooms/keys/browse')).not.toContain('modules/trust-tasks/module/vtaReadLane.ts')
+    // No file ladders rooms/keys/browse since the rooms module was removed: the read lane's set is all that holds it.
+    expect([...(found.ladders.get('rooms/keys/browse') ?? [])]).not.toContain(
+      'modules/trust-tasks/module/vtaReadLane.ts'
+    )
     expect(found.ladders.get('device/heartbeat')).not.toContain('modules/trust-tasks/module/vtaReadLane.ts')
   })
 

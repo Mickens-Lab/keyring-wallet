@@ -3,12 +3,16 @@
  * those params opened the screen again each time Messages was rebuilt: an offer accepted or withdrawn said it couldn't
  * be read, on every return to the tab, even after Back. The stack drops them once it has acted on them.
  *
+ * The rooms' offer and room, which these cases opened, are removed; the notice that still opens a screen here is the
+ * toast for an agent's message (`openChatOf` in InAppMessageNotifier.tsx), so the screen opened is the agent's chat.
+ *
  * With the real navigators, not the app's mocks: what is under test is how they replay a route.
  */
 import { act, render } from '@testing-library/react-native'
 import React, { useEffect } from 'react'
 import { Text } from 'react-native'
 
+import { setAgentConnectEnabled } from '../../modules/connected-agents/agentConnectFlag'
 import { Screens } from '../../types/navigators'
 import MessageStack from '../MessageStack'
 
@@ -34,14 +38,11 @@ jest.mock('../../modules/vrc/screens/WhatAreConnections', () => ({
   __esModule: true,
   default: mockScreen('WhatAreConnections'),
 }))
-jest.mock('../../modules/rooms/screens/Room', () => ({ __esModule: true, default: mockScreen('Room') }))
-jest.mock('../../modules/rooms/screens/RoomInfo', () => ({ __esModule: true, default: mockScreen('RoomInfo') }))
-jest.mock('../../modules/rooms/screens/RoomOffer', () => ({ __esModule: true, default: mockScreen('RoomOffer') }))
-jest.mock('../../modules/rooms/screens/RoomPart', () => ({
-  __esModule: true,
-  default: mockScreen('RoomPart'),
-  roomPartTitle: () => 'part',
-}))
+jest.mock('../../screens/agents/AgentChatScreen', () => ({ __esModule: true, default: mockScreen('AgentChat') }))
+jest.mock('../../screens/agents/AgentDetailsScreen', () => ({ __esModule: true, default: mockScreen('AgentDetails') }))
+// The wrappers are left out: the probes need none of the agent-connect services.
+jest.mock('../inConnectedAgentsRoot', () => ({ inConnectedAgentsRoot: (Screen: unknown) => Screen }))
+jest.mock('../withAgentChats', () => ({ withAgentChats: (Screen: unknown) => Screen }))
 jest.mock('../defaultStackOptions', () => ({ useDefaultStackOptions: () => ({}) }))
 jest.mock('../../contexts/theme', () => ({ useTheme: () => ({}) }))
 jest.mock('../../container-api', () => ({ TOKENS: { OBJECT_SCREEN_CONFIG: 'screens' }, useServices: () => [{}] }))
@@ -84,7 +85,7 @@ const open = async () => {
   return nav
 }
 
-// The route roomNotices.ts sends from a notice's tap.
+// The route openChatOf sends from a toast's tap.
 const notice = async (nav: Nav, screen: Screens, params: object) => {
   act(() =>
     (nav as unknown as { navigate: (name: string, params: object) => void }).navigate('TabStack', {
@@ -114,67 +115,61 @@ const awayAndBack = async (nav: Nav, times = 1) => {
 const mounted = (name: string) => mockMounts.filter((screen) => screen === name).length
 const top = (nav: Nav) => nav.getCurrentRoute()?.name
 
+const CHAT = { agentId: 'a1', name: 'Agent one' }
+
 beforeEach(() => {
   mockMounts = []
+  // The stack registers the agent's chat only with agent connect on, read once as it mounts.
+  setAgentConnectEnabled(true)
 })
+afterEach(() => setAgentConnectEnabled(false))
 
 describe('a notice opens a screen in Messages once', () => {
-  test('an offer opens above Messages, once; three returns to the tab land on Messages', async () => {
+  test("an agent's chat opens above Messages, once; three returns to the tab land on Messages", async () => {
     const nav = await open()
-    await notice(nav, Screens.RoomOffer, { offerRef: 'o1' })
-    expect(top(nav)).toBe(Screens.RoomOffer)
-    const opened = mounted('RoomOffer')
+    await notice(nav, Screens.AgentChat, CHAT)
+    expect(top(nav)).toBe(Screens.AgentChat)
+    const opened = mounted('AgentChat')
 
     await awayAndBack(nav, 3)
     expect(top(nav)).toBe(Screens.Messages)
-    expect(mounted('RoomOffer')).toBe(opened)
+    expect(mounted('AgentChat')).toBe(opened)
   })
 
-  test('Back, then a return to the tab: Messages, and the offer does not open again', async () => {
+  test('Back, then a return to the tab: Messages, and the chat does not open again', async () => {
     const nav = await open()
-    await notice(nav, Screens.RoomOffer, { offerRef: 'o1' })
+    await notice(nav, Screens.AgentChat, CHAT)
     act(() => nav.goBack())
     await settle()
     expect(top(nav)).toBe(Screens.Messages)
-    const opened = mounted('RoomOffer')
+    const opened = mounted('AgentChat')
 
     await awayAndBack(nav)
     expect(top(nav)).toBe(Screens.Messages)
-    expect(mounted('RoomOffer')).toBe(opened)
-  })
-
-  test('a room opened by a notice does not open again either', async () => {
-    const nav = await open()
-    await notice(nav, Screens.Room, { roomId: 'r1' })
-    expect(top(nav)).toBe(Screens.Room)
-    const opened = mounted('Room')
-
-    await awayAndBack(nav)
-    expect(top(nav)).toBe(Screens.Messages)
-    expect(mounted('Room')).toBe(opened)
+    expect(mounted('AgentChat')).toBe(opened)
   })
 
   test('a later notice still opens: what is dropped is the one acted on', async () => {
     const nav = await open()
-    await notice(nav, Screens.RoomOffer, { offerRef: 'o1' })
+    await notice(nav, Screens.AgentChat, CHAT)
     await awayAndBack(nav)
     expect(top(nav)).toBe(Screens.Messages)
 
-    await notice(nav, Screens.RoomOffer, { offerRef: 'o2' })
-    expect(top(nav)).toBe(Screens.RoomOffer)
-    expect(nav.getCurrentRoute()?.params).toEqual({ offerRef: 'o2' })
+    await notice(nav, Screens.AgentChat, { agentId: 'a2', name: 'Agent two' })
+    expect(top(nav)).toBe(Screens.AgentChat)
+    expect(nav.getCurrentRoute()?.params).toEqual({ agentId: 'a2', name: 'Agent two' })
   })
 
   test('with no notice, returns to the tab open nothing (control)', async () => {
     const nav = await open()
     await awayAndBack(nav, 3)
     expect(top(nav)).toBe(Screens.Messages)
-    expect(mounted('RoomOffer')).toBe(0)
+    expect(mounted('AgentChat')).toBe(0)
   })
 
-  test('an offer is mounted once, so it is read once, on the tap', async () => {
+  test('the chat is mounted once, so it is read once, on the tap', async () => {
     const nav = await open()
-    await notice(nav, Screens.RoomOffer, { offerRef: 'o1' })
-    expect(mounted('RoomOffer')).toBe(1)
+    await notice(nav, Screens.AgentChat, CHAT)
+    expect(mounted('AgentChat')).toBe(1)
   })
 })

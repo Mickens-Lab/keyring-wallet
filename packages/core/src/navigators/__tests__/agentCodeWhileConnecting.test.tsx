@@ -25,7 +25,7 @@ import MyAgentStack from '../MyAgentStack'
 jest.unmock('@react-navigation/native')
 jest.unmock('@react-navigation/core')
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
-jest.mock('../VtaStack', () => ({ vtaScreens: () => null, roomScreens: () => null }))
+jest.mock('../VtaStack', () => ({ vtaScreens: () => null }))
 jest.mock('../inConnectedAgentsRoot', () => ({ inConnectedAgentsRoot: (Screen: unknown) => Screen }))
 jest.mock('../../screens/agents/AgentChatScreen', () => mockOpen())
 jest.mock('../../screens/agents/AgentDetailsScreen', () => mockOpen())

@@ -34,11 +34,9 @@
  */
 import { useAgent } from '@bifold/react-hooks'
 import type { Agent } from '@credo-ts/core'
-import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { type Container, ContainerContext, TOKENS } from '../../container-api'
-import type { RoomsService } from '../rooms/types'
 import { vtaAgent, type VtaAgentState } from '../trust-tasks/module/vtaAgent'
 import { GenericRecordsIdentityStore } from '../trust-tasks/module/VtiIdentityStore'
 import { isAgentConnectEnabled } from './agentConnectFlag'
@@ -64,19 +62,6 @@ export function administeredVtaDid(state: Pick<VtaAgentState, 'link'>): string |
 
 const administered = () => administeredVtaDid(vtaAgent.getState())
 
-/**
- * The rooms service the app registered on the container (`rooms/register.ts`), or undefined: none registered, or no
- * container. A development build may register the sample service, which gives no `memberProfileOf`, so nothing is
- * read through it.
- */
-export function registeredRoomsService(container: Container | undefined): RoomsService | undefined {
-  try {
-    return container?.resolve(TOKENS.UTIL_ROOMS_SERVICE)
-  } catch {
-    return undefined
-  }
-}
-
 /** One shared build (see the module note): the services, the HCP ports and the chat, with the roots that hold it. */
 interface SharedBuild {
   services: ConnectedAgentsServices
@@ -100,17 +85,15 @@ const builds = new WeakMap<object, Map<string, SharedBuild>>()
 
 /**
  * The build for this wallet agent and VTA: the one alive now, or a new one (not yet started; `holdBuild` starts it).
- * Reads the room service through `containerRef`, asked at each read (backlog 6, DLG-P).
  */
-function buildFor(agent: Agent, vtaDid: string, containerRef: { current: Container | undefined }): SharedBuild {
+function buildFor(agent: Agent, vtaDid: string): SharedBuild {
   let byVta = builds.get(agent)
   if (!byVta) builds.set(agent, (byVta = new Map()))
   const alive = byVta.get(vtaDid)
   if (alive) return alive
   const personas = () => new GenericRecordsIdentityStore(agent).listPersonas()
   const hcp = isHcpEnabled() ? hcpPorts(agent, vtaDid, vtaAgent) : undefined
-  const roomRecords = () => registeredRoomsService(containerRef.current)
-  const services = connectedAgentsServices(agent, vtaDid, vtaAgent, personas, Date.now, hcp, roomRecords)
+  const services = connectedAgentsServices(agent, vtaDid, vtaAgent, personas, Date.now, hcp)
   // Where the agents list says why it drew nothing (283.7); the line carries no ids.
   services.log = (line) => agent.config?.logger?.warn(line)
   // The agent chat, once per build: behind the switch, or nothing is built and no session opens. Under the root's
@@ -190,15 +173,11 @@ function holdBuild(agent: Agent, vtaDid: string, build: SharedBuild): () => void
 const Mounted: React.FC<{ children: React.ReactNode; noVta?: React.ReactNode }> = ({ children, noVta }) => {
   const { agent } = useAgent()
   const vtaDid = useSyncExternalStore(vtaAgent.subscribe, administered)
-  // The rooms service registered now, asked at each read (backlog 6, DLG-P), so registering one later rebuilds nothing.
-  const container = useContext(ContainerContext)
-  const containerRef = useRef(container)
-  containerRef.current = container
   // A build torn down between this root's render and its mount (its last holder left first): render again for a
   // fresh one.
   const [generation, setGeneration] = useState(0)
   const built = useMemo(
-    () => (agent && vtaDid ? buildFor(agent, vtaDid, containerRef) : undefined),
+    () => (agent && vtaDid ? buildFor(agent, vtaDid) : undefined),
     // `generation` asks for the build again after a teardown.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [agent, vtaDid, generation]

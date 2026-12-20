@@ -1,7 +1,7 @@
 /**
  * The agent chat (plan §7.9; backlog 2 R3): the view's header, bubbles, states and composer (frames 27 and 28); its
  * route's container over `useAgentChat`; its registration in MessageStack behind the switch; and the agent rows in
- * Messages (frames 26 and 29), merged by time with the people and rooms, under All and People only.
+ * Messages (frames 26 and 29), merged by time with the people, under All and Agents only.
  */
 import { useBasicMessages, useConnections } from '@bifold/react-hooks'
 import {
@@ -90,26 +90,6 @@ let mockUnread: { unreadByConnection: Record<string, number>; totalUnread: numbe
 jest.mock('../../../hooks/useUnreadMessages', () => ({
   useUnreadMessages: () => mockUnread,
 }))
-let mockRoomRows: Record<string, unknown>[] = []
-let mockRoomsFailed = false
-jest.mock('../../rooms/useRoomRows', () => ({
-  useRoomRows: () => ({ rows: mockRoomRows, reload: jest.fn(), failed: mockRoomsFailed }),
-  useHiddenRoomCount: () => 0,
-}))
-// The offers and polls card, drawn as a marker so a test can say under which chip it shows.
-jest.mock('../../../components/messages/WaitingForYou', () => {
-  const { createElement } = jest.requireActual('react')
-  const { View } = jest.requireActual('react-native')
-  return { __esModule: true, default: () => createElement(View, { testID: 'WaitingForYou' }) }
-})
-jest.mock('../../rooms/components/RoomMessageRow', () => {
-  const { createElement } = jest.requireActual('react')
-  const { View } = jest.requireActual('react-native')
-  return {
-    __esModule: true,
-    default: ({ row }: { row: { roomId: string } }) => createElement(View, { testID: `room:${row.roomId}` }),
-  }
-})
 
 const formatTime = (iso: string) => iso.slice(11, 16)
 const id = (key: string) => testIdWithKey(key)
@@ -911,8 +891,6 @@ describe('Messages: the agent rows (frames 26 and 29)', () => {
     tree.queryAllByTestId(ROWS).map((row) => (row.props.testID === id('Contact') ? 'person' : 'agent'))
 
   beforeEach(() => {
-    mockRoomRows = []
-    mockRoomsFailed = false
     mockAgentRows = AGENTS
     mockUnread = { unreadByConnection: {}, totalUnread: 0 }
     ;(useConnections as jest.Mock).mockReturnValue({ records, loading: false })
@@ -988,62 +966,35 @@ describe('Messages: the agent rows (frames 26 and 29)', () => {
         .queryAllByTestId(/MessagesChip(All|People|Agents|Community)$/)
         .map((c) => String(c.props.testID).split('MessagesChip')[1])
 
-    test('All, People, Agents, then the communities; Agents lists only the agents, People only the people', () => {
-      mockRoomRows = [{ key: 'r1', roomId: 'r1', roomName: 'Campus notes', communityDid: 'did:web:campus' }]
+    test('All, People, Agents; Agents lists only the agents, People only the people', () => {
       setAgentConnectEnabled(true)
       const tree = list()
-      expect(chipIds(tree)).toEqual(['All', 'People', 'Agents', 'Community'])
+      expect(chipIds(tree)).toEqual(['All', 'People', 'Agents'])
       fireEvent.press(tree.getByTestId(id('MessagesChipAgents')))
       expect(rowKinds(tree)).toEqual(['agent', 'agent', 'agent'])
-      expect(tree.queryByTestId('room:r1')).toBeNull()
       fireEvent.press(tree.getByTestId(id('MessagesChipPeople')))
       expect(rowKinds(tree)).toEqual(['person', 'person'])
-      fireEvent.press(tree.getByTestId(id('MessagesChipCommunity')))
-      expect(tree.queryAllByTestId(id('AgentContactCard'))).toEqual([])
-      expect(tree.getByTestId('room:r1')).toBeTruthy()
       // All keeps both.
       fireEvent.press(tree.getByTestId(id('MessagesChipAll')))
       expect(rowKinds(tree)).toEqual(['agent', 'person', 'agent', 'person', 'agent'])
     })
 
-    test('agents and no community: the chip bar shows anyway, with All, People and Agents', () => {
+    test('agents: the chip bar shows, with All, People and Agents', () => {
       setAgentConnectEnabled(true)
       const tree = list()
       expect(tree.getByTestId(id('MessagesChips'))).toBeTruthy()
       expect(chipIds(tree)).toEqual(['All', 'People', 'Agents'])
     })
 
-    test('CONTROL: no agent row: no Agents chip, and with no community no chip bar at all, as before', () => {
+    test('CONTROL: no agent row: no Agents chip, and no chip bar at all, as before', () => {
       mockAgentRows = []
       setAgentConnectEnabled(true)
       const none = list()
       expect(none.queryByTestId(id('MessagesChips'))).toBeNull()
-      none.unmount()
-      mockRoomRows = [{ key: 'r1', roomId: 'r1', roomName: 'Campus notes', communityDid: 'did:web:campus' }]
-      const withRoom = list()
-      expect(chipIds(withRoom)).toEqual(['All', 'People', 'Community'])
-    })
-
-    // Review of #1449 (coordinator): Agents lists no room, so neither the offers and polls card nor the rooms line.
-    test('under Agents, no offers and polls card and no rooms-failed line', () => {
-      mockRoomRows = [{ key: 'r1', roomId: 'r1', roomName: 'Campus notes', communityDid: 'did:web:campus' }]
-      mockRoomsFailed = true
-      setAgentConnectEnabled(true)
-      const tree = list()
-      // CONTROL: under All both are drawn.
-      expect(tree.getByTestId('WaitingForYou')).toBeTruthy()
-      expect(tree.getByTestId(id('MessagesRoomsFailed'))).toBeTruthy()
-      fireEvent.press(tree.getByTestId(id('MessagesChipAgents')))
-      expect(tree.queryByTestId('WaitingForYou')).toBeNull()
-      expect(tree.queryByTestId(id('MessagesRoomsFailed'))).toBeNull()
-      // CONTROL: a community's chip draws both again.
-      fireEvent.press(tree.getByTestId(id('MessagesChipCommunity')))
-      expect(tree.getByTestId('WaitingForYou')).toBeTruthy()
-      expect(tree.getByTestId(id('MessagesRoomsFailed'))).toBeTruthy()
+      expect(chipIds(none)).toEqual([])
     })
 
     test('the last agent going while Agents is picked falls back to All', () => {
-      mockRoomRows = [{ key: 'r1', roomId: 'r1', roomName: 'Campus notes', communityDid: 'did:web:campus' }]
       setAgentConnectEnabled(true)
       const tree = list()
       fireEvent.press(tree.getByTestId(id('MessagesChipAgents')))
@@ -1056,16 +1007,14 @@ describe('Messages: the agent rows (frames 26 and 29)', () => {
           </BasicAppContext>
         </StoreContext.Provider>
       )
-      expect(chipIds(tree)).toEqual(['All', 'People', 'Community'])
-      expect(tree.getByTestId(id('MessagesChipAll')).props.accessibilityState).toMatchObject({ selected: true })
+      // With no agent row there is no chip to tell apart, so no chip bar; the list is All's: the people.
+      expect(chipIds(tree)).toEqual([])
       expect(rowKinds(tree)).toEqual(['person', 'person'])
-      expect(tree.getByTestId('room:r1')).toBeTruthy()
     })
 
     test('CONTROL: agent connect off: no Agents chip, whatever the rows', () => {
-      mockRoomRows = [{ key: 'r1', roomId: 'r1', roomName: 'Campus notes', communityDid: 'did:web:campus' }]
       const tree = list()
-      expect(chipIds(tree)).toEqual(['All', 'People', 'Community'])
+      expect(chipIds(tree)).toEqual([])
     })
   })
 })

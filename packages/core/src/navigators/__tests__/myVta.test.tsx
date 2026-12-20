@@ -20,7 +20,6 @@ import { StoreContext } from '../../contexts/store'
 import en from '../../localization/en/en.json'
 import { setAgentConnectEnabled } from '../../modules/connected-agents/agentConnectFlag'
 import { setHcpEnabled } from '../../modules/connected-agents/hcp/hcpFlag'
-import { openInMyAgent } from '../../modules/rooms/roomLinks'
 import { openCommunityFrom } from '../../modules/trust-tasks/screens/CommunityCardDetails'
 import {
   MY_AGENT_SCREEN,
@@ -64,14 +63,11 @@ jest.mock('@react-navigation/stack', () => {
   }
 })
 
-// Today's My Agent stack, in order: the VTA's screens, then the rooms' (MyAgentStack.tsx before R2).
+// Today's My Agent stack, in order: the VTA's screens (MyAgentStack.tsx before R2).
 const VTA = [
   Screens.MyAgent,
   Screens.VtiCommunity,
   Screens.BadgeDetail,
-  Screens.CommunityMembers,
-  Screens.CommunityMemberCard,
-  Screens.CommunityCard,
   Screens.VtiVetting,
   Screens.VtiHiddenVetting,
   Screens.VtiHiddenVetter,
@@ -95,7 +91,6 @@ const VTA = [
   Screens.GuardianCardReceive,
   Screens.StateOfficeCodes,
 ]
-const ROOMS = [Screens.RoomsHome, Screens.Room, Screens.RoomInfo, Screens.RoomPart, Screens.RoomOffer]
 // With the agent chat (R3), registered here too, and Requests: the tab's badge counts what waits.
 const AGENTS = [
   Screens.AiAgents,
@@ -108,14 +103,11 @@ const AGENTS = [
 ]
 // The VTA's screens in "My VTA": all but Requests, which stays in the My Agent tab.
 const MOVED = VTA.filter((name) => name !== Screens.VtaRequests)
-// Today's title keys, in the same order (RoomPart's title is a function of its part).
+// Today's title keys, in the same order.
 const TODAY_TITLES = [
   'Screens.MyAgent',
   'Screens.Community',
   'Badges.Badge',
-  'Screens.CommunityMembers',
-  'Screens.CommunityMemberCard',
-  'Screens.CommunityCard',
   'Screens.Vetting',
   'Screens.HiddenVetting',
   'Screens.HiddenVetter',
@@ -138,10 +130,6 @@ const TODAY_TITLES = [
   'Screens.VtaAsk',
   'Screens.GuardianCardReceive',
   'Screens.StateOfficeCodes',
-  'Rooms.Rooms',
-  'Rooms.Room',
-  'Rooms.Details',
-  'Rooms.Offer',
 ]
 
 const show = (node: React.ReactElement) => render(<BasicAppContext>{node}</BasicAppContext>)
@@ -175,33 +163,33 @@ describe('the My Agent tab', () => {
   it('control: with the switch off, it is the stack of today: the same screens, order, titles and first screen', () => {
     setAgentConnectEnabled(false)
     const { initial, screens, names } = stackOf(<MyAgentStack />)
-    expect(names).toEqual([...VTA, ...ROOMS])
+    expect(names).toEqual(VTA)
     expect(titleKeys(screens)).toEqual(TODAY_TITLES)
     // The first screen is the agent home's choice, as before (`agentHomeScreen`).
     expect([Screens.MyAgent, Screens.VtaLink, Screens.VtaAgent]).toContain(initial)
   })
 
-  it('with it on, it opens on the AI agents, beside the rooms, and no VTA screen is registered there', () => {
+  it('with it on, it opens on the AI agents, and no VTA screen is registered there', () => {
     setAgentConnectEnabled(true)
     const { initial, names } = stackOf(<MyAgentStack />)
     expect(initial).toBe(Screens.AiAgents)
-    expect(names).toEqual([...AGENTS, ...ROOMS])
+    expect(names).toEqual(AGENTS)
     for (const name of MOVED) expect(names).not.toContain(name)
   })
 })
 
 describe('"My VTA" under Settings', () => {
-  it('VtaStack is the VTA screens of today but Requests, the same order and first screen, with the rooms, then "Your memories"', () => {
+  it('VtaStack is the VTA screens of today but Requests, the same order and first screen, then "Your memories"', () => {
     setAgentConnectEnabled(false)
     const before = stackOf(<MyAgentStack />)
     setAgentConnectEnabled(true)
     const moved = stackOf(<VtaStack />)
     // §7.16's second entrance (backlog 4 part 1): the VTA home's "Your memories" opens the list in this stack.
-    expect(moved.names).toEqual([...MOVED, ...ROOMS, Screens.AgentMemories, Screens.MemoryItems])
+    expect(moved.names).toEqual([...MOVED, Screens.AgentMemories, Screens.MemoryItems])
     expect(moved.initial).toBe(before.initial)
     // The same components: the list is one function both stacks call, not a copy.
     const components = (screens: Registered[]) => screens.map((s) => s.component)
-    expect(components(moved.screens.slice(0, MOVED.length + ROOMS.length))).toEqual(
+    expect(components(moved.screens.slice(0, MOVED.length))).toEqual(
       components(before.screens.filter((s) => s.name !== Screens.VtaRequests))
     )
   })
@@ -213,7 +201,7 @@ describe('"My VTA" under Settings', () => {
     try {
       const moved = stackOf(<VtaStack />)
       const HCP = [Screens.YourProfile, Screens.HcpNewMemory, Screens.HcpWhatItSaw, Screens.HcpAgentDetails]
-      expect(moved.names).toEqual([...MOVED, ...ROOMS, Screens.AgentMemories, Screens.MemoryItems, ...HCP])
+      expect(moved.names).toEqual([...MOVED, Screens.AgentMemories, Screens.MemoryItems, ...HCP])
       const named = (name: Screens) => moved.screens.find((s) => s.name === name)
       expect((named(Screens.YourProfile)?.component as React.FC).displayName).toBe(
         'InConnectedAgentsRoot(YourProfileScreen)'
@@ -404,32 +392,11 @@ describe('every link that opened a VTA screen opens the same screen in the moved
       })
       // And the screen it lands on is registered in the moved stack.
       const inner = (route.params as { params: { params: { screen: Screens } } }).params.params.screen
-      expect([...MOVED, ...ROOMS]).toContain(inner)
+      expect(MOVED).toContain(inner)
     }
   })
 
   const navigation = () => ({ navigate: jest.fn() })
-
-  it.each([
-    ["a room's community", Screens.VtiCommunity, { communityDid: 'did:web:c' }],
-    ['a member card', Screens.CommunityMemberCard, { communityDid: 'did:web:c', memberDid: 'did:key:m' }],
-    ['the profile', Screens.EditRCard, { profileId: 'p1' }],
-  ])('%s from a room opens there with the switch on, and in the tab with it off', (_what, screen, params) => {
-    setAgentConnectEnabled(true)
-    const on = navigation()
-    openInMyAgent(on, screen, params)
-    expect(on.navigate).toHaveBeenCalledWith(Stacks.TabStack, {
-      screen: TabStacks.SettingStack,
-      params: { screen: Screens.MyVta, initial: false, params: { screen, params, initial: false } },
-    })
-    setAgentConnectEnabled(false)
-    const off = navigation()
-    openInMyAgent(off, screen, params)
-    expect(off.navigate).toHaveBeenCalledWith(Stacks.TabStack, {
-      screen: TabStacks.MyAgentStack,
-      params: { screen, params, initial: false },
-    })
-  })
 
   it('a community from a card opens there with the switch on, and in the tab with it off', () => {
     setAgentConnectEnabled(true)

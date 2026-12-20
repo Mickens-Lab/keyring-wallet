@@ -25,7 +25,6 @@ jest.mock('@react-navigation/native', () => ({
   useIsFocused: jest.fn(() => true),
 }))
 jest.mock('../module/vtiGrantState', () => ({ ownVetterGrantState: async () => ({ state: 'none' }) }))
-jest.mock('../../rooms/useRoomsService', () => ({ useRoomsService: () => undefined }))
 
 const id = testIdWithKey
 

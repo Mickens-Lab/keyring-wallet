@@ -40,16 +40,23 @@ const settings = (env = {}) => resolveSettings(config(), env, "/home/t");
 const ctx = { ...DRY_CONTEXT, runDir: "/lab/runs/20261130T190000Z" };
 const byId = (plan) => new Map(plan.map((p) => [p.id, p]));
 
-test("the lab walk without a community: every room state waits on it, and none is walked", () => {
+test("the lab walk without a community: every state of a community manifest waits on it, and none is walked", () => {
   const plan = planLabWalk(manifests(), { paired: true, persona: true, community: false });
-  const rooms = plan.filter((p) => p.manifest in COMMUNITY_MANIFESTS);
-  assert.ok(rooms.length >= 20);
-  for (const p of rooms) {
+  const ofCommunity = plan.filter((p) => p.manifest in COMMUNITY_MANIFESTS);
+  // Ten since the rooms were removed (the mention, "Answers other people" and acting-as manifests); the rooms' own
+  // manifests held the rest.
+  assert.ok(ofCommunity.length >= 10);
+  for (const p of ofCommunity) {
     assert.equal(p.status, "waits", p.id);
     assert.ok(p.reason.startsWith(`${LAB_COMMUNITY_WAITS}: `), p.reason);
     assert.equal(p.steps, undefined);
   }
   assert.equal(byId(plan).get("revoke").status, "waits");
+  // What is left of the rooms' manifests does not wait on a community: no screen opens it, with one or without.
+  for (const id of ["agent-sheet-own", "what-it-remembers"]) {
+    assert.equal(byId(plan).get(id).status, "notReached", id);
+    assert.match(byId(plan).get(id).reason, /no screen opens it now/, id);
+  }
 });
 
 test("the lab walk with an agent paired: the states it makes reachable are walked by their routes", () => {

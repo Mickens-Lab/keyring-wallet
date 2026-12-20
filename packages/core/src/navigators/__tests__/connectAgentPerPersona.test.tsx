@@ -1,9 +1,10 @@
 /**
- * Connect an agent, opened for a room's persona (283.9): with REAL navigators in the app's shape (a root stack, the
- * tabs, the real My Agent stack) and the room's own `openConnectAgentFor`. A ConnectAgent screen left open for one
- * persona is not reused for another: the second opens its own screen, fresh, for that persona. Opened for none (the
- * tab's Connect), every way in shares one screen, as before. The screen itself is a probe that counts its mounts and
- * keeps a choice in its own state, as the form does.
+ * Connect an agent, opened for a persona (283.9): with REAL navigators in the app's shape (a root stack, the tabs, the
+ * real My Agent stack) and the route a room's "Connect an agent for <persona>" sent (`openConnectAgentFor` below, the
+ * rooms' own until they were removed). A ConnectAgent screen left open for one persona is not reused for another: the
+ * second opens its own screen, fresh, for that persona. Opened for none (the tab's Connect), every way in shares one
+ * screen, as before. The screen itself is a probe that counts its mounts and keeps a choice in its own state, as the
+ * form does.
  */
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { NavigationContainer } from '@react-navigation/native'
@@ -13,7 +14,6 @@ import React from 'react'
 
 import { BasicAppContext } from '../../../__tests__/helpers/app'
 import { setAgentConnectEnabled } from '../../modules/connected-agents/agentConnectFlag'
-import { openConnectAgentFor } from '../../modules/rooms/components/AddAgentFlow'
 import { Screens, Stacks, TabStacks } from '../../types/navigators'
 import MyAgentStack, { connectAgentScreenId } from '../MyAgentStack'
 
@@ -21,7 +21,7 @@ jest.unmock('@react-navigation/native')
 jest.unmock('@react-navigation/core')
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 // The stack's other screens, as nothing: only ConnectAgent is under test. Each agent screen is drawn bare.
-jest.mock('../VtaStack', () => ({ vtaScreens: () => null, roomScreens: () => null }))
+jest.mock('../VtaStack', () => ({ vtaScreens: () => null }))
 jest.mock('../inConnectedAgentsRoot', () => ({ inConnectedAgentsRoot: (Screen: unknown) => Screen }))
 jest.mock('../../screens/agents/AgentChatScreen', () => ({ __esModule: true, default: () => null }))
 jest.mock('../../screens/agents/AgentDetailsScreen', () => ({ __esModule: true, default: () => null }))
@@ -105,6 +105,12 @@ const start = async () => {
   await act(async () => undefined)
   return { navRef, tree }
 }
+/** The route into ConnectAgent from outside the stack, acting as a persona: above what My Agent already shows. */
+const openConnectAgentFor = (navigation: any, personaDid: string | undefined) =>
+  navigation.navigate(Stacks.TabStack, {
+    screen: TabStacks.MyAgentStack,
+    params: { screen: Screens.ConnectAgent, params: personaDid ? { actingAs: personaDid } : undefined, initial: false },
+  })
 const openFor = (navRef: React.RefObject<any>, persona: string | undefined) =>
   act(async () => {
     openConnectAgentFor(navRef.current, persona)

@@ -17,7 +17,6 @@ import {
   setSharedConnectInviteEnabled,
   setD63PairingEnabled,
   setOpenIdLinksEnabled,
-  setRoomNameWritingEnabled,
   setTrustedApproversEnabled,
   setStateVerifiedApproversEnabled,
   setTrustTestStateEnabled,
@@ -123,7 +122,6 @@ const Developer: React.FC = () => {
   const [enableWalletNaming, setEnableWalletNaming] = useState(!!store.preferences.enableWalletNaming)
   const [remoteLoggingEnabled, setRemoteLoggingEnabled] = useState(logger?.remoteLoggingEnabled)
   const [enableShareableLink, setEnableShareableLink] = useState(!!store.preferences.enableShareableLink)
-  const [featureRooms, setFeatureRooms] = useState(!!store.preferences.featureRooms)
   const [enableAppToAppPersonFlow, setEnableAppToAppPersonFlow] = useState(!!store.developer.enableAppToAppPersonFlow)
   const [enableTspCarriage, setEnableTspCarriage] = useState(!!store.developer.enableTspCarriage)
   const [enableDidCommV2, setEnableDidCommV2] = useState(!!store.developer.enableDidCommV2)
@@ -135,7 +133,6 @@ const Developer: React.FC = () => {
   )
   const [enableD63Pairing, setEnableD63Pairing] = useState(!!store.developer.enableD63Pairing)
   const [enableOpenIdLinks, setEnableOpenIdLinks] = useState(!!store.developer.enableOpenIdLinks)
-  const [enableRoomNameWriting, setEnableRoomNameWriting] = useState(!!store.developer.enableRoomNameWriting)
   const [enableTrustedApprovers, setEnableTrustedApprovers] = useState(!!store.developer.enableTrustedApprovers)
   const [enableStateVerifiedApprovers, setEnableStateVerifiedApprovers] = useState(
     !!store.developer.enableStateVerifiedApprovers
@@ -450,14 +447,6 @@ const Developer: React.FC = () => {
     setEnableShareableLink((previousState) => !previousState)
   }
 
-  const toggleFeatureRoomsSwitch = () => {
-    dispatch({
-      type: DispatchAction.FEATURE_ROOMS,
-      payload: [!featureRooms],
-    })
-    setFeatureRooms((previousState) => !previousState)
-  }
-
   const toggleEnableAppToAppPersonFlowSwitch = () => {
     dispatch({
       type: BCDispatchAction.TOGGLE_APP_TO_APP_PERSON_FLOW,
@@ -550,17 +539,6 @@ const Developer: React.FC = () => {
     // Read when an OpenID link is opened: the next one uses it, no restart.
     setOpenIdLinksEnabled(next)
     setEnableOpenIdLinks(next)
-  }
-
-  const toggleEnableRoomNameWritingSwitch = () => {
-    const next = !enableRoomNameWriting
-    dispatch({
-      type: BCDispatchAction.TOGGLE_ROOM_NAME_WRITING,
-      payload: [next],
-    })
-    // Read when a room's own sheet opens: the next one offers a room name, no restart.
-    setRoomNameWritingEnabled(next)
-    setEnableRoomNameWriting(next)
   }
 
   const toggleEnableTrustedApproversSwitch = () => {
@@ -1319,22 +1297,6 @@ const Developer: React.FC = () => {
             value={enableOpenIdLinks}
           />
         </SectionRow>
-        <SectionRow
-          title={t('Developer.EnableRoomNameWriting')}
-          accessibilityLabel={t('Developer.EnableRoomNameWriting')}
-          testID={testIdWithKey('ToggleEnableRoomNameWriting')}
-          showRowSeparator
-          // The row toggles too, as the rows above (iOS hides the Switch from automation).
-          onPress={toggleEnableRoomNameWritingSwitch}
-        >
-          <Switch
-            trackColor={{ false: ColorPalette.grayscale.lightGrey, true: ColorPalette.brand.primaryDisabled }}
-            thumbColor={enableRoomNameWriting ? ColorPalette.brand.primary : ColorPalette.grayscale.mediumGrey}
-            ios_backgroundColor={ColorPalette.grayscale.lightGrey}
-            onValueChange={toggleEnableRoomNameWritingSwitch}
-            value={enableRoomNameWriting}
-          />
-        </SectionRow>
         {/* The linked agent views (plan §11 Q11) over example data, before any real link exists. */}
         <SectionRow
           title={t('Developer.LinkedAgentsPreview')}
@@ -1847,21 +1809,6 @@ const Developer: React.FC = () => {
             onValueChange={toggleShareableLinkSwitch}
             value={enableShareableLink}
             disabled={!store.authentication.didAuthenticate}
-          />
-        </SectionRow>
-        {/* The off switch for rooms, which are on by default: shown in every build, store ones included. */}
-        <SectionRow
-          title={t('Settings.FeatureRooms')}
-          accessibilityLabel={t('Settings.ToggleFeatureRooms')}
-          testID={testIdWithKey('ToggleFeatureRooms')}
-          showRowSeparator
-        >
-          <Switch
-            trackColor={{ false: ColorPalette.grayscale.lightGrey, true: ColorPalette.brand.primaryDisabled }}
-            thumbColor={featureRooms ? ColorPalette.brand.primary : ColorPalette.grayscale.mediumGrey}
-            ios_backgroundColor={ColorPalette.grayscale.lightGrey}
-            onValueChange={toggleFeatureRoomsSwitch}
-            value={featureRooms}
           />
         </SectionRow>
         <SectionRow

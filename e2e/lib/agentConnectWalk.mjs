@@ -32,15 +32,12 @@ const MANIFEST = /^agent-connect-screens(\..+)?\.json$/;
  * listed as not reached, with what it needs, and the P0 walk is as it was.
  *
  * The lab lane sets the lab up (the sheet's "Lab setup"); the walk checks none of it and a state whose given is missing
- * ends at its route's first wait, recorded with the reason. The rooms are rooms-setup.sh's, found by their label.
+ * ends at its route's first wait, recorded with the reason. The rooms' routes and givens (a lab room found by its
+ * label, room info, the members tab, the composer) went with the rooms.
  */
 export const P1_AGENT = "Notes helper";
-/** The label scripts/openvtc/local-vti-stack/rooms-setup.mjs gives a slot's room (createPayload). */
-export const p1RoomLabel = (slot) => `P1 lab: ${slot}`;
 export const P1_GIVEN = {
   agent: `the owner's agent "${P1_AGENT}" connected (L1), acting as the persona the owner uses in the lab community, with a memory`,
-  inRoom: `"${P1_AGENT}" in the room "${p1RoomLabel("open-allowed")}", and the owner a member of that room, listed in Messages`,
-  notStatedRoom: `the owner a member of "${p1RoomLabel("open-not-stated")}", listed in Messages, "${P1_AGENT}" not in it`,
 };
 
 /** Every manifest in `dir`, the base first by its name, the others in name order (as the jest catalogue reads them). */
@@ -78,43 +75,8 @@ export const ROUTES = {
     { pressLabel: `${P1_AGENT}, AI agent`, within: "AgentRowOpen" },
     { wait: "AgentDetails" },
   ],
-  // A lab room from Messages, by the label rooms-setup.sh gives it: the row's label starts "Room <label>" (Rooms.RowLabel
-  // and RowLabelIn), then the room's community, last post and time, so it is matched by its start.
-  roomOpenAllowed: [
-    { tap: "Message" },
-    { pressLabelStarts: `Room ${p1RoomLabel("open-allowed")}`, within: "RoomMessageRow" },
-    { wait: "RoomDetailsOpen" },
-  ],
-  roomOpenNotStated: [
-    { tap: "Message" },
-    { pressLabelStarts: `Room ${p1RoomLabel("open-not-stated")}`, within: "RoomMessageRow" },
-    { wait: "RoomDetailsOpen" },
-  ],
-  // Room info: the room's header opens it.
-  roomInfoOpenAllowed: [{ route: "roomOpenAllowed" }, { tap: "RoomDetailsOpen" }, { wait: "RoomInfo" }],
-  roomInfoOpenNotStated: [{ route: "roomOpenNotStated" }, { tap: "RoomDetailsOpen" }, { wait: "RoomInfo" }],
-  // The members tab: room info's "Members" part.
-  roomMembersOpenAllowed: [{ route: "roomInfoOpenAllowed" }, { tap: "RoomInfoMembers" }, { wait: "RoomMembers" }],
-  // The owner's agent's sheet: its row in the members tab's Agents section ("<name>, AI agent, Belongs to <owner>").
-  ownAgentSheet: [
-    { route: "roomMembersOpenAllowed" },
-    { pressLabelStarts: `${P1_AGENT}, AI agent`, within: "AgentsSectionRow" },
-    { wait: "AgentIdentity" },
-  ],
-  // The composer's "+": with the switch on and an active agent of the room's persona, it opens the sheet.
-  composerPlusNotStated: [{ route: "roomOpenNotStated" }, { tap: "RoomComposerAttach" }, { wait: "ComposerMoreSheet" }],
-  // "@no" typed in the open room's composer: the agents in the room whose name or handle holds "no". Typed, never sent.
-  mentionTyped: [
-    { route: "roomOpenAllowed" },
-    { type: "RoomComposerInput", text: "@no" },
-    { wait: "MentionSuggestions" },
-  ],
   // "Answers other people" turned on in the details: the confirmation opens; nothing is sent until "Turn on".
   answersConfirm: [{ route: "agentDetails" }, { tap: "AnswersOthersSwitch" }, { wait: "AnswersOnConfirm" }],
-  // Room info's agent row opens "What it remembers" (the first row: the lab has one agent in the room).
-  whatItRemembers: [{ route: "roomInfoOpenAllowed" }, { tap: "AgentRoomRow" }, { wait: "WhatItRemembers" }],
-  // The suggestion picked (the first: the lab has one agent in the room): its whole handle in the field, not sent.
-  mentionPicked: [{ route: "mentionTyped" }, { tap: "MentionSuggestionRow" }, { wait: "RoomComposerInput" }],
 };
 
 /**
@@ -127,11 +89,8 @@ export const NEEDS = {
   twoAgents: "several agents in different states at once (expired, unreachable, revoked)",
   personas: "a lab VTA with two personas, so the form asks which one",
   p1Lab: "the P1 lab (P1_GIVEN) and WALK_P1=1: a P1 route, not run in the P0 walk",
-  settingAllowed:
-    "a room whose agents setting Keyring reads as allowed: its communitySetting port answers \"not stated\" for every room today (rooms-setup.sh, fixture deviation 2), so \"Add an agent\" and \"Add my agent\" are off in every room",
-  otherMember: "a second member's agent posting in the room (the lab's second Keyring and agent host B)",
   pluginReport: "the plugin's mention report (RM4, keyring/agent/mention-report/1.0), which no plugin sends yet",
-  secondAgent: "a second agent of the owner in the room, connected with no memory (AgentRoomRow has no label, so the walk cannot pick it from the first)",
+  noWayIn: "a way in: a room's screens opened this view (room info, the members tab's sheet), the rooms are removed, and no screen opens it now",
 };
 
 /**
@@ -188,44 +147,23 @@ export const REACH = {
 
   // P1 (step 7.17, L19). A route marked `p1` runs only with WALK_P1=1, its `given` (keys of P1_GIVEN) set up by the lab.
   // agent-connect-screens.answers.json (step 7.14, frames 12 to 16)
-  "answers-off": { route: "ownAgentSheet", p1: true, given: ["agent", "inRoom"] },
+  // "Answers other people" as the agent's details draw it: frame 14 draws it on the agent's sheet in a room, removed.
+  "answers-off": { route: "agentDetails", p1: true, given: ["agent"] },
   "answers-on-confirm": { route: "answersConfirm", p1: true, given: ["agent"] },
-  "agent-details-rooms": { route: "agentDetails", p1: true, given: ["agent", "inRoom"] },
+  "agent-details-rooms": { route: "agentDetails", p1: true, given: ["agent"] },
   "agent-list-answers": { route: "aiAgents", p1: true, given: ["agent"] },
   "answers-not-offered": { needs: "failure", note: "the plugin's hook check failed (D23); fb answers offered today" },
   "answers-pending": { needs: "failure", note: "the agent unreachable when the setting changes, so the change waits unsent" },
-  // agent-connect-screens.members.json (step 7.14, frames 14 and 38 to 40)
-  "room-members-agents": { route: "roomMembersOpenAllowed", p1: true, given: ["agent", "inRoom"] },
-  "agent-sheet-own": { route: "ownAgentSheet", p1: true, given: ["agent", "inRoom"] },
-  "other-agent-verified": {
-    needs: "otherMember",
-    note: "with a verified delegation record: no service gives useAgentIdentity the reads yet (#1204, T4), so it never answers verified",
-  },
-  "other-agent-unknown": { needs: "otherMember" },
-  "room-members-agents-own-only": { route: "roomMembersOpenAllowed", p1: true, given: ["agent", "inRoom"] },
-  // agent-connect-screens.composer.json (steps 7.13 and 7.14, frames 31 to 33)
-  "composer-plus": { needs: "settingAllowed" },
-  "composer-plus-refused": { route: "composerPlusNotStated", p1: true, given: ["agent", "notStatedRoom"] },
-  "composer-mention": { route: "mentionPicked", p1: true, given: ["agent", "inRoom"] },
-  "composer-mention-suggestions": { route: "mentionTyped", p1: true, given: ["agent", "inRoom"] },
+  // agent-connect-screens.members.json (step 7.14, frames 14, 39 and 40): the agent's identity sheet
+  "agent-sheet-own": { needs: "noWayIn" },
+  "other-agent-verified": { needs: "noWayIn" },
+  "other-agent-unknown": { needs: "noWayIn" },
   // agent-connect-screens.mention.json (step 7.14)
   "agent-chat-mention": { needs: "pluginReport" },
   "agent-chat-mention-replied": { needs: "pluginReport" },
-  // agent-connect-screens.rooms.json (step 7.13, frames 34 to 37)
-  "room-agents": {
-    route: "roomInfoOpenAllowed",
-    p1: true,
-    given: ["agent", "inRoom"],
-    note: "today \"Add an agent\" is off with the not-stated line, where frame 37 draws it on (NEEDS.settingAllowed)",
-  },
-  "agent-picker": { needs: "settingAllowed", note: "and two agents of the persona addable to the room" },
-  "add-to-room": { needs: "settingAllowed" },
-  "add-to-room-no-widen": { needs: "settingAllowed", note: "and the agent already in another room of the persona" },
-  "add-to-room-not-addable": { needs: "settingAllowed", note: "and the agent leaving the addable list before the press" },
-  "add-to-room-refused": { needs: "settingAllowed", note: "and the VTA refusing the update" },
-  "what-it-remembers": { route: "whatItRemembers", p1: true, given: ["agent", "inRoom"] },
-  "what-it-remembers-none": { needs: "secondAgent" },
-  "room-agents-setting-not-stated": { route: "roomInfoOpenNotStated", p1: true, given: ["agent", "notStatedRoom"] },
+  // agent-connect-screens.rooms.json (step 7.13, frame 36): "What it remembers"
+  "what-it-remembers": { needs: "noWayIn" },
+  "what-it-remembers-none": { needs: "noWayIn" },
 };
 
 /**
@@ -298,19 +236,20 @@ export function planWalk(manifests, reach = REACH, extras = EXTRAS, routes = ROU
  * The lab leg's walk (e2e/lab-agent-connect, part 3): after the pairing, on the lab VTA, without the local lab community
  * until it is online. On top of the plan above:
  * - with an agent paired, the states it makes reachable get routes (PAIRED_REACH);
- * - a state that needs the community is planned as `waits`, never walked and never passed. That is a room (every P1
- *   room manifest and the revoke sheet's rooms line), two personas, and, while the phone holds no persona, every state
- *   behind "Connect an agent", since a phone gets a persona only by joining a community.
+ * - a state that needs the community is planned as `waits`, never walked and never passed. That is the P1 manifests
+ *   that are about the community and the revoke sheet's rooms line, two personas, and, while the phone holds no
+ *   persona, every state behind "Connect an agent", since a phone gets a persona only by joining a community.
  */
 export const LAB_COMMUNITY_WAITS = "waits on the local lab community";
 
-/** The manifests whose every state is about a community: its rooms, or the personas joining one gives. */
+/**
+ * The manifests whose every state is about a community: its rooms, or the personas joining one gives. The rooms' own
+ * manifests are not here: what is left of them (the agent's identity sheet, "What it remembers") has no way in, with
+ * or without a community (NEEDS.noWayIn).
+ */
 export const COMMUNITY_MANIFESTS = {
-  "agent-connect-screens.rooms.json": "a room in the community (step 7.13)",
-  "agent-connect-screens.members.json": "a room's members in the community (step 7.14)",
   "agent-connect-screens.mention.json": "a mention in a room of the community (step 7.14)",
   "agent-connect-screens.answers.json": "\"Answers other people\", which is about the community's rooms (step 7.14)",
-  "agent-connect-screens.composer.json": "a room's composer in the community (steps 7.13 and 7.14)",
   "agent-connect-screens.u5-acting-as.json": "two personas, each from joining a community",
 };
 
