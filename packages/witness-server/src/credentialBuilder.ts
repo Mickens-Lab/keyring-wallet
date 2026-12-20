@@ -1,8 +1,8 @@
 /**
  * Pure VWC-building / verification logic, extracted from WitnessService.ts
  * (2026-09-29, capture-harness task) so it can be imported WITHOUT dragging
- * in WitnessService.ts's server/CLI-only dependency tree (LLMService →
- * langchain, BleLocalityProvider → node-ble, NobleLocalityProvider/
+ * in WitnessService.ts's server/CLI-only dependency tree
+ * (BleLocalityProvider → node-ble, NobleLocalityProvider/
  * ReportingGraph → three/ws, etc.).
  *
  * Nothing in this file imports anything heavier than @credo-ts/core, node's

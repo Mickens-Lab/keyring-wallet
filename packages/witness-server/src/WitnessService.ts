@@ -81,7 +81,6 @@ import {
 } from './CredentialRegistry'
 
 import { LocalityService, LocalityEvidence } from './LocalityService'
-import { LLMService, createLLMService } from './LLMService'
 import { BleLocalityProvider, TaskLocalityProvider } from './trustTasks/BleLocalityProvider'
 import { NobleLocalityProvider } from './trustTasks/NobleLocalityProvider'
 
@@ -162,8 +161,7 @@ interface GetWitnessModulesOptions {
 // computeVrcDigest, buildWitnessCredentialJson, extractVrcHardwareAttestationPublicKey,
 // and their supporting types/constants) now lives in ./credentialBuilder —
 // extracted 2026-09-29 (capture-harness task) so it can be imported without
-// WitnessService.ts's server/CLI-only dependency tree (langchain, node-ble,
-// three, ws). Re-exported here so every existing `from './WitnessService'`
+// WitnessService.ts's server/CLI-only dependency tree (node-ble, three, ws). Re-exported here so every existing `from './WitnessService'`
 // import (including __tests__/unit/WitnessService.test.ts) keeps working.
 export {
   CLOCK_SKEW_ALLOWANCE_MS,
@@ -272,6 +270,18 @@ function getWitnessModules({
 }
 
 /**
+ * The `type` values of the protocol messages a wallet sends to the witness as DIDComm
+ * BasicMessages. A received BasicMessage of any other kind is not a protocol message: the
+ * witness does not answer it and discards it (see registerMessageHandlers).
+ */
+const INBOUND_PROTOCOL_MESSAGE_TYPES: ReadonlySet<string> = new Set([
+  'session-request',
+  'submit-presentation',
+  'reporting-did-registration',
+  'verify-credential',
+])
+
+/**
  * WitnessService - Implements the Witness role for witnessed VRC exchanges
  */
 export class WitnessService {
@@ -281,7 +291,6 @@ export class WitnessService {
   public readonly name: string
   public readonly credentialRegistry: CredentialRegistry
   public localityService?: LocalityService
-  public llmService?: LLMService
   private taskLocalityProvider?: TaskLocalityProvider
 
   private issuerDid?: string
@@ -375,17 +384,6 @@ export class WitnessService {
 
     // Initialize credential registry
     this.credentialRegistry = new CredentialRegistry({ maxRecords: 1000 })
-
-    // Initialize LLM service if enabled
-    try {
-      this.llmService = createLLMService(config) || undefined
-      if (this.llmService && config.verbose) {
-        console.log(`[${this.name}] LLM service enabled`)
-      }
-    } catch (error) {
-      console.error(`[${this.name}] Failed to initialize LLM service:`, error)
-      throw error
-    }
   }
 
   /**
@@ -1229,21 +1227,7 @@ export class WitnessService {
               JSON.stringify(announcement)
             )
             console.log(`[${this.name}] ✓ Sent witness-announcement to ${peerLabel}`)
-
-            // Send human-readable welcome messages after the machine-readable announcement
-            // These appear as regular chat messages in the witness channel
-            const eventName = this.config.eventName || 'this event'
-
-            const welcomeMessage =
-              `Welcome to ${eventName}! 🎉\n\n` +
-              // No article before the name: WITNESS_NAME is a proper name, not a role.
-              // "I'm the keyring-demo-witness" read acceptably; "I'm the GDC - Day 2" does not.
-              `I'm ${this.name}. I am verifying credential exchanges during this event.\n\n` +
-              `You're all set — go connect with others!`
-
-            await new Promise((resolve) => setTimeout(resolve, 750))
-            await this.agent.modules.didcomm.basicMessages.sendMessage(connectionRecord.id, welcomeMessage)
-            console.log(`[${this.name}] ✓ Sent welcome message to ${peerLabel}`)
+            // The announcement is the only message the witness sends on connection.
           } catch (error) {
             console.error(`[${this.name}] Failed to send witness announcement:`, error)
           }
@@ -1273,22 +1257,29 @@ export class WitnessService {
           // Connection lookup failed, use default
         }
 
+        // Set once the message is recognised as a protocol message, so that the catch below can
+        // tell a protocol handler that threw from a message that is not JSON at all.
+        let protocolType: string | undefined
+
         try {
           const parsedMessage = JSON.parse(content)
-          const msgType = parsedMessage.type || '(unknown)'
+          const msgType = parsedMessage?.type
 
-          // Log received message with peer name
-          console.log(`[${this.name}] ← ${msgType} from ${peerName}`)
+          if (typeof msgType === 'string' && INBOUND_PROTOCOL_MESSAGE_TYPES.has(msgType)) {
+            protocolType = msgType
+            // Log received message with peer name
+            console.log(`[${this.name}] ← ${protocolType} from ${peerName}`)
+          }
 
           // Handle session-request (participant-initiated)
-          if (parsedMessage.type === 'session-request') {
+          if (protocolType === 'session-request') {
             await this.handleSessionRequest(connectionId, parsedMessage)
             await this.deleteMessageRecord(messageId, 'session-request')
             return
           }
 
           // Handle submit-presentation
-          if (parsedMessage.type === 'submit-presentation' && parsedMessage.presentation) {
+          if (protocolType === 'submit-presentation' && parsedMessage.presentation) {
             // reportingDid is optional — only present when the participant opted in to reporting
             await this.handlePresentationSubmission(
               connectionId,
@@ -1300,7 +1291,7 @@ export class WitnessService {
           }
 
           // Handle reporting-did-registration (opt-in activity reporting)
-          if (parsedMessage.type === 'reporting-did-registration') {
+          if (protocolType === 'reporting-did-registration') {
             if (!this.config.reportingEnabled) {
               console.log(
                 `[${this.name}] ℹ Reporting is disabled at server level — ignoring reporting-did-registration from ${peerName}`
@@ -1332,65 +1323,29 @@ export class WitnessService {
           }
 
           // Handle verify-credential request
-          if (parsedMessage.type === 'verify-credential') {
+          if (protocolType === 'verify-credential') {
             await this.handleVerifyCredentialRequest(connectionId, parsedMessage)
             await this.deleteMessageRecord(messageId, 'verify-credential')
             return
           }
-
-          // Unknown JSON message type
-          console.log(`[${this.name}] 💬 ${peerName}: ${content.substring(0, 200)}`)
-          await this.agent.modules.didcomm.basicMessages.sendMessage(
-            connectionId,
-            'Thanks for your message! If you have feedback about the Keyring, please share it here: https://forms.gle/KWEDvvmDUVSMz4VK9'
-          )
-          await this.deleteMessageRecord(messageId, 'feedback message')
-        } catch (_parseError) {
-          // Plain text message — handle with LLM if enabled, otherwise use fallback
-          console.log(`[${this.name}] 💬 ${peerName}: ${content}`)
-
-          if (this.llmService?.isEnabled()) {
-            // Use AI-powered response
-            try {
-              const aiResponse = await this.llmService.generateResponse(connectionId, content)
-
-              // Debug logging (verbose mode only)
-              if (this.config.verbose) {
-                console.log(`[${this.name}] 🤖 AI response generated, length: ${aiResponse.length}`)
-                console.log(`[${this.name}] 🤖 AI response preview: ${aiResponse.substring(0, 100)}...`)
-                console.log(`[${this.name}] 🤖 Sending to connectionId: ${connectionId}`)
-              }
-
-              const sentMessage = await this.agent.modules.didcomm.basicMessages.sendMessage(connectionId, aiResponse)
-
-              if (this.config.verbose) {
-                console.log(
-                  `[${this.name}] 🤖 basicMessages.sendMessage returned:`,
-                  JSON.stringify({
-                    id: sentMessage?.id,
-                    role: sentMessage?.role,
-                    content: sentMessage?.content?.substring(0, 50),
-                  })
-                )
-              }
-              console.log(`[${this.name}] 🤖 AI response sent to ${peerName}`)
-            } catch (llmError) {
-              console.error(`[${this.name}] LLM error:`, llmError)
-              // Fallback to default message if LLM fails
-              await this.agent.modules.didcomm.basicMessages.sendMessage(
-                connectionId,
-                'Thanks for your message! If you have feedback about the Keyring, please share it here: https://forms.gle/KWEDvvmDUVSMz4VK9'
-              )
-            }
-          } else {
-            // LLM disabled - use default response
-            await this.agent.modules.didcomm.basicMessages.sendMessage(
-              connectionId,
-              'Thanks for your message! If you have feedback about the Keyring, please share it here: https://forms.gle/KWEDvvmDUVSMz4VK9'
-            )
+        } catch (error) {
+          if (protocolType) {
+            // A protocol handler threw. Nothing more is sent from here, and the record is
+            // deleted like that of any other processed message.
+            console.error(`[${this.name}] Failed to handle ${protocolType} from ${peerName}:`, error)
+            await this.deleteMessageRecord(messageId, protocolType)
+            return
           }
-          await this.deleteMessageRecord(messageId, 'plain text message')
+          // Not JSON: plain text. Discarded below.
         }
+
+        // Not a protocol message: plain text, JSON of another type, or a known type without its
+        // required field. The witness does not answer it. The log says that one arrived and from
+        // whom, and nothing of what it said: not its text, not its type, not its length.
+        console.log(
+          `[${this.name}] ← non-protocol message from ${peerName} (connection ${connectionId}): discarded, no reply`
+        )
+        await this.deleteMessageRecord(messageId, 'non-protocol')
       }
     )
   }
@@ -1896,8 +1851,8 @@ export class WitnessService {
       didCommVersion: 'v1',
       // The wallet stores this as the connection's theirLabel and shows it as
       // the contact name. Without it the invitation carries no label and the
-      // wallet falls back to the raw connection UUID, which is what the
-      // witness chat header displayed (device 2026-08-27). Note credo 0.6
+      // wallet falls back to the raw connection UUID, which is what it
+      // displayed as the witness's name (device 2026-08-27). Note credo 0.6
       // takes this on the invitation, not on the agent's InitConfig.
       label: this.config.name,
       multiUseInvitation: true,

@@ -29,7 +29,9 @@ import {
   buildWitnessCredentialJson,
   WitnessCredentialBuildContext,
   extractVrcHardwareAttestationPublicKey,
+  WitnessService,
 } from '../../src/WitnessService'
+import { CredentialRegistry } from '../../src/CredentialRegistry'
 import { LocalityEvidence } from '../../src/LocalityService'
 import {
   CREDENTIALS_V2_CONTEXT_URL,
@@ -42,6 +44,8 @@ import { defaultConfig, isMediatorEnabled, WitnessServerConfig } from '../../src
 import { assertSupportedMediatorPickupStrategy, SUPPORTED_MEDIATOR_PICKUP_STRATEGY } from '@bifold/vrc-shared'
 import { taskDigestMultibase, digestMultibase, digestBytesEqual } from '@bifold/trust-tasks'
 import { DTG_PREDICATE_WITNESSED } from '@bifold/dtg-vocab'
+import { DidCommBasicMessageEventTypes, DidCommConnectionEventTypes } from '@credo-ts/didcomm'
+import { format } from 'util'
 
 describe('WitnessService - SessionData', () => {
   /**
@@ -1811,9 +1815,11 @@ describe('WitnessService - Session Expiration', () => {
 
 describe('WitnessService - Message Handling', () => {
   /**
-   * These tests document the expected behavior when the witness-server receives
-   * different types of messages. The actual message handling is tested in integration
-   * tests, but these unit tests document the expected protocol behavior.
+   * The 'Standard protocol messages' and 'Message response behavior' tests document
+   * the expected behavior when the witness-server receives different types of
+   * messages. The tests between them run the witness's real listeners: what it does
+   * with a message that is not a protocol message, a control that protocol messages
+   * are still handled, and what it sends when a connection completes.
    */
 
   describe('Standard protocol messages', () => {
@@ -1850,97 +1856,249 @@ describe('WitnessService - Message Handling', () => {
     })
   })
 
-  describe('Non-standard messages', () => {
-    it('should handle unknown JSON message types', () => {
-      const message = {
-        type: 'unknown-message-type',
-        data: 'some data',
-      }
+  /**
+   * The tests below run the two listeners WitnessService registers
+   * (registerMessageHandlers) against a stand-in agent: no Credo agent, wallet
+   * or network. The service object has the class's prototype and only the
+   * fields these paths read, so what runs is the real listener code.
+   */
+  const PEER_NAME = 'Test Wallet'
+  const CONNECTION_ID = 'conn-test-0001'
+  const MESSAGE_ID = 'msg-record-0001'
 
-      // Expected behavior: Log the unknown type and respond with friendly message
-      expect(message.type).not.toBe('session-request')
-      expect(message.type).not.toBe('submit-presentation')
-      expect(message.type).not.toBe('verify-credential')
+  function createListenerHarness(configOverrides: Partial<WitnessServerConfig> = {}) {
+    const listeners = new Map<string, (event: { payload: any }) => Promise<void>>()
+    const sendMessage = jest.fn().mockResolvedValue(undefined)
+    const deleteById = jest.fn().mockResolvedValue(undefined)
+    const registerReportingDid = jest.fn()
 
-      // The witness should respond: "Witness online and ready!"
-      const expectedResponse = 'Witness online and ready!'
-      expect(expectedResponse).toBe('Witness online and ready!')
+    const service = Object.create(WitnessService.prototype)
+    Object.assign(service, {
+      name: 'test-witness',
+      config: { ...defaultConfig, ...configOverrides },
+      issuerDid: 'did:peer:0zTestWitnessIssuer',
+      credentialRegistry: new CredentialRegistry({ maxRecords: 10 }),
+      reportingGraph: { registerReportingDid, stats: () => ({ dids: 1, edges: 0 }) },
+      agent: {
+        events: {
+          on: (eventType: string, listener: (event: { payload: any }) => Promise<void>) => {
+            listeners.set(eventType, listener)
+          },
+        },
+        modules: {
+          didcomm: {
+            basicMessages: { sendMessage, deleteById },
+            connections: { getById: jest.fn().mockResolvedValue({ theirLabel: PEER_NAME }) },
+          },
+        },
+      },
+    })
+    service.registerMessageHandlers()
+
+    const basicMessageListener = listeners.get(DidCommBasicMessageEventTypes.DidCommBasicMessageStateChanged)
+    const connectionListener = listeners.get(DidCommConnectionEventTypes.DidCommConnectionStateChanged)
+    if (!basicMessageListener || !connectionListener) {
+      throw new Error('registerMessageHandlers did not register both listeners')
+    }
+
+    return {
+      sendMessage,
+      deleteById,
+      registerReportingDid,
+      /** Deliver one received BasicMessage with this content to the witness. */
+      receive: (content: string) =>
+        basicMessageListener({
+          payload: {
+            basicMessageRecord: { role: 'receiver', connectionId: CONNECTION_ID, id: MESSAGE_ID },
+            message: { content },
+          },
+        }),
+      /** Report a connection state change to the witness. */
+      connectionChanged: (previousState: string, state: string) =>
+        connectionListener({
+          payload: {
+            connectionRecord: { id: CONNECTION_ID, state, theirLabel: PEER_NAME, theirDid: 'did:peer:0zTestWallet' },
+            previousState,
+          },
+        }),
+    }
+  }
+
+  /** Everything written to the console while the spies are installed, as one string. */
+  let consoleSpies: jest.SpyInstance[] = []
+  function loggedText(): string {
+    return consoleSpies
+      .flatMap((spy) => spy.mock.calls)
+      .map((args) => format(...args))
+      .join('\n')
+  }
+
+  beforeEach(() => {
+    consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
+      jest.spyOn(console, method).mockImplementation(() => undefined)
+    )
+  })
+
+  afterEach(() => {
+    consoleSpies.forEach((spy) => spy.mockRestore())
+  })
+
+  describe('Non-protocol messages', () => {
+    const DISCARD_LOG = `[test-witness] ← non-protocol message from ${PEER_NAME} (connection ${CONNECTION_ID}): discarded, no reply`
+
+    it('should send no reply to a plain text message and delete its record', async () => {
+      const witness = createListenerHarness()
+
+      await witness.receive('Hello witness, are you there?')
+
+      expect(witness.sendMessage).not.toHaveBeenCalled()
+      expect(witness.deleteById).toHaveBeenCalledTimes(1)
+      expect(witness.deleteById).toHaveBeenCalledWith(MESSAGE_ID)
     })
 
-    it('should handle JSON messages without type field', () => {
-      const message = {
-        someField: 'some value',
-        anotherField: 123,
-      }
+    it('should send no reply to a JSON message with an unknown type and delete its record', async () => {
+      const witness = createListenerHarness()
 
-      // Expected behavior: No recognized type field, respond with friendly message
-      expect(message).not.toHaveProperty('type')
+      await witness.receive(JSON.stringify({ type: 'unknown-message-type', data: 'some data' }))
 
-      // The witness should respond: "Witness online and ready!"
-      const expectedResponse = 'Witness online and ready!'
-      expect(expectedResponse).toBe('Witness online and ready!')
+      expect(witness.sendMessage).not.toHaveBeenCalled()
+      expect(witness.deleteById).toHaveBeenCalledTimes(1)
+      expect(witness.deleteById).toHaveBeenCalledWith(MESSAGE_ID)
     })
 
-    it('should handle plain text (non-JSON) messages', () => {
-      const messageContent = 'Hello witness!'
+    it.each([
+      ['JSON without a type field', JSON.stringify({ someField: 'some value', anotherField: 123 })],
+      ['JSON whose type is not a string', JSON.stringify({ type: { nested: 'session-request' } })],
+      ['a JSON string', JSON.stringify('session-request')],
+      ['a JSON number', '42'],
+      ['JSON null', 'null'],
+      ['a JSON array', JSON.stringify([{ type: 'session-request' }])],
+      ['submit-presentation without a presentation', JSON.stringify({ type: 'submit-presentation' })],
+      ['a type only the witness sends', JSON.stringify({ type: 'witness-announcement', witness: { name: 'x' } })],
+      ['an error message', JSON.stringify({ type: 'error', error: 'Session not found' })],
+    ])('should send no reply to %s and delete its record', async (_label, content) => {
+      const witness = createListenerHarness()
 
-      // Expected behavior: Not valid JSON, catch parse error and respond with friendly message
-      let isJSON = true
-      try {
-        JSON.parse(messageContent)
-      } catch {
-        isJSON = false
-      }
+      await witness.receive(content)
 
-      expect(isJSON).toBe(false)
-
-      // The witness should respond: "Witness online and ready!"
-      const expectedResponse = 'Witness online and ready!'
-      expect(expectedResponse).toBe('Witness online and ready!')
+      expect(witness.sendMessage).not.toHaveBeenCalled()
+      expect(witness.deleteById).toHaveBeenCalledTimes(1)
+      expect(witness.deleteById).toHaveBeenCalledWith(MESSAGE_ID)
+      expect(loggedText()).toContain(DISCARD_LOG)
     })
 
-    it('should use consistent friendly message text', () => {
-      // Document the exact message text that witnesses respond with
-      const friendlyMessage = 'Witness online and ready!'
+    it('should log that a plain text message was discarded, and nothing of what it said', async () => {
+      // verbose: the record-deletion log line is written too
+      const witness = createListenerHarness({ verbose: true })
 
-      expect(friendlyMessage).toBe('Witness online and ready!')
-      expect(friendlyMessage).toContain('Witness')
-      expect(friendlyMessage).toContain('online')
-      expect(friendlyMessage).toContain('ready')
+      await witness.receive('Meet me by the red door at noon')
+
+      const logged = loggedText()
+      expect(logged).toContain(DISCARD_LOG)
+      expect(logged).not.toContain('red door')
+      expect(logged).not.toContain('Meet me')
+      expect(logged).not.toContain('noon')
+    })
+
+    it('should log that an unknown JSON message was discarded, and nothing of what it said', async () => {
+      const witness = createListenerHarness({ verbose: true })
+
+      await witness.receive(JSON.stringify({ type: 'lunch-plans', where: 'the red door', when: 'noon' }))
+
+      const logged = loggedText()
+      expect(logged).toContain(DISCARD_LOG)
+      expect(logged).not.toContain('lunch-plans')
+      expect(logged).not.toContain('red door')
+      expect(logged).not.toContain('noon')
+      expect(logged).not.toContain('where')
     })
   })
 
-  describe('Welcome message on connection', () => {
-    it('should send welcome message when connection completes', () => {
-      // When a new connection reaches "completed" state (and wasn't completed before),
-      // the witness sends a welcome message
-      const welcomeMessage = 'Connected and ready to witness'
+  describe('Protocol messages are still handled', () => {
+    it('should answer verify-credential with a verify-credential-response and delete its record', async () => {
+      const witness = createListenerHarness()
 
-      expect(welcomeMessage).toBe('Connected and ready to witness')
-      expect(welcomeMessage).toContain('Connected')
-      expect(welcomeMessage).toContain('ready to witness')
+      await witness.receive(JSON.stringify({ type: 'verify-credential', credentialId: 'urn:uuid:not-issued-here' }))
+
+      expect(witness.sendMessage).toHaveBeenCalledTimes(1)
+      const [connectionId, reply] = witness.sendMessage.mock.calls[0]
+      expect(connectionId).toBe(CONNECTION_ID)
+      expect(JSON.parse(reply)).toMatchObject({
+        type: 'verify-credential-response',
+        verified: false,
+        inRegistry: false,
+      })
+      expect(witness.deleteById).toHaveBeenCalledTimes(1)
+      expect(witness.deleteById).toHaveBeenCalledWith(MESSAGE_ID)
+
+      const logged = loggedText()
+      expect(logged).toContain(`[test-witness] ← verify-credential from ${PEER_NAME}`)
+      expect(logged).not.toContain('non-protocol')
     })
 
-    it('should not send welcome message on re-connection', () => {
-      // When connection transitions from "completed" to "completed" (re-connection),
-      // no welcome message should be sent
+    it('should register a reporting DID from reporting-did-registration and delete its record', async () => {
+      const witness = createListenerHarness({ reportingEnabled: true })
 
-      const previousState = 'completed'
-      const currentState = 'completed'
+      await witness.receive(
+        JSON.stringify({ type: 'reporting-did-registration', reportingDid: 'did:peer:0z_stable_reporting' })
+      )
 
-      const shouldSendWelcome = currentState === 'completed' && previousState !== 'completed'
+      expect(witness.registerReportingDid).toHaveBeenCalledWith(CONNECTION_ID, 'did:peer:0z_stable_reporting')
+      expect(witness.sendMessage).not.toHaveBeenCalled()
+      expect(witness.deleteById).toHaveBeenCalledTimes(1)
+      expect(witness.deleteById).toHaveBeenCalledWith(MESSAGE_ID)
 
-      expect(shouldSendWelcome).toBe(false)
+      const logged = loggedText()
+      expect(logged).toContain(`[test-witness] ← reporting-did-registration from ${PEER_NAME}`)
+      expect(logged).not.toContain('non-protocol')
     })
 
-    it('should send welcome message only on initial completion', () => {
-      // When connection transitions from "request-received" to "completed"
-      const previousState = 'request-received'
-      const currentState = 'completed'
+    it('should send nothing more and delete the record when a protocol handler throws', async () => {
+      const witness = createListenerHarness()
+      witness.sendMessage.mockRejectedValueOnce(new Error('transport down'))
 
-      const shouldSendWelcome = currentState === 'completed' && previousState !== 'completed'
+      await witness.receive(JSON.stringify({ type: 'verify-credential', credentialId: 'urn:uuid:not-issued-here' }))
 
-      expect(shouldSendWelcome).toBe(true)
+      // The one call is the handler's own verify-credential-response, which failed.
+      expect(witness.sendMessage).toHaveBeenCalledTimes(1)
+      expect(JSON.parse(witness.sendMessage.mock.calls[0][1]).type).toBe('verify-credential-response')
+      expect(witness.deleteById).toHaveBeenCalledTimes(1)
+      expect(witness.deleteById).toHaveBeenCalledWith(MESSAGE_ID)
+
+      const logged = loggedText()
+      expect(logged).toContain(`[test-witness] Failed to handle verify-credential from ${PEER_NAME}:`)
+      expect(logged).not.toContain('non-protocol')
+      expect(logged).not.toContain('urn:uuid:not-issued-here')
+    })
+  })
+
+  describe('Messages sent on connection', () => {
+    it('should send exactly the witness-announcement when a connection completes', async () => {
+      const witness = createListenerHarness({ eventName: 'Test Event' })
+
+      await witness.connectionChanged('request-received', 'completed')
+
+      expect(witness.sendMessage).toHaveBeenCalledTimes(1)
+      const [connectionId, sent] = witness.sendMessage.mock.calls[0]
+      expect(connectionId).toBe(CONNECTION_ID)
+      expect(JSON.parse(sent)).toMatchObject({
+        type: 'witness-announcement',
+        witness: {
+          name: 'test-witness',
+          did: 'did:peer:0zTestWitnessIssuer',
+          eventName: 'Test Event',
+          capabilities: ['witnessed-vrc-exchange', 'vc-2.0'],
+          version: '2.0',
+        },
+      })
+    })
+
+    it('should send nothing on a re-connection', async () => {
+      const witness = createListenerHarness()
+
+      await witness.connectionChanged('completed', 'completed')
+
+      expect(witness.sendMessage).not.toHaveBeenCalled()
     })
   })
 
@@ -1962,10 +2120,6 @@ describe('WitnessService - Message Handling', () => {
 
       expect(successResponse.type).toBe('session-challenge')
       expect(errorResponse.type).toBe('error')
-
-      // Non-standard messages get the friendly response
-      const friendlyResponse = 'Witness online and ready!'
-      expect(friendlyResponse).toBeTruthy()
     })
   })
 })
