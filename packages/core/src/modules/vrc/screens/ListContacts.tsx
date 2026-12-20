@@ -37,6 +37,7 @@ import { resolveContactDisplayInfo } from '../utils/rcardDisplayUtils'
 import { testIdWithKey } from '../../../utils/testable'
 import { contactIdOf } from '../contacts/contactLinks'
 import { useContactFacts } from '../contacts/useContactFacts'
+import ExchangesInFlight from '../components/ExchangesInFlight'
 import { useContactLinks } from '../contacts/useContactLinks'
 import type { ContactCardProps } from '../../../types/contact-card'
 
@@ -354,6 +355,9 @@ const ListContacts: React.FC = () => {
   // With no agents the rows are the people's, as they were: the same data, keys and renderer.
   const list = (agents: AgentContactRow[], chat = false) => (
     <View style={{ flex: 1 }}>
+      {/* An exchange that has started and not finished has no row yet: its way back in is here, above the list
+          (nothing at all when there is none). */}
+      <ExchangesInFlight />
       <FlatList<ContactCredentialDetails | AgentContactRow>
         style={styles.listContainer}
         contentContainerStyle={[{ flexGrow: 1 }, styles.listContentContainer]}
