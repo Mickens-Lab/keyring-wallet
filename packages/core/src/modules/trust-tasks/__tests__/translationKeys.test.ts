@@ -56,7 +56,6 @@ describe('every key the modules show exists', () => {
     expect(keysUsed.size).toBeGreaterThan(1000)
     expect(keysUsed.has('Vetting.YourVetter')).toBe(true)
     expect([...keysUsed.keys()].some((key) => key.startsWith('Rooms.'))).toBe(true)
-    expect(keysUsed.has('Polls.SameOperator')).toBe(true)
   })
 
   for (const [name, locale] of [

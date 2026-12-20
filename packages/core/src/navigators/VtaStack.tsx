@@ -28,8 +28,6 @@ import BadgeDetail from '../modules/badges/screens/BadgeDetail'
 import CommunityCard from '../modules/directory/screens/CommunityCard'
 import CommunityMemberCard from '../modules/directory/screens/CommunityMemberCard'
 import CommunityMembers from '../modules/directory/screens/CommunityMembers'
-import Poll from '../modules/polls/screens/Poll'
-import PollBallot from '../modules/polls/screens/PollBallot'
 import RoomOffer from '../modules/rooms/screens/RoomOffer'
 import { roomPartTitle } from '../modules/rooms/screens/RoomPart'
 import RoomsHome from '../modules/rooms/screens/RoomsHome'
@@ -113,16 +111,6 @@ export function vtaScreens(
         name={Screens.VtiCommunity}
         component={VtiCommunity}
         options={{ title: title('Screens.Community'), ...options[Screens.VtiCommunity] }}
-      />
-      <Stack.Screen
-        name={Screens.Poll}
-        component={Poll}
-        options={{ title: title('Polls.Poll'), ...options[Screens.Poll] }}
-      />
-      <Stack.Screen
-        name={Screens.PollBallot}
-        component={PollBallot}
-        options={{ title: title('Polls.Ballot'), ...options[Screens.PollBallot] }}
       />
       <Stack.Screen
         name={Screens.BadgeDetail}

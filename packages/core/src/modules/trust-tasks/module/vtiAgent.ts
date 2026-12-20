@@ -97,14 +97,6 @@ const SELF_REMOVE = 'https://trusttasks.org/spec/vtc/members/self-remove/0.1'
 const ROOM_MEMBERSHIPS = 'https://trusttasks.org/spec/vtc/rooms/memberships/list/0.1'
 /** A member's room offers there, at each version this client asks (`modules/rooms`, `OFFERS_LIST_TYPES`). */
 const ROOM_OFFERS_LISTS = ['0.4', '0.3', '0.2'].map((v) => `https://trusttasks.org/spec/vtc/rooms/offers/list/${v}`)
-/** The polls reads, at every version `polls/pollTasks` may send. @versionCoverage */
-const ELECTIONS_READS = [
-  'https://trusttasks.org/spec/vtc/elections/list/0.5',
-  'https://trusttasks.org/spec/vtc/elections/list/0.3',
-  'https://trusttasks.org/spec/vtc/elections/show/0.6',
-  'https://trusttasks.org/spec/vtc/elections/show/0.3',
-  'https://trusttasks.org/spec/vtc/elections/show/0.2',
-]
 /*
  * Every document `ask` sends is signed. `ask` carries only DIDComm and TSP,
  * and over those a VTC takes a document only when its proof is by its
@@ -134,7 +126,6 @@ const ELECTIONS_READS = [
  * - `ROOM_MEMBERSHIPS` — `vtc/rooms/memberships/list/0.1`, the member's rooms there (`modules/rooms`).
  * - `ROOM_OFFERS_LISTS` — `vtc/rooms/offers/list`, the rooms offered to the member there. Left off until 277.11, so
  *   read as a write: its answer, heard while another identity held the session, came back every 15 s.
- * - `ELECTIONS_READS` — `vtc/elections/list` and `show`, at each version polls send, the community's polls (`modules/polls`).
  *
  * Everything else `ask` sends changes state and is a WRITE: the submit,
  * `SUPPLEMENT`, `WITHDRAW`, `SELF_REMOVE` above, and the vetter profile publish
@@ -149,7 +140,6 @@ export const VTI_READ_TASKS: ReadonlySet<string> = new Set([
   STATUS,
   ROOM_MEMBERSHIPS,
   ...ROOM_OFFERS_LISTS,
-  ...ELECTIONS_READS,
 ])
 
 /** What a Trust Task's answer adds to its type. */

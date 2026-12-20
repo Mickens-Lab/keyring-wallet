@@ -68,8 +68,6 @@ jest.mock('@react-navigation/stack', () => {
 const VTA = [
   Screens.MyAgent,
   Screens.VtiCommunity,
-  Screens.Poll,
-  Screens.PollBallot,
   Screens.BadgeDetail,
   Screens.CommunityMembers,
   Screens.CommunityMemberCard,
@@ -114,8 +112,6 @@ const MOVED = VTA.filter((name) => name !== Screens.VtaRequests)
 const TODAY_TITLES = [
   'Screens.MyAgent',
   'Screens.Community',
-  'Polls.Poll',
-  'Polls.Ballot',
   'Badges.Badge',
   'Screens.CommunityMembers',
   'Screens.CommunityMemberCard',

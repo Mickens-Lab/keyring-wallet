@@ -106,8 +106,6 @@ export enum Screens {
   RoomsHome = 'Rooms',
   Room = 'Room',
   RoomOffer = 'Room offer',
-  Poll = 'Poll',
-  PollBallot = 'Poll ballot',
   BadgeDetail = 'Badge detail',
   RoomInfo = 'Room details',
   RoomPart = 'Room part',
@@ -196,8 +194,6 @@ export type MyAgentStackParams = {
   [Screens.CommunityMembers]: { communityDid: string }
   [Screens.CommunityCard]: { communityDid: string }
   // One poll, and its ballot: `communityDid` is the community the member reaches it through.
-  [Screens.Poll]: { communityDid: string; electionId: string }
-  [Screens.PollBallot]: { communityDid: string; electionId: string }
   [Screens.BadgeDetail]: {
     communityDid: string
     badgeId: string

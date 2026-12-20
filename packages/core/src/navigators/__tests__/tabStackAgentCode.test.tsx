@@ -118,7 +118,6 @@ jest.mock('../../modules/trust-tasks/screens/removedNotice', () => ({ useVtiRemo
 jest.mock('../../modules/trust-tasks/screens/turnedDownNotice', () => ({ useVtiTurnedDownNotice: () => undefined }))
 jest.mock('../../modules/trust-tasks/module/savedCommunityNames', () => ({ useSavedCommunityNames: () => undefined }))
 jest.mock('../../modules/trust-tasks/screens/useCommunity', () => ({ useChosenCommunityDid: () => undefined }))
-jest.mock('../../modules/polls/pollsWaiting', () => ({ usePollsWaitingCheck: () => undefined }))
 jest.mock('../../modules/rooms/roomNotices', () => ({ useRoomNotices: () => undefined }))
 jest.mock('../../modules/rooms/useRoomRows', () => ({ useRoomsUnreadCount: () => 0 }))
 jest.mock('../../hooks/useUnreadMessages', () => ({ useUnreadMessages: () => ({ totalUnread: 0 }) }))

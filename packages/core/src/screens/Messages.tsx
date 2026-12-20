@@ -512,18 +512,12 @@ const Messages: React.FC<MessagesProps> = ({ navigation }) => {
                 </Pressable>
               </View>
             ) : null}
-            {/* Room offers and polls wait at the top: every one under All (a first room arrives as one, so with no chips
+            {/* Room offers wait at the top: every one under All (a first room arrives as one, so with no chips
                 too), a community's under its chip, none under People or Agents. */}
             {chip.kind === 'people' || chip.kind === 'agents' ? null : (
               <WaitingForYou
                 communityDid={chip.kind === 'community' ? chip.communityDid : undefined}
                 onOpenOffer={(offerId) => navigation.navigate(Screens.RoomOffer, { offerRef: offerId })}
-                onOpenPoll={(poll) =>
-                  openInMyAgent(navigation, Screens.Poll, {
-                    communityDid: poll.communityDid,
-                    electionId: poll.electionId,
-                  })
-                }
               />
             )}
             {fetchingNew ? (
