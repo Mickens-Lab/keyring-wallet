@@ -192,7 +192,6 @@ describe('what RootStack mounts above the navigators', () => {
       open: true,
       connectionId: 'conn-guard',
       asker: 'Sam',
-      note: 'Is this you calling?',
       expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
       request: { payload: { challenge: 'x'.repeat(43) } },
       receivedAt: new Date().toISOString(),

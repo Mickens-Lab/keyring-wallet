@@ -16,7 +16,7 @@
  *
  * Settled cards fold to one line (Alberto, 278.19). Mine (Alberto, 11-16, canvas row F: "slimmer and more simpler"):
  * confirmed, not them, unanswered or cancelled is always a compact card of one or two lines (an icon, who, how and
- * when), also when the answer arrives while the chat is open. A tap opens the record: the note, a one-line caveat for a
+ * when), also when the answer arrives while the chat is open. A tap opens the record: a one-line caveat for a
  * yes, What to do now for "not them", Ask again for no answer. "Not them" stays red and says not to act on it on the
  * compact card itself. Row H (Alberto, 11-17): the compact card ends in a round down-chevron, so it reads as one that
  * opens; opened, an up-chevron in its corner folds it again. The contact's request answered or expired folds to one line once the chat is opened
@@ -58,7 +58,6 @@ export const ConfirmChatCardIds = {
   theirs: 'ConfirmChatTheirs',
   earlier: 'ConfirmChatEarlier',
   status: 'ConfirmChatStatus',
-  note: 'ConfirmChatNote',
   cancel: 'ConfirmChatCancel',
   askAgain: 'ConfirmChatAskAgain',
   /** Row F: Ask again on the compact no-answer card, without opening it. */
@@ -141,26 +140,22 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
   /** Mine: a settled card the person tapped open (row F). Settled and not tapped, it is the compact card. */
   const [expanded, setExpanded] = useState(false)
 
-  const askAgain = useCallback(
-    async (note: string) => {
-      if (!agent || busy) return
-      setBusy(true)
-      setSaid(undefined)
-      try {
-        const result = await sendConfirmRequest(agent, connectionId, note)
-        if (result === 'noRelationship')
-          setSaid(t('ConfirmItsYou.NoRelationship', { name, interpolation: { escapeValue: false } }))
-        else if (result === 'badNote') setSaid(t('ConfirmItsYou.NoteNeeded'))
-        onChanged?.()
-      } catch (error) {
-        releaseWarn(`[VTI] confirm request not sent (${(error as Error)?.name ?? 'error'})`)
-        setSaid(t('ConfirmItsYou.NotSent', { name, interpolation: { escapeValue: false } }))
-      } finally {
-        setBusy(false)
-      }
-    },
-    [agent, busy, connectionId, name, onChanged, t]
-  )
+  const askAgain = useCallback(async () => {
+    if (!agent || busy) return
+    setBusy(true)
+    setSaid(undefined)
+    try {
+      const result = await sendConfirmRequest(agent, connectionId)
+      if (result === 'noRelationship')
+        setSaid(t('ConfirmItsYou.NoRelationship', { name, interpolation: { escapeValue: false } }))
+      onChanged?.()
+    } catch (error) {
+      releaseWarn(`[VTI] confirm request not sent (${(error as Error)?.name ?? 'error'})`)
+      setSaid(t('ConfirmItsYou.NotSent', { name, interpolation: { escapeValue: false } }))
+    } finally {
+      setBusy(false)
+    }
+  }, [agent, busy, connectionId, name, onChanged, t])
 
   const cancel = useCallback(
     async (threadId: string) => {
@@ -233,16 +228,6 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
     red: { backgroundColor: ColorPalette.semantic.error, borderColor: ColorPalette.semantic.error, borderWidth: 2 },
     onRed: { color: ColorPalette.grayscale.white },
     onRedBig: { color: ColorPalette.grayscale.white, fontSize: 22, lineHeight: 28, fontWeight: 'bold' },
-    quote: {
-      backgroundColor: ColorPalette.grayscale.white,
-      borderWidth: 1,
-      borderColor: ColorPalette.grayscale.lightGrey,
-      borderRadius: 10,
-      paddingVertical: 8,
-      paddingHorizontal: 12,
-      gap: 2,
-    },
-    quoteText: { color: ColorPalette.grayscale.black },
     headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
     kind: { color: ColorPalette.brand.primary, fontWeight: 'bold' },
     muted: { color: ColorPalette.grayscale.mediumGrey },
@@ -293,15 +278,6 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
       {said}
     </ThemedText>
   ) : null
-  // The note exactly as it was written: plain text, never links or markup.
-  const quote = (label: string, note: string) => (
-    <View style={styles.quote}>
-      <ThemedText style={styles.muted}>{label}</ThemedText>
-      <ThemedText style={styles.quoteText} testID={testIdWithKey(ConfirmChatCardIds.note)}>
-        {note}
-      </ThemedText>
-    </View>
-  )
   // One line for a settled card; a tap opens the whole card as the record.
   const folded = (testID: string, text: React.ReactNode, style?: object) => (
     <Pressable
@@ -419,7 +395,7 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
                     {' · '}
                     <ThemedText
                       style={styles.askAgainLink}
-                      onPress={() => void askAgain(ask.note)}
+                      onPress={() => void askAgain()}
                       accessibilityRole="button"
                       testID={testIdWithKey(ConfirmChatCardIds.askAgainLine)}
                     >
@@ -464,7 +440,6 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
               <ThemedText style={styles.muted}>{t('ConfirmItsYou.SentAt', at)}</ThemedText>
             </View>
             <ThemedText variant="bold">{t('ConfirmItsYou.WaitingBody', n)}</ThemedText>
-            {quote(t('ConfirmItsYou.YouAsked'), ask.note)}
             <ThemedText style={styles.muted} testID={testIdWithKey(ConfirmChatCardIds.expiresMine)}>
               {t('ConfirmItsYou.ExpiresIn', { count: minutesLeft(ask.expiresAt) })}
             </ThemedText>
@@ -479,19 +454,18 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
           </>
         )
       case 'itsMe':
-        // Opened (F4): who, how and when; the note; the caveat in one line.
+        // Opened (F4): who, how and when; the caveat in one line.
         return mine(
           styles.good,
           <>
             <ThemedText variant="bold" testID={testIdWithKey(ConfirmChatCardIds.status)}>
               {t(lock ? 'ConfirmItsYou.ConfirmedTitle' : 'ConfirmItsYou.ConfirmedTitleOnPhone', at)}
             </ThemedText>
-            {quote(t('ConfirmItsYou.YouAsked'), ask.note)}
             <ThemedText style={styles.muted}>{t('ConfirmItsYou.CompactCaveat', n)}</ThemedText>
           </>
         )
       case 'notMe':
-        // Opened (F5): the warning, how and when, the note, and What to do now.
+        // Opened (F5): the warning, how and when, and What to do now.
         return (
           <View
             style={[styles.card, styles.red, styles.openMine]}
@@ -505,7 +479,6 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
               {t('ConfirmItsYou.NotThemBody')}
             </ThemedText>
             <ThemedText style={styles.onRed}>{how}</ThemedText>
-            {quote(t('ConfirmItsYou.YouAsked'), ask.note)}
             <View testID={testIdWithKey(ConfirmChatCardIds.steps)}>
               <ThemedText style={styles.onRed} variant="bold">
                 {t('ConfirmItsYou.WhatToDo')}
@@ -525,13 +498,12 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
               {t('ConfirmItsYou.ExpiredTitle', n)}
             </ThemedText>
             <ThemedText>{t('ConfirmItsYou.ExpiredBody', n)}</ThemedText>
-            {quote(t('ConfirmItsYou.YouAsked'), ask.note)}
             {said_}
             {newest ? (
               <Button
                 title={t('ConfirmItsYou.AskAgain')}
                 buttonType={ButtonType.Primary}
-                onPress={() => void askAgain(ask.note)}
+                onPress={() => void askAgain()}
                 disabled={busy}
                 testID={testIdWithKey(ConfirmChatCardIds.askAgain)}
               />
@@ -541,12 +513,9 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
       case 'cancelled':
         return mine(
           styles.quiet,
-          <>
-            <ThemedText variant="bold" testID={testIdWithKey(ConfirmChatCardIds.status)}>
-              {t('ConfirmItsYou.CancelledTitle')}
-            </ThemedText>
-            {quote(t('ConfirmItsYou.YouAsked'), ask.note)}
-          </>
+          <ThemedText variant="bold" testID={testIdWithKey(ConfirmChatCardIds.status)}>
+            {t('ConfirmItsYou.CancelledTitle')}
+          </ThemedText>
         )
     }
   }
@@ -594,7 +563,6 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
         <ThemedText variant="bold" testID={testIdWithKey(ConfirmChatCardIds.status)}>
           {t('ConfirmItsYou.PromptTitle', words)}
         </ThemedText>
-        {quote(t('ConfirmItsYou.TheirNote', words), prompt.note)}
         <ThemedText>{t('ConfirmItsYou.AnswerOnlyForYou', words)}</ThemedText>
         <ThemedText style={styles.muted} testID={testIdWithKey(ConfirmChatCardIds.expiresTheirs)}>
           {t('ConfirmItsYou.ExpiresIn', { count: minutesLeft(prompt.expiresAt) })}
@@ -627,7 +595,6 @@ const ConfirmChatCard: React.FC<Props> = ({ entry, connectionId, name, onChanged
         <ThemedText variant="bold" testID={testIdWithKey(ConfirmChatCardIds.status)}>
           {t(decision === 'itsMe' ? 'ConfirmItsYou.YouToldItsMe' : 'ConfirmItsYou.YouToldNotMe', words)}
         </ThemedText>
-        {quote(t('ConfirmItsYou.TheirNote', words), prompt.note)}
         {when ? (
           <ThemedText>
             {t(sentNow?.lock ? 'ConfirmItsYou.SentSigned' : 'ConfirmItsYou.SentSignedNoLock', {

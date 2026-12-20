@@ -1,7 +1,8 @@
 /**
  * "Confirm it's you", on a contact's page (confirmItsYou.ts; mocks GVGac4je… frames 1, 2, 4a–4d): a call or message
- * sounds like this contact, so the person writes a short note and asks the contact's phone to confirm it is really
- * them. The row then says where the request stands:
+ * sounds like this contact, so the person asks the contact's phone to confirm it is really them. There is nothing to
+ * write: the request carries no words from the person, and no screen here has a box to type in. The row then says where
+ * the request stands:
  *  - waiting: don't act on the call yet; it can be cancelled here (here only: a late answer is then ignored);
  *  - confirmed, with the contact's phone lock, at the time their signed answer gives;
  *  - not them: one solid red card, with what to do now inside it (the phone vibrated once when the answer landed:
@@ -13,13 +14,11 @@
  *
  * Three forms of the same thing, each its own gate: `variant="row"` (the default) is the Safety section's row, with the
  * request's status; `variant="button"` is the contact page's full-width "Confirm with {{name}}" button, which opens the
- * same note-and-send form in place and hides while a request waits (the status shows in the Safety row);
- * `variant="sheet"` is the chat's "Confirm with {{name}}" sheet, cut to one line, the note and Send (Alberto's pick of
- * mock D1, 2026-11-13: "way too verbose and long"). In the sheet the last answer is one line, what a confirmation
- * proves sits behind an (i), and Earlier stays on the contact page. Two things are never cut: the red "not them" card,
- * whole, and "don't act on it" while a request waits or after no answer. Waiting shows no note box, so a second
- * request never goes on top of one still open. After "not them" the box stays under the red card, as the sheet on
- * 278.18 had it (opened to write a note): the person may want to ask again, and the card above says what to do.
+ * same explain-and-send form in place and hides while a request waits (the status shows in the Safety row);
+ * `variant="sheet"` is the chat's "Confirm with {{name}}" sheet, cut to one line and Send (Alberto's pick of mock D1,
+ * 2026-11-13: "way too verbose and long"). In the sheet what a confirmation proves sits behind an (i), and Earlier
+ * stays on the contact page. Two things are never cut: the red "not them" card, whole, and "don't act on it" while a
+ * request waits or after no answer. Waiting shows no Send, so a second request never goes on top of one still open.
  *
  * Shown only while the "Confirm it's you" switch is on (confirmItsYouFlag.ts: the switch AND no remote off), read at
  * every render by THIS component, so switching it off (or a remote off) takes either form away on the next render, and
@@ -30,7 +29,7 @@
 import { useAgent } from '@bifold/react-hooks'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 
 import Button, { ButtonType } from '../../../components/buttons/Button'
@@ -43,12 +42,10 @@ import {
   confirmEvents,
   confirmStatusOf,
   namedLock,
-  noteToSend,
   sendConfirmRequest,
   type ConfirmAsk,
   type ConfirmStatus,
 } from '../confirmItsYou'
-import { NOTE_MAX } from '../confirmItsYouSpec'
 import { isConfirmItsYouEnabled } from '../module/confirmItsYouFlag'
 import { releaseWarn } from '../module/releaseLog'
 
@@ -56,13 +53,10 @@ export const ConfirmItsYouRowIds = {
   row: 'ConfirmItsYou',
   open: 'ConfirmItsYouOpen',
   button: 'ConfirmItsYouButton',
-  note: 'ConfirmItsYouNote',
-  counter: 'ConfirmItsYouCounter',
   send: 'ConfirmItsYouSend',
   cancelCompose: 'ConfirmItsYouCancelCompose',
   said: 'ConfirmItsYouSaid',
   status: 'ConfirmItsYouStatus',
-  asked: 'ConfirmItsYouAsked',
   expiresIn: 'ConfirmItsYouExpiresIn',
   cancelRequest: 'ConfirmItsYouCancelRequest',
   askAgain: 'ConfirmItsYouAskAgain',
@@ -74,9 +68,6 @@ export const ConfirmItsYouRowIds = {
   proofToggle: 'ConfirmItsYouProofToggle',
   proof: 'ConfirmItsYouProof',
 } as const
-
-/** The sheet shows the note counter only this close to the limit: the box itself says nothing until it matters. */
-export const SHEET_COUNTER_FROM = NOTE_MAX - 40
 
 const EARLIER_KEY: Record<ConfirmStatus, string> = {
   waiting: 'ConfirmItsYou.EarlierWaiting',
@@ -97,7 +88,7 @@ interface Props {
   name: string
   /**
    * 'row' (default): the Safety row with the status. 'button': the contact page's full-width start button. 'sheet':
-   * the chat's sheet, one line, the note and Send.
+   * the chat's sheet, one line and Send.
    */
   variant?: 'row' | 'button' | 'sheet'
 }
@@ -105,10 +96,9 @@ interface Props {
 const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row' }) => {
   const { t } = useTranslation()
   const { agent } = useAgent()
-  const { ColorPalette, Inputs } = useTheme()
+  const { ColorPalette } = useTheme()
   const [asks, setAsks] = useState<ConfirmAsk[]>([])
   const [composing, setComposing] = useState(false)
-  const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState<string | undefined>()
   const [proofShown, setProofShown] = useState(false)
@@ -147,36 +137,23 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
     return () => clearTimeout(timer)
   })
 
-  const send = useCallback(
-    async (text: string) => {
-      if (!agent || !connectionId || busy) return
-      if (noteToSend(text) === null) {
-        setSaid(t('ConfirmItsYou.NoteNeeded'))
-        return
-      }
-      setBusy(true)
-      setSaid(undefined)
-      try {
-        const result = await sendConfirmRequest(agent, connectionId, text)
-        if (result === 'noRelationship')
-          setSaid(t('ConfirmItsYou.NoRelationship', { name, interpolation: { escapeValue: false } }))
-        else if (result === 'badNote') setSaid(t('ConfirmItsYou.NoteNeeded'))
-        else {
-          setComposing(false)
-          setNote('')
-        }
-        await load()
-      } catch (error) {
-        releaseWarn(
-          `[VTI] confirm request not sent (${(error as Error)?.name ?? 'error'}: ${(error as Error)?.message})`
-        )
-        setSaid(t('ConfirmItsYou.NotSent', { name, interpolation: { escapeValue: false } }))
-      } finally {
-        setBusy(false)
-      }
-    },
-    [agent, connectionId, busy, load, name, t]
-  )
+  const send = useCallback(async () => {
+    if (!agent || !connectionId || busy) return
+    setBusy(true)
+    setSaid(undefined)
+    try {
+      const result = await sendConfirmRequest(agent, connectionId)
+      if (result === 'noRelationship')
+        setSaid(t('ConfirmItsYou.NoRelationship', { name, interpolation: { escapeValue: false } }))
+      else setComposing(false)
+      await load()
+    } catch (error) {
+      releaseWarn(`[VTI] confirm request not sent (${(error as Error)?.name ?? 'error'}: ${(error as Error)?.message})`)
+      setSaid(t('ConfirmItsYou.NotSent', { name, interpolation: { escapeValue: false } }))
+    } finally {
+      setBusy(false)
+    }
+  }, [agent, connectionId, busy, load, name, t])
 
   const cancelRequest = useCallback(async () => {
     if (!agent || !connectionId || !newest || busy) return
@@ -202,15 +179,6 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
     alarmText: { color: ColorPalette.grayscale.white },
     alarmBig: { color: ColorPalette.grayscale.white, fontSize: 24, lineHeight: 30, fontWeight: 'bold' },
     steps: { borderTopWidth: 1, borderTopColor: ColorPalette.grayscale.white, paddingTop: 10, gap: 6 },
-    quote: {
-      borderWidth: 1,
-      borderColor: ColorPalette.grayscale.lightGrey,
-      borderRadius: 10,
-      paddingVertical: 8,
-      paddingHorizontal: 12,
-    },
-    input: { ...Inputs.textInput, minHeight: 88, textAlignVertical: 'top' },
-    counter: { alignSelf: 'flex-end', color: ColorPalette.grayscale.mediumGrey },
     headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
     muted: { color: ColorPalette.grayscale.mediumGrey },
     error: { color: ColorPalette.semantic.error },
@@ -230,12 +198,6 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
       ...(lock ? { lock: t(`ConfirmItsYou.Lock.${lock}`) } : {}),
     }
   }
-  // The note exactly as it was written: plain text, never links or markup.
-  const quote = (ask: ConfirmAsk) => (
-    <View style={styles.quote}>
-      <ThemedText testID={testIdWithKey(ConfirmItsYouRowIds.asked)}>{ask.note}</ThemedText>
-    </View>
-  )
 
   const statusCard = (ask: ConfirmAsk, status: ConfirmStatus) => {
     switch (status) {
@@ -249,7 +211,6 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
               <ThemedText style={styles.muted}>{t('ConfirmItsYou.SentAt', at(ask))}</ThemedText>
             </View>
             <ThemedText>{t('ConfirmItsYou.WaitingBody', n)}</ThemedText>
-            {quote(ask)}
             <ThemedText style={styles.muted} testID={testIdWithKey(ConfirmItsYouRowIds.expiresIn)}>
               {t('ConfirmItsYou.ExpiresIn', { count: minutesLeft(ask.expiresAt) })}
             </ThemedText>
@@ -274,8 +235,6 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
               )}
             </ThemedText>
             <ThemedText>{t('ConfirmItsYou.ConfirmedBody', n)}</ThemedText>
-            <ThemedText style={styles.muted}>{t('ConfirmItsYou.YouAsked')}</ThemedText>
-            {quote(ask)}
             <ThemedText style={styles.muted}>{t('ConfirmItsYou.TheyAnswered', n)}</ThemedText>
             <ThemedText variant="bold">{t('ConfirmItsYou.ItsMe')}</ThemedText>
             <ThemedText style={styles.muted}>{t('ConfirmItsYou.ConfirmedCaveat', n)}</ThemedText>
@@ -321,7 +280,7 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
             <Button
               title={t('ConfirmItsYou.AskAgain')}
               buttonType={ButtonType.Primary}
-              onPress={() => void send(ask.note)}
+              onPress={() => void send()}
               disabled={busy}
               testID={testIdWithKey(ConfirmItsYouRowIds.askAgain)}
             />
@@ -358,26 +317,10 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
     <View style={styles.card}>
       <ThemedText variant="bold">{t('ConfirmItsYou.ComposeTitle', n)}</ThemedText>
       <ThemedText>{t('ConfirmItsYou.ComposeBody', n)}</ThemedText>
-      <ThemedText variant="bold">{t('ConfirmItsYou.NoteLabel')}</ThemedText>
-      <ThemedText style={styles.muted}>{t('ConfirmItsYou.NoteOnlyThey', n)}</ThemedText>
-      <TextInput
-        style={styles.input}
-        value={note}
-        onChangeText={setNote}
-        maxLength={NOTE_MAX}
-        multiline
-        placeholder={t('ConfirmItsYou.NotePlaceholder')}
-        placeholderTextColor={ColorPalette.grayscale.mediumGrey}
-        accessibilityLabel={t('ConfirmItsYou.NoteLabel')}
-        testID={testIdWithKey(ConfirmItsYouRowIds.note)}
-      />
-      <ThemedText style={styles.counter} testID={testIdWithKey(ConfirmItsYouRowIds.counter)}>
-        {t('ConfirmItsYou.Counter', { typed: note.length, limit: NOTE_MAX })}
-      </ThemedText>
       <Button
         title={t('ConfirmItsYou.Send')}
         buttonType={ButtonType.Primary}
-        onPress={() => void send(note)}
+        onPress={() => void send()}
         disabled={busy}
         testID={testIdWithKey(ConfirmItsYouRowIds.send)}
       />
@@ -409,7 +352,7 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
     )
     // The sheet opens clean (Alberto, 278.22: "we dont need this please remove it"): no record of the last answer,
     // which lives on the chat cards and the contact page. Only a request still waiting shows, since it is not history
-    // but what stands now: it says not to act on it yet, and Cancel is there; the box steps aside meanwhile.
+    // but what stands now: it says not to act on it yet, and Cancel is there; Send steps aside meanwhile.
     const waitingLine = () =>
       newest && newestStatus === 'waiting' ? (
         <View style={styles.sheetLine}>
@@ -441,32 +384,15 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
             {proofShown ? (
               <View style={styles.card} testID={testIdWithKey(ConfirmItsYouRowIds.proof)}>
                 <ThemedText variant="bold">{t('ConfirmItsYou.WhatItProves')}</ThemedText>
-                <ThemedText>{t('ConfirmItsYou.ProofNote', n)}</ThemedText>
                 <ThemedText>{t('ConfirmItsYou.ProofSigned', n)}</ThemedText>
                 <ThemedText style={styles.muted}>{t('ConfirmItsYou.ConfirmedCaveat', n)}</ThemedText>
                 <ThemedText style={styles.muted}>{t('ConfirmItsYou.EarlierOnContact', n)}</ThemedText>
               </View>
             ) : null}
-            <TextInput
-              style={styles.input}
-              value={note}
-              onChangeText={setNote}
-              maxLength={NOTE_MAX}
-              multiline
-              placeholder={t('ConfirmItsYou.SheetPlaceholder', n)}
-              placeholderTextColor={ColorPalette.grayscale.mediumGrey}
-              accessibilityLabel={t('ConfirmItsYou.NoteLabel')}
-              testID={testIdWithKey(ConfirmItsYouRowIds.note)}
-            />
-            {note.length >= SHEET_COUNTER_FROM ? (
-              <ThemedText style={styles.counter} testID={testIdWithKey(ConfirmItsYouRowIds.counter)}>
-                {t('ConfirmItsYou.Counter', { typed: note.length, limit: NOTE_MAX })}
-              </ThemedText>
-            ) : null}
             <Button
               title={t('ConfirmItsYou.Send')}
               buttonType={ButtonType.Primary}
-              onPress={() => void send(note)}
+              onPress={() => void send()}
               disabled={busy}
               testID={testIdWithKey(ConfirmItsYouRowIds.send)}
             />

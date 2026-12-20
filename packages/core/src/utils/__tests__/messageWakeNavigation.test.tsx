@@ -377,7 +377,6 @@ describe("a tap for a Confirm it's you request", () => {
       open: true,
       connectionId,
       asker: 'Sam',
-      note: 'Is this you?',
       expiresAt: new Date(Date.now() + 15 * MIN).toISOString(),
       request: { payload: { challenge: 'c'.repeat(43) } },
       receivedAt: new Date().toISOString(),
@@ -414,7 +413,6 @@ describe("a tap for a Confirm it's you request", () => {
         const base = {
           open: true,
           asker: 'x',
-          note: 'Is this you?',
           expiresAt: new Date(Date.now() + 10 * MIN).toISOString(),
           request: { payload: { challenge: 'c'.repeat(43) } },
         }

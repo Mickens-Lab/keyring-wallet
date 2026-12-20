@@ -14,7 +14,7 @@ import { InjectionSymbols, EventEmitter } from '@credo-ts/core'
 import * as discovery from '@openvtc/trust-tasks/trust-task-discovery/0.1/payload'
 
 import { setupTrustTasksInbound } from '../ceremony'
-import { trustTaskRegistry } from '../registry'
+import { trustTaskRegistry, type TrustTaskRegistration } from '../registry'
 import { TrustTaskMessage } from '../messages/TrustTaskMessage'
 import { RelationshipDidRepository } from '../../vrc/repositories/RelationshipDidRepository'
 import { readOneClock } from '../../../../__tests__/helpers/oneClock'
@@ -99,6 +99,8 @@ function makeFakeAgent(options: { myDid: string; theirDid: string; connectionId?
   return {
     agent: agent as never,
     sentMessages,
+    /** Every record the agent's storage was given: a retained Trust Task document is one. */
+    stored,
     connectionId,
     capturedHandlerRef: () => capturedHandler,
   }
@@ -301,5 +303,124 @@ describe('guardian-evidence versions on arrival (0.1 for a K0 card, 0.2 for a K1
     // sender is told nothing (the reason a sender can only ever say "may need updating", never "needs").
     expect(infoOf(fake)).toHaveBeenCalledWith(expect.stringContaining(`unhandled trust-task type ${V2}`))
     expect(fake.sentMessages).toHaveLength(0)
+  })
+})
+
+describe("Confirm it's you on arrival: 0.2 only, and what is not read is not kept", () => {
+  const FAMILY = 'https://keyring.appliedtechnologylab.org/spec/person/confirm-request/'
+  const V1 = `${FAMILY}0.1`
+  const V2 = `${FAMILY}0.2`
+  const NOTE = 'Is this you calling? Do you need me to send money?'
+  /** The 0.2 registration (the first row checks it is there). */
+  const registered = () => trustTaskRegistry.get(V2) as TrustTaskRegistration
+  const peer = (fake: ReturnType<typeof makeFakeAgent>) => ({
+    id: fake.connectionId,
+    did: 'did:peer:4aaa',
+    theirDid: 'did:peer:4zzz',
+  })
+  const logOf = (fake: ReturnType<typeof makeFakeAgent>) =>
+    (fake.agent as unknown as { config: { logger: { info: jest.Mock; warn: jest.Mock } } }).config.logger
+  const doc = (type: string, payload: Record<string, unknown>) => ({
+    id: 'doc-confirm',
+    type,
+    threadId: 'thread-confirm',
+    issuer: 'did:peer:4zzz',
+    recipient: 'did:peer:4aaa',
+    issuedAt: new Date().toISOString(),
+    payload,
+  })
+  /** The lines this phone logged about Confirm it's you (the fake agent's start-up logs a warning of its own). */
+  const warned = (fake: ReturnType<typeof makeFakeAgent>) =>
+    logOf(fake)
+      .warn.mock.calls.map(([line]) => String(line))
+      .filter((line) => line.includes("Confirm it's you"))
+  const inTime = () => new Date(Date.now() + 10 * 60 * 1000).toISOString()
+  const CHALLENGE = 'c'.repeat(43)
+  /** Whether anything this phone stored, logged or sent holds the words. */
+  const anywhere = (fake: ReturnType<typeof makeFakeAgent>, words: string) =>
+    JSON.stringify([fake.stored, fake.sentMessages, logOf(fake).info.mock.calls, logOf(fake).warn.mock.calls]).includes(
+      words
+    )
+
+  test('this build registers 0.2 and not 0.1, and its discovery answer says the same', async () => {
+    expect(trustTaskRegistry.get(V2)).toBeDefined()
+    expect(trustTaskRegistry.get(V1)).toBeUndefined()
+    expect(trustTaskRegistry.listTypeUris().filter((uri) => uri.startsWith(FAMILY))).toEqual([V2])
+  })
+
+  test('OLD TYPE: a 0.1 request with a note, as an earlier build sends it, is not read, not kept, and nothing is sent back (control: another unregistered type IS kept)', async () => {
+    const fake = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz' })
+    setupTrustTasksInbound(fake.agent)
+    const request = jest.spyOn(registered(), 'handleRequest')
+    await deliver(
+      fake.capturedHandlerRef,
+      doc(V1, { challenge: CHALLENGE, note: NOTE, expiresAt: inTime() }),
+      peer(fake)
+    )
+    // Not handed to the 0.2 handler, not retained as an unhandled type, no reply and no problem report.
+    expect(request).not.toHaveBeenCalled()
+    expect(fake.stored).toEqual([])
+    expect(fake.sentMessages).toHaveLength(0)
+    expect(logOf(fake).info).not.toHaveBeenCalledWith(expect.stringContaining('unhandled trust-task type'))
+    expect(warned(fake)).toHaveLength(1)
+    expect(warned(fake)[0]).toMatch(
+      /a Confirm it's you document on connection conn-1 not taken and not kept: .*version/
+    )
+    expect(anywhere(fake, 'Is this you calling')).toBe(false)
+
+    // Control: the same document under a type of another family takes the documented default, and IS kept, note and
+    // all: so the empty store above is this rule's doing, and `stored` would have shown a kept document.
+    await deliver(
+      fake.capturedHandlerRef,
+      doc('https://example.test/spec/nobody-registered-this/0.1', { challenge: CHALLENGE, note: NOTE }),
+      peer(fake)
+    )
+    expect(fake.stored).toHaveLength(1)
+    expect(anywhere(fake, 'Is this you calling')).toBe(true)
+    request.mockRestore()
+  })
+
+  test('OLD TYPE, the answer leg: a 0.1#response is not read and not kept either', async () => {
+    const fake = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz' })
+    setupTrustTasksInbound(fake.agent)
+    await deliver(
+      fake.capturedHandlerRef,
+      doc(`${V1}#response`, { decision: 'itsMe', challenge: CHALLENGE, respondedAt: new Date().toISOString() }),
+      peer(fake)
+    )
+    expect(fake.stored).toEqual([])
+    expect(fake.sentMessages).toHaveLength(0)
+    expect(warned(fake)).toHaveLength(1)
+    expect(warned(fake)[0]).toMatch(/not taken and not kept: .*version/)
+  })
+
+  test('A NOTE IN 0.2: a 0.2 request whose payload carries a note is refused by the payload check before anything keeps it, with or without a connection', async () => {
+    for (const connection of [true, false]) {
+      const fake = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz' })
+      setupTrustTasksInbound(fake.agent)
+      const request = jest.spyOn(registered(), 'handleRequest')
+      await deliver(
+        fake.capturedHandlerRef,
+        doc(V2, { challenge: CHALLENGE, note: NOTE, expiresAt: inTime() }),
+        connection ? peer(fake) : undefined
+      )
+      expect(request).not.toHaveBeenCalled()
+      expect(fake.stored).toEqual([])
+      expect(fake.sentMessages).toHaveLength(0)
+      expect(warned(fake)).toHaveLength(1)
+      expect(warned(fake)[0]).toMatch(/not taken and not kept: .*\(payload\)/)
+      expect(anywhere(fake, 'Is this you calling')).toBe(false)
+      request.mockRestore()
+    }
+  })
+
+  test('control: a 0.2 request with a challenge and an expiry only reaches the 0.2 handler', async () => {
+    const fake = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz' })
+    setupTrustTasksInbound(fake.agent)
+    const request = jest.spyOn(registered(), 'handleRequest').mockResolvedValue(undefined)
+    await deliver(fake.capturedHandlerRef, doc(V2, { challenge: CHALLENGE, expiresAt: inTime() }), peer(fake))
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(warned(fake)).toEqual([])
+    request.mockRestore()
   })
 })
