@@ -3,6 +3,10 @@
  * photo, from this phone), who keeps a copy (they do; nothing is sent to them), and that the contact stays, with the
  * chat back here when either of them writes again.
  *
+ * KEPT WITH NO CALLER, on purpose: the Messages list is removed in this fork, but the plan mockup kit reads its four
+ * bottom-sheet values (backdrop, radius, padding, gap) from this file's styles (`scripts/plans/mockup-kit/tokens.ts`,
+ * `SHEET`), and its test fails if the file goes. Delete it only together with re-anchoring those tokens.
+ *
  * @module components/listItems/DeleteChatSheet
  */
 import React from 'react'

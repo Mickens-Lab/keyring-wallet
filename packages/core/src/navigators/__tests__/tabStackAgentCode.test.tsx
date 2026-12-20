@@ -45,14 +45,31 @@ jest.mock('@react-navigation/bottom-tabs', () => {
     createBottomTabNavigator: () => ({
       Navigator: ({ children }: { children: unknown }) => R.createElement(R.Fragment, null, children),
       // Each tab the component registers, as it is drawn: its route name and its tab's test id.
-      Screen: ({ name, options }: { name: string; options?: { tabBarTestID?: string } }) => {
-        mockTabs.push({ name, testID: options?.tabBarTestID })
+      Screen: ({
+        name,
+        options,
+      }: {
+        name: string
+        options?: { tabBarTestID?: string; tabBarBadge?: number; tabBarAccessibilityLabel?: string }
+      }) => {
+        mockTabs.push({
+          name,
+          testID: options?.tabBarTestID,
+          badge: options?.tabBarBadge,
+          label: options?.tabBarAccessibilityLabel,
+        })
         return null
       },
     }),
   }
 })
-let mockTabs: { name: string; testID?: string }[] = []
+let mockTabs: { name: string; testID?: string; badge?: number; label?: string }[] = []
+// Unread messages from the owner's agents, as the tabs read them (agentUnread.test.tsx tests the count itself).
+let mockAgentUnreadTotal = 0
+jest.mock('../../modules/connected-agents/chat/agentUnread', () => ({
+  ...jest.requireActual('../../modules/connected-agents/chat/agentUnread'),
+  useAgentUnread: () => ({ byAgent: {}, total: mockAgentUnreadTotal }),
+}))
 // The wake itself is not run here (messageWake*.test.tsx run it): what the component hands it is read instead.
 jest.mock('../../utils/messageWake', () => ({
   ...jest.requireActual('../../utils/messageWake'),
@@ -239,6 +256,25 @@ describe('the tabs', () => {
     // The name the Messages tab had, when there was one.
     expect(tabs.map(([name]) => name)).not.toContain('Tab Message Stack')
     expect(tabs.map(([, testID]) => testID)).not.toContain(testIdWithKey('Message'))
+  })
+
+  it("the Contacts tab counts the agents' unread messages, and says so (control: none unread, no badge)", async () => {
+    const contacts = () => [...mockTabs].reverse().find((tab) => tab.name === TabStacks.ContactStack)
+    await show()
+    expect(contacts()).toMatchObject({ badge: undefined, label: 'TabStack.Contacts' })
+
+    mockTabs = []
+    mockAgentUnreadTotal = 2
+    try {
+      await show()
+      expect(contacts()?.badge).toBe(2)
+      expect(contacts()?.label).toContain('TabStack.Contacts')
+      expect(contacts()?.label).toContain('MessagesList.Unread')
+      // Only Contacts carries it.
+      expect(mockTabs.filter((tab) => tab.name !== TabStacks.ContactStack && tab.badge === 2)).toEqual([])
+    } finally {
+      mockAgentUnreadTotal = 0
+    }
   })
 })
 

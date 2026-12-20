@@ -341,6 +341,8 @@ describe('ConnectedAgents words', () => {
       'modules/vrc/screens/ListContacts.tsx -> ConnectedAgentsProvider',
       'modules/vrc/screens/ListContacts.tsx -> ConnectedAgentsRoot',
       'modules/vrc/screens/ListContacts.tsx -> agentConnectFlag',
+      // An agent's row says how many of its messages are unread; with agent connect off the hook reads nothing.
+      'modules/vrc/screens/ListContacts.tsx -> chat/agentUnread',
       'modules/vrc/screens/ListContacts.tsx -> chat/useAgentChat',
       // An agent's chat opens from Contacts, only with agent connect on.
       'navigators/ContactStack.tsx -> agentConnectFlag',
@@ -351,6 +353,8 @@ describe('ConnectedAgents words', () => {
       'navigators/SettingStack.tsx -> agentConnectFlag',
       // The tab's name follows agent connect: "AI agents" with it on, "My Agent" with it off.
       'navigators/TabStack.tsx -> agentConnectFlag',
+      // The Contacts tab counts the agents' unread messages (the same hook as the rows): nothing read with it off.
+      'navigators/TabStack.tsx -> chat/agentUnread',
       // Your profile (12-05) under My VTA too, with the HCP screens it opens, registered only with the HCP switch on.
       'navigators/VtaStack.tsx -> hcp/hcpFlag',
       'navigators/VtaStack.tsx -> hcp/screens/useHcpCopy',
