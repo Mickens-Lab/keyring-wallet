@@ -1355,7 +1355,6 @@
     "ReactionThem": "{{emoji}} {{count}}",
     "ReplyUnavailable": "Le message d'origine n'est pas sur ce téléphone",
     "ReplyExpired": "Le message d'origine a expiré",
-    "NewMessage": "Nouveau message",
     "Flow": {
       "Connecting": "Connexion en cours...",
       "VerifyingWithWitness": "Vérification avec le témoin...",
@@ -2995,7 +2994,6 @@
     "Reacted": "{{name}} a réagi {{emoji}}",
     "YouReactedTo": "Vous avez réagi {{emoji}} à « {{text}} »",
     "YouReacted": "Vous avez réagi {{emoji}}",
-    "TimerOn": "messages éphémères activés",
     "RowLabel": "{{name}}, {{preview}}, {{when}}",
     "Unread_one": "{{count}} message non lu",
     "Unread_other": "{{count}} messages non lus",

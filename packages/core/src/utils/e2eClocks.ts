@@ -28,16 +28,6 @@ export const effectiveDefaultAutoLockMinutes = (realMinutes: number): number =>
   shortClocks() ? SHORT_AUTO_LOCK_MINUTES : realMinutes
 
 /**
- * How many times faster a disappearing message's clock runs in a short-clock test build: 1 hour (the shortest timer)
- * becomes 60 s, so a two-phone run can watch a read message disappear. Store builds never set E2E_CLOCKS.
- */
-export const SHORT_EXPIRY_DIVISOR = 60
-
-/** A disappearing message's `expiresIn` (seconds, as sent and stored) as the time this build waits, in ms. */
-export const effectiveExpiresInMs = (expiresInSeconds: number): number =>
-  shortClocks() ? (expiresInSeconds * 1000) / SHORT_EXPIRY_DIVISOR : expiresInSeconds * 1000
-
-/**
  * Twenty seconds: a gate row that holds a task for consent no approver will give (linkfail's held swap) re-asks the
  * agent three times instead of about twenty-two, so a night's held rows write a handful of requests to the runner, not
  * dozens (IN-560). Kept off the short auto-lock (30 s) on purpose: the refusal is on screen before the phone locks, so

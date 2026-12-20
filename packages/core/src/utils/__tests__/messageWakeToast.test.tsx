@@ -1,10 +1,10 @@
 /**
  * A tapped message notification, and the in-app message toast
  * (InAppMessageNotifier): a message that lands while the tap is being resolved
- * is not toasted for the chat the tap then opens, and a message for another
- * chat still is, once the tap has settled. Before, the chat opened only after
- * the toast had fired, so the person saw a toast on top of the notification
- * they had just tapped.
+ * waits for it, and is not toasted when its chat is the open one once the tap
+ * has settled; a message for another chat still is. Before, the toast fired
+ * before the tap had settled, so the person saw a toast on top of the
+ * notification they had just tapped.
  *
  * Only an agent's chat toasts in this fork, so the chats here are agents'
  * (`agent-chat:<record id>`); a person's message is silent before, during and
@@ -75,7 +75,8 @@ afterEach(() => setAgentConnectEnabled(false))
 
 /**
  * A tap that opens `opened` once its pickup is done, or settles on the list when there is none. The wake opens a
- * connection only for something that waits on it; a "Confirm it's you" request stands for that here.
+ * connection only for something that waits on it; a "Confirm it's you" request stands for that here. What it opens
+ * is the open chat from then on (`openChat` below), which is what the notifier asks.
  */
 const wakeOpening = (opened: string | undefined, during: () => Promise<void>): MessageWakeDeps => ({
   openList: () => undefined,
@@ -91,7 +92,7 @@ const wakeOpening = (opened: string | undefined, during: () => Promise<void>): M
 const senders = () => (Toast.show as jest.Mock).mock.calls.map(([options]) => options.text1)
 
 describe('a wake tap and the in-app toast', () => {
-  it("no toast for the chat the tap opens; a toast for another agent's chat", async () => {
+  it("no toast for the chat that is open once the tap settles; a toast for another agent's chat", async () => {
     render(<InAppMessageNotifier />)
     // The one event an agent's message arrives by is listened to: a stored keyring/chat event. A BasicMessage is not.
     expect(handlers.map((h) => h.type)).toEqual([RepositoryEventTypes.RecordSaved])

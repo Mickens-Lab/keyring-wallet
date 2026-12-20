@@ -1283,7 +1283,6 @@
     "ReactionThem": "{{emoji}} {{count}}",
     "ReplyUnavailable": "A mensagem original não está neste telefone",
     "ReplyExpired": "A mensagem original expirou",
-    "NewMessage": "Nova mensagem",
     "Flow": {
       "Connecting": "Estabelecendo conexão...",
       "VerifyingWithWitness": "Verificando com a testemunha...",
@@ -2913,7 +2912,6 @@
     "Reacted": "{{name}} reagiu {{emoji}}",
     "YouReactedTo": "Você reagiu {{emoji}} a “{{text}}”",
     "YouReacted": "Você reagiu {{emoji}}",
-    "TimerOn": "mensagens temporárias ativadas",
     "RowLabel": "{{name}}, {{preview}}, {{when}}",
     "Unread_one": "{{count}} mensagem não lida",
     "Unread_other": "{{count}} mensagens não lidas",

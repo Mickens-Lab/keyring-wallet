@@ -32,7 +32,7 @@ let byConnection = new Map<string, ChatEventRecord[]>()
 let subscriptions: Unsubscribe[] = []
 const listeners = new Set<() => void>()
 // A failed first read is tried again, later each time, and each failure is logged: until a read succeeds every chat
-// stays unknown, and what hides text while a chat is unknown (hidesText) keeps hiding it, so the log says why.
+// stays unknown, so the log says why.
 export const READ_RETRY_DELAYS_MS = [1000, 5000, 30000, 120000]
 let retry: ReturnType<typeof setTimeout> | undefined
 // Each chat's events are pruned of stale orphans once per run, when first read.

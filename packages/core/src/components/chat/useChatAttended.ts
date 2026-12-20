@@ -12,8 +12,8 @@ const inUse = (state: unknown) => !AWAY.has(state)
  *
  * A chat screen stays mounted under a screen pushed over it, and while the app is in the background, and messages
  * keep arriving there. So being mounted is not being seen. Marking a chat's messages seen (the unread counts) and
- * reporting a received message's first display (a disappearing message's clock, rich-messaging-plan.md §4.6, D4)
- * both wait for this one answer, so the two cannot disagree.
+ * saying which chat is open (so its messages raise no toast) both wait for this one answer, so the two cannot
+ * disagree.
  */
 export function useChatAttended(): boolean {
   const focused = useIsFocused()

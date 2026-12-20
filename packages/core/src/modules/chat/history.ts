@@ -15,8 +15,6 @@ import { Platform } from 'react-native'
 import RNFS from 'react-native-fs'
 
 import { getChatEventRepository } from './ChatModule'
-import { clearChatDraft } from './draft'
-import { forgetExpired } from './expired'
 import type { ChatEventRecord, ChatEventRole } from './records/ChatEventRecord'
 
 /**
@@ -64,21 +62,6 @@ export interface ChatMessageIds {
  * `deleteById` would announce only the id and type.
  */
 export async function deleteChatMessages(agent: Agent, connectionId: string, ids?: ChatMessageIds): Promise<void> {
-  // Unsent text is the chat's too: Clear chat and removing the contact leave none of it behind. First, so a draft that
-  // cannot be removed fails the clear before anything else is gone, as any record that cannot be deleted does.
-  if (!ids) {
-    await clearChatDraft(agent, connectionId).catch((error: unknown) => {
-      // Named, since the person sees only that the clear (or the contact's removal) failed.
-      agent.config?.logger?.warn(
-        `[Chat:draft] the draft for ${connectionId} could not be removed, so nothing was cleared`,
-        {
-          error,
-        }
-      )
-      throw error
-    })
-  }
-
   const basicMessages = agent.dependencyManager.resolve(DidCommBasicMessageRepository)
   const chatEvents = getChatEventRepository(agent)
 
@@ -97,9 +80,6 @@ export async function deleteChatMessages(agent: Agent, connectionId: string, ids
   const folder = chatMediaFolder(connectionId)
   if (!ids) {
     if (await RNFS.exists(folder)) await RNFS.unlink(folder)
-    // Housekeeping only: a stale tombstone can change nothing but the wording for an id that no longer exists, so it
-    // never fails a clear.
-    await forgetExpired(connectionId).catch(() => undefined)
     return
   }
   // A media file is named by its message's eventId alone, so a file whose name a kept message shares is kept with it.
@@ -121,8 +101,8 @@ export async function deleteChatMessages(agent: Agent, connectionId: string, ids
  * and the redactions of those reactions.
  *
  * The named events match on role and eventId, so a received event that reuses the eventId of one this phone sent
- * (or the reverse) is never taken with it: Delete for me on the peer's message, or its timer, cannot remove this
- * phone's own. A phone that already holds such a pair is not repaired by anything here.
+ * (or the reverse) is never taken with it: Delete for me on the peer's message cannot remove this phone's own. A
+ * phone that already holds such a pair is not repaired by anything here.
  * Following targets stays role-blind, as it must: a reaction from the peer targets a message this phone sent. So in
  * such a pair, a reaction to the kept half may still go with the deleted one: a target carries no role, and nothing
  * records which half it meant. The messages themselves are safe.

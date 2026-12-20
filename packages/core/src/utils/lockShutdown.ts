@@ -3,9 +3,8 @@ import type { Agent } from '@credo-ts/core'
 
 /**
  * How long a new agent start waits for the last lock-out's shutdown before treating the old store as in an unknown
- * state. The draft flush the shutdown waits for is capped at 1 s (DRAFT_FLUSH_TIMEOUT_MS, modules/chat/draft.ts), and
- * a healthy `agent.shutdown()` takes well under that; 10 s is an order of magnitude past the normal case. A shutdown
- * still running at that point has not released the store, so the start refuses rather than proceeds.
+ * state. A healthy `agent.shutdown()` takes well under a second; 10 s is an order of magnitude past the normal case.
+ * A shutdown still running at that point has not released the store, so the start refuses rather than proceeds.
  */
 export const LOCK_SHUTDOWN_WAIT_MS = 10_000
 

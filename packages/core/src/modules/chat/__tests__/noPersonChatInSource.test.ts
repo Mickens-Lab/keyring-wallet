@@ -3,10 +3,13 @@
  * (its two message types, its handlers, its send path, its per-contact record) was deleted; this test fails if any
  * of it is named again in live source, in the framework or in the app. So was the code that read a stored plain
  * message as chat: the rule that counted one as unread, the choice of a chat to open by its newest unread message, and
- * the notification row for one.
+ * the notification row for one. So were two things only a conversation with a person had: disappearing messages (a
+ * chat's timer, the sweep that deleted a message when its time came, the rule that kept its text out of a toast) and
+ * the unsent text kept for a chat (its draft, and the wait for it before the app locked).
  *
- * What stays, and is not looked for here: the chat with an agent. It keeps the event store (ChatEventRecord, fold,
- * timer) and names `keyring/chat/1.0` as the envelope it exchanges with the agent over the agent's own carrier.
+ * What stays, and is not looked for here: the chat with an agent. It keeps the event store (ChatEventRecord, fold)
+ * and names `keyring/chat/1.0` as the envelope it exchanges with the agent over the agent's own carrier. The event
+ * format still names a timer and an expiry (chatEvent.ts), which the agent chat takes and drops.
  */
 import fs from 'fs'
 import path from 'path'
@@ -26,6 +29,15 @@ const GONE: [string, RegExp][] = [
   ['the unread rule for a plain message', /\bisUnreadChatMessage\b/],
   ['the choice of a chat by its newest unread message', /\b(newestUnreadConnection|newestUnreadAcross)\b/],
   ['the notification row for a plain message', /\bNotificationType\.BasicMessage\b/],
+  ["a chat's timer for disappearing messages", /\b(TIMER_CHOICES|timerOf|currentTimer|nextTimerVersion|hidesText)\b/],
+  [
+    'the sweep that deleted disappearing messages',
+    /\b(useChatExpirySweep|sweepExpired|expiredIds|recordExpired|forgetExpired|effectiveExpiresInMs)\b/,
+  ],
+  [
+    "a chat's unsent draft",
+    /\b(afterChatDrafts|flushChatDrafts|saveDraft|loadDraft|clearDraft|saveChatDraft|loadChatDraft|clearChatDraft)\b/,
+  ],
 ]
 
 const isTest = (file: string) => /(__tests__|__mocks__|\.test\.)/.test(file)
@@ -69,6 +81,9 @@ describe('no code for a conversation with a person', () => {
       'if (isUnreadChatMessage(message)) unread += 1',
       'return newestUnreadAcross(basicMessages, chatEvents)',
       '<NotificationListItem notificationType={NotificationType.BasicMessage} notification={item} />',
+      'const timer = timerOf(events)',
+      'useChatExpirySweep(agent)',
+      'lockShutdownRef.current = { agent, done: afterChatDrafts(shutdownAndClearAgentIfExists) }',
     ]
     GONE.forEach(([, pattern], index) => expect(pattern.test(control[index])).toBe(true))
   })

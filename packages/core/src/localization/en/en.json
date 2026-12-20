@@ -1405,7 +1405,6 @@
     "ReactionThem": "{{emoji}} {{count}}",
     "ReplyUnavailable": "Original message isn't on this phone",
     "ReplyExpired": "Original message expired",
-    "NewMessage": "New message",
     "Flow": {
       "Connecting": "Establishing connection...",
       "VerifyingWithWitness": "Verifying with witness...",
@@ -3040,7 +3039,6 @@
     "Reacted": "{{name}} reacted {{emoji}}",
     "YouReactedTo": "You reacted {{emoji}} to “{{text}}”",
     "YouReacted": "You reacted {{emoji}}",
-    "TimerOn": "disappearing messages on",
     "RowLabel": "{{name}}, {{preview}}, {{when}}",
     "Unread_one": "{{count}} unread message",
     "Unread_other": "{{count}} unread messages",

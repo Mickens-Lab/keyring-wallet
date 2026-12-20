@@ -119,7 +119,6 @@ export {
   e2eClocksSet,
   effectiveDefaultAutoLockMinutes,
   effectiveGrantPollWindowMs,
-  effectiveExpiresInMs,
   shortClocks,
   SHORT_AUTO_LOCK_MINUTES,
   SHORT_GRANT_POLL_WINDOW_MS,
@@ -257,15 +256,11 @@ export {
   ChatModule,
   chatMediaFolder,
   deleteChatMessages,
-  currentTimer,
-  expiredIds,
-  timerOf,
-  TIMER_CHOICES,
   getChatEventRepository,
   isUlid,
   parseChatEvent,
 } from './modules/chat'
-export type { ChatEvent, ChatEventType, ChatEventRole, ChatTimer, ChatEventKey, ChatMessageIds } from './modules/chat'
+export type { ChatEvent, ChatEventType, ChatEventRole, ChatEventKey, ChatMessageIds } from './modules/chat'
 export { EnforcementCheckCard, EnforcementCheckIds } from './modules/trust-tasks'
 // The agent-connect developer switches, for the app's Developer settings and its start-up apply (backlog 2, R4). In
 // every build, store builds included, and off by default (Alberto, 2026-11-30).
