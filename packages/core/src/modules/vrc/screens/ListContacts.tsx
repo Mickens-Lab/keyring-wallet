@@ -23,6 +23,7 @@ import {
 } from '../../../types/navigators'
 import { TOKENS, useServices } from '../../../container-api'
 import { isAgentConnectEnabled } from '../../connected-agents/agentConnectFlag'
+import { useAgentUnread } from '../../connected-agents/chat/agentUnread'
 import { useAgentChatService } from '../../connected-agents/chat/useAgentChat'
 import { useAgentContacts } from '../../connected-agents/ConnectedAgentsProvider'
 import { ConnectedAgentsRoot, administeredVtaDid } from '../../connected-agents/ConnectedAgentsRoot'
@@ -82,6 +83,7 @@ const ListContacts: React.FC = () => {
   // checking for anything new while it does.
   useReportMessagesListFocus()
   const checkingForNew = useSyncExternalStore(messageWakeFetching.subscribe, messageWakeFetching.get)
+  const unreadFromAgents = useAgentUnread()
   const {
     openIdState: { w3cCredentialRecords, isLoading },
   } = useOpenIDCredentials()
@@ -356,6 +358,8 @@ const ListContacts: React.FC = () => {
     isAgentRow(item) ? (
       <AgentContactCard
         name={item.name}
+        // How many of its messages are unread: the row is where that shows, now that no Messages tab counts them.
+        unread={unreadFromAgents.byAgent[item.agentId] ?? 0}
         onPress={() => openAgent(item, chat)}
         testID={testIdWithKey('AgentContactCard')}
       />

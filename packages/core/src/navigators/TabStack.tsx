@@ -63,6 +63,7 @@ import { useSavedCommunityNames } from '../modules/trust-tasks/module/savedCommu
 import { useChosenCommunityDid } from '../modules/trust-tasks/screens/useCommunity'
 
 import { useWaitingForYou, walletTabBadge } from '../hooks/useWaitingForYou'
+import { contactsTabBadge, useAgentUnread } from '../modules/connected-agents/chat/agentUnread'
 import InAppMessageNotifier from '../components/InAppMessageNotifier'
 import ContactStack from './ContactStack'
 import CredentialStack from './CredentialStack'
@@ -165,6 +166,8 @@ const TabStack: React.FC = () => {
   const [showQRCodeBottomSheet, setShowQRCodeBottomSheet] = React.useState(false)
   // Credential offers and proof requests that wait for an answer: counted on Wallet, where they are listed.
   const walletBadge = walletTabBadge(useWaitingForYou().length, t)
+  // Unread messages from the owner's agents: counted on Contacts, where each agent's row shows its own.
+  const contactsBadge = contactsTabBadge(useAgentUnread().total, t)
   // Requests waiting for this phone's decision: said on the tab, wherever the person is.
   // Agent connect's switch, read once when the tabs mount (as the stacks read it): the tab is named for what it opens on.
   const [agentConnect] = React.useState(isAgentConnectEnabled)
@@ -386,6 +389,8 @@ const TabStack: React.FC = () => {
           component={ContactStack}
           options={{
             tabBarIconStyle: styles.tabBarIcon,
+            tabBarBadge: contactsBadge.badge,
+            tabBarBadgeStyle: styles.tabBarBadge,
             tabBarIcon: ({ color, focused }) => (
               <View
                 style={{
@@ -420,7 +425,7 @@ const TabStack: React.FC = () => {
               </View>
             ),
             tabBarShowLabel: false,
-            tabBarAccessibilityLabel: t('TabStack.Contacts'),
+            tabBarAccessibilityLabel: contactsBadge.label,
             tabBarTestID: testIdWithKey('Contacts'),
           }}
         />

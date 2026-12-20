@@ -166,6 +166,12 @@ jest.mock('../../../modules/connected-agents/revoke', () => ({
 }))
 // The agent chat's service (fb-C4's AgentChatProvider): mounted or not, per test (R3).
 let mockChatService: object | undefined
+// Unread messages from the agents, as the Contacts list reads them (agentUnread.test.tsx tests the count itself).
+let mockAgentUnread: { byAgent: Record<string, number>; total: number } = { byAgent: {}, total: 0 }
+jest.mock('../../../modules/connected-agents/chat/agentUnread', () => ({
+  ...jest.requireActual('../../../modules/connected-agents/chat/agentUnread'),
+  useAgentUnread: () => mockAgentUnread,
+}))
 jest.mock('../../../modules/connected-agents/chat/useAgentChat', () => ({
   ...jest.requireActual('../../../modules/connected-agents/chat/useAgentChat'),
   useAgentChatService: () => mockChatService,
@@ -4899,6 +4905,27 @@ describe('ListContacts with the agents', () => {
       ])
     } finally {
       mockChatService = undefined
+    }
+  })
+
+  it("an agent's row says how many of its messages are unread (control: another agent's row says none)", () => {
+    setAgentConnectEnabled(true)
+    mockChatService = {}
+    mockHooks.useAgentContacts = jest.fn(() => [
+      { agentId: 'did:key:agent-1', name: 'Bea', handle: 'bea' },
+      { agentId: 'did:key:agent-2', name: 'Cy', handle: 'cy' },
+    ])
+    mockAgentUnread = { byAgent: { 'did:key:agent-1': 3 }, total: 3 }
+    try {
+      const view = show(<ListContacts />)
+      const [bea, cy] = view.getAllByTestId(id('AgentContactCard'))
+      // The card's own words for a screen reader carry the count, and its badge shows it.
+      expect(bea.props.accessibilityLabel).toContain('MessagesList.Unread')
+      expect(within(bea).getByText('3')).toBeTruthy()
+      expect(cy.props.accessibilityLabel).not.toContain('MessagesList.Unread')
+    } finally {
+      mockChatService = undefined
+      mockAgentUnread = { byAgent: {}, total: 0 }
     }
   })
 
