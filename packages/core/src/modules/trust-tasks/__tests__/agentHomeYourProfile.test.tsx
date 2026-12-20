@@ -23,7 +23,6 @@ jest.mock('@react-navigation/native', () => ({
   useIsFocused: jest.fn(() => true),
 }))
 jest.mock('../module/vtiGrantState', () => ({ ownVetterGrantState: async () => ({ state: 'none' }) }))
-jest.mock('../../rooms/useRoomsService', () => ({ useRoomsService: () => undefined }))
 // Whether this VTA serves HCP, as a fake each test sets (hcpServed.test and useHcpLane.test cover the discovery).
 const mockLane: { current: 'checking' | 'hcp' | 'base' } = { current: 'hcp' }
 jest.mock('../../connected-agents/hcp/useHcpLane', () => ({ useHcpLane: () => mockLane.current }))

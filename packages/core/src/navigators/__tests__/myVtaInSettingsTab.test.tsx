@@ -22,7 +22,6 @@ import { Text } from 'react-native'
 
 import { BasicAppContext } from '../../../__tests__/helpers/app'
 import { setAgentConnectEnabled } from '../../modules/connected-agents/agentConnectFlag'
-import { openInMyAgent } from '../../modules/rooms/roomLinks'
 import { myAgentLinkRoute, myVtaRoute } from '../../modules/trust-tasks/module/vtiLinks'
 import { openCommunityFrom } from '../../modules/trust-tasks/screens/CommunityCardDetails'
 import AgentNoVta, { useOpenJoinCommunity } from '../../screens/agents/AgentNoVta'
@@ -70,11 +69,12 @@ const CardPage = () => {
     </Text>
   )
 }
-// The community, with its Members (VtiCommunity's members row opens CommunityMembers in the same stack).
+// The community, with a screen it opens in the same stack: its vetting row opens VtiVetting (the Members row did, in
+// IN-1245's steps, until the member directory was removed).
 const CommunityPage = () => {
   const navigation = useNavigation() as unknown as Navigates
   return (
-    <Text testID="members" onPress={() => navigation.navigate(Screens.CommunityMembers)}>
+    <Text testID="vetting" onPress={() => navigation.navigate(Screens.VtiVetting)}>
       community
     </Text>
   )
@@ -85,7 +85,7 @@ const MyVta = () => (
     <MyVtaStack.Screen name={Screens.MyAgent} component={Page('my vta home')} options={{ title: 'My VTA' }} />
     <MyVtaStack.Screen name={Screens.VtiJoin} component={Page('join')} />
     <MyVtaStack.Screen name={Screens.VtiCommunity} component={CommunityPage} options={{ title: 'Community' }} />
-    <MyVtaStack.Screen name={Screens.CommunityMembers} component={Page('members')} />
+    <MyVtaStack.Screen name={Screens.VtiVetting} component={Page('vetting')} />
     <MyVtaStack.Screen name={Screens.VtaDevices} component={Page('devices')} />
   </MyVtaStack.Navigator>
 )
@@ -177,10 +177,6 @@ describe('"My VTA" from outside Settings opens under the Settings tab, with a ba
 
   it.each([
     [
-      "a room's link (openInMyAgent)",
-      () => openInMyAgent(agentsNavigation, Screens.VtiCommunity, { communityDid: 'c' }),
-    ],
-    [
       'a link or a scan (myAgentLinkRoute)',
       () => {
         const { name, params } = myAgentLinkRoute('VtiJoin')
@@ -206,9 +202,10 @@ describe('"My VTA" from outside Settings opens under the Settings tab, with a ba
     expect(view.getByLabelText('My VTA, back')).toBeTruthy()
   })
 
-  // IN-1245, a maintainer's exact steps on 283.16: Wallet → a card → "Open Community" → Members → back → back. Before
-  // the fix the two backs left him on My VTA's home in the root's Settings stack: no back, no tab bar.
-  it('a Wallet card\'s "Open Community", then Members, back and back: My VTA\'s home, on the tabs, with its back', async () => {
+  // IN-1245, a maintainer's steps on 283.16: Wallet → a card → "Open Community" → Members → back → back. Before the
+  // fix the two backs left him on My VTA's home in the root's Settings stack: no back, no tab bar. Members is gone with
+  // the member directory; the screen opened from the community here is Vetting, in the same stack.
+  it('a Wallet card\'s "Open Community", then Vetting, back and back: My VTA\'s home, on the tabs, with its back', async () => {
     const { ref, view } = showApp()
     // The transitions end before each press: a card still opening takes no touches.
     const settle = () => act(() => new Promise((done) => setTimeout(done, 1000)))
@@ -222,10 +219,10 @@ describe('"My VTA" from outside Settings opens under the Settings tab, with a ba
     await settle()
     expect(where(ref).myVta).toEqual([Screens.MyAgent, Screens.VtiCommunity])
     await act(async () => {
-      fireEvent.press(view.getByTestId('members'))
+      fireEvent.press(view.getByTestId('vetting'))
     })
     await settle()
-    expect(where(ref).myVta).toEqual([Screens.MyAgent, Screens.VtiCommunity, Screens.CommunityMembers])
+    expect(where(ref).myVta).toEqual([Screens.MyAgent, Screens.VtiCommunity, Screens.VtiVetting])
     await act(async () => {
       fireEvent.press(view.getByLabelText('Community, back'))
     })

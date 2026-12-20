@@ -24,7 +24,6 @@ import { answersOthersOffered, type AnswersOthersResult } from './answersOthers'
 import { type SettingsLocale, settingsLocaleOf } from './chat/settingsLocale'
 import type { GiveInput, GiveOutcome } from './credentials/give'
 import type { GivenCredential, GiveIntent } from './credentials/givenStore'
-import type { RoomAgentsPort } from './rooms/addToRoom'
 import type { BoundControl } from './services'
 import type { DeleteMemoryResult, DeletePreview } from './deleteMemory'
 import type { KeepConnectedResult } from './keepConnected'
@@ -136,11 +135,9 @@ export interface ConnectedAgentsServices {
    */
   revokeDeps: RevokeDeps<AgentConnection>
   reachability?: (agentId: string) => Reachability
-  /** P1's rooms (backlog 3, fb-P1c): the add and what the room hooks read. Absent in services built without them. */
-  rooms?: RoomAgentsPort
   /**
-   * Give the services the chat's control (`ConnectedAgentsRoot`, once the chat is built): the room add sends its offer
-   * and grant through it, and the reconcile settles room adds with it. Answers the unbind.
+   * Give the services the chat's control (`ConnectedAgentsRoot`, once the chat is built): the settings, the
+   * introduction and the first grant go through it. Answers the unbind.
    */
   bindControl?(control: BoundControl): () => void
   /** fb-P1e: whether an "Answers other people" change is stored and not yet taken by the carrier. */

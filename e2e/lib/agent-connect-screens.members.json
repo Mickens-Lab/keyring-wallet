@@ -1,31 +1,8 @@
 {
-  "about": "The members tab's Agents section and an agent's identity sheet (docs/plans/agent-connect-plan.md §3.6, §3.16 and §6, step 7.14, canvas frames 14 and 38 to 40; backlog 3 Section B, part T4), added to the base manifest agent-connect-screens.json; the same rules apply. Drawn in packages/core/src/modules/connected-agents/__tests__/fixtures/screenStatesMembers.tsx from props shaped as useMemberListAgents and useAgentIdentity. The containers (RoomMembersTab, RoomPart and RoomIdentitySheet) are wired behind the \"Agents in rooms (P1)\" switch (#1204, T4); the P1 walk (e2e/lib/agentConnectWalk.mjs, WALK_P1=1) routes the owner's own agent's states, and lists another member's agent as needing the lab's second member.",
+  "about": "An agent's identity sheet (docs/plans/agent-connect-plan.md §3.6, §3.16 and §6, step 7.14, canvas frames 14, 39 and 40; backlog 3 Section B, part T4), added to the base manifest agent-connect-screens.json; the same rules apply. Drawn in packages/core/src/modules/connected-agents/__tests__/fixtures/screenStatesMembers.tsx from props shaped as useAgentIdentity gave them. The members tab's Agents section (frame 38), which this file also listed, is removed with the rooms; a room's RoomIdentitySheet opened this sheet, and no screen opens it now, so the walk (e2e/lib/agentConnectWalk.mjs) lists its states as not reached.",
   "canvas": "docs/plans/agent-connect-plan/canvas/",
   "kit": "docs/plans/agent-connect-plan/mockups/",
   "states": [
-    {
-      "id": "room-members-agents",
-      "step": "7.14",
-      "marker": "AgentsSection",
-      "frame": "38-room-members.png",
-      "kit": "16-room-members-agents.svg",
-      "words": [
-        "ConnectedAgents.AgentsSection",
-        "Rooms.AgentBadge",
-        "ConnectedAgents.BelongsTo",
-        "ConnectedAgents.AgentsSectionCaptionOthers"
-      ],
-      "frameOnly": [
-        {
-          "what": "the \"Members\" heading, the people's list and its caption under the section",
-          "why": "RoomMembersTab's, drawn there once the section is wired into the tab (the follow-up to this views-only part)"
-        },
-        {
-          "what": "the \"Members\" title bar and the tab bar",
-          "why": "the navigator's and the app's, not this view's"
-        }
-      ]
-    },
     {
       "id": "agent-sheet-own",
       "step": "7.14",
@@ -45,7 +22,7 @@
       "frameOnly": [
         {
           "what": "the members tab behind the sheet, with its Agents section",
-          "why": "the state room-members-agents draws the section (with \"Belongs to\" on every row, as frame 38 does; frame 14's row behind the sheet lacks it); RoomIdentitySheet presents this body in its bottom sheet"
+          "why": "the members tab and its Agents section are removed with the rooms; RoomIdentitySheet presented this body in its bottom sheet"
         },
         {
           "what": "\"What others see\" outside the card",
@@ -101,20 +78,6 @@
           "what": "the canvas note under the sheet",
           "why": "a note for the reader of the canvas, not phone copy"
         }
-      ]
-    },
-    {
-      "id": "room-members-agents-own-only",
-      "step": "7.14",
-      "marker": "AgentsSectionCaption",
-      "frame": null,
-      "noFrame": "the section with the owner's own agents only, the case in every room today (no room's profile lists delegation yet): the first caption; the canvas draws only the second",
-      "kit": null,
-      "words": [
-        "ConnectedAgents.AgentsSection",
-        "Rooms.AgentBadge",
-        "ConnectedAgents.BelongsTo",
-        "ConnectedAgents.AgentsSectionCaption"
       ]
     }
   ]

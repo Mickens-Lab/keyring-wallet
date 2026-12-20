@@ -1,4 +1,4 @@
-import { useAgent, useConnections } from '@bifold/react-hooks'
+import { useConnections } from '@bifold/react-hooks'
 import { useIsFocused } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
@@ -10,12 +10,12 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import Button, { ButtonType } from '../components/buttons/Button'
 import {
   ALL,
-  communityChips,
   itemsForChip,
   mergeByTime,
   sameChip,
   searchItems,
   type MessagesChip,
+  type RoomListRow,
 } from '../components/listItems/messagesListItems'
 import { rowTime } from '../components/listItems/messagesListRow'
 import { isAgentConnectEnabled } from '../modules/connected-agents/agentConnectFlag'
@@ -31,17 +31,6 @@ import { connectionDisplayName } from '../hooks/connections'
 import { useConnectionActivity } from '../hooks/useConnectionActivity'
 import { pendingChatDeletes } from '../modules/chat/pendingChatDeletes'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
-import RoomMessageRow from '../modules/rooms/components/RoomMessageRow'
-import WaitingForYou from '../components/messages/WaitingForYou'
-import { roomTitle } from '../modules/rooms/components/RoomRow'
-import { openInMyAgent } from '../modules/rooms/roomLinks'
-import { useOffersInView } from '../modules/rooms/useRoomOffersCount'
-import { useHiddenRoomCount, useRoomRows } from '../modules/rooms/useRoomRows'
-import { namesShownLine } from '../modules/trust-tasks/module/communityNamesLog'
-import { loadSavedCommunityNames } from '../modules/trust-tasks/module/savedCommunityNames'
-import { useCommunityNamesLearned } from '../modules/trust-tasks/screens/useCommunity'
-import { communityTarget } from '../modules/trust-tasks/module/vtiCommunityLink'
-import { communityLabelAloneOf } from '../modules/trust-tasks/screens/communityName'
 import {
   conversations,
   isConversationPartner,
@@ -71,6 +60,8 @@ interface MessagesProps {
 export type AgentItem = { kind: typeof AGENT_MESSAGE_ROW_KIND; key: string; row: AgentMessageRow }
 
 const NO_AGENT_ROWS: AgentMessageRow[] = []
+/** Rooms were rows here too; the list's helpers still take them, and are given none. */
+const NO_ROOMS: RoomListRow[] = []
 
 /**
  * The agent chats merged by time among the list's items (already newest first, as `mergeByTime` ordered them, by
@@ -149,50 +140,21 @@ const Messages: React.FC<MessagesProps> = ({ navigation }) => {
     [connections, relationshipOf, contactLinks, activity, unreadByConnection, deleting]
   )
 
-  // Rooms in Messages (R1): every room the member holds is a row too, merged with the conversations newest first.
-  const { rows: roomRows, failed: roomsFailed, reload: reloadRooms } = useRoomRows()
-  // While Messages is on screen, a new room offer shows within the in-view cadence (offersInViewSwitch, 12-05).
-  useOffersInView()
-  const hiddenRooms = useHiddenRoomCount()
   const items = useMemo(
-    () => mergeByTime(rows, (row) => Math.max(...row.connectionIds.map((id) => activity(id))), roomRows),
-    [rows, roomRows, activity]
+    () => mergeByTime(rows, (row) => Math.max(...row.connectionIds.map((id) => activity(id))), NO_ROOMS),
+    [rows, activity]
   )
-  // The chips: All, People, then one per community that has a room. Only shown once there is a room to tell apart.
-  const chips = useMemo(() => communityChips(roomRows), [roomRows])
-  // A chip is named from the names kept in memory (`communityTarget`), through a label function that reads them
-  // without subscribing. So a name learned while Messages was on screen did not reach its chip until something else
-  // redrew the list, and after a start of the app the names were not in memory at all until My Agent had been opened
-  // (IN-814). The names saved on the phone are now read at app start (the tab navigator's `useSavedCommunityNames`),
-  // and Messages redraws whenever one is learned.
-  useCommunityNamesLearned()
-  const { agent } = useAgent()
-  const chipDids = useMemo(() => chips.map((c) => c.communityDid).join('\n'), [chips])
-  useEffect(() => {
-    if (!agent || !isFocused || !chipDids) return
-    const shown = chipDids.split('\n')
-    // The same read the tab navigator started (it is made once), so this is said after it: a report then tells an
-    // unnamed chip whose name is not on the phone from one that was not loaded.
-    void loadSavedCommunityNames(agent).then(() => {
-      const unnamed = shown.filter((did) => !communityTarget.publishedNameOf(did))
-      agent.config?.logger?.info?.(namesShownLine('Messages', shown, unnamed))
-    })
-  }, [agent, isFocused, chipDids])
   const [picked, setPicked] = useState<MessagesChip>(ALL)
   // The agent chats (§7.9), with the switch on. Read here, before the chip, for whether there is an Agents chip.
   const agentRows = useAgentMessageRows()
   // Agents (Alberto, 283.7: "people and all but not agents"): a chip only with the switch on and an agent row to show.
   const hasAgentsChip = agentConnect && agentRows.length > 0
-  // A community chip whose last room has gone, or Agents with no agent row left, falls back to All.
-  const chip =
-    (picked.kind === 'community' && !chips.some((c) => c.communityDid === picked.communityDid)) ||
-    (picked.kind === 'agents' && !hasAgentsChip)
-      ? ALL
-      : picked
+  // Agents with no agent row left falls back to All.
+  const chip = picked.kind === 'community' || (picked.kind === 'agents' && !hasAgentsChip) ? ALL : picked
   const chipItems = useMemo(() => itemsForChip(items, chip), [items, chip])
 
-  // Search (L5): by name only, as approved, never the words of a message, within the chip. A person by the name their
-  // row shows; a room by the title its row shows, or its community's name.
+  // Search (L5): by name only, as approved, never the words of a message, within the chip: a person by the name their
+  // row shows.
   const [query, setQuery] = useState('')
   const { getVrcName } = useVrcNameCache()
   const shown = useMemo(
@@ -201,10 +163,9 @@ const Messages: React.FC<MessagesProps> = ({ navigation }) => {
         chipItems,
         (row: MessageRow) =>
           connectionDisplayName(row.connection, store.preferences.alternateContactNames, getVrcName(row.connection.id)),
-        query,
-        (room) => roomTitle(t, { name: room.roomName, nameFrom: room.nameFrom })
+        query
       ),
-    [chipItems, query, store.preferences.alternateContactNames, getVrcName, t]
+    [chipItems, query, store.preferences.alternateContactNames, getVrcName]
   )
 
   // The agent chats (§7.9, frames 26 and 29), with the switch on: under All and Agents, never under People (283.7,
@@ -265,11 +226,6 @@ const Messages: React.FC<MessagesProps> = ({ navigation }) => {
     chipOn: { backgroundColor: ColorPalette.brand.primary, borderColor: ColorPalette.brand.primary },
     chipText: { fontSize: 15, color: '#4A4A4A' },
     chipTextOn: { color: '#FFFFFF', fontWeight: '600' },
-    roomsFailed: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginVertical: 6 },
-    roomsFailedText: { flex: 1, fontSize: 14, lineHeight: 19, color: '#4A4A4A' },
-    roomsFailedAction: { fontSize: 14, fontWeight: '700', color: ColorPalette.brand.primary },
-    hiddenRooms: { flexDirection: 'row', justifyContent: 'center', gap: 6, paddingVertical: 16 },
-    hiddenRoomsText: { fontSize: 14, lineHeight: 19, color: '#4A4A4A' },
     fetchingText: { color: ColorPalette.grayscale.mediumGrey },
     empty: {
       flex: 1,
@@ -362,9 +318,7 @@ const Messages: React.FC<MessagesProps> = ({ navigation }) => {
               unread={item.row.connectionId ? (unreadByConnection[item.row.connectionId] ?? 0) : 0}
               onPress={() => navigation.navigate(Screens.AgentChat, { agentId: item.row.agentId, name: item.row.name })}
             />
-          ) : item.kind === 'room' ? (
-            <RoomMessageRow row={item.row} onOpen={(roomId) => navigation.navigate(Screens.Room, { roomId })} />
-          ) : (
+          ) : item.kind === 'room' ? null : (
             <ContactListItem
               contact={item.row.connection}
               connectionIds={item.row.connectionIds}
@@ -406,25 +360,6 @@ const Messages: React.FC<MessagesProps> = ({ navigation }) => {
           )
         }
         showsVerticalScrollIndicator={false}
-        // Hidden rooms are said once, quietly, at the end, with the way to them: the Rooms list marks each one, and its
-        // Room info shows it again (tester feedback, 11-02: a hidden room had no way back).
-        ListFooterComponent={
-          hiddenRooms > 0 && chip.kind !== 'people' && chip.kind !== 'agents' && !query.trim() ? (
-            <View style={style.hiddenRooms} testID={testIdWithKey('MessagesHiddenRooms')}>
-              <ThemedText style={style.hiddenRoomsText}>{t('Rooms.HiddenCount', { count: hiddenRooms })}</ThemedText>
-              <ThemedText style={style.hiddenRoomsText}>·</ThemedText>
-              <Pressable
-                onPress={() => openInMyAgent(navigation, Screens.RoomsHome)}
-                accessibilityRole="button"
-                accessibilityLabel={t('Rooms.HiddenShowLabel') as string}
-                hitSlop={8}
-                testID={testIdWithKey('MessagesHiddenRoomsShow')}
-              >
-                <ThemedText style={style.roomsFailedAction}>{t('Rooms.HiddenShow')}</ThemedText>
-              </Pressable>
-            </View>
-          ) : null
-        }
         ListHeaderComponent={
           <>
             {items.length > 0 ? (
@@ -456,7 +391,7 @@ const Messages: React.FC<MessagesProps> = ({ navigation }) => {
                 ) : null}
               </View>
             ) : null}
-            {chips.length > 0 || hasAgentsChip ? (
+            {hasAgentsChip ? (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -470,11 +405,6 @@ const Messages: React.FC<MessagesProps> = ({ navigation }) => {
                   ...(hasAgentsChip
                     ? [{ chip: { kind: 'agents' } as MessagesChip, label: t('MessagesList.ChipAgents'), id: 'Agents' }]
                     : []),
-                  ...chips.map((c) => ({
-                    chip: { kind: 'community', communityDid: c.communityDid } as MessagesChip,
-                    label: c.communityName ? String(c.communityName) : communityLabelAloneOf(c.communityDid, t),
-                    id: 'Community',
-                  })),
                 ].map(({ chip: option, label, id }) => {
                   const on = sameChip(option, chip)
                   return (
@@ -497,29 +427,6 @@ const Messages: React.FC<MessagesProps> = ({ navigation }) => {
                 })}
               </ScrollView>
             ) : null}
-            {/* Rooms that couldn't be read are said once, above the list; the people, and any rooms read before, stay. Not
-                under People or Agents, which list no room. */}
-            {roomsFailed && chip.kind !== 'people' && chip.kind !== 'agents' ? (
-              <View style={style.roomsFailed} testID={testIdWithKey('MessagesRoomsFailed')}>
-                <ThemedText style={style.roomsFailedText}>{t('MessagesList.RoomsFailed')}</ThemedText>
-                <Pressable
-                  onPress={reloadRooms}
-                  accessibilityRole="button"
-                  hitSlop={8}
-                  testID={testIdWithKey('MessagesRoomsTryAgain')}
-                >
-                  <ThemedText style={style.roomsFailedAction}>{t('Rooms.TryAgain')}</ThemedText>
-                </Pressable>
-              </View>
-            ) : null}
-            {/* Room offers wait at the top: every one under All (a first room arrives as one, so with no chips
-                too), a community's under its chip, none under People or Agents. */}
-            {chip.kind === 'people' || chip.kind === 'agents' ? null : (
-              <WaitingForYou
-                communityDid={chip.kind === 'community' ? chip.communityDid : undefined}
-                onOpenOffer={(offerId) => navigation.navigate(Screens.RoomOffer, { offerRef: offerId })}
-              />
-            )}
             {fetchingNew ? (
               <View style={style.fetching} testID={testIdWithKey('MessagesFetchingNew')}>
                 <ActivityIndicator color={ColorPalette.brand.primary} />

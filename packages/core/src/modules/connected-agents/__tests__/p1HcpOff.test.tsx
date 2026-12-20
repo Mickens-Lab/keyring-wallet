@@ -3,17 +3,16 @@
  * is unchanged"; the run companion's L25, its CI half). With agent connect (P0) and agents in rooms (P1) on and
  * `isHcpEnabled()` off:
  *
- * - the P1 surfaces draw no HCP row, route or line: the agent list, the agent details with their P1 lines ("Acting
- *   as", "Answers other people"), and room info's "Agents in this room", each drawn inside the real
- *   `ConnectedAgentsRoot`, and My Agent's stack registers no HCP route;
+ * - the P1 surfaces draw no HCP row, route or line: the agent list and the agent details with their P1 lines ("Acting
+ *   as", "Answers other people"), each drawn inside the real `ConnectedAgentsRoot`, and My Agent's stack registers no
+ *   HCP route (room info's "Agents in this room" was a third surface here until the rooms were removed);
  * - nothing under `hcp/` is built, read or polled through `services.ts` or `ConnectedAgentsRoot.tsx`: no HCP ports, no
  *   HCP reconcile, no approvals source, no notice poll, no HCP hook, and no HCP record read from the wallet.
  *
  * The root and the services are the real ones (`ConnectedAgentsRoot.test.tsx`'s fakes around them: the Credo agent
  * over `memoryGenericRecords`, the `vtaAgent` link, no personas), and the root's opening reconcile runs for real. The
- * screens' data hooks are the fakes `agentRoutes.test.tsx` and `answersOthersWiring.test.tsx` use, and room info's
- * agent hooks the fakes of `addAgentToRoom.test.tsx`, so each P1 surface draws its P1 content. Every `hcp/` entry point
- * those two files reach is a spy around the real thing.
+ * screens' data hooks are the fakes `agentRoutes.test.tsx` and `answersOthersWiring.test.tsx` use, so each P1 surface
+ * draws its P1 content. Every `hcp/` entry point those two files reach is a spy around the real thing.
  *
  * - **Control:** with `isHcpEnabled()` on, the same mount builds the HCP ports, mounts them, runs the HCP reconcile
  *   and reads the HCP connection records, so this file can see HCP at all.
@@ -35,8 +34,6 @@ import AgentDetailsScreen from '../../../screens/agents/AgentDetailsScreen'
 import AiAgentsScreen from '../../../screens/agents/AiAgentsScreen'
 import { Screens } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
-import { createSampleRoomsService } from '../../rooms/sample/sampleRooms'
-import RoomInfo from '../../rooms/screens/RoomInfo'
 import { setAgentConnectEnabled } from '../agentConnectFlag'
 import { isAgentRoomsEnabled, setAgentRoomsEnabled } from '../agentRoomsFlag'
 import { ConnectedAgentsRoot } from '../ConnectedAgentsRoot'
@@ -49,7 +46,6 @@ import * as hcpStore from '../hcp/store'
 import * as hcpSubject from '../hcp/subject'
 import * as hcpVtaPort from '../hcp/vtaPort'
 import { connectedAgentsServices } from '../services'
-import { NOTES_HELPER, ROOM_AGENTS } from './fixtures/screenStatesRooms'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 // The tab's list: by default as the Developer switch drew it (HCP on means a VTA that serves the lane); a test may
@@ -196,20 +192,6 @@ jest.mock('../ConnectedAgentsProvider', () => {
 jest.mock('../chat/useAgentChat', () => ({
   ...jest.requireActual('../chat/useAgentChat'),
   useAgentChatService: () => undefined,
-}))
-// Room info's "Agents in this room": fb's room hooks as `addAgentToRoom.test.tsx` fakes them, and the sample rooms.
-// One answer and one service per test, as a context gives: a new one per render would re-read on every render.
-const mockRooms = { agents: undefined as unknown, add: { add: jest.fn() }, service: undefined as unknown }
-jest.mock('../rooms/hooks', () => ({
-  ...jest.requireActual('../rooms/hooks'),
-  useRoomAgents: () => mockRooms.agents,
-  useAddAgentToRoom: () => mockRooms.add,
-}))
-jest.mock('../../rooms/useRoomsService', () => ({ useRoomsService: () => mockRooms.service }))
-jest.mock('@react-navigation/elements', () => ({ useHeaderHeight: () => 100 }))
-jest.mock('@react-navigation/native', () => ({
-  ...jest.requireActual('../../../../__mocks__/@react-navigation/native'),
-  useRoute: () => ({ params: { roomId: 'did:webvh:sample:planning' } }),
 }))
 // My Agent's stack, as far as registration goes (`agentRoutes.test.tsx`'s collector): the screens it was given.
 const mockStack: { screens: { name: string }[] } = { screens: [] }
@@ -406,18 +388,17 @@ const agent = () => {
   } as unknown as Agent
 }
 
-/** The three P1 surfaces, inside the real root, as the app mounts them (each route inside `ConnectedAgentsRoot`). */
+/** The two P1 surfaces, inside the real root, as the app mounts them (each route inside `ConnectedAgentsRoot`). */
 const mountP1 = async () => {
   const tree = render(
     <BasicAppContext>
       <ConnectedAgentsRoot>
         <AiAgentsScreen {...screenProps()} />
         <AgentDetailsScreen {...screenProps({ agentId: 'did:key:agent-1', name: 'Notes helper' })} />
-        <RoomInfo />
       </ConnectedAgentsRoot>
     </BasicAppContext>
   )
-  await waitFor(() => tree.getByTestId(id('AgentRoomSection')))
+  await waitFor(() => tree.getByTestId(id('AgentDetails')))
   // The root's opening reconcile, run to its end (each of its steps catches its own failure).
   await waitFor(() => expect(mockReconciles.length).toBeGreaterThan(0))
   await act(async () => {
@@ -457,8 +438,6 @@ beforeEach(() => {
   recordTypes = []
   mockVta.reset()
   mockAgent.current = agent()
-  mockRooms.agents = { ...ROOM_AGENTS, refresh: jest.fn(async () => undefined) }
-  mockRooms.service = createSampleRoomsService()
   const agents = [agentView()]
   mockHooks.useAgentConnections = jest.fn(() => ({ agents, loading: false, refresh: jest.fn(async () => undefined) }))
   mockHooks.useAgentConnection = jest.fn((agentId: string) => ({
@@ -490,16 +469,16 @@ describe('P1 with the HCP switch off (P0 and P1 on)', () => {
     expect(isHcpEnabled()).toBe(false)
   })
 
-  it('the agent list, the details with their P1 lines and room info’s agents section draw no HCP row or line', async () => {
+  it('the agent list and the details with their P1 lines draw no HCP row or line', async () => {
     const tree = await mountP1()
     // The P1 surfaces are drawn, with their P1 content: an empty screen would show no HCP row either.
     const drawn = testIds(tree.toJSON())
-    const p1 = ['AgentList', 'AgentDetails', 'AnswersOthers', 'AgentRoomSection', 'AgentRoomRow']
+    const p1 = ['AgentList', 'AgentDetails', 'AnswersOthers']
     expect(p1.filter((key) => !drawn.includes(id(key)))).toEqual([])
     // The details' other P1 lines (the test translation answers the key): "In a room, type @…" and the room form.
     expect(tree.getByText('ConnectedAgents.MentionInRooms')).toBeTruthy()
     expect(tree.getByText('ConnectedAgents.CanUseInEveryRoom')).toBeTruthy()
-    expect(tree.getAllByText(NOTES_HELPER.name).length).toBeGreaterThan(0)
+    expect(tree.getAllByText(agentView().name).length).toBeGreaterThan(0)
     // No HCP testID among those drawn.
     expect(hcpTestIds(testIds(tree.toJSON()))).toEqual([])
     // No HCP hook ran, so no HCP line could be drawn: outside the HCP ports' provider each would throw.

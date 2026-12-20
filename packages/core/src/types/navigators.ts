@@ -103,15 +103,7 @@ export enum Screens {
   GuardianCardReceive = 'Guardian card from a state office',
   StateOfficeCodes = 'Your codes for a state office',
   SharedConnectInvite = 'Show a code',
-  RoomsHome = 'Rooms',
-  Room = 'Room',
-  RoomOffer = 'Room offer',
   BadgeDetail = 'Badge detail',
-  RoomInfo = 'Room details',
-  RoomPart = 'Room part',
-  CommunityMembers = 'Community members',
-  CommunityCard = 'Your community card',
-  CommunityMemberCard = 'Member card',
   // Agent connect (docs/plans/agent-connect-plan.md §6), registered only with its developer switch on.
   AiAgents = 'AI agents',
   AgentDetails = 'Agent details',
@@ -190,9 +182,6 @@ export type TabStackParams = {
 export type MyAgentStackParams = {
   [Screens.MyAgent]: undefined
   [Screens.VtiCommunity]: { communityDid: string }
-  // A member's view of a community's directory: its members, and their own card there.
-  [Screens.CommunityMembers]: { communityDid: string }
-  [Screens.CommunityCard]: { communityDid: string }
   [Screens.BadgeDetail]: {
     communityDid: string
     badgeId: string
@@ -202,8 +191,6 @@ export type MyAgentStackParams = {
     since?: string
     latestAt?: string
   }
-  // Another member's card: by the entry the members list gave, or by a room author's DID.
-  [Screens.CommunityMemberCard]: { communityDid: string; entryId?: string; memberDid?: string; standIn?: string }
   [Screens.VtiVetting]: undefined
   /**
    * `ticket`: a vetting ticket the person already pasted somewhere else — the
@@ -238,8 +225,6 @@ export type MyAgentStackParams = {
   // This phone's holder and ward codes for a state office (SEDI switches).
   [Screens.StateOfficeCodes]: undefined
   [Screens.EditRCard]: { profileId: string } | undefined
-  // Every room and offer the member has (rooms flag on only).
-  [Screens.RoomsHome]: undefined
   // Agent connect (developer switch on only): the owner's AI agents, one of them, connecting one, and the memories.
   [Screens.AiAgents]: undefined
   [Screens.AgentDetails]: { agentId: string; name: string }
@@ -265,18 +250,6 @@ export type MyAgentStackParams = {
   // The memory's context id, and its name for the title (absent: "Unnamed memory"; never its id).
   [Screens.MemoryItems]: { memoryId: string; name?: string }
   [Screens.AgentChat]: { agentId: string; name: string }
-} & RoomScreenParams
-
-/** What a room opens on, in My Agent and in Messages alike (rooms in Messages, R2). */
-export type RoomScreenParams = {
-  // `attach`: a file asked for from the room's files, so the composer opens its "+" (a new number each time).
-  [Screens.Room]: { roomId: string; attach?: number }
-  // The room's details, and its files, notes and members, one part a screen.
-  [Screens.RoomInfo]: { roomId: string }
-  [Screens.RoomPart]: { roomId: string; part: 'files' | 'notes' | 'members' }
-  // One offer's consent screen. `offerRef` names the offer however it was reached: the offers list today, a join
-  // link or QR later.
-  [Screens.RoomOffer]: { offerRef: string }
 }
 
 export type OnboardingStackParams = {
@@ -343,7 +316,7 @@ export type MessageStackParams = {
   // the chat.
   [Screens.AgentChat]: { agentId: string; name: string }
   [Screens.AgentDetails]: { agentId: string; name: string }
-} & RoomScreenParams
+}
 
 export type ProofRequestsStackParams = {
   [Screens.ProofRequests]: { connectionId?: string }

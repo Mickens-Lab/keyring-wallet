@@ -10,13 +10,10 @@ import AgentDetailsScreen from '../screens/agents/AgentDetailsScreen'
 import Messages from '../screens/Messages'
 import NewMessage from '../screens/NewMessage'
 import WhatAreConnections from '../modules/vrc/screens/WhatAreConnections'
-import RoomOffer from '../modules/rooms/screens/RoomOffer'
-import { roomPartTitle } from '../modules/rooms/screens/RoomPart'
 import { MessageStackParams, Screens } from '../types/navigators'
 
 import { useDefaultStackOptions } from './defaultStackOptions'
 import { inConnectedAgentsRoot } from './inConnectedAgentsRoot'
-import { RoomInfoWithAgents, RoomPartWithAgents, RoomWithAgents } from './roomsWithAgents'
 import { withAgentChats } from './withAgentChats'
 import { TOKENS, useServices } from '../container-api'
 
@@ -69,31 +66,6 @@ const MessageStack: React.FC<MessageStackProps> = ({ route, navigation }) => {
           title: '',
           ...ScreenOptionsDictionary[Screens.WhatAreConnections],
         }}
-      />
-      {/* A room opens here from its row in Messages, so Back comes back to Messages (rooms in Messages, R2). Each room
-          screen inside the agent-connect root, as in roomScreens (283.12, `roomsWithAgents`). */}
-      <Stack.Screen
-        name={Screens.Room}
-        component={RoomWithAgents}
-        options={{ title: t('Rooms.Room'), ...ScreenOptionsDictionary[Screens.Room] }}
-      />
-      <Stack.Screen
-        name={Screens.RoomInfo}
-        component={RoomInfoWithAgents}
-        options={{ title: t('Rooms.Details'), ...ScreenOptionsDictionary[Screens.RoomInfo] }}
-      />
-      <Stack.Screen
-        name={Screens.RoomPart}
-        component={RoomPartWithAgents}
-        options={({ route }) => ({
-          title: roomPartTitle(t, route.params?.part),
-          ...ScreenOptionsDictionary[Screens.RoomPart],
-        })}
-      />
-      <Stack.Screen
-        name={Screens.RoomOffer}
-        component={RoomOffer}
-        options={{ title: t('Rooms.Offer'), ...ScreenOptionsDictionary[Screens.RoomOffer] }}
       />
       {/* An agent's chat opens here from its row in Messages (§7.9), under the stack's header (F3, AgentChatScreen). */}
       {agentConnect ? (

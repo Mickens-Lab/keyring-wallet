@@ -129,10 +129,7 @@ const CORE_SETUP = [
 ]
 
 // Import the package barrels; jest relates them already, but they guard what the app can import.
-export const NAMED_GUARDS = [
-  'src/modules/rooms/__tests__/rootExports.test.ts',
-  'src/modules/rooms/__tests__/roomsPublicApi.test.ts',
-]
+export const NAMED_GUARDS = []
 
 // Core's jest setup files and how far to follow what they load (see setupClosure). jestSetup.js imports at the top:
 // all of it. jestSetupAfterEnv.js requires src/hooks/notifications inside a beforeEach try/catch, so its clear

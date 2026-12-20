@@ -10,8 +10,6 @@
 import type { DidCommV2PlaintextMessage } from '@credo-ts/didcomm'
 
 import { fakeAgent } from '../../../../__tests__/helpers/cardVault'
-import { directoryStatusOf } from '../../directory/directoryService'
-import { directoryRetryable } from '../../directory/components/directoryWords'
 import { setCurrentAgentDid } from '../module/currentAgent'
 import {
   canSignAs,
@@ -307,19 +305,5 @@ describe('a membership with no identity the phone can sign in as', () => {
     expect(remove).not.toHaveBeenCalled()
     expect(await communities.getMembership(TEST, AGENT)).toBeDefined()
     expect(await identities.getPersona(TEST)).toBeUndefined()
-  })
-
-  it('the directory says the phone has no identity there, not that the community did not answer, with no Try again', () => {
-    const status = directoryStatusOf(new VtiNoIdentity())
-    expect(status.reason).toBe('noIdentity')
-    expect(directoryRetryable(status)).toBe(false)
-    // Control: anything else is still a community that did not answer, which Try again can help.
-    // Keys not on the phone yet: its own words, and Try again helps once the agent has connected.
-    const keys = directoryStatusOf(new VtiKeysNotHeld())
-    expect(keys.reason).toBe('keysNotHeld')
-    expect(directoryRetryable(keys)).toBe(true)
-    const other = directoryStatusOf(new Error('socket closed'))
-    expect(other.reason).toBe('communityUnreachable')
-    expect(directoryRetryable(other)).toBe(true)
   })
 })

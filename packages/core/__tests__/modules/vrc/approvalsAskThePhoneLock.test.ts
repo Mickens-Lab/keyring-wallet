@@ -1,6 +1,6 @@
 /**
  * Every approval always asks for the phone's lock before approving. An agent's screens ask it with `confirmOwner`
- * (screens/agents/askOwner), and the community and room screens with vrc-biometric's requestOwnerConfirmationWithUI.
+ * (screens/agents/askOwner), and the community screens with vrc-biometric's requestOwnerConfirmationWithUI.
  * This reads the source.
  *
  * The older confirmation (requestBiometricConfirmationWithUI, and the sheet request under it) stays for the
@@ -25,7 +25,7 @@ const ALLOWED = [
 ]
 
 /** Where an agent is approved: these may not even reach the sheet's plumbing or the key read under it. */
-const AGENT_DIRS = ['screens/agents', 'modules/connected-agents', 'modules/rooms']
+const AGENT_DIRS = ['screens/agents', 'modules/connected-agents']
 const SHEET_PLUMBING = /\b(loadWalletKey|BiometricConfirmationModal|useBiometricConfirmation)\b/
 
 const REPO = path.resolve(CORE, '../../..')
@@ -61,7 +61,9 @@ describe("approvals always ask for the phone's lock before approving", () => {
   it('reads every source file of the package and the app', () => {
     expect(everyFile.length).toBeGreaterThan(500)
     const names = everyFile.map(rel)
-    expect(names).toEqual(expect.arrayContaining([...ALLOWED, 'packages/core/src/modules/rooms/screens/RoomOffer.tsx']))
+    expect(names).toEqual(
+      expect.arrayContaining([...ALLOWED, 'packages/core/src/modules/trust-tasks/screens/VtiJoin.tsx'])
+    )
   })
 
   it('only the allowlisted files name the older confirmation', () => {
@@ -78,15 +80,14 @@ describe("approvals always ask for the phone's lock before approving", () => {
     expect(namesOldConfirm('x.ts', "const s = 'requestBiometricConfirmationWithUI'")).toBe(false)
   })
 
-  it('no agent or room screen reaches the sheet plumbing or the key read under it', () => {
+  it('no agent screen reaches the sheet plumbing or the key read under it', () => {
     const files = AGENT_DIRS.flatMap((d) => sourceFiles(path.join(CORE, d)))
     expect(files.length).toBeGreaterThan(50)
     expect(files.filter((f) => SHEET_PLUMBING.test(readFileSync(f, 'utf8'))).map(rel)).toEqual([])
   })
 
-  it('the room offer and the three community screens confirm with requestOwnerConfirmationWithUI', () => {
+  it('the three community screens confirm with requestOwnerConfirmationWithUI', () => {
     for (const f of [
-      'modules/rooms/screens/RoomOffer.tsx',
       'modules/trust-tasks/screens/VtiJoin.tsx',
       'modules/trust-tasks/screens/VtiInvited.tsx',
       'modules/trust-tasks/screens/VtiVetting.tsx',

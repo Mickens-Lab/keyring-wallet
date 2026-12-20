@@ -26,7 +26,6 @@ jest.mock('../module/vtiTsp', () => ({
 
 import { type TspReplyBreaker, VtaClient } from '../module/VtaClient'
 import { inReadLane } from '../module/vtaReadLane'
-import { ROOMS_TASK } from '../../rooms/real/wire'
 
 type Doc = { type: string; threadId: string; payload: Record<string, unknown> }
 
@@ -106,12 +105,15 @@ async function threadedSession(h: ReturnType<typeof harness>) {
   await flush()
 }
 
-const BROWSE = ROOMS_TASK.keysBrowse04
+// The two task types, spelled out: the rooms module that named them (ROOMS_TASK.keysBrowse04, keysBackfill) is
+// removed, and what is under test is the client's queue and VTA_READ_LANE_TYPES, which still hold them.
+const BROWSE = 'https://trusttasks.org/spec/rooms/keys/browse/0.4'
+const BACKFILL = 'https://trusttasks.org/spec/rooms/keys/backfill/0.2'
 const ROOM = 'did:webvh:room:joined'
 
 describe("a room's key backfill on the agent's channel (#1085 depends on it)", () => {
   it('is not a read-lane task', () => {
-    expect(inReadLane(ROOMS_TASK.keysBackfill)).toBe(false)
+    expect(inReadLane(BACKFILL)).toBe(false)
   })
 
   it('control: on a threaded session two browses go out together', async () => {
@@ -129,7 +131,7 @@ describe("a room's key backfill on the agent's channel (#1085 depends on it)", (
   it("a browse asked after it is sent only once the backfill's answer is in", async () => {
     const h = harness()
     await threadedSession(h)
-    const backfill = h.client.task(ROOMS_TASK.keysBackfill, { roomId: ROOM, host: 'did:webvh:community' }, 30_000)
+    const backfill = h.client.task(BACKFILL, { roomId: ROOM, host: 'did:webvh:community' }, 30_000)
     await flush()
     const browse = h.client.task(BROWSE, { roomId: ROOM }, 30_000)
     await flush()

@@ -151,7 +151,6 @@ import {
 import { fakeAgent } from '../../../../__tests__/helpers/cardVault'
 import { VTI_JOIN_STATUS_LATE_EVENT } from '../module/communityChanged'
 import { VTI_READ_REASK, VTI_READ_REASK_AFTER_MS, isReadReaskOn } from '../module/readReaskSwitch'
-import { OFFERS_LIST_TYPES } from '../../rooms/real/wire'
 import {
   dropAllOwnSessions,
   dropOwnSession,
@@ -464,6 +463,10 @@ describe('an answer that comes after the session moved on', () => {
     expect(vtiAgent.takeHeldAnswer(FIRST, MEMBERSHIPS)).toBeUndefined()
   })
 })
+
+// The versions vtiAgent.ts reads as a room offers listing (its own ROOM_OFFERS_LISTS), spelled out here: the rooms
+// module's OFFERS_LIST_TYPES, which this used, is removed.
+const OFFERS_LIST_TYPES = ['0.4', '0.3', '0.2'].map((v) => `https://trusttasks.org/spec/vtc/rooms/offers/list/${v}`)
 
 describe('a room offers listing is a read', () => {
   it.each(OFFERS_LIST_TYPES)('%s', (type) => {

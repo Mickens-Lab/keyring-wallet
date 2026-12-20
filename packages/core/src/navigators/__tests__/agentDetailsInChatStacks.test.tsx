@@ -22,15 +22,10 @@ jest.unmock('@react-navigation/native')
 jest.unmock('@react-navigation/core')
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 jest.mock('react-native-keychain', () => ({ ACCESS_CONTROL: {}, ACCESSIBLE: {}, STORAGE_TYPE: {} }))
-jest.mock('../VtaStack', () => ({ vtaScreens: () => null, roomScreens: () => null }))
+jest.mock('../VtaStack', () => ({ vtaScreens: () => null }))
 // The wrapper is left out here: the probes need none of its services. requestsAndDetailsRoots.test.tsx has the real one.
 jest.mock('../inConnectedAgentsRoot', () => ({ inConnectedAgentsRoot: (Screen: unknown) => Screen }))
 jest.mock('../withAgentChats', () => ({ withAgentChats: (Screen: unknown) => Screen }))
-jest.mock('../roomsWithAgents', () => ({
-  RoomWithAgents: () => null,
-  RoomInfoWithAgents: () => null,
-  RoomPartWithAgents: () => null,
-}))
 function mockProbe(testID: string) {
   const R = jest.requireActual('react')
   const { Text } = jest.requireActual('react-native')

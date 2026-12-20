@@ -54,7 +54,6 @@ import {
   verifyEnvelope,
 } from '../envelope'
 import { isDrawableName } from '../mentionReport'
-import { parseProfileRead } from '../../../rooms/real/wire'
 import { MemorySeenIdStore } from '../seenIds'
 import { sendStoredGrant } from '../../grantSend'
 
@@ -684,16 +683,6 @@ describe("the room offer against the plugin's room-offer-1.2 vector (plugin #122
     if (c.recordMembers === undefined) expect(payload).not.toHaveProperty('recordMembers')
     else expect(payload.recordMembers).toEqual(c.recordMembers)
     expect(pluginKeepsListing(payload, 'owner')).toEqual(c.expect.recordMembers)
-  })
-
-  it("a malformed listing that is not a list of strings never reaches the offer: Keyring's reader keeps strings only", () => {
-    const notStrings = ROOM_OFFER_12.cases.filter((c) => c.from === 'owner' && !keyringCanGive(c))
-    // Not a list, an object, and a list with a number: the three forms buildRoomOffer's type cannot carry.
-    expect(notStrings.map((c) => c.name)).toHaveLength(3)
-    for (const c of notStrings) {
-      const read = parseProfileRead({ status: 'found', profile: { recordMembers: c.recordMembers } })
-      expect(read.listed.every((m) => typeof m === 'string')).toBe(true)
-    }
   })
 
   it('the offer comes from the paired chat, which the plugin reads; the same listing from another sender is not', async () => {

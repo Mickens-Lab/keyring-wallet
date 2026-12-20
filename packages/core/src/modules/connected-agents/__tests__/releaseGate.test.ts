@@ -182,6 +182,10 @@ const ROOMS_SETTER = /\bsetAgentRoomsEnabled\b/
 const ROOM_PRESENT_NAMED = /[`'"]room-present[`'"]/
 const ROOM_OPEN_NAMED = /[`'"](?:room-open|roomOpen)[`'"]/
 const ADD_EXPORT = /export\s+(?:async\s+)?function\s+addAgentToRoom\b|export\s+const\s+addAgentToRoom\b/
+// A string naming one of a community's rooms task types (`…/vtc/rooms/…`), in any quote a source can use.
+const ROOMS_TASK_NAMED = /[`'"][^`'"\n]*vtc\/rooms\/[^`'"\n]*[`'"]/
+/** Condition 5's one allowed file: the community client's list of read tasks, which still names two rooms reads. */
+export const ROOMS_TASK_ALLOWED = join('packages', 'core', 'src', 'modules', 'trust-tasks', 'module', 'vtiAgent.ts')
 /**
  * Condition 3's one exception: the type declaration in the package's `rooms/types.ts`, which names the capability
  * upstream has. Only the declaration itself, up to its end, is set aside.
@@ -336,9 +340,11 @@ export function roomGate(
     for (const f of live)
       if (ROOM_PRESENT_NAMED.test(f.text) && !calls(f.path, 'requireAiAgentKind'))
         missing.push(`room condition 1: ${f.path} names room-present and does not call requireAiAgentKind(`)
-    // 2. addAgentToRoom is exported from a file that calls both checks.
+    // 2. A file that exports addAgentToRoom calls both checks. The room add was removed with the rooms (2026-12-20),
+    // so no file exports it today and none is required; one that comes back under that name is held to both checks.
+    // Before the removal a tree with no room add failed here. A room add brought back under another name is not seen
+    // by this condition.
     const adds = live.filter((f) => ADD_EXPORT.test(bare.get(f.path) ?? ''))
-    if (adds.length === 0) missing.push('room condition 2: no file exports addAgentToRoom')
     for (const f of adds) {
       if (!calls(f.path, 'requireAiAgentKind'))
         missing.push(`room condition 2: ${f.path} does not call requireAiAgentKind(`)
@@ -353,6 +359,13 @@ export function roomGate(
       : f.text
     if (ROOM_OPEN_NAMED.test(text)) missing.push(`room condition 3: ${f.path} names room-open (never an agent's)`)
   }
+  // 5. Always: no live source names a community's rooms task type in a string, but the read list in vtiAgent.ts. The
+  // rooms were removed (2026-12-20), and with them condition 2's demand that a room add exist. This is the tripwire in
+  // its place: code that sends a rooms task again, under any name, fails here, and whoever brings the rooms back
+  // restores that demand with them. A comment does not count (`live` has comments blanked).
+  for (const f of live)
+    if (!f.path.endsWith(ROOMS_TASK_ALLOWED) && ROOMS_TASK_NAMED.test(f.text))
+      missing.push(`room condition 5: ${f.path} names a vtc/rooms/ task type (the rooms were removed)`)
   // 4. The native read (D16), while the rooms switch could be on by default. Strict: a flag file not found counts as on.
   // On for everyone counts too: the app's start-up turning it on with the literal true (Alberto, 2026-12-02). Alberto's
   // exception to D16 of that day (`D16_EXCEPTION`) sets aside exactly fr and pt-br.
@@ -883,12 +896,13 @@ describe("the release gate's room conditions (backlog 3, fb-P1h)", () => {
     expect(roomGate(swap(add, { text: noSetting }), native).missing).toEqual([
       `room condition 2: ${add.path} does not call communityAgentsSetting(`,
     ])
+    // With no room add at all (the tree since the rooms were removed) nothing is asked of one.
     expect(
       roomGate(
         wired().filter((f) => f !== add),
         native
       ).missing
-    ).toEqual(['room condition 2: no file exports addAgentToRoom'])
+    ).toEqual([])
   })
 
   it('conditions 1 and 2 are not asked while the switch is unreachable; control: reachable, they are', () => {
@@ -929,16 +943,43 @@ describe("the release gate's room conditions (backlog 3, fb-P1h)", () => {
     ])
   })
 
-  it('condition 3: without the exception, the real tree fails on rooms/types.ts', () => {
+  it('condition 3: the real tree names room-open nowhere, so the exception sets nothing aside today', () => {
+    // rooms/types.ts, the one file the exception names, was removed with the rooms.
     const files = treeFiles()
-    const real = files.find((f) => f.path.endsWith(ROOM_OPEN_EXCEPTION.file))
-    expect(real).toBeDefined()
-    // The same file, at a path the exception does not name: the declaration now counts.
-    const moved = { ...real!, path: real!.path.replace(/types\.ts$/, 'typesMoved.ts') }
-    const tree = files.map((f) => (f === real ? moved : f))
-    expect(roomGate(tree, nativeOfTree()).missing).toEqual([
-      `room condition 3: ${moved.path} names room-open (never an agent's)`,
+    expect(files.find((f) => f.path.endsWith(ROOM_OPEN_EXCEPTION.file))).toBeUndefined()
+    expect(roomGate(files, nativeOfTree()).missing.filter((m) => m.startsWith('room condition 3'))).toEqual([])
+  })
+
+  it('condition 5: a rooms task type in a string fails, in any file but the read list; a comment does not', () => {
+    const sender = (text: string, file = 'roomsAgain.ts'): SourceFile => ({ path: join(root, 'anywhere', file), text })
+    const literal = "export const ACCEPT = 'https://trusttasks.org/spec/vtc/rooms/offers/accept/0.1'"
+    // The control: the wired tree, which names no rooms task type, passes.
+    expect(roomGate(wired(), native).missing).toEqual([])
+    const named = sender(literal)
+    expect(roomGate([...wired(), named], native).missing).toEqual([
+      `room condition 5: ${named.path} names a vtc/rooms/ task type (the rooms were removed)`,
     ])
+    // A template literal counts as a quoted one does.
+    const templated = sender(
+      'export const list = (v: string) => `https://trusttasks.org/spec/vtc/rooms/offers/list/${v}`'
+    )
+    expect(roomGate([...wired(), templated], native).missing).toHaveLength(1)
+    // The same words in a comment are not code that sends anything.
+    const commented = sender(`// was ${literal}\n/* vtc/rooms/offers/accept */\nexport const nothing = 1`)
+    expect(roomGate([...wired(), commented], native).missing).toEqual([])
+    // The one file allowed to name them: the community client's read list.
+    const readList: SourceFile = { path: ROOMS_TASK_ALLOWED, text: literal }
+    expect(roomGate([...wired(), readList], native).missing).toEqual([])
+    // Asked whether the switch is reachable or not, as condition 3 is.
+    expect(roomGate([flagOff, named], native).missing).toEqual([
+      `room condition 5: ${named.path} names a vtc/rooms/ task type (the rooms were removed)`,
+    ])
+  })
+
+  it('condition 5: the real tree names a rooms task type only in the read list', () => {
+    const files = treeFiles()
+    expect(files.some((f) => f.path.endsWith(ROOMS_TASK_ALLOWED))).toBe(true)
+    expect(roomGate(files, nativeOfTree()).missing.filter((m) => m.startsWith('room condition 5'))).toEqual([])
   })
 
   it('conditions 1 and 3 read every quote: a template literal and a double-quoted string count', () => {
@@ -1013,10 +1054,7 @@ describe("the release gate's room conditions (backlog 3, fb-P1h)", () => {
       expect(roomGate([flagOff, types, grant], native)).toEqual({ roomsReachable: false, missing: [] })
       expect(roomGate([flagOff, types, grant, direct], native)).toEqual({
         roomsReachable: true,
-        missing: [
-          `room condition 1: ${grant.path} names room-present and does not call requireAiAgentKind(`,
-          'room condition 2: no file exports addAgentToRoom',
-        ],
+        missing: [`room condition 1: ${grant.path} names room-present and does not call requireAiAgentKind(`],
       })
       // In the tree: the real container-imp.ts swapped for the fixture, every other caller of the setter set aside.
       const files = treeFiles()

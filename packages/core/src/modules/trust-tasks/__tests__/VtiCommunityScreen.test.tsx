@@ -25,7 +25,6 @@ import { LOOK_WAIT_MS } from '../screens/CommunityMark'
 import { unnamedRef } from '../screens/communityName'
 import { registerHiddenVetter, type HiddenVetterSeam } from '../screens/hiddenVetterSeam'
 
-import { ROOMS_LEFT_EVENT } from '../../rooms/useMyRooms'
 import { readDirectoryDisclosure } from '../module/directoryDisclosure'
 import { statement } from './fixtures/directoryStatement'
 import { createFakeBadgeService, resetBadgeService, setBadgeServiceForTests } from '../../badges'
@@ -95,10 +94,6 @@ jest.mock('../module/communityJourney', () => ({
 }))
 /** Read, and not a member. */
 const notMember = { join: { kind: 'none' }, vetterGrant: { state: 'none' } }
-
-// The rooms service, set by the rooms tests (undefined: the rooms flag is off, as in every other test).
-let mockRoomsService: unknown = undefined
-jest.mock('../../rooms/useRoomsService', () => ({ useRoomsService: () => mockRoomsService }))
 
 // What the persona inbox says of this community's agent, set per test (IN-350).
 let mockAgentState: unknown = undefined
@@ -267,22 +262,6 @@ describe('leaving a community (220)', () => {
       name: 'VtiSentNoAnswer',
     })
 
-  // Left from here, the rooms were never told: My Agent kept "1 room" and the Rooms list kept the room (277.7, 11-03).
-  it("a leave drops the community's rooms from every list; one that fails drops nothing (control)", async () => {
-    const heard: string[] = []
-    const sub = DeviceEventEmitter.addListener(ROOMS_LEFT_EVENT, (did: string) => heard.push(did))
-    try {
-      mockLeave.mockRejectedValueOnce(noAnswer()).mockResolvedValueOnce({ disposition: 'purge', alreadyGone: false })
-      const tree = await openLeave()
-      await act(async () => fireEvent.press(tree.getByTestId(testIdWithKey('LeaveCommunityConfirm'))))
-      expect(heard).toEqual([])
-      await act(async () => fireEvent.press(tree.getByTestId(testIdWithKey('LeaveCommunityRetry'))))
-      expect(heard).toEqual([communityDid])
-    } finally {
-      sub.remove()
-    }
-  })
-
   it('a leave that goes unanswered says so in words, and offers Try again, which leaves', async () => {
     mockLeave.mockRejectedValueOnce(noAnswer()).mockResolvedValueOnce({ disposition: 'purge', alreadyGone: false })
     const tree = await openLeave()
@@ -374,16 +353,11 @@ describe('the community screen, for a member', () => {
     expect(tree.queryByTestId(testIdWithKey('CommunityOpenDesk'))).toBeNull()
   })
 
-  // 276.10, option A: who the community is first, then Rooms and Directory, and About last with Leave out of the way.
-  it('reads top to bottom: the name, Rooms, Directory, then About with Details and Leave', async () => {
+  // 276.10, option A: who the community is first, and About last with Leave out of the way (Rooms and Directory sat
+  // between them until they were removed).
+  it('reads top to bottom: the name, then About with Details and Leave', async () => {
     mockJourney = { join: { kind: 'member', membership }, vetterGrant: { state: 'none' } }
     mockPersona = { did: 'did:webvh:QmPersona:p', communityDid, kmsKeyIds: { signing: 's', keyAgreement: 'k' } }
-    mockRoomsService = {
-      isSample: false,
-      capabilities: async () => jest.requireActual('../../rooms/capabilities').sampleCapabilities(),
-      listMyRooms: async () => [],
-      listOffers: async () => [],
-    }
     try {
       // With an agent, as the leave tests: the phone holds an identity here, so Leave is offered.
       ;(useRoute as jest.Mock).mockReturnValue({ params: { communityDid } })
@@ -398,13 +372,7 @@ describe('the community screen, for a member', () => {
         .map((n) => n.props.testID as string)
         .filter((testID, i, all) => all.indexOf(testID) === i)
       const at = (key: string) => order.indexOf(testIdWithKey(key))
-      const keys = [
-        'CommunityName',
-        'CommunityRooms',
-        'CommunityDirectory',
-        'CommunityDetailsToggle',
-        'LeaveCommunityButton',
-      ]
+      const keys = ['CommunityName', 'CommunityDetailsToggle', 'LeaveCommunityButton']
       keys.forEach((key) => expect(at(key)).toBeGreaterThanOrEqual(0))
       expect(keys.map(at)).toEqual([...keys.map(at)].sort((a, b) => a - b))
       // Leave is plain words in About, not a bordered button, with the way back said under it.
@@ -413,19 +381,12 @@ describe('the community screen, for a member', () => {
       expect(tree.getByText('Join.StandingAgain')).toBeTruthy()
       expect(tree.getByText('Community.AboutSection')).toBeTruthy()
     } finally {
-      mockRoomsService = undefined
       mockPersona = undefined
     }
   })
 
-  it("a member sees this community's Badges, above Rooms; someone not a member sees none", async () => {
+  it("a member sees this community's Badges; someone not a member sees none", async () => {
     setBadgeServiceForTests(createFakeBadgeService())
-    mockRoomsService = {
-      isSample: false,
-      capabilities: async () => jest.requireActual('../../rooms/capabilities').sampleCapabilities(),
-      listMyRooms: async () => [],
-      listOffers: async () => [],
-    }
     try {
       mockJourney = { join: { kind: 'member', membership }, vetterGrant: { state: 'none' } }
       const tree = show()
@@ -435,7 +396,6 @@ describe('the community screen, for a member', () => {
         .filter((testID, i, all) => all.indexOf(testID) === i)
       const badges = order.indexOf(testIdWithKey('CommunityBadges'))
       expect(badges).toBeGreaterThanOrEqual(0)
-      expect(badges).toBeLessThan(order.indexOf(testIdWithKey('CommunityRooms')))
       tree.unmount()
 
       mockJourney = notMember
@@ -443,7 +403,6 @@ describe('the community screen, for a member', () => {
       await act(async () => undefined)
       expect(outside.queryByTestId(testIdWithKey('CommunityBadges'))).toBeNull()
     } finally {
-      mockRoomsService = undefined
       resetBadgeService()
     }
   })
@@ -455,120 +414,6 @@ describe('the community screen, for a member', () => {
     expect(tree.queryByTestId(testIdWithKey('CommunityDid'))).toBeNull()
     fireEvent.press(tree.getByTestId(testIdWithKey('CommunityDetailsToggle')))
     expect(tree.getByTestId(testIdWithKey('CommunityDid'))).toHaveTextContent(communityDid)
-  })
-
-  it('Rooms: rows in the shape of rooms while they are read, then counted in the label', async () => {
-    mockJourney = { join: { kind: 'member', membership }, vetterGrant: { state: 'none' } }
-    let answer: (rooms: unknown[]) => void = () => undefined
-    mockRoomsService = {
-      isSample: false,
-      capabilities: async () => jest.requireActual('../../rooms/capabilities').sampleCapabilities(),
-      listMyRooms: () => new Promise((resolve) => (answer = resolve)),
-      listOffers: async () => [],
-    }
-    try {
-      const tree = show()
-      await act(async () => undefined)
-      const reading = tree.getByTestId(testIdWithKey('RoomsReading'))
-      expect(reading.props.accessibilityLabel).toBe('Rooms.Reading')
-      expect(tree.UNSAFE_queryAllByType(jest.requireActual('react-native').ActivityIndicator)).toHaveLength(0)
-      expect(tree.getByText('Rooms.Rooms')).toBeTruthy()
-
-      await act(async () =>
-        answer([
-          {
-            roomId: 'did:webvh:r:here',
-            name: 'Planning',
-            nameFrom: 'community',
-            source: 'community',
-            communityDid,
-            tier: 'open',
-            verbs: ['read'],
-            standing: 'member',
-          },
-        ])
-      )
-      expect(tree.queryByTestId(testIdWithKey('RoomsReading'))).toBeNull()
-      expect(tree.getByText('Rooms.Rooms · 1')).toBeTruthy()
-    } finally {
-      mockRoomsService = undefined
-    }
-  })
-
-  it("rooms flag on: this community's offers and rooms, each opening its screen; off, no section (on is the control)", async () => {
-    mockJourney = { join: { kind: 'member', membership }, vetterGrant: { state: 'none' } }
-    const room = (roomId: string, name: string, did: string) => ({
-      roomId,
-      name,
-      nameFrom: 'community',
-      source: 'community',
-      communityDid: did,
-      tier: 'open',
-      verbs: ['read'],
-      standing: 'member',
-    })
-    const offer = (offerId: string, roomName: string, did: string) => ({
-      offerId,
-      roomId: `did:webvh:r:${offerId}`,
-      roomName,
-      communityDid: did,
-      tier: 'open',
-      verbs: ['read'],
-    })
-    mockRoomsService = {
-      isSample: false,
-      capabilities: async () => jest.requireActual('../../rooms/capabilities').sampleCapabilities(),
-      listMyRooms: async () => [
-        room('did:webvh:r:here', 'Planning', communityDid),
-        room('did:webvh:r:else', 'Elsewhere', 'did:webvh:other'),
-      ],
-      listOffers: async () => [
-        offer('o-here', 'Kernel notes', communityDid),
-        offer('o-else', 'Far', 'did:webvh:other'),
-      ],
-    }
-    const navigate = useNavigation().navigate as jest.Mock
-    navigate.mockClear()
-    try {
-      const on = show()
-      await act(async () => undefined)
-      expect(on.getByTestId(testIdWithKey('CommunityRooms'))).toBeTruthy()
-      expect(on.getByText('Planning')).toBeTruthy()
-      expect(on.getByText('Kernel notes')).toBeTruthy()
-      expect(on.queryByText('Elsewhere')).toBeNull()
-      expect(on.queryByText('Far')).toBeNull()
-
-      fireEvent.press(on.getByText('Planning'))
-      expect(navigate).toHaveBeenCalledWith(Screens.Room, { roomId: 'did:webvh:r:here' })
-      fireEvent.press(on.getByTestId(testIdWithKey('RoomOfferRow_ohere')))
-      expect(navigate).toHaveBeenCalledWith(Screens.RoomOffer, { offerRef: 'o-here' })
-      on.unmount()
-
-      mockRoomsService = undefined
-      const off = show()
-      await act(async () => undefined)
-      expect(off.getByTestId(testIdWithKey('CommunityMember'))).toBeTruthy()
-      expect(off.queryByTestId(testIdWithKey('CommunityRooms'))).toBeNull()
-    } finally {
-      mockRoomsService = undefined
-    }
-  })
-
-  it('not a member: no Rooms section, even with the rooms flag on', async () => {
-    mockJourney = notMember
-    mockRoomsService = {
-      isSample: false,
-      capabilities: async () => jest.requireActual('../../rooms/capabilities').sampleCapabilities(),
-      listMyRooms: async () => [],
-      listOffers: async () => [],
-    }
-    try {
-      const tree = show()
-      await act(async () => undefined)
-      expect(tree.queryByTestId(testIdWithKey('CommunityRooms'))).toBeNull()
-    } finally {
-      mockRoomsService = undefined
-    }
   })
 
   it('a member who vets here is offered their desk', async () => {

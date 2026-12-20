@@ -20,14 +20,9 @@ import MyAgentStack from '../MyAgentStack'
 jest.unmock('@react-navigation/native')
 jest.unmock('@react-navigation/core')
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
-jest.mock('../VtaStack', () => ({ vtaScreens: () => null, roomScreens: () => null }))
+jest.mock('../VtaStack', () => ({ vtaScreens: () => null }))
 jest.mock('../inConnectedAgentsRoot', () => ({ inConnectedAgentsRoot: (Screen: unknown) => Screen }))
 jest.mock('../withAgentChats', () => ({ withAgentChats: (Screen: unknown) => Screen }))
-jest.mock('../roomsWithAgents', () => ({
-  RoomWithAgents: () => null,
-  RoomInfoWithAgents: () => null,
-  RoomPartWithAgents: () => null,
-}))
 jest.mock('../../screens/Messages', () => ({ __esModule: true, default: () => null }))
 jest.mock('../../modules/vrc/screens/ListContacts', () => ({ __esModule: true, default: () => null }))
 jest.mock('../../modules/vrc/components/WitnessHeaderButton', () => ({ __esModule: true, default: () => null }))

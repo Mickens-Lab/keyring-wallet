@@ -12,7 +12,6 @@ import {
   REACH,
   ROUTES,
   expandRoute,
-  p1RoomLabel,
   pairsFile,
   planWalk,
   readManifests,
@@ -20,8 +19,10 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const readJson = (f) => JSON.parse(readFileSync(join(here, f), "utf8"));
-// The P1 frames of backlog 4 part 12 (the P1 lab sheet's row L19): 12 to 16, 23, 31 to 40 and 57.
-const P1_FRAMES = [12, 13, 14, 15, 16, 23, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 57];
+// The P1 frames of backlog 4 part 12 (the P1 lab sheet's row L19) the app still draws: 12 to 16, 23, 36, 39, 40 and
+// 57. Frames 31 to 35, 37 and 38 drew a room's composer, add flow, agents section and members tab, removed with the
+// rooms.
+const P1_FRAMES = [12, 13, 14, 15, 16, 23, 36, 39, 40, 57];
 const P1_STEPS = new Set(["7.13", "7.14", "7.16"]);
 const frameNumber = (frame) => (frame ? Number(frame.slice(0, 2)) : null);
 
@@ -131,14 +132,16 @@ test("the pairs file names each state's kit mockup, and a walked P1 state's lab 
 
 // ---- P1 (backlog 4 part 12; the P1 lab sheet's row L19)
 
-test("every P1 frame (12 to 16, 23, 31 to 40, 57) is drawn by a catalogue state", () => {
+test("every P1 frame the app still draws (12 to 16, 23, 36, 39, 40, 57) is drawn by a catalogue state", () => {
   const frames = new Set(readManifests(here).flatMap((m) => m.states.map((s) => frameNumber(s.frame))));
   assert.deepEqual(P1_FRAMES.filter((f) => !frames.has(f)), []);
+  // Control: a removed room frame is drawn by no state, so the list above is what is checked.
+  for (const f of [31, 32, 33, 34, 35, 37, 38]) assert.equal(frames.has(f), false, String(f));
 });
 
 test("every P1 state with a frame names its kit mockup, or says why there is none, and never both", () => {
   const states = readManifests(here).flatMap((m) => m.states.filter((s) => P1_STEPS.has(s.step)));
-  assert.ok(states.length > 30, "the P1 manifests are read");
+  assert.ok(states.length >= 25, "the P1 manifests are read");
   const problems = states.flatMap((s) => {
     if (!s.frame) return [];
     if (!s.kit && !s.noKit) return [`${s.id}: a frame, no kit mockup and no reason`];
@@ -154,7 +157,7 @@ test("every P1 state has a route or a reason in the table, never 'no route writt
   const p1 = readManifests(here).flatMap((m) =>
     m.file === "agent-connect-screens.delete.json" ? [] : m.states.filter((s) => P1_STEPS.has(s.step)).map((s) => s.id)
   );
-  assert.ok(p1.length > 20, "the P1 manifests are read");
+  assert.ok(p1.length >= 13, "the P1 manifests are read");
   for (const id of p1) assert.ok(REACH[id], id);
   for (const p of planWalk(readManifests(here), REACH, EXTRAS, ROUTES, { p1: true }).filter((x) => p1.includes(x.id)))
     assert.notEqual(p.reason, "no route written for this state yet", p.id);
@@ -163,7 +166,7 @@ test("every P1 state has a route or a reason in the table, never 'no route writt
 test("without WALK_P1 a P1 route is not walked, and says it needs the P1 lab and what the lab gives it", () => {
   const p0 = planWalk(readManifests(here));
   const p1Routed = Object.entries(REACH).filter(([, r]) => r.p1).map(([id]) => id);
-  assert.ok(p1Routed.length >= 10, "the P1 routes are in the table");
+  assert.ok(p1Routed.length >= 4, "the P1 routes are in the table");
   for (const id of p1Routed) {
     const p = p0.find((x) => x.id === id);
     assert.equal(p.status, "notReached", id);
@@ -180,7 +183,7 @@ test("without WALK_P1 a P1 route is not walked, and says it needs the P1 lab and
 test("with WALK_P1 the P1 routes are walked, each ending on a wait, with its lab given", () => {
   const plan = planWalk(readManifests(here), REACH, EXTRAS, ROUTES, { p1: true });
   const walked = plan.filter((x) => x.p1);
-  assert.ok(walked.length >= 10);
+  assert.ok(walked.length >= 4);
   for (const p of walked) {
     assert.equal(p.status, "walk", p.id);
     assert.ok(p.given.length > 0, p.id);
@@ -194,7 +197,7 @@ test("with WALK_P1 the P1 routes are walked, each ending on a wait, with its lab
 });
 
 test("no route sends, adds, deletes or turns a setting on: each ends on its screen", () => {
-  const acting = new Set(["RoomComposerSend", "AnswersOnTurnOn", "AgentRoomSheetAdd", "DeleteMemoryConfirm", "ConnectApproveConfirm"]);
+  const acting = new Set(["AnswersOnTurnOn", "DeleteMemoryConfirm", "ConnectApproveConfirm"]);
   for (const name of Object.keys(ROUTES)) {
     const taps = expandRoute(name).filter((s) => "tap" in s || "press" in s).map((s) => s.tap ?? s.press);
     assert.deepEqual(taps.filter((t) => acting.has(t)), [], name);
@@ -210,14 +213,4 @@ test("every testID a route names is one the app has (e2e/lib/testids.json or tes
   assert.deepEqual(named.filter(([, k]) => !keys.has(k)), []);
   // Control: a key the app does not have is caught.
   assert.equal(keys.has("NotATestIdAnywhere"), false);
-});
-
-test("the P1 rooms are found by the label rooms-setup.mjs gives them, for slots it creates", () => {
-  const setup = readFileSync(join(here, "../../scripts/openvtc/local-vti-stack/rooms-setup.mjs"), "utf8");
-  assert.ok(setup.includes("label: `P1 lab: ${slot}`"), "rooms-setup.mjs's label is P1 lab: <slot>");
-  assert.equal(p1RoomLabel("open-allowed"), "P1 lab: open-allowed");
-  for (const slot of ["open-allowed", "open-not-stated"]) assert.ok(setup.includes(`slot: "${slot}"`), slot);
-  const starts = Object.keys(ROUTES).flatMap((n) => expandRoute(n).filter((s) => s.within === "RoomMessageRow"));
-  assert.ok(starts.length > 0);
-  for (const s of starts) assert.match(s.pressLabelStarts, /^Room P1 lab: (open-allowed|open-not-stated)$/);
 });

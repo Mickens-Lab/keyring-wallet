@@ -282,50 +282,6 @@ describe('ConnectedAgents words', () => {
       'index.ts -> d63Flag',
       'index.ts -> hcp/hcpFlag',
       'index.ts -> hcp/hcpServed',
-      // T1's add flow (backlog 3, Section B): fb's room hooks in, the views out; mounted by RoomInfo behind the switch.
-      'modules/rooms/components/AddAgentFlow.tsx -> rooms/hooks',
-      'modules/rooms/components/AddAgentFlow.tsx -> screens/WhatItRemembersSheet',
-      'modules/rooms/components/AgentPickerSheet.tsx -> components/AgentMark',
-      'modules/rooms/components/AgentPickerSheet.tsx -> components/agentStyle',
-      'modules/rooms/components/AgentRoomSection.tsx -> components/AgentMark',
-      'modules/rooms/components/AgentRoomSheet.tsx -> components/AgentMark',
-      'modules/rooms/components/AgentRoomSheet.tsx -> components/agentStyle',
-      // 283.7: the line for agents of another persona, in the "+" sheet and room info, in the agents' colours.
-      'modules/rooms/components/AgentsElsewhereLine.tsx -> components/agentStyle',
-      'modules/rooms/components/AgentsSection.tsx -> components/AgentMark',
-      'modules/rooms/components/AgentsSection.tsx -> components/agentStyle',
-      'modules/rooms/components/ComposerMoreSheet.tsx -> components/agentStyle',
-      'modules/rooms/components/MentionSuggestions.tsx -> components/AgentMark',
-      'modules/rooms/components/MentionSuggestions.tsx -> components/agentStyle',
-      // T4: the identity sheet asks useAgentIdentity, and the members tab draws the Agents section, behind the switch.
-      'modules/rooms/components/RoomIdentitySheet.tsx -> ConnectedAgentsProvider',
-      'modules/rooms/components/RoomIdentitySheet.tsx -> agentRoomsFlag',
-      'modules/rooms/components/RoomIdentitySheet.tsx -> components/AnswersOthersRow',
-      'modules/rooms/components/RoomIdentitySheet.tsx -> rooms/hooks',
-      'modules/rooms/components/RoomIdentitySheet.tsx -> screens/AgentIdentityBody',
-      'modules/rooms/components/RoomIdentitySheet.tsx -> screens/AnswersOthersConfirmSheet',
-      'modules/rooms/components/RoomMembersTab.tsx -> agentRoomsFlag',
-      // T6GD-RSA4: the Messages row's preview names the owner's own agent by its Keyring name, as the room does.
-      'modules/rooms/components/RoomMessageRow.tsx -> rooms/ownAgentNames',
-      // T6GD-RSA4: the room's member names call the owner's own agent by its Keyring name, from the phone's own
-      // record. Read only, no words.
-      'modules/rooms/components/memberWords.tsx -> rooms/ownAgentNames',
-      // 283.9 (eb): the room's persona named for the person where room info and the composer draw it, not by its label.
-      'modules/rooms/components/roomAgentsNamed.ts -> personaNames',
-      'modules/rooms/components/roomAgentsNamed.ts -> rooms/hooks',
-      'modules/rooms/components/roomAgentsNamed.ts -> usePersonaNames',
-      // P1's mentions and the agent mark (backlog 3, fb-P1d): logic only, no words, each gated on isAgentRoomsEnabled().
-      'modules/rooms/real/agentRoomsService.ts -> rooms/mentions',
-      'modules/rooms/roomLinks.ts -> agentConnectFlag',
-      // T2: Room's composer reads the room hooks only with the switch on.
-      'modules/rooms/screens/Room.tsx -> agentRoomsFlag',
-      'modules/rooms/screens/Room.tsx -> rooms/hooks',
-      // T6GD-RSA4: the reply bar, above the screen's PetnamesProvider, names the owner's own agent the same way.
-      'modules/rooms/screens/Room.tsx -> rooms/ownAgentNames',
-      'modules/rooms/screens/RoomInfo.tsx -> agentRoomsFlag',
-      'modules/rooms/useRoomPosts.ts -> rooms/mentions',
-      'modules/rooms/useRoomSend.ts -> rooms/hooks',
-      'modules/rooms/useRoomSend.ts -> rooms/mentions',
       // One scan: the one request a site's code brings is held off Requests while "Connect" answers it, matched as
       // the HCP flow matches it (`isHcpApprovalFor`). Read only, no words.
       'modules/trust-tasks/module/scanHeldRequests.ts -> hcp/approvals',
