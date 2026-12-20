@@ -1,6 +1,6 @@
 /**
- * The chat's own words (the exchange overlay, the connected card, the confirmation) come from the locale files, and
- * every key the code names exists in English, French and Portuguese. A key missing from one language shows as the
+ * The exchange's and the chat bubble's own words (the exchange overlay, the confirmation) come from the locale files,
+ * and every key the code names exists in English, French and Portuguese. A key missing from one language shows as the
  * key itself on that phone; a key typed wrong shows as the key everywhere. Neither fails anywhere else.
  */
 import { readFileSync } from 'fs'
@@ -45,10 +45,9 @@ describe('the chat speaks every language it is set to', () => {
       )
     )
   )
-  // The exchange's words moved out of the chat's files with the exchange: its hook and its screen are read too.
+  // The exchange's words moved out of the chat's files with the exchange: its hook and its screen are read. The
+  // conversation screen and its timeline hook, read here before, are removed.
   const named = [
-    'hooks/chat-messages.tsx',
-    'screens/Chat.tsx',
     'components/chat/ChatMessage.tsx',
     'modules/vrc/hooks/useVrcFlow.ts',
     'modules/vrc/screens/Exchange.tsx',
@@ -75,7 +74,6 @@ describe('the chat speaks every language it is set to', () => {
     expect(named).toEqual(
       expect.arrayContaining([
         'Chat.Flow.TookTooLong',
-        'Chat.Connected.Before',
         'Chat.ViewContacts',
         'Chat.AcceptOfferQuestion',
         'Exchange.Title',

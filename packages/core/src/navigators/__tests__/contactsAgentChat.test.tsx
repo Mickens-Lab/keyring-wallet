@@ -31,7 +31,6 @@ function mockProbe(testID: string) {
 }
 jest.mock('../../modules/vrc/screens/ListContacts', () => mockProbe('list'))
 jest.mock('../../screens/agents/AgentChatScreen', () => mockProbe('chat'))
-jest.mock('../../screens/Chat', () => mockProbe('personChat'))
 jest.mock('../../modules/vrc/screens/ContactDetails', () => mockProbe('contact'))
 
 const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 600)))

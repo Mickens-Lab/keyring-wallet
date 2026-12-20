@@ -9,7 +9,6 @@ import { useTheme } from '../contexts/theme'
 import { isAgentConnectEnabled } from '../modules/connected-agents/agentConnectFlag'
 import AgentChatScreen from '../screens/agents/AgentChatScreen'
 import AgentDetailsScreen from '../screens/agents/AgentDetailsScreen'
-import Chat from '../screens/Chat'
 import Exchange from '../modules/vrc/screens/Exchange'
 import ContactDetails from '../modules/vrc/screens/ContactDetails'
 import WitnessHeaderButton from '../modules/vrc/components/WitnessHeaderButton'
@@ -19,7 +18,6 @@ import ProofDetails from '../screens/ProofDetails'
 import RenameContact from '../screens/RenameContact'
 import JSONDetails from '../screens/JSONDetails'
 import WhatAreContacts from '../modules/vrc/screens/WhatAreContacts'
-import WhatAreConnections from '../modules/vrc/screens/WhatAreConnections'
 import WitnessConnections from '../modules/vrc/screens/WitnessConnections'
 import OpenIDCredentialDetails from '../modules/openid/screens/OpenIDCredentialDetails'
 import { BaseTourID } from '../types/tour'
@@ -99,13 +97,6 @@ const ContactStack: React.FC<ContactStackProps> = ({ route, navigation }) => {
         }}
       />
       <Stack.Screen
-        name={Screens.Chat}
-        component={Chat}
-        options={{
-          ...ScreenOptionsDictionary[Screens.Chat],
-        }}
-      />
-      <Stack.Screen
         name={Screens.Exchange}
         component={Exchange}
         options={{
@@ -119,14 +110,6 @@ const ContactStack: React.FC<ContactStackProps> = ({ route, navigation }) => {
         options={{
           title: '',
           ...ScreenOptionsDictionary[Screens.WhatAreContacts],
-        }}
-      />
-      <Stack.Screen
-        name={Screens.WhatAreConnections}
-        component={WhatAreConnections}
-        options={{
-          title: '',
-          ...ScreenOptionsDictionary[Screens.WhatAreConnections],
         }}
       />
       <Stack.Screen

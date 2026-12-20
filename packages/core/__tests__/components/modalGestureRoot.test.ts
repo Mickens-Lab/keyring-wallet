@@ -6,10 +6,10 @@
  *
  * So this reads each file in src that renders a <Modal> or <SafeAreaModal>, and asks for a GestureHandlerRootView
  * within a Modal when either:
- * - the file imports from gesture-handler itself (its touchables may be built outside the Modal's JSX, as
- *   MessageActions' entries are), or
- * - the Modal renders a component from a file that imports gesture-handler and has no Modal of its own, as
- *   MessageActions renders ReactionBar. A component that brings its own Modal (DisappearingMessagesSheet) answers
+ * - the file imports from gesture-handler itself (its touchables may be built outside the Modal's JSX, as the
+ *   removed message actions sheet's entries were), or
+ * - the Modal renders a component from a file that imports gesture-handler and has no Modal of its own, as that
+ *   sheet rendered its reaction bar. A component that brings its own Modal (DisappearingMessagesSheet) answers
  *   for that Modal itself.
  *
  * Each Modal is checked on its own, so one Modal's root can't stand in for a sibling's. A Modal is matched from its
@@ -21,6 +21,7 @@
  * wrapper other than SafeAreaModal, or gesture-handler reached through more than one import.
  */
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 
 const SRC = path.resolve(__dirname, '../../src')
@@ -103,10 +104,10 @@ test('finds the Modals that need a gesture root (a guard that read nothing would
   // of these stops using gesture-handler in a Modal, name another here; don't remove the check.
   const byName = Object.fromEntries(modalFiles.map(({ file, modals }) => [path.basename(file), modals]))
   expect(Object.keys(byName)).toEqual(
-    expect.arrayContaining(['DisappearingMessagesSheet.tsx', 'MessageActions.tsx', 'RCardPhotoCropModal.tsx'])
+    expect.arrayContaining(['DisappearingMessagesSheet.tsx', 'RCardPhotoCropModal.tsx'])
   )
-  // The component rule is seen too, not just the file's own import: MessageActions renders ReactionBar.
-  expect(byName['MessageActions.tsx'].flatMap(({ reasons }) => reasons)).toContain('ReactionBar')
+  // The component rule (a Modal rendering a gesture-handler component from another file) has no file in src since
+  // the message actions sheet was removed: it is shown on files written for it, in the fixtures below.
 })
 
 test.each(modalFiles.map(({ file, modals }) => [path.relative(SRC, file), modals]))(
@@ -125,7 +126,9 @@ test('every Modal in src is matched whole: none nested, none left open', () => {
       matched: modalsIn(read(file), []).length,
     }))
     .filter(({ opens, matched }) => opens !== matched)
-  expect(allModalFiles.map((file) => path.basename(file))).toEqual(expect.arrayContaining(['MessageActions.tsx']))
+  expect(allModalFiles.map((file) => path.basename(file))).toEqual(
+    expect.arrayContaining(['DisappearingMessagesSheet.tsx'])
+  )
   expect(mismatched).toEqual([])
 })
 
@@ -136,6 +139,24 @@ describe('the rule itself, on fixtures', () => {
     const text = `${gesture}<Modal><GestureHandlerRootView><A /></GestureHandlerRootView></Modal>\n<Modal><B /></Modal>`
     expect(modalsIn(text, []).map(({ root }) => root)).toEqual([true, false])
     expect(modalsIn(text, []).every(({ reasons }) => reasons.length > 0)).toBe(true)
+  })
+
+  it('sees the component rule: a Modal rendering a component from a gesture-handler file with no Modal of its own', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'modal-gesture-root-'))
+    try {
+      fs.writeFileSync(path.join(dir, 'Bar.tsx'), `${gesture}export const Bar = () => <TouchableOpacity />\n`)
+      const sheet = path.join(dir, 'Sheet.tsx')
+      // The sibling's path, kept out of an import-shaped literal so a scan of this test's own imports does not read it.
+      const sibling = './Bar'
+      fs.writeFileSync(sheet, `import { Bar } from '${sibling}'\nexport const Sheet = () => <Modal><Bar /></Modal>\n`)
+      expect(gestureComponents(sheet)).toEqual(['Bar'])
+      expect(modalsIn(read(sheet), gestureComponents(sheet))).toEqual([{ reasons: ['Bar'], root: false }])
+      // Control: a component that brings its own Modal answers for it itself, so the caller's Modal needs no root.
+      fs.writeFileSync(path.join(dir, 'Bar.tsx'), `${gesture}export const Bar = () => <Modal><A /></Modal>\n`)
+      expect(gestureComponents(sheet)).toEqual([])
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('reads a nested pair as a count mismatch, not a pass', () => {

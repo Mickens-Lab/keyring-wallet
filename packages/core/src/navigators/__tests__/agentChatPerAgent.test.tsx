@@ -14,7 +14,6 @@ import { setAgentConnectEnabled } from '../../modules/connected-agents/agentConn
 import { Screens, Stacks, TabStacks } from '../../types/navigators'
 import { testIdWithKey } from '../../utils/testable'
 import ContactStack from '../ContactStack'
-import MessageStack from '../MessageStack'
 import MyAgentStack from '../MyAgentStack'
 
 jest.unmock('@react-navigation/native')
@@ -22,8 +21,6 @@ jest.unmock('@react-navigation/core')
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 jest.mock('../VtaStack', () => ({ vtaScreens: () => null }))
 jest.mock('../inConnectedAgentsRoot', () => ({ inConnectedAgentsRoot: (Screen: unknown) => Screen }))
-jest.mock('../withAgentChats', () => ({ withAgentChats: (Screen: unknown) => Screen }))
-jest.mock('../../screens/Messages', () => ({ __esModule: true, default: () => null }))
 jest.mock('../../modules/vrc/screens/ListContacts', () => ({ __esModule: true, default: () => null }))
 jest.mock('../../modules/vrc/components/WitnessHeaderButton', () => ({ __esModule: true, default: () => null }))
 jest.mock('../../components/tour/AttachTourStep', () => ({
@@ -52,7 +49,6 @@ const Root = createStackNavigator()
 const Tabs = createBottomTabNavigator()
 const TabStack = () => (
   <Tabs.Navigator screenOptions={{ unmountOnBlur: true }}>
-    <Tabs.Screen name={TabStacks.MessageStack} component={MessageStack} />
     <Tabs.Screen name={TabStacks.MyAgentStack} component={MyAgentStack} />
     <Tabs.Screen name={TabStacks.ContactStack} component={ContactStack} />
   </Tabs.Navigator>

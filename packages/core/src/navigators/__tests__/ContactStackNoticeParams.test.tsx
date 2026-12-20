@@ -41,7 +41,6 @@ jest.mock('../../modules/vrc/screens/ContactDetails', () => ({
   __esModule: true,
   default: mockScreen('ContactDetails'),
 }))
-jest.mock('../../screens/Chat', () => mockNothing())
 jest.mock('../../modules/vrc/screens/Exchange', () => mockNothing())
 jest.mock('../../modules/vrc/components/WitnessHeaderButton', () => mockNothing())
 jest.mock('../../screens/CredentialDetails', () => mockNothing())
@@ -49,7 +48,6 @@ jest.mock('../../screens/ProofDetails', () => mockNothing())
 jest.mock('../../screens/RenameContact', () => mockNothing())
 jest.mock('../../screens/JSONDetails', () => mockNothing())
 jest.mock('../../modules/vrc/screens/WhatAreContacts', () => mockNothing())
-jest.mock('../../modules/vrc/screens/WhatAreConnections', () => mockNothing())
 jest.mock('../../modules/vrc/screens/WitnessConnections', () => mockNothing())
 jest.mock('../../modules/openid/screens/OpenIDCredentialDetails', () => mockNothing())
 jest.mock('../../components/buttons/HeaderHome', () => mockNothing())

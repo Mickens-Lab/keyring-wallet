@@ -64,9 +64,12 @@ describe('the problem report says which screen the person was on', () => {
   })
 
   it('a screen with params logs its name and none of their values', () => {
-    logScreenChange(main(undefined, { name: Screens.Chat, params: SECRET_PARAMS }) as any)
+    logScreenChange(main(undefined, { name: Screens.CredentialDetails, params: SECRET_PARAMS }) as any)
     logScreenChange(main([{ name: Screens.Contacts }, { name: Screens.ContactDetails, params: SECRET_PARAMS }]) as any)
-    expect(logged()).toEqual([`[Nav] ${Screens.Chat}`, `[Nav] ${TabStacks.ContactStack} › ${Screens.ContactDetails}`])
+    expect(logged()).toEqual([
+      `[Nav] ${Screens.CredentialDetails}`,
+      `[Nav] ${TabStacks.ContactStack} › ${Screens.ContactDetails}`,
+    ])
     const all = logged().join('\n')
     for (const value of Object.values(SECRET_PARAMS)) expect(all).not.toContain(value)
     expect(all).not.toMatch(/secret/i)

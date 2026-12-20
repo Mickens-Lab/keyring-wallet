@@ -10,7 +10,6 @@
     "AcceptDevCredentialsSwitchElement": ["src/screens/Developer.tsx"],
     "ActingAsOption": ["src/modules/connected-agents/components/ActingAsRow.tsx"],
     "ActingAsRow": ["src/modules/connected-agents/components/ActingAsRow.tsx"],
-    "AddContact": ["src/screens/Messages.tsx"],
     "AddProfile": ["src/modules/vrc/screens/MyProfiles.tsx"],
     "AddToProfileAdd": ["src/modules/connected-agents/screens/AddToProfileSheet.tsx"],
     "AddToProfileDone": ["src/modules/connected-agents/screens/AddToProfileSheet.tsx"],
@@ -494,8 +493,6 @@
     "ChatDisappearingOption": ["src/components/chat/Chat.ids.ts"],
     "ChatDisappearingSave": ["src/components/chat/Chat.ids.ts"],
     "ChatDisappearingSheet": ["src/components/chat/Chat.ids.ts"],
-    "ChatHeaderTitle": ["src/modules/vrc/components/ChatHeaderTitle.tsx"],
-    "ChatHeaderViewContact": ["src/modules/vrc/components/ChatHeaderTitle.tsx"],
     "ChatMessageActions": ["src/components/chat/Chat.ids.ts"],
     "ChatMessageActionsBackdrop": ["src/components/chat/Chat.ids.ts"],
     "ChatMessageActionsNotice": ["src/components/chat/Chat.ids.ts"],
@@ -518,7 +515,6 @@
     "ClearPastedUrl": ["src/screens/PasteUrl.tsx"],
     "ClearTestContactsButton": ["src/screens/Developer.tsx"],
     "Close": [
-      "src/components/chat/ActionSlider.tsx",
       "src/components/modals/CommonRemoveModal.tsx",
       "src/components/modals/QRCodeExchangeSlider.tsx",
       "src/components/tour/TourBox.tsx"
@@ -648,10 +644,6 @@
     "ConfirmItsYouStatus": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouSteps": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmRemoveButton": ["src/components/modals/CommonRemoveModal.tsx"],
-    "ConfirmWithSheet": ["src/modules/trust-tasks/components/ConfirmWithSheet.tsx"],
-    "ConfirmWithSheetBackdrop": ["src/modules/trust-tasks/components/ConfirmWithSheet.tsx"],
-    "ConfirmWithSheetClose": ["src/modules/trust-tasks/components/ConfirmWithSheet.tsx"],
-    "ConfirmWithSheetLift": ["src/modules/trust-tasks/components/ConfirmWithSheet.tsx"],
     "ConnectAgentChecking": ["src/modules/connected-agents/screens/ConnectAgentForm.tsx"],
     "ConnectAgentContinue": ["src/modules/connected-agents/screens/ConnectAgentForm.tsx"],
     "ConnectAgentForm": ["src/modules/connected-agents/screens/ConnectAgentForm.tsx"],
@@ -695,7 +687,6 @@
     "ConnectSeeDetails": ["src/modules/connected-agents/screens/ConnectedView.tsx"],
     "ConnectionInviterCapabilitySwitchElement": ["src/screens/Developer.tsx"],
     "ConnectionLoading": ["src/screens/Connection.tsx"],
-    "Contact": ["src/components/listItems/ContactListItem.tsx"],
     "ContactAddedToYourWallet": ["src/screens/CredentialOfferAccept.tsx"],
     "ContactAsking": ["src/modules/vrc/components/ContactsAsking.tsx"],
     "ContactAvatarImage": ["src/modules/vrc/components/ContactCard.tsx", "src/modules/vrc/screens/ContactDetails.tsx"],
@@ -718,10 +709,6 @@
     "ContactMergeYes": ["src/modules/vrc/components/ContactMergeSection.tsx"],
     "ContactMergedByYou": ["src/modules/vrc/components/ContactMergeSection.tsx"],
     "ContactOnTheWay": ["src/screens/CredentialOfferAccept.tsx"],
-    "ContactPhoto": ["src/modules/vrc/components/ContactPhoto.tsx"],
-    "ContactPhotoImage": ["src/modules/vrc/components/ContactPhoto.tsx"],
-    "ContactPhotoInitial": ["src/modules/vrc/components/ContactPhoto.tsx"],
-    "ContactPhotoLogo": ["src/modules/vrc/components/ContactPhoto.tsx"],
     "ContactRemove": ["src/modules/vrc/screens/ContactDetails.tsx"],
     "ContactRemoveMerged": ["src/modules/vrc/screens/ContactDetails.tsx"],
     "ContactRemoveMergedBack": ["src/modules/vrc/screens/ContactDetails.tsx"],
@@ -1177,7 +1164,7 @@
     "Language": ["src/screens/Settings.tsx"],
     "LateStepAsking": ["src/modules/vrc/components/LateStepCards.tsx"],
     "LateStepCheckReady": ["src/modules/vrc/components/LateStepCards.tsx"],
-    "LateStepFinishBar": ["src/modules/vrc/screens/Exchange.tsx", "src/screens/Chat.tsx"],
+    "LateStepFinishBar": ["src/modules/vrc/screens/Exchange.tsx"],
     "LateStepHeld": ["src/modules/vrc/components/LateStepCards.tsx"],
     "LateStepImReady": ["src/modules/vrc/components/LateStepCards.tsx"],
     "LateStepNotNow": ["src/modules/vrc/components/LateStepCards.tsx"],
@@ -1281,20 +1268,6 @@
     "MemoryPickerName": ["src/modules/connected-agents/components/MemoryPicker.tsx"],
     "MemoryPickerNew": ["src/modules/connected-agents/components/MemoryPicker.tsx"],
     "MemoryPickerRow": ["src/modules/connected-agents/components/MemoryPicker.tsx"],
-    "Messages": ["src/modules/vrc/screens/WhatAreConnections.tsx"],
-    "MessagesChips": ["src/screens/Messages.tsx"],
-    "MessagesEmpty": ["src/screens/Messages.tsx"],
-    "MessagesEmptyAddContact": ["src/screens/Messages.tsx"],
-    "MessagesEmptyNewMessage": ["src/screens/Messages.tsx"],
-    "MessagesFetchingNew": ["src/screens/Messages.tsx"],
-    "MessagesGestureRoot": ["src/screens/Messages.tsx"],
-    "MessagesListDelete": ["src/components/listItems/ContactListItem.tsx"],
-    "MessagesListTimer": ["src/components/listItems/ContactListItem.tsx"],
-    "MessagesListUnread": ["src/components/listItems/ContactListItem.tsx"],
-    "MessagesNewMessage": ["src/screens/Messages.tsx"],
-    "MessagesNoMatch": ["src/screens/Messages.tsx"],
-    "MessagesSearch": ["src/screens/Messages.tsx"],
-    "MessagesSearchClear": ["src/screens/Messages.tsx"],
     "MyAgent": ["src/navigators/TabStack.tsx"],
     "MyAgentActivity": ["src/modules/trust-tasks/screens/MyAgent.ids.ts"],
     "MyAgentApprovalCard": ["src/modules/trust-tasks/screens/MyAgent.ids.ts"],
@@ -1334,9 +1307,6 @@
     "MyQRShareLinkNote": ["src/components/misc/QRScanner.tsx"],
     "MyVtaRow": ["src/screens/Settings.tsx"],
     "NameInput": ["src/components/forms/WalletNameForm.tsx", "src/screens/RenameContact.tsx"],
-    "NewMessageAddContact": ["src/screens/NewMessage.tsx"],
-    "NewMessageContact": ["src/screens/NewMessage.tsx"],
-    "NewMessageEmpty": ["src/screens/NewMessage.tsx"],
     "NewPhoneOffer": ["src/modules/trust-tasks/screens/VtaNewPhoneOffer.tsx"],
     "Next": ["src/components/tour/TourBox.tsx", "src/screens/Onboarding.tsx"],
     "NoContacts": ["src/modules/vrc/components/EmptyContactsList.tsx"],
@@ -1813,7 +1783,7 @@
     "VettingWaitingWays": ["src/modules/trust-tasks/screens/VtiVetting.ids.ts"],
     "VettingWithdrawButton": ["src/modules/trust-tasks/screens/VtiVetting.ids.ts"],
     "VettingYouVetFor": ["src/modules/trust-tasks/screens/VtiVetting.ids.ts"],
-    "VrcFlowKeepOpen": ["src/modules/vrc/screens/Exchange.tsx", "src/screens/Chat.tsx"],
+    "VrcFlowKeepOpen": ["src/modules/vrc/screens/Exchange.tsx"],
     "VtaAsk": ["src/modules/trust-tasks/screens/VtaAsk.ids.ts"],
     "VtaAskConfirm": ["src/modules/trust-tasks/screens/VtaAsk.ids.ts"],
     "VtaAskContact": ["src/modules/trust-tasks/screens/VtaAsk.ids.ts"],
@@ -1911,7 +1881,6 @@
     "VtaStatusText": ["src/modules/trust-tasks/screens/VtaStatus.tsx"],
     "WaitingForYou": ["src/components/misc/WaitingForYouList.tsx"],
     "Wallet": ["src/navigators/TabStack.tsx"],
-    "WhatAreConnections?": ["src/modules/vrc/components/EmptyListConnections.tsx"],
     "WhatAreContacts?": ["src/modules/vrc/components/EmptyContactsList.tsx"],
     "WhatIsMyAgent": ["src/modules/trust-tasks/screens/VtaAgentHome.ids.ts"],
     "WhatItRemembers": ["src/modules/connected-agents/screens/WhatItRemembersSheet.tsx"],
@@ -1932,7 +1901,6 @@
     "WitnessNotificationDismiss": ["src/modules/vrc/screens/WitnessConnections.tsx"],
     "WitnessRemove": ["src/modules/vrc/screens/WitnessConnections.tsx"],
     "WitnessReporting": ["src/screens/Settings.tsx"],
-    "WitnessReportingSwitch": ["src/modules/vrc/components/WitnessChatBanner.tsx"],
     "WitnessStatusBanner": ["src/modules/vrc/components/WitnessStatusBanner.tsx"],
     "WitnessStatusClose": ["src/modules/vrc/components/WitnessStatusBanner.tsx"],
     "WitnessStatusOverlay": ["src/modules/vrc/components/WitnessStatusBanner.tsx"],
@@ -1941,7 +1909,6 @@
     "WitnessVerifiedSubtitle": ["src/modules/vrc/components/WitnessVerifiedBanner.tsx"],
     "WitnessVerifiedTitle": ["src/modules/vrc/components/WitnessVerifiedBanner.tsx"],
     "WitnessViewDetails": ["src/modules/vrc/components/WitnessStatusBanner.tsx"],
-    "WitnessingSwitch": ["src/modules/vrc/components/WitnessChatBanner.tsx"],
     "YourProfile": ["src/modules/connected-agents/screens/YourProfileView.tsx"],
     "YourProfileAddNote": ["src/modules/connected-agents/screens/YourProfileView.tsx"],
     "YourProfileDeleteAll": ["src/modules/connected-agents/screens/YourProfileView.tsx"],
@@ -2020,7 +1987,6 @@
     "KeepMessages_": ["src/screens/Settings.tsx"],
     "MemoryAccessRequestDone_": ["src/modules/trust-tasks/screens/VtaRequests.tsx"],
     "MemoryAccessRequest_": ["src/modules/trust-tasks/screens/VtaRequests.tsx"],
-    "MessagesChip": ["src/screens/Messages.tsx"],
     "MyProfilesRow-": ["src/modules/vrc/screens/MyProfiles.tsx"],
     "OfferChoice_": ["src/modules/trust-tasks/screens/NewPhoneOffer.tsx"],
     "OfferDevice_": ["src/modules/trust-tasks/screens/NewPhoneOffer.tsx"],
@@ -2063,12 +2029,6 @@
   },
   "derived": [
     {
-      "src/components/chat/ActionSlider.tsx": "action.testID ?? action.text"
-    },
-    {
-      "src/components/chat/ChatActions.tsx": "ChatIds.actionsButton"
-    },
-    {
       "src/components/chat/ChatMessage.tsx": "ChatIds.image"
     },
     {
@@ -2094,18 +2054,6 @@
     },
     {
       "src/components/chat/DisappearingMessagesSheet.tsx": "`${ChatIds.disappearingOption}-${expiresIn}`"
-    },
-    {
-      "src/components/chat/MessageActions.tsx": "ChatIds.actions"
-    },
-    {
-      "src/components/chat/MessageActions.tsx": "ChatIds.actionsBackdrop"
-    },
-    {
-      "src/components/chat/MessageActions.tsx": "ChatIds.actionsNotice"
-    },
-    {
-      "src/components/chat/MessageActions.tsx": "testID"
     },
     {
       "src/components/chat/MessageInput.tsx": "ChatIds.composerCamera"
@@ -2145,15 +2093,6 @@
     },
     {
       "src/components/chat/PendingPhotoBubble.tsx": "ChatIds.pendingPhotoStop"
-    },
-    {
-      "src/components/chat/ReactionBar.tsx": "ChatIds.reactionBar"
-    },
-    {
-      "src/components/chat/ReactionBar.tsx": "ChatIds.reactionMore"
-    },
-    {
-      "src/components/chat/ReactionBar.tsx": "`${ChatIds.reaction}-${index}`"
     },
     {
       "src/components/misc/CredentialCard11ActionFooter.tsx": "testID"
@@ -2391,18 +2330,6 @@
     },
     {
       "src/modules/trust-tasks/components/ConfirmItsYouModal.tsx": "ConfirmItsYouModalIds.sheet"
-    },
-    {
-      "src/modules/trust-tasks/components/ConfirmWithSheet.tsx": "ConfirmWithSheetIds.backdrop"
-    },
-    {
-      "src/modules/trust-tasks/components/ConfirmWithSheet.tsx": "ConfirmWithSheetIds.close"
-    },
-    {
-      "src/modules/trust-tasks/components/ConfirmWithSheet.tsx": "ConfirmWithSheetIds.lift"
-    },
-    {
-      "src/modules/trust-tasks/components/ConfirmWithSheet.tsx": "ConfirmWithSheetIds.sheet"
     },
     {
       "src/modules/trust-tasks/components/DemoPill.tsx": "testID"

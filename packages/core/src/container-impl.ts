@@ -8,7 +8,6 @@ import { DependencyContainer } from 'tsyringe'
 import * as bundle from './assets/oca-bundles.json'
 import Button from './components/buttons/Button'
 import ContactCredentialListItem from './components/listItems/ContactCredentialListItem'
-import ContactListItem from './components/listItems/ContactListItem'
 import NotificationListItem from './components/listItems/NotificationListItem'
 import ConnectionAlert from './components/misc/ConnectionAlert'
 import EmptyList from './components/misc/EmptyList'
@@ -182,7 +181,6 @@ export class MainContainer implements Container {
     this._container.registerInstance(TOKENS.COMPONENT_HOME_FOOTER, HomeFooterView)
     this._container.registerInstance(TOKENS.COMPONENT_CRED_EMPTY_LIST, EmptyList)
     this._container.registerInstance(TOKENS.COMPONENT_RECORD, Record)
-    this._container.registerInstance(TOKENS.COMPONENT_CONTACT_LIST_ITEM, ContactListItem)
     this._container.registerInstance(TOKENS.COMPONENT_CONTACT_CARD, ContactCard)
     this._container.registerInstance(TOKENS.COMPONENT_AGENT_CONTACT_CARD, AgentContactCard)
     this._container.registerInstance(TOKENS.COMPONENT_CONTACT_DETAILS_CRED_LIST_ITEM, ContactCredentialListItem)

@@ -288,10 +288,10 @@ describe('the round trip', () => {
 })
 
 describe('each event fires once what it announces is kept (the open chat redraws on the event)', () => {
-  // The chat's cards (useConfirmChatItems) read the records again on each event, and on nothing else while the chat is
-  // open. An event fired before its write is read as the old state, and the card stays there until the chat is left
-  // and opened again (Alberto, 278.19: "Confirmed" showed only after leaving the chat). Each row reads the record the
-  // way the chat does, at the moment the event fires.
+  // The cards (useConfirmRecords; the chat's own hook over it is removed) read the records again on each event, and
+  // on nothing else while their screen is open. An event fired before its write is read as the old state, and the card
+  // stays there until the screen is left and opened again (Alberto, 278.19: "Confirmed" showed only after leaving the
+  // chat). Each row reads the record the way the cards do, at the moment the event fires.
   const readAt = (name: 'answered' | 'promptCleared' | 'prompt', read: () => Promise<unknown>) => {
     const reads: Promise<unknown>[] = []
     const listener = () => reads.push(read())

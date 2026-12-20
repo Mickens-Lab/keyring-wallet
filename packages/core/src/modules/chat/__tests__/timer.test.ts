@@ -6,7 +6,6 @@ import { counterpartySpeaksChat } from '../capability'
 import { expiredIds, forgetExpired, MAX_EXPIRED_KEPT, recordExpired } from '../expired'
 import { ChatEventRecord } from '../records/ChatEventRecord'
 import { sendChatText, setChatTimer } from '../send'
-import { chatEventsShown } from '../shown'
 import { MAX_TIMER_VERSION } from '../chatEvent'
 import { nextTimerVersion, timerOf } from '../timer'
 
@@ -152,50 +151,19 @@ describe('messages under a timer', () => {
   })
 })
 
-describe("the recipient's clock starts at first display (D4)", () => {
-  test('not when the message arrives, but when it is first shown', async () => {
-    const m = received('01JB0000000000000000000001', WEEK)
-    mockRecords.push(m)
-    expect(m.expiresAt).toBeUndefined()
-    jest.setSystemTime(new Date(T0.getTime() + 3 * 3600 * 1000)) // read three hours after it arrived
-    await chatEventsShown(agent, 'c1', [m.eventId])
-    expect(m.expiresAt).toEqual(new Date(T0.getTime() + 3 * 3600 * 1000 + WEEK * 1000))
-    expect(mockUpdate).toHaveBeenCalledTimes(1)
-  })
-
-  test('in a short-clock test build the clock runs at a sixtieth, an hour becoming a minute, on both sides', async () => {
+// When a received message's clock starts on this phone is the expiry sweep's (expiry.test.ts); here, what a sent
+// message's clock is, and that the stored time comes back a Date.
+describe("a timed message's clock", () => {
+  test("in a short-clock test build the sender's clock runs at a sixtieth, an hour becoming a minute", async () => {
     ;(Config as Record<string, string | undefined>).E2E_CLOCKS = 'short'
     try {
       mockRecords.push(timerEvent('01JB0000000000000000000001', 1, 3600))
       const mine = ((await sendChatText(agent, 'c1', 'hi')) as { record: ChatEventRecord }).record
       expect(mine.expiresIn).toBe(3600) // what is sent and stored stays the real value
       expect(mine.expiresAt).toEqual(new Date(T0.getTime() + 60_000))
-      const theirs = received('01JB0000000000000000000002', 3600)
-      mockRecords.push(theirs)
-      await chatEventsShown(agent, 'c1', [theirs.eventId])
-      expect(theirs.expiresAt).toEqual(new Date(T0.getTime() + 60_000))
     } finally {
       delete (Config as Record<string, string | undefined>).E2E_CLOCKS
     }
-  })
-
-  test('a second report changes nothing; an untimed message and an unknown id are left alone', async () => {
-    const m = received('01JB0000000000000000000001', WEEK)
-    const untimed = received('01JB0000000000000000000002')
-    mockRecords.push(m, untimed)
-    await chatEventsShown(agent, 'c1', [m.eventId])
-    const first = m.expiresAt
-    jest.setSystemTime(new Date(T0.getTime() + 60_000))
-    await chatEventsShown(agent, 'c1', [m.eventId, untimed.eventId, '01JB0000000000000000000099'])
-    expect(m.expiresAt).toEqual(first)
-    expect(untimed.expiresAt).toBeUndefined()
-    expect(mockUpdate).toHaveBeenCalledTimes(1)
-  })
-
-  test('a failed write rejects, so the screen reports the message again', async () => {
-    mockRecords.push(received('01JB0000000000000000000001', WEEK))
-    mockUpdate.mockRejectedValueOnce(new Error('the store could not be written'))
-    await expect(chatEventsShown(agent, 'c1', ['01JB0000000000000000000001'])).rejects.toThrow('could not be written')
   })
 
   test('expiresAt survives a storage round trip as a Date', () => {

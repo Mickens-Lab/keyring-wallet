@@ -8,7 +8,6 @@ import { DependencyContainer } from 'tsyringe'
 
 import { Button } from './components/buttons/Button-api'
 import { ContactCredentialListItemProps } from './components/listItems/ContactCredentialListItem'
-import { ContactListItemProps } from './components/listItems/ContactListItem'
 import { NotificationListItemProps } from './components/listItems/NotificationListItem'
 import { PINHeaderProps } from './components/misc/PINHeader'
 import { ReducerAction } from './contexts/reducers/store'
@@ -92,9 +91,7 @@ export const COMPONENT_TOKENS = {
   COMPONENT_CRED_EMPTY_LIST: 'component.cred.empty-list',
   COMPONENT_RECORD: 'component.record',
   COMPONENT_PIN_HEADER: 'component.pin-create-header',
-  COMPONENT_CONTACT_LIST_ITEM: 'component.contact-list-item',
-  // How one exchanged R-Card is drawn in the VRC contacts list. Distinct from
-  // COMPONENT_CONTACT_LIST_ITEM above, which draws a DIDComm connection.
+  // How one exchanged R-Card is drawn in the VRC contacts list.
   COMPONENT_CONTACT_CARD: 'component.contact-card',
   // How one of the owner's connected AI agents is drawn among the contacts (agent connect, §3.14): not an R-Card.
   COMPONENT_AGENT_CONTACT_CARD: 'component.agent-contact-card',
@@ -278,7 +275,6 @@ export type TokenMapping = {
   [TOKENS.COMPONENT_HOME_FOOTER]: React.FC
   [TOKENS.COMPONENT_CRED_EMPTY_LIST]: React.FC
   [TOKENS.COMPONENT_RECORD]: React.FC
-  [TOKENS.COMPONENT_CONTACT_LIST_ITEM]: React.FC<ContactListItemProps>
   [TOKENS.COMPONENT_CONTACT_CARD]: React.FC<ContactCardProps>
   [TOKENS.COMPONENT_AGENT_CONTACT_CARD]: React.FC<AgentContactCardProps>
   [TOKENS.COMPONENT_CONTACT_DETAILS_CRED_LIST_ITEM]: React.FC<ContactCredentialListItemProps>

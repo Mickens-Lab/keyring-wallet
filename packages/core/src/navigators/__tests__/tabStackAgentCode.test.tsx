@@ -31,7 +31,6 @@ import TabStack from '../TabStack'
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 jest.mock('../ContactStack', () => mockStubFn())
 jest.mock('../CredentialStack', () => mockStubFn())
-jest.mock('../MessageStack', () => mockStubFn())
 jest.mock('../MyAgentStack', () => mockStubFn())
 jest.mock('../SettingStack', () => mockStubFn())
 jest.mock('../../modules/vrc/components/QRCodeExchangeSlider', () => mockStubFn())
@@ -237,7 +236,8 @@ describe('the tabs', () => {
       [TabStacks.MyAgentStack, testIdWithKey('MyAgent')],
       [TabStacks.SettingStack, testIdWithKey('Settings')],
     ])
-    expect(tabs.map(([name]) => name)).not.toContain(TabStacks.MessageStack)
+    // The name the Messages tab had, when there was one.
+    expect(tabs.map(([name]) => name)).not.toContain('Tab Message Stack')
     expect(tabs.map(([, testID]) => testID)).not.toContain(testIdWithKey('Message'))
   })
 })

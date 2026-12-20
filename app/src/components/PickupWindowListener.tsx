@@ -16,13 +16,12 @@ import BCLogger from '@/utils/logger'
 import { createPickupHold, focusedRouteName, startPickupBoost } from '@/utils/pickupBoost'
 
 /**
- * Where a peer's next message is awaited: a chat, the exchange a scan opens, the
+ * Where a peer's next message is awaited: the exchange a scan opens, the
  * scanner, the connection a scan opens, and a contact's page, where a
  * relationship exchange runs. Without the exchange screen here, the other
  * phone's steps arrive on the slow poll and the exchange stalls.
  */
 export const PICKUP_HELD_SCREENS: readonly string[] = [
-  Screens.Chat,
   Screens.Exchange,
   Screens.Scan,
   Screens.Connection,

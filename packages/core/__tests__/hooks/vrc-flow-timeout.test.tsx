@@ -6,7 +6,7 @@ import {
   FLOW_HARD_TIMEOUT_MS,
   FLOW_TIMEOUT_MS_NON_WITNESSED,
   FLOW_TIMEOUT_MS_WITNESSED,
-} from '../../src/hooks/chat-messages'
+} from '../../src/modules/vrc/hooks/useVrcFlow'
 import en from '../../src/localization/en/en.json'
 import { vrcFlowStore } from '../../src/modules/vrc/witnessStatusStore'
 

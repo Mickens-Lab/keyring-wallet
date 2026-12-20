@@ -344,7 +344,6 @@ describe('ConnectedAgents words', () => {
       'modules/vrc/screens/ListContacts.tsx -> chat/useAgentChat',
       // An agent's chat opens from Contacts, only with agent connect on.
       'navigators/ContactStack.tsx -> agentConnectFlag',
-      'navigators/MessageStack.tsx -> agentConnectFlag',
       'navigators/MyAgentStack.tsx -> agentConnectFlag',
       'navigators/MyAgentStack.tsx -> hcp/hcpFlag',
       'navigators/MyAgentStack.tsx -> hcp/screens/useHcpCopy',
@@ -364,12 +363,7 @@ describe('ConnectedAgents words', () => {
       'navigators/outsideAgentCode.ts -> agentCode',
       'navigators/useForgetExpiredAgentCode.ts -> agentCode',
       'navigators/useForgetExpiredAgentCode.ts -> removals',
-      // Messages lists the agent chats, inside the root when the switch is on and a VTA is administered (283.5).
-      'navigators/withAgentChats.tsx -> ConnectedAgentsRoot',
-      'navigators/withAgentChats.tsx -> agentConnectFlag',
       // Sorted by code unit, so an upper-case name comes before `agents/`.
-      'screens/Messages.tsx -> agentConnectFlag',
-      'screens/Messages.tsx -> chat/messageRows',
       'screens/Settings.tsx -> agentConnectFlag',
       // 283.7: the open agent chat is the active chat, by its connection id, so its replies raise no toast.
       'screens/agents/AgentChatScreen.tsx -> chat/chatIdentity',
@@ -545,7 +539,6 @@ describe('ConnectedAgents words', () => {
       'container-api.ts',
       'container-impl.ts',
       'modules/vrc/screens/ListContacts.tsx',
-      'screens/Messages.tsx',
       'types/agent-contact-card.ts',
     ])
   })

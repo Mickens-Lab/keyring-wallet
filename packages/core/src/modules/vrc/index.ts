@@ -117,9 +117,7 @@ export { VrcNameCacheProvider, useVrcNameCache } from './context/VrcNameCachePro
 export { default as ListContacts } from './screens/ListContacts'
 export { default as ContactDetails } from './screens/ContactDetails'
 export { default as WhatAreContacts } from './screens/WhatAreContacts'
-export { default as WhatAreConnections } from './screens/WhatAreConnections'
 export { default as EmptyContactsList } from './components/EmptyContactsList'
-export { default as EmptyListConnections } from './components/EmptyListConnections'
 export { default as InfoIcon } from './components/InfoIcon'
 export { default as QRCodeExchangeSlider } from './components/QRCodeExchangeSlider'
 

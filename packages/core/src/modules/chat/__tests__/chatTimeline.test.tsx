@@ -1,24 +1,20 @@
 /**
- * The read side of keyring/chat (rich-messaging-plan.md §5, B3a): every chat event read once and kept current, one
- * chat's events as timeline items, and what counts as unread. Against a fake repository and event bus, so no
+ * The read side of keyring/chat (rich-messaging-plan.md §5, B3a): every chat event read once and kept current, a
+ * chat's events folded in order, and what counts as unread. Against a fake repository and event bus, so no
  * agent runs here.
  */
 import { EventEmitter, JsonTransformer, RepositoryEventTypes } from '@credo-ts/core'
-import { act, render, renderHook } from '@testing-library/react-native'
+import { act, renderHook } from '@testing-library/react-native'
 import { EventEmitter as NodeEventEmitter } from 'events'
-import { View } from 'react-native'
 import { Subject } from 'rxjs'
 
 import { useAgent } from '@bifold/react-hooks'
 
-import { Role } from '../../../types/chat'
 import { useUnreadMessages } from '../../../hooks/useUnreadMessages'
-import { areChatMessagesEqual, chatTimelineItems, useExpiredOriginals } from '../../../hooks/chat-messages'
-import { expiredIds } from '../expired'
 import { ChatEventRecord, type ChatEventRecordProps } from '../records/ChatEventRecord'
 import { chatEventsStore, READ_RETRY_DELAYS_MS, useChatEvents } from '../chatEventsStore'
 import { isUnreadChatEvent, markChatEventsSeen } from '../seen'
-import { ORPHAN_MAX_AGE_MS } from '../fold'
+import { foldChatEvents, ORPHAN_MAX_AGE_MS } from '../fold'
 import { deleteChatMessages } from '../history'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
@@ -254,145 +250,6 @@ describe('every chat event, read once and kept current', () => {
   })
 })
 
-describe("one chat's events as timeline items", () => {
-  const style = () => ({})
-
-  test('a message carries its event id and its reactions; a reaction aimed at another chat never lands here', async () => {
-    const hello = message('A', 'hello')
-    const reactionHere = event({ connectionId: 'A', eventType: 'reaction', target: hello.eventId, emoji: '👍' })
-    // Chat B's event, aimed at chat A's message id.
-    const reactionElsewhere = event({
-      connectionId: 'B',
-      eventType: 'reaction',
-      role: 'sent',
-      target: hello.eventId,
-      emoji: '🎉',
-    })
-    mockRecords = [hello, reactionHere, reactionElsewhere]
-    await attach()
-    const items = chatTimelineItems(chatEventsStore.chat('A') ?? [], style)
-    expect(items).toHaveLength(1)
-    expect(items[0]).toMatchObject({ chatEventId: hello.eventId, text: 'hello', user: { _id: Role.them } })
-    expect(items[0].reactions?.map((r) => r.emoji)).toEqual(['👍'])
-  })
-
-  test('a reply quotes what it answers, or says it is not on this phone', () => {
-    const original = message('A', 'the question')
-    const reply = message('A', 'the answer', { inReplyTo: original.eventId })
-    const lost = message('A', 'to something gone', { inReplyTo: '01JZZZZZZZZZZZZZZZZZZZZZZZ' })
-    const items = chatTimelineItems([original, reply, lost], style)
-    expect(items.find((i) => i.text === 'the answer')?.replyTo).toEqual({ text: 'the question' })
-    expect(items.find((i) => i.text === 'to something gone')?.replyTo).toEqual({ unavailable: true })
-  })
-
-  // A photo with no caption must not draw an empty bubble, nor a reply quoting it an empty quote (S3-3a, before the
-  // image bubble lands). With a caption, the caption is its text.
-  test('a photo with no caption reads as the photo label, and so does a reply quoting it', () => {
-    const photo = { id: 'a1', mediaType: 'image/jpeg' as const, byteCount: 1000, width: 10, height: 10, file: 'x.jpg' }
-    const bare = event({ connectionId: 'A', eventType: 'message', attachments: [photo] })
-    const captioned = message('A', 'look at this', { attachments: [photo] })
-    const reply = message('A', 'nice', { inReplyTo: bare.eventId })
-    const items = chatTimelineItems([bare, captioned, reply], style, { photoLabel: '📷 Photo' })
-    expect(items.map((i) => i.text)).toEqual(['📷 Photo', 'look at this', 'nice'])
-    expect(items.find((i) => i.text === 'nice')?.replyTo).toEqual({ text: '📷 Photo' })
-    // Without the label, nothing is invented.
-    expect(chatTimelineItems([bare], style)[0].text).toBe('')
-  })
-
-  // A kept photo is drawn from its file; its URI is built now from the chat's folder, percent-encoded (media/store.ts).
-  test('a kept photo carries its file URI and size for the bubble; an unsupported one carries none', () => {
-    const file = '01JB3XKX6F8Q2W4E5R6T7Y8Z9P.jpg'
-    const kept = { id: 'a1', mediaType: 'image/jpeg' as const, byteCount: 1000, width: 1600, height: 1200, file }
-    const bare = event({ connectionId: 'A', eventType: 'message', attachments: [kept] })
-    const captioned = message('A', 'look at this', { attachments: [kept] })
-    const unsupported = event({ connectionId: 'A', eventType: 'message', attachments: [{ unsupported: 'too-large' }] })
-    const [b, c, u] = chatTimelineItems([bare, captioned, unsupported], style, { photoLabel: '📷 Photo' })
-    expect(b.image).toMatch(new RegExp(`^file://.*/Application%20Support/chat-media/A/${file}$`))
-    expect(b.imageSize).toEqual({ width: 1600, height: 1200 })
-    expect(c.image).toBe(b.image)
-    expect(c.text).toBe('look at this')
-    expect(u.image).toBeUndefined()
-    // Only words someone wrote can be copied: a bare photo's text is a label.
-    expect(b.textIsLabel).toBe(true)
-    expect(u.textIsLabel).toBe(true)
-    expect(c.textIsLabel).toBeUndefined()
-    // A bare photo draws no words under it; its label stays its text for previews and replies.
-    expect(b.text).toBe('📷 Photo')
-    expect(render(<View>{b.renderEvent()}</View>).queryByText('📷 Photo')).toBeNull()
-    expect(render(<View>{c.renderEvent()}</View>).getByText('look at this')).toBeTruthy()
-  })
-
-  // An attachment this phone could not check or save is not a photo it can show: calling it one would be false.
-  test('an attachment this phone cannot show reads as unsupported, never as a photo', () => {
-    const unsupported = event({ connectionId: 'A', eventType: 'message', attachments: [{ unsupported: 'too-large' }] })
-    const notSaved = event({
-      connectionId: 'A',
-      eventType: 'message',
-      attachments: [{ id: 'a1', unsupported: 'not-saved' }],
-    })
-    const captioned = message('A', 'see this', { attachments: [{ unsupported: 'type-mismatch' }] })
-    const labels = { photoLabel: '📷 Photo', unsupportedLabel: 'Unsupported attachment' }
-    expect(chatTimelineItems([unsupported, notSaved, captioned], style, labels).map((i) => i.text)).toEqual([
-      'Unsupported attachment',
-      'Unsupported attachment',
-      'see this',
-    ])
-  })
-
-  test('a reply to an original that disappeared on its timer says so; one never here says it is not on this phone', () => {
-    const expiredOriginal = '01JYYYYYYYYYYYYYYYYYYYYYYY'
-    const neverHere = '01JZZZZZZZZZZZZZZZZZZZZZZZ'
-    const toExpired = message('A', 'to something that disappeared', { inReplyTo: expiredOriginal })
-    const toLost = message('A', 'to something never here', { inReplyTo: neverHere })
-    const replyOf = (items: ReturnType<typeof chatTimelineItems>, text: string) =>
-      items.find((i) => i.text === text)?.replyTo
-    const read = chatTimelineItems([toExpired, toLost], style, { expired: new Set([expiredOriginal]) })
-    expect(replyOf(read, 'to something that disappeared')).toEqual({ expired: true })
-    expect(replyOf(read, 'to something never here')).toEqual({ unavailable: true })
-    // While which originals disappeared is being read, a reply quotes nothing rather than something it may take back.
-    const reading = chatTimelineItems([toExpired, toLost], style, { expired: 'unread' })
-    expect(replyOf(reading, 'to something that disappeared')).toEqual({ unread: true })
-    expect(replyOf(reading, 'to something never here')).toEqual({ unread: true })
-  })
-
-  test('a disappearing message carries the timer it was sent with; another carries none', () => {
-    const timed = message('A', 'timed', { expiresIn: 3600 })
-    const plain = message('A', 'plain')
-    const items = chatTimelineItems([timed, plain], style)
-    expect(items.find((i) => i.text === 'timed')?.expiresIn).toBe(3600)
-    expect(items.find((i) => i.text === 'plain')?.expiresIn).toBeUndefined()
-  })
-
-  test('a system line reads as its words, given by whoever words it', () => {
-    const timer = event({
-      connectionId: 'A',
-      eventType: 'timer',
-      role: 'received',
-      timer: { expiresIn: 3600, version: 1 },
-    })
-    const items = chatTimelineItems([timer], style, { systemLine: (r) => `set to ${r.timer?.expiresIn}` })
-    expect(items[0]).toMatchObject({ kind: 'system', text: 'set to 3600' })
-  })
-
-  test("a timer is a system line carrying its event; order is this phone's time, never the sender's", () => {
-    const early = message('A', 'first', {
-      sentTime: new Date(Date.UTC(2026, 9, 25, 9)),
-      clientTs: '2030-01-01T00:00:00Z',
-    })
-    const timer = event({
-      connectionId: 'A',
-      eventType: 'timer',
-      role: 'sent',
-      timer: { expiresIn: 604800, version: 1 },
-      sentTime: new Date(Date.UTC(2026, 9, 25, 10)),
-    })
-    const items = chatTimelineItems([timer, early], style)
-    const line = items.find((i) => i.kind === 'system')
-    expect(line).toMatchObject({ kind: 'system', chatEventId: timer.eventId, chatEvent: timer })
-    expect(items.find((i) => i.text === 'first')?.createdAt).toEqual(early.sentTime)
-  })
-})
-
 describe('records as storage gives them back', () => {
   // Storage turns a record into JSON and back (AskarStorageService's recordToInstance). Built in memory, as every
   // other test here is, a record never goes through it: `sentTime` came back a string until ChatEventRecord revived
@@ -406,68 +263,7 @@ describe('records as storage gives them back', () => {
     // Read back, not the records built here: what storage returns, with its time a Date again.
     expect(readBack[0]).not.toBe(stored[0])
     expect(readBack.every((r) => r.sentTime instanceof Date)).toBe(true)
-    expect(chatTimelineItems(readBack, () => ({})).map((i) => i.text)).toEqual(['first', 'second'])
-  })
-})
-
-describe('the timeline is redrawn when what a chat item shows changes', () => {
-  const style = () => ({})
-  const hello = message('A', 'hello')
-  const original = message('A', 'the question')
-
-  test('a photo arriving in an item, or its file changing, is a change', () => {
-    const kept = { id: 'a1', mediaType: 'image/jpeg' as const, byteCount: 1, width: 10, height: 10 }
-    // The same record each time (id and time fixed), so only the photo can differ.
-    const photo = (file: string) =>
-      event({
-        id: 'rec-photo',
-        connectionId: 'A',
-        eventType: 'message',
-        eventId: '01JB3XKX6F8Q2W4E5R6T7Y8Z9Q',
-        sentTime: new Date(Date.UTC(2026, 9, 25, 12)),
-        attachments: [{ ...kept, file }],
-      })
-    const one = chatTimelineItems([photo('01JB3XKX6F8Q2W4E5R6T7Y8Z9Q.jpg')], style)
-    expect(areChatMessagesEqual(one, chatTimelineItems([photo('01JB3XKX6F8Q2W4E5R6T7Y8Z9Q.jpg')], style))).toBe(true)
-    expect(areChatMessagesEqual(one, chatTimelineItems([photo('01JB3XKX6F8Q2W4E5R6T7Y8Z9Q.png')], style))).toBe(false)
-  })
-
-  test('a reaction added, changed or removed is a change', () => {
-    const reaction = event({ connectionId: 'A', eventType: 'reaction', target: hello.eventId, emoji: '👍' })
-    const changed = event({ connectionId: 'A', eventType: 'reaction', target: hello.eventId, emoji: '🎉' })
-    const none = chatTimelineItems([hello], style)
-    const liked = chatTimelineItems([hello, reaction], style)
-    expect(areChatMessagesEqual(none, chatTimelineItems([hello], style))).toBe(true)
-    expect(areChatMessagesEqual(none, liked)).toBe(false)
-    expect(areChatMessagesEqual(liked, chatTimelineItems([hello, reaction, changed], style))).toBe(false)
-  })
-
-  test("a system line's words changing is a change (a contact renamed)", () => {
-    const timer = event({
-      connectionId: 'A',
-      eventType: 'timer',
-      role: 'received',
-      timer: { expiresIn: 3600, version: 1 },
-    })
-    const as = (name: string) => chatTimelineItems([timer], style, { systemLine: () => `${name} set a timer` })
-    expect(areChatMessagesEqual(as('Ana'), as('Ana'))).toBe(true)
-    expect(areChatMessagesEqual(as('Ana'), as('Bea'))).toBe(false)
-  })
-
-  test("a reply's original found to have disappeared is a change", () => {
-    const reply = message('A', 'the answer', { inReplyTo: original.eventId })
-    const reading = chatTimelineItems([reply], style, { expired: 'unread' })
-    const expired = chatTimelineItems([reply], style, { expired: new Set([original.eventId]) })
-    const lost = chatTimelineItems([reply], style, { expired: new Set() })
-    expect(areChatMessagesEqual(reading, expired)).toBe(false)
-    expect(areChatMessagesEqual(expired, lost)).toBe(false)
-  })
-
-  test("a reply's original arriving later is a change", () => {
-    const reply = message('A', 'the answer', { inReplyTo: original.eventId })
-    expect(
-      areChatMessagesEqual(chatTimelineItems([reply], style), chatTimelineItems([original, reply], style).slice(1))
-    ).toBe(false)
+    expect(foldChatEvents(readBack).messages.map((m) => m.content?.text)).toEqual(['first', 'second'])
   })
 })
 
@@ -498,56 +294,21 @@ describe("a chat's history deleted", () => {
       await deleteChatMessages(agent as never, 'A', { events: [gone] })
       await new Promise((resolve) => setTimeout(resolve, 0))
     })
-    expect(chatTimelineItems(chatEventsStore.chat('A') ?? [], () => ({})).map((i) => i.text)).toEqual(['kept'])
+    expect(foldChatEvents(chatEventsStore.chat('A') ?? []).messages.map((m) => m.content?.text)).toEqual(['kept'])
     expect(chatEventsStore.chat('A')?.some((r) => r.eventType === 'reaction')).toBe(false)
   })
 })
 
 describe('a message that disappears on its timer', () => {
-  test('which originals disappeared is read only for a chat with a reply whose original is missing', async () => {
-    const original = message('A', 'the question')
-    const reply = message('A', 'the answer', { inReplyTo: original.eventId })
-    // The store hands over the same array until the chat changes; so does this.
-    const events = [original, reply]
-    const { result } = renderHook(() => useExpiredOriginals('A', events))
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
-    expect(result.current).toBeUndefined()
-    expect(expiredIds).not.toHaveBeenCalled()
-  })
-
-  test('a reply whose original is missing: unread while it is read, then the ids read', async () => {
-    const gone = '01JYYYYYYYYYYYYYYYYYYYYYYY'
-    let answer: (ids: Set<string>) => void = () => undefined
-    ;(expiredIds as jest.Mock).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
-    const reply = message('A', 'the answer', { inReplyTo: gone })
-    const events = [reply]
-    const { result } = renderHook(() => useExpiredOriginals('A', events))
-    expect(result.current).toBe('unread')
-    await act(async () => answer(new Set([gone])))
-    expect(result.current).toEqual(new Set([gone]))
-    expect(expiredIds).toHaveBeenCalledWith(agent, 'A')
-  })
-
-  test('unreadable: every missing original is said to be not on this phone, which is still true', async () => {
-    ;(expiredIds as jest.Mock).mockRejectedValueOnce(new Error('storage unavailable'))
-    const reply = message('A', 'the answer', { inReplyTo: '01JYYYYYYYYYYYYYYYYYYYYYYY' })
-    const events = [reply]
-    const { result } = renderHook(() => useExpiredOriginals('A', events))
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
-    expect(result.current).toEqual(new Set())
-  })
-
   // The expiry sweep (expiry.ts) deletes through deleteChatMessages, as here: the store follows the repository.
-  test("its reaction, and the chat list's preview of it, go at once", async () => {
+  test('its reaction, and its place as the newest message of the chat, go at once', async () => {
     const before = message('A', 'see you at noon')
     const timed = message('A', 'the door code is 4512', { expiresIn: 3600 })
     const onTimed = event({ connectionId: 'A', eventType: 'reaction', target: timed.eventId, emoji: '👍' })
     mockRecords = [before, timed, onTimed]
     await attach()
-    const preview = () =>
-      chatTimelineItems(chatEventsStore.chat('A') ?? [], () => ({}))
-        .filter((i) => i.kind !== 'system')
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]?.text
+    // The newest message of the chat, as the fold orders it (this phone's time).
+    const preview = () => foldChatEvents(chatEventsStore.chat('A') ?? []).messages.at(-1)?.content?.text
     expect(preview()).toBe('the door code is 4512')
 
     await act(async () => {
