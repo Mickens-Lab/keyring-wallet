@@ -2,14 +2,15 @@
  * The agent chat (plan §3.5, §6, §7.9; canvas frames 10b and 10c): a view from props, over fb-C4's
  * `useAgentChat(agentId)` (the route's container, `screens/agents/AgentChatScreen.tsx`, maps the hook to these props).
  *
- * **The contact chat's view, reused (run 1 on 283, F3).** The list, the day markers, the bubbles and the composer are
- * the contact chat's own (`screens/Chat.tsx`): `GiftedChat` with the shared `renderInputToolbar`, `renderComposer` and
- * `renderSend`, `renderDayPill`, and `ChatMessage`'s bubbles. The header is the stack's, drawn by the screen with
- * `AgentChatHeaderTitle` (the robot, the name, "AI agent", "Belongs to {owner}"), as a contact chat's is. Left out, as
- * an agent chat has none of them in P0: photos, the camera, emoji, the "+" actions, reactions and replies.
+ * **The shared chat parts (run 1 on 283, F3).** The list, the day markers, the bubbles and the composer are the ones
+ * in `components/chat`: `GiftedChat` with `renderInputToolbar`, `renderComposer` and `renderSend`, `renderDayPill`, and
+ * `ChatMessage`'s bubbles. This is the only chat that draws them: the conversation with a person, which they were
+ * first made for, is removed. The header is the stack's, drawn by the screen with `AgentChatHeaderTitle` (the robot,
+ * the name, "AI agent", "Belongs to {owner}"). Left out, as an agent chat has none of them in P0: photos, reactions
+ * and replies.
  *
  * - **The mention reports** (backlog 3 B2 = (a), Part T5): each is Keyring's own line, centred among the messages by its
- *   time, drawn as the contact chat draws a system line (`ChatMessage`, `kind: 'system'`), in Keyring's words
+ *   time, drawn as a system line (`ChatMessage`, `kind: 'system'`), in Keyring's words
  *   (`mentionReportLines`). Never a bubble, never on either side, with no sender.
  * - **The suggested notes** (plugin #110, `chat/suggestNote.ts`): each is a card among the messages, right after the
  *   agent's reply it came with, or by its time when no reply came soon after it ({@link chatItems}), with the agent's
@@ -31,11 +32,10 @@
  *   - `stopped` (20 with no reply): "Waiting for your session" under the messages, and the composer disabled;
  *   - `versionMismatch`: its line in place of the composer;
  *   - `waiting`: no line; the messages show.
- * - **The keyboard**: GiftedChat's own avoider (`Chat.tsx`'s note explains why there is never a second one around it),
- *   offset by where GiftedChat starts on screen, measured (`useMeasuredKeyboardOffset`, as a room does). The contact
- *   chat opens on the root stack, where the header's height is that place; this chat opens inside a tab, under the
- *   tabs' safe area and banners, where the header's height leaves them out, and the keyboard covered the message box
- *   (283.4, iPhone).
+ * - **The keyboard**: GiftedChat's own avoider, never a second one around it (two avoiders rebuilt the text input on
+ *   each keystroke, on device 2026-08-26), offset by where GiftedChat starts on screen, measured
+ *   (`useMeasuredKeyboardOffset`, as a room does). This chat opens inside a tab, under the tabs' safe area and
+ *   banners, where the header's height leaves them out, and the keyboard covered the message box (283.4, iPhone).
  *
  * @module connected-agents/screens/AgentChatView
  */
@@ -705,7 +705,7 @@ const AgentChatView: React.FC<AgentChatViewProps> = ({
       ) : null}
       <View ref={keyboard.ref} style={styles.chat} collapsable={false}>
         <GiftedChat<AgentGiftedMessage>
-          // The contact chat's avoider (Chat.tsx), never a second one around it, by the measured offset.
+          // GiftedChat's own avoider, never a second one around it, by the measured offset.
           keyboardAvoidingViewProps={{ keyboardVerticalOffset: keyboard.offset, onLayout: keyboard.onLayout }}
           messages={gifted}
           user={{ _id: Role.me }}
@@ -721,7 +721,7 @@ const AgentChatView: React.FC<AgentChatViewProps> = ({
               renderInputToolbar(props, theme)
             )
           }
-          // No emoji button, no camera, no "+": an agent chat carries text only in P0.
+          // The field and Send, nothing else: an agent chat carries text only in P0.
           renderComposer={(props) => renderComposer(props, theme, t('Chat.MessagePlaceholder'), composerOff)}
           // Stopped: Send is drawn greyed and sends nothing, so it never clears what was typed before the stop.
           renderSend={(props) => renderSend(composerOff ? { ...props, text: '' } : props, theme)}

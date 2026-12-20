@@ -18,11 +18,6 @@ import { foldChatEvents, ORPHAN_MAX_AGE_MS } from '../fold'
 import { deleteChatMessages } from '../history'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
-jest.mock('../expired', () => ({
-  expiredIds: jest.fn(async () => new Set<string>()),
-  recordExpired: jest.fn(),
-  forgetExpired: jest.fn(async () => undefined),
-}))
 // No chat media folder: deleting a chat's history has no files to remove here.
 jest.mock('react-native-fs', () => ({
   DocumentDirectoryPath: '/docs',
@@ -59,8 +54,6 @@ const agent = {
   events: { observable: (type: string) => (bus[type] ??= new Subject()) },
   // The chat's BasicMessages, for deleting a chat's history: none here.
   dependencyManager: { resolve: () => ({ findByQuery: async () => [], delete: jest.fn() }) },
-  // The chat's unsent draft (chat/draft.ts), cleared with the whole chat: none here.
-  genericRecords: { findById: async () => null, delete: jest.fn() },
 }
 
 let n = 0
@@ -124,8 +117,7 @@ describe('every chat event, read once and kept current', () => {
     expect(chatEventsStore.chat('A')).toEqual([])
   })
 
-  // Unknown hides a message's text everywhere outside its chat (hidesText), so a read that fails must not leave every
-  // chat unknown without a word: it is logged, and tried again.
+  // A read that fails must not leave every chat unknown without a word: it is logged, and tried again.
   test('a failed first read is logged and tried again, later each time; the chats are unknown until it succeeds', async () => {
     jest.useFakeTimers()
     try {
@@ -306,20 +298,21 @@ describe("a chat's history deleted", () => {
   })
 })
 
-describe('a message that disappears on its timer', () => {
-  // The expiry sweep (expiry.ts) deletes through deleteChatMessages, as here: the store follows the repository.
+describe('the newest message of a chat, deleted on this phone', () => {
+  // The Keep messages sweep (retention.ts) deletes through deleteChatMessages, as here: the store follows the
+  // repository.
   test('its reaction, and its place as the newest message of the chat, go at once', async () => {
     const before = message('A', 'see you at noon')
-    const timed = message('A', 'the door code is 4512', { expiresIn: 3600 })
-    const onTimed = event({ connectionId: 'A', eventType: 'reaction', target: timed.eventId, emoji: '👍' })
-    mockRecords = [before, timed, onTimed]
+    const newest = message('A', 'the door code is 4512')
+    const onNewest = event({ connectionId: 'A', eventType: 'reaction', target: newest.eventId, emoji: '👍' })
+    mockRecords = [before, newest, onNewest]
     await attach()
     // The newest message of the chat, as the fold orders it (this phone's time).
     const preview = () => foldChatEvents(chatEventsStore.chat('A') ?? []).messages.at(-1)?.content?.text
     expect(preview()).toBe('the door code is 4512')
 
     await act(async () => {
-      await deleteChatMessages(agent as never, 'A', { events: [timed] })
+      await deleteChatMessages(agent as never, 'A', { events: [newest] })
       await new Promise((resolve) => setTimeout(resolve, 0))
     })
     expect(preview()).toBe('see you at noon')
@@ -333,9 +326,7 @@ describe('what counts as unread', () => {
     expect(isUnreadChatEvent(message('A', 'mine', { role: 'sent' }))).toBe(false)
     expect(isUnreadChatEvent(event({ connectionId: 'A', eventType: 'reaction', target: 'x', emoji: '👍' }))).toBe(false)
     expect(isUnreadChatEvent(event({ connectionId: 'A', eventType: 'redaction', target: 'x' }))).toBe(false)
-    expect(
-      isUnreadChatEvent(event({ connectionId: 'A', eventType: 'timer', timer: { expiresIn: 60, version: 1 } }))
-    ).toBe(false)
+    expect(isUnreadChatEvent(event({ connectionId: 'A', eventType: 'timer' }))).toBe(false)
   })
 
   test('marking a chat seen writes only what was unseen, so opening it again writes nothing', async () => {

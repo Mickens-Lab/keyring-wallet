@@ -14,13 +14,6 @@ import type { ChatEventRecord } from './records/ChatEventRecord'
 
 const SEEN_METADATA_KEY = '_keyring/chatSeen'
 
-/** When the chat marked this message seen (epoch ms), or undefined if it never did. */
-export function seenAt(record: ChatEventRecord): number | undefined {
-  const seen = record.metadata.get(SEEN_METADATA_KEY) as { at?: string } | null
-  const at = seen?.at ? Date.parse(seen.at) : NaN
-  return Number.isFinite(at) ? at : undefined
-}
-
 /** Mark one record seen at `at` (an ISO time): the one place the seen key is written, for every chat that marks. */
 export function setChatEventSeen(record: ChatEventRecord, at: string): void {
   record.metadata.set(SEEN_METADATA_KEY, { at })

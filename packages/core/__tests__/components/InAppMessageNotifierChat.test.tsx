@@ -4,9 +4,8 @@
  * received BasicMessage, and a chat event stored on a contact's connection, both show nothing.
  *
  * The control is the same kind of stored event on an agent's chat, which does toast: the notifier is mounted and
- * listening on this bus, so the silence above is its decision and not a notifier that hears nothing. What is left of
- * the preview rule (a message that may disappear never shows its text, rich-messaging-plan.md §4.6) is pinned on the
- * agent's chat, the only chat that toasts.
+ * listening on this bus, so the silence above is its decision and not a notifier that hears nothing. What a toast
+ * shows (the message's text, cut to 80 characters) is pinned on the agent's chat, the only chat that toasts.
  */
 import { useAgent } from '@bifold/react-hooks'
 import { EventEmitter, InjectionSymbols } from '@credo-ts/core'
@@ -147,19 +146,19 @@ describe("a person's message: no toast", () => {
 })
 
 describe("the agent's chat: what a toast may show", () => {
-  test('sent with a timer: "New message", and its text nowhere in the toast', async () => {
-    saved(AGENT_CHAT, { content: { format: 'text/plain', text: 'the door code is 4512' }, expiresIn: 3600 })
-    await settle()
-    expect(toasted()).toEqual([expect.objectContaining({ text1: 'Scout', text2: 'Chat.NewMessage' })])
-    expect(JSON.stringify(toasted())).not.toContain('4512')
-  })
-
-  test("the chat's records cannot be read: never the text", async () => {
+  test("the message's text, from the stored event itself: the chat's other records are not read for it", async () => {
     unreadable = true
     saved(AGENT_CHAT, { content: { format: 'text/plain', text: 'the door code is 4512' } })
     await settle()
-    expect(toasted()).toEqual([expect.objectContaining({ text2: 'Chat.NewMessage' })])
-    expect(JSON.stringify(toasted())).not.toContain('4512')
+    expect(toasted()).toEqual([expect.objectContaining({ text1: 'Scout', text2: 'the door code is 4512' })])
+  })
+
+  test('a long text is cut to 80 characters and an ellipsis', async () => {
+    const long = 'a'.repeat(81)
+    saved(AGENT_CHAT, { content: { format: 'text/plain', text: long } })
+    saved(AGENT_CHAT, { content: { format: 'text/plain', text: 'b'.repeat(80) } })
+    await settle()
+    expect(toasted().map((toast) => toast.text2)).toEqual([`${'a'.repeat(80)}…`, 'b'.repeat(80)])
   })
 
   test('never for a reaction, nor for what this phone sent', async () => {

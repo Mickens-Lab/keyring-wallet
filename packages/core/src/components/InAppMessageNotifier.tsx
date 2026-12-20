@@ -1,4 +1,4 @@
-import { RepositoryEventTypes, type Agent, type BaseEvent } from '@credo-ts/core'
+import { RepositoryEventTypes, type BaseEvent } from '@credo-ts/core'
 import { useAgent } from '@bifold/react-hooks'
 import { useNavigation } from '@react-navigation/native'
 import React, { useEffect } from 'react'
@@ -6,13 +6,10 @@ import { useTranslation } from 'react-i18next'
 import Toast from 'react-native-toast-message'
 
 import { isConnectionExcludedFromNotifications } from '../hooks/notifications'
-import { getChatEventRepository } from '../modules/chat/ChatModule'
 import { isAgentConnectEnabled } from '../modules/connected-agents/agentConnectFlag'
 import { recordIdOfChatConnection } from '../modules/connected-agents/chat/chatIdentity'
 import { AgentConnectionStore } from '../modules/connected-agents/store'
 import { ChatEventRecord } from '../modules/chat/records/ChatEventRecord'
-import { timerOf, type ChatTimer } from '../modules/chat/timer'
-import { hidesText } from './chat/disappearing'
 import { messageTextOf } from './chat/messageText'
 import { getActiveChatConnectionId } from '../utils/activeChatTracker'
 import { messageWakeHold } from '../utils/messageWake'
@@ -56,10 +53,8 @@ const cut = (text: string) => (text.length > 80 ? text.substring(0, 80) + '…' 
  * Listens for an agent's incoming chat messages (received keyring/chat messages on an agent's chat) and shows an
  * in-app toast when the user is not looking at that chat.
  *
- * A chat message's text is shown only when it is certain not to disappear (rich-messaging-plan.md §4.6): the
- * message carries no timer and its chat, read from storage now, has none on. Otherwise, and whenever that cannot be
- * read, the toast says only "New message", so no preview outlives the message. System notifications never carry
- * text at all (KEYRING_WAKE).
+ * The toast shows the message's text, cut to 80 characters. System notifications never carry text at all
+ * (KEYRING_WAKE).
  */
 const InAppMessageNotifier: React.FC = () => {
   const { agent } = useAgent()
@@ -70,37 +65,24 @@ const InAppMessageNotifier: React.FC = () => {
     if (!agent) return
 
     // A keyring/chat event is stored once, when it arrives (a duplicate is never saved): only a received message
-    // toasts, never a reaction, a redaction, a timer change or what this phone sent.
+    // toasts, never a reaction, a redaction or what this phone sent.
     const handleChatEvent = async ({ payload }: BaseEvent) => {
       const record = (payload as { record?: ChatEventRecord }).record
       if (record?.type !== ChatEventRecord.type || record.role !== 'received' || record.eventType !== 'message') return
       await notify(record.connectionId, () => chatPreview(record))
     }
 
-    const chatPreview = async (record: ChatEventRecord): Promise<string> => {
-      // The chat's timer as stored now; unknown when it cannot be read, and then no text shows.
-      let timer: ChatTimer | null | undefined
-      try {
-        const events = await getChatEventRepository(agent as unknown as Agent).findByConnection(
-          agent.context,
-          record.connectionId
-        )
-        timer = timerOf(events)
-      } catch {
-        timer = undefined
-      }
-      if (hidesText(timer, record.expiresIn)) return t('Chat.NewMessage')
-      return cut(messageTextOf(record, { photo: t('Chat.Photo'), unsupported: t('Chat.UnsupportedAttachment') }))
-    }
+    const chatPreview = (record: ChatEventRecord): string =>
+      cut(messageTextOf(record, { photo: t('Chat.Photo'), unsupported: t('Chat.UnsupportedAttachment') }))
 
-    const notify = async (connectionId: string, preview: () => Promise<string>) => {
+    const notify = async (connectionId: string, preview: () => string) => {
       if (isConnectionExcludedFromNotifications(connectionId)) return
       if (getActiveChatConnectionId() === connectionId) return
-      // A tapped message notification is being resolved: wait for it. If it
-      // opens this message's chat, no toast; otherwise toast as usual.
+      // A tapped message notification is being resolved: wait for it. A tap opens a person's page, never an agent's
+      // chat, so what waited is shown once the tap has settled, unless its chat is open by then.
       if (messageWakeHold.isHolding()) {
-        messageWakeHold.after((opened) => {
-          if (opened === connectionId || getActiveChatConnectionId() === connectionId) return
+        messageWakeHold.after(() => {
+          if (getActiveChatConnectionId() === connectionId) return
           void showToast(connectionId, preview)
         })
         return
@@ -108,11 +90,11 @@ const InAppMessageNotifier: React.FC = () => {
       await showToast(connectionId, preview)
     }
 
-    const showToast = async (connectionId: string, preview: () => Promise<string>) => {
+    const showToast = async (connectionId: string, preview: () => string) => {
       const sender = await resolveSender(agent, connectionId)
       if (!sender) return
       const senderName = sender.name
-      const text2 = await preview()
+      const text2 = preview()
 
       Toast.show({
         type: 'message',

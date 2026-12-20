@@ -497,7 +497,7 @@ const agent = {
     oob: mockOobModule,
     context: mockAgentContext,
     receiveMessage: jest.fn(),
-    // No generic records kept (a chat's draft, chat/draft.ts): reads find none, writes do nothing.
+    // No generic records kept: reads find none, writes do nothing.
     genericRecords: {
       findById: jest.fn(async () => null),
       findAllByQuery: jest.fn(async () => []),

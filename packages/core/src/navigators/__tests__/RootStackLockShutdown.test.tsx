@@ -33,10 +33,6 @@ jest.mock('../../contexts/activity', () => ({ ActivityProvider: ({ children }: {
 jest.mock('../../contexts/biometric-confirmation', () => ({
   BiometricConfirmationProvider: ({ children }: { children: unknown }) => children,
 }))
-// The draft flush is chat/draft.ts's own concern; here the shutdown runs once it is done.
-jest.mock('../../modules/chat/draft', () => ({
-  afterChatDrafts: (shutdown: () => Promise<void>) => Promise.resolve().then(shutdown),
-}))
 
 const mockStore = { stateLoaded: true, authentication: { didAuthenticate: true } }
 jest.mock('../../contexts/store', () => ({ useStore: () => [mockStore, jest.fn()] }))
@@ -72,8 +68,7 @@ const secret = { id: 'wallet', key: 'key', salt: 'salt' }
 const settle = () => act(async () => await new Promise((resolve) => setImmediate(resolve)))
 
 /**
- * Mounts unlocked with the old agent running, then locks out: the lock-out's shutdown starts (once the draft flush
- * has settled) and is left running.
+ * Mounts unlocked with the old agent running, then locks out: the lock-out's shutdown starts and is left running.
  */
 const lockOut = async () => {
   mockStore.authentication.didAuthenticate = true

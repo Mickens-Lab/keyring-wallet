@@ -19,7 +19,6 @@ import LocalityPreflightModal from '../modules/vrc/components/LocalityPreflightM
 import CredentialExchangeQueryModal from '../modules/trust-tasks/components/CredentialExchangeQueryModal'
 import { useStore } from '../contexts/store'
 import { keepLinksUntilMainStack } from '../hooks/deep-links'
-import { afterChatDrafts } from '../modules/chat/draft'
 import { BifoldError } from '../types/error'
 import { LockShutdown, oldStoreClosed } from '../utils/lockShutdown'
 import MainStack from './MainStack'
@@ -52,10 +51,9 @@ const RootStack: React.FC = () => {
   )
 
   useEffect(() => {
-    // if user gets locked out, erase agent: once a chat's last draft save is written, since locking unmounts the chat
-    // in this same moment (chat/draft.ts)
+    // if user gets locked out, erase agent
     if (!store.authentication.didAuthenticate) {
-      lockShutdownRef.current = { agent: agentRef.current, done: afterChatDrafts(shutdownAndClearAgentIfExists) }
+      lockShutdownRef.current = { agent: agentRef.current, done: shutdownAndClearAgentIfExists() }
     }
   }, [store.authentication.didAuthenticate, shutdownAndClearAgentIfExists])
 

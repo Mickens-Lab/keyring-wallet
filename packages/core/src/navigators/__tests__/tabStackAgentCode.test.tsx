@@ -106,7 +106,6 @@ jest.mock('@bifold/react-hooks', () => ({
   useProofByState: () => [],
 }))
 const mockAgent = { config: { logger: { warn: jest.fn() } }, modules: {}, context: {} }
-jest.mock('../../modules/chat/expiry', () => ({ useChatExpirySweep: () => undefined }))
 jest.mock('../../modules/chat/retention', () => ({ useChatRetentionSweep: () => undefined }))
 jest.mock('../../modules/trust-tasks/module/vtaAgent', () => ({
   vtaAgent: {

@@ -31,7 +31,6 @@ jest.mock('react-native-fs', () => ({
     for (const f of [...mockFiles.keys()]) if (f === p || f.startsWith(`${p}/`)) mockFiles.delete(f)
   }),
 }))
-jest.mock('../../expired', () => ({ forgetExpired: jest.fn(async () => undefined) }))
 
 const CONNECTION = '6f1c2a9e-0b7d-4c1e-9a55-2f0c1d3e4b5a'
 const EVENT = '01JB3XKX6F8Q2W4E5R6T7Y8Z9A'

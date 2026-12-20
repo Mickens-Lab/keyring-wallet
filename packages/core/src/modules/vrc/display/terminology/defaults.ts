@@ -41,8 +41,6 @@ export const defaultCredentialTerminology: CredentialTerminology = {
   // Tour steps
   tourAddTitle: 'Tour.AddCredentials',
   tourAddDescription: 'Tour.AddCredentialsDescription',
-
-  // Chat message text
 }
 
 /**
@@ -79,6 +77,4 @@ export const contactTerminology: CredentialTerminology = {
   // Tour steps
   tourAddTitle: 'Contacts.TourAddTitle',
   tourAddDescription: 'Contacts.TourAddDescription',
-
-  // Chat message text
 }
