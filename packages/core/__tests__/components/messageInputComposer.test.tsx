@@ -39,7 +39,7 @@ describe('renderComposer textInputProps', () => {
   const composerFrom = (props: Record<string, unknown>, disabled = false, withTheme: object = theme) => {
     const tree = renderComposer(props, withTheme, 'Type here', disabled) as React.ReactElement
     const children = React.Children.toArray((tree.props as { children: React.ReactNode }).children)
-    // Found by type, not position: the field holds the composer and, optionally, an accessory (the emoji button).
+    // Found by type, not position.
     return children.find((child) => React.isValidElement(child) && child.type === Composer) as ComposerElement
   }
 

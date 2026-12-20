@@ -1,5 +1,5 @@
 import React from 'react'
-import { Platform, Pressable, View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { Composer, InputToolbar, Send } from 'react-native-gifted-chat'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 
@@ -8,9 +8,8 @@ import { testIdWithKey } from '../../utils/testable'
 import { ChatIds } from './Chat.ids'
 
 /**
- * The composer (chat redesign C2, Option A): a plain "+" outside on the left, a 40-point pill field with the emoji
- * button inside it on the right, and on the right Camera while the field is empty, Send once there is text. Buttons
- * are 44 points (48 dp on Android) whatever their glyph.
+ * The composer (chat redesign C2): a 40-point pill field, and Send on its right, greyed out while the field is empty.
+ * Buttons are 44 points (48 dp on Android) whatever their glyph.
  */
 
 /** A button's square: the platform's minimum tap target. */
@@ -39,7 +38,6 @@ export const TAP_TARGET = {
 } as const
 
 const FIELD_EDGE = '#CFCACF'
-const ICON = '#4A4A4A'
 
 export const renderInputToolbar = (props: any, _theme: any) => (
   <InputToolbar
@@ -60,14 +58,7 @@ export const renderInputToolbar = (props: any, _theme: any) => (
   />
 )
 
-/** `accessory` is drawn inside the field, after the text (the emoji button). */
-export const renderComposer = (
-  props: any,
-  theme: any,
-  placeholder: string,
-  disabled?: boolean,
-  accessory?: React.ReactNode
-) => (
+export const renderComposer = (props: any, theme: any, placeholder: string, disabled?: boolean) => (
   // The field: a pill with a visible edge, so it reads as one even holding only an emoji and no caret (272).
   <View
     style={{
@@ -135,61 +126,15 @@ export const renderComposer = (
         ],
       }}
     />
-    {accessory}
   </View>
 )
 
-/** The emoji button inside the field: 38 points, so the field keeps its 40-point height. */
-export const ComposerEmojiButton: React.FC<{ label: string; disabled?: boolean; onPress: () => void }> = ({
-  label,
-  disabled,
-  onPress,
-}) => (
-  <Pressable
-    onPress={onPress}
-    disabled={disabled}
-    hitSlop={4}
-    style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    testID={testIdWithKey(ChatIds.composerEmoji)}
-  >
-    <Icon name="emoticon-happy-outline" size={22} color={ICON} />
-  </Pressable>
-)
-
 /**
- * Send once the field holds text; until then, Camera when the chat takes photos (`camera`), else Send greyed out.
- * Camera is disabled whenever the field is (offline, or a VRC exchange under way), as the emoji button is.
- * gifted-chat's Send refuses to fire on empty text by itself (onSend runs only when trimmedText.length ||
- * isTextOptional), so the greyed Send needs no guard of its own.
+ * Send, greyed out while the field is empty. gifted-chat's Send refuses to fire on empty text by itself (onSend runs
+ * only when trimmedText.length || isTextOptional), so the greyed Send needs no guard of its own.
  */
-export const renderSend = (
-  props: any,
-  theme: any,
-  camera?: { label: string; onPress: () => void; disabled?: boolean }
-) => {
+export const renderSend = (props: any, theme: any) => {
   const hasText = !!props.text?.trim()
-  if (!hasText && camera)
-    return (
-      <Pressable
-        onPress={camera.onPress}
-        disabled={camera.disabled}
-        style={{
-          width: COMPOSER_BUTTON,
-          height: COMPOSER_BUTTON,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: camera.disabled ? 0.4 : 1,
-        }}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !!camera.disabled }}
-        accessibilityLabel={camera.label}
-        testID={testIdWithKey(ChatIds.composerCamera)}
-      >
-        <Icon name="camera-outline" size={24} color={ICON} />
-      </Pressable>
-    )
   return (
     <Send
       {...props}

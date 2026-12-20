@@ -15,7 +15,6 @@ import { useConnectionById } from '@bifold/react-hooks'
 import {
   DidCommConnectionRecord,
   DidCommCredentialExchangeRecord,
-  DidCommCredentialState,
   DidCommHandshakeProtocol,
   DidCommProofExchangeRecord,
   DidCommProofState,
@@ -35,7 +34,6 @@ import { DeviceEventEmitter } from 'react-native'
 import { EventTypes, domain } from '../constants'
 import { i18n } from '../localization/index'
 import { BifoldLogger } from '../services/logger'
-import { Role } from '../types/chat'
 import { BifoldError } from '../types/error'
 import { Screens, Stacks } from '../types/navigators'
 import {
@@ -1447,92 +1445,6 @@ export const getCredentialDefinitionIdForRecord = (record: DidCommCredentialExch
 export const getCredentialSchemaIdForRecord = (record: DidCommCredentialExchangeRecord): string | null => {
   // assumes record is anonCred
   return record.metadata.get('_anoncreds/credential')?.schemaId ?? null
-}
-
-export function getCredentialEventRole(record: DidCommCredentialExchangeRecord) {
-  switch (record.state) {
-    // assuming only Holder states are supported here
-    case DidCommCredentialState.ProposalSent:
-      return Role.me
-    case DidCommCredentialState.OfferReceived:
-      return Role.them
-    case DidCommCredentialState.RequestSent:
-      return Role.me
-    case DidCommCredentialState.Declined:
-      return Role.me
-    case DidCommCredentialState.CredentialReceived:
-      return Role.me
-    case DidCommCredentialState.Done:
-      return Role.me
-    default:
-      return Role.me
-  }
-}
-
-export function getCredentialEventLabel(record: DidCommCredentialExchangeRecord) {
-  switch (record.state) {
-    // assuming only Holder states are supported here
-    case DidCommCredentialState.ProposalSent:
-      return 'Chat.CredentialProposalSent'
-    case DidCommCredentialState.OfferReceived:
-      return 'Chat.CredentialOfferReceived'
-    case DidCommCredentialState.RequestSent:
-      return 'Chat.CredentialRequestSent'
-    case DidCommCredentialState.Declined:
-      return 'Chat.CredentialDeclined'
-    case DidCommCredentialState.CredentialReceived:
-    case DidCommCredentialState.Done:
-      return 'Chat.CredentialReceived'
-    default:
-      return ''
-  }
-}
-
-export function getProofEventRole(record: DidCommProofExchangeRecord) {
-  switch (record.state) {
-    case DidCommProofState.RequestSent:
-      return Role.me
-    case DidCommProofState.ProposalReceived:
-      return Role.me
-    case DidCommProofState.PresentationReceived:
-      return Role.them
-    case DidCommProofState.RequestReceived:
-      return Role.them
-    case DidCommProofState.ProposalSent:
-    case DidCommProofState.PresentationSent:
-      return Role.me
-    case DidCommProofState.Declined:
-      return Role.me
-    case DidCommProofState.Abandoned:
-      return Role.them
-    case DidCommProofState.Done:
-      return record.isVerified !== undefined ? Role.them : Role.me
-    default:
-      return Role.me
-  }
-}
-
-export function getProofEventLabel(record: DidCommProofExchangeRecord) {
-  switch (record.state) {
-    case DidCommProofState.RequestSent:
-    case DidCommProofState.ProposalReceived:
-      return 'Chat.ProofRequestSent'
-    case DidCommProofState.PresentationReceived:
-      return 'Chat.ProofPresentationReceived'
-    case DidCommProofState.RequestReceived:
-      return 'Chat.ProofRequestReceived'
-    case DidCommProofState.ProposalSent:
-    case DidCommProofState.PresentationSent:
-      return 'Chat.ProofRequestSatisfied'
-    case DidCommProofState.Declined:
-      return 'Chat.ProofRequestRejected'
-    case DidCommProofState.Abandoned:
-      return 'Chat.ProofRequestRejectReceived'
-    case DidCommProofState.Done:
-      return record.isVerified !== undefined ? 'Chat.ProofPresentationReceived' : 'Chat.ProofRequestSatisfied'
-    default:
-      return ''
-  }
 }
 
 export function generateRandomWalletName() {
