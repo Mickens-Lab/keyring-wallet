@@ -7,9 +7,8 @@
  * is answered or its time is past. Either runs out with no event, so while any is listed the list is read again on a
  * clock. Confirm requests are listed only with the "Confirm it's you" switch on.
  *
- * The stores are read outside React's own work (in an event, a timer, an effect), never inside a state updater:
- * reading the continuity store lets a lapsed prompt go, which tells its other listeners, and that must not happen
- * while a component is being drawn.
+ * The stores are read in an event, a timer or an effect, never while a component is drawn (a state's first value, a
+ * state updater): reading the continuity store lets a lapsed prompt go, which tells its other listeners.
  *
  * @module vrc/hooks/useContactsAsking
  */
@@ -45,7 +44,8 @@ const same = (a: ContactAsking[], b: ContactAsking[]) =>
   a.every((ask, i) => ask.connectionId === b[i].connectionId && ask.kind === b[i].kind && ask.asker === b[i].asker)
 
 export function useContactsAsking(): ContactAsking[] {
-  const [asking, setAsking] = useState<ContactAsking[]>(contactsAsking)
+  // Empty at first, and read in the effect below (at once): a read here would be during the first render.
+  const [asking, setAsking] = useState<ContactAsking[]>([])
 
   useEffect(() => {
     const refresh = () => {
