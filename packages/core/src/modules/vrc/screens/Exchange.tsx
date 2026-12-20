@@ -13,7 +13,7 @@ import { useAgent } from '@bifold/react-hooks'
 import { DidCommCredentialState, DidCommProofState } from '@credo-ts/didcomm'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp, StackScreenProps } from '@react-navigation/stack'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -27,6 +27,8 @@ import { useCredentialsByConnectionId } from '../../../hooks/credentials'
 import { useProofsByConnectionId } from '../../../hooks/proofs'
 import { ContactStackParams, RootStackParams, Screens, Stacks, TabStacks } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
+import TheirConfirmRequest from '../../trust-tasks/screens/TheirConfirmRequest'
+import ContinuityRequestCard from '../components/ContinuityRequestCard'
 import FlowProgressBar from '../components/FlowProgressBar'
 import { LateStepHeldCard, WaitingSinceCard } from '../components/LateStepCards'
 import { useHeldStep, useTickingNow } from '../hooks/useLateStep'
@@ -73,6 +75,8 @@ const ExchangeScreen: React.FC<ExchangeProps> = ({ route }) => {
   const navigation = useNavigation<StackNavigationProp<RootStackParams | ContactStackParams>>()
   const name = useConnectionDisplayName(connectionId)
   const named = { name, interpolation: { escapeValue: false } }
+  // The "asks you to confirm" requests this screen has shown open (TheirConfirmRequest): kept for the screen's life.
+  const confirmSeenOpen = useRef(new Set<string>()).current
 
   const flow = useVrcFlowInProgress(connectionId)
   const heldStep = useHeldStep(connectionId)
@@ -363,6 +367,16 @@ const ExchangeScreen: React.FC<ExchangeProps> = ({ route }) => {
     >
       {/* At the largest text sizes a state is taller than the page: it scrolls, and starts at the top. */}
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
+        {/* What this person asks of this phone ("Is this you?", "asks you to confirm") is answered on their contact
+            page. A connection with no page yet opens here instead, so the same cards are here: nothing when nothing
+            is asked. */}
+        <ContinuityRequestCard connectionId={connectionId} />
+        <TheirConfirmRequest
+          connectionId={connectionId}
+          name={name || t('ContactDetails.UnnamedContact')}
+          place="top"
+          seenOpen={confirmSeenOpen}
+        />
         <View style={styles.body} testID={testIdWithKey(`Exchange-${view}`)}>
           {body}
         </View>

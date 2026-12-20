@@ -16,6 +16,8 @@ import React from 'react'
 
 import * as network from '../../../../src/contexts/network'
 import { FLOW_TIMEOUT_MS_NON_WITNESSED } from '../../../../src/modules/vrc/hooks/useVrcFlow'
+import { setConfirmItsYouEnabled } from '../../../../src/modules/trust-tasks/module/confirmItsYouFlag'
+import { continuityPromptStore } from '../../../../src/modules/vrc/contacts/continuity'
 import { lateStepStore } from '../../../../src/modules/vrc/lateStep'
 import Exchange from '../../../../src/modules/vrc/screens/Exchange'
 import { vrcFlowStore } from '../../../../src/modules/vrc/witnessStatusStore'
@@ -65,6 +67,9 @@ describe('The exchange screen', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     jest.useFakeTimers()
+    // "Asks you to confirm" has its own suites (ContactAsks.details, confirmChatCard); off here, so the screen does not
+    // read its records in every test.
+    setConfirmItsYouEnabled(false)
     vrcFlowStore.clearFlow(CONN)
     lateStepStore.reset()
     holding([])
@@ -245,5 +250,32 @@ describe('The exchange screen', () => {
       screen: Screens.Connection,
       params: { proofId: 'proof-1' },
     })
+  })
+  // The contact's page is where these are answered; a connection with no page yet opens here, so they are here too.
+  test('"Is this you?" from this connection is on the screen (control: one from another connection is not)', () => {
+    continuityPromptStore.clear()
+    continuityPromptStore.set({
+      connectionId: 'conn-other',
+      asker: 'Robin',
+      earlier: 'Robin (work)',
+      request: {},
+      challenge: 'c',
+      receivedAt: new Date().toISOString(),
+    })
+    const tree = screen()
+    expect(tree.queryByTestId('com.ariesbifold:id/ContinuityRequestCard')).toBeNull()
+
+    act(() =>
+      continuityPromptStore.set({
+        connectionId: CONN,
+        asker: 'Sam',
+        earlier: 'Sam (work)',
+        request: {},
+        challenge: 'c',
+        receivedAt: new Date().toISOString(),
+      })
+    )
+    expect(tree.getByTestId('com.ariesbifold:id/ContinuityRequestCard')).toBeTruthy()
+    continuityPromptStore.clear()
   })
 })

@@ -14,7 +14,11 @@ import {
 } from '../../../../src/modules/trust-tasks/confirmItsYou'
 import { setConfirmItsYouEnabled } from '../../../../src/modules/trust-tasks/module/confirmItsYouFlag'
 import ContactsAsking from '../../../../src/modules/vrc/components/ContactsAsking'
-import { continuityPromptStore, type ContinuityPrompt } from '../../../../src/modules/vrc/contacts/continuity'
+import {
+  continuityPromptStore,
+  PROMPT_KEPT_FOR,
+  type ContinuityPrompt,
+} from '../../../../src/modules/vrc/contacts/continuity'
 import { ASKING_CLOCK_MS, contactsAsking } from '../../../../src/modules/vrc/hooks/useContactsAsking'
 import { openContact } from '../../../../src/modules/vrc/utils/openContact'
 import { BasicAppContext } from '../../../helpers/app'
@@ -131,6 +135,19 @@ describe("contacts' requests that wait for an answer, at the top of Contacts", (
     act(() =>
       confirmArrives(confirmAsk({ expiresAt: new Date(Date.now() + 2 * ASKING_CLOCK_MS + 1000).toISOString() }))
     )
+    act(() => void jest.advanceTimersByTime(ASKING_CLOCK_MS))
+    expect(tree.getByTestId(BAR)).toBeTruthy()
+
+    act(() => void jest.advanceTimersByTime(2 * ASKING_CLOCK_MS))
+    expect(tree.queryByTestId(BARS)).toBeNull()
+  })
+
+  test('"Is this you?" that lapses goes on the same clock, with no event (control: before its time it is there)', () => {
+    jest.useFakeTimers()
+    // Received a day ago, less two ticks of the clock and a second.
+    const receivedAt = new Date(Date.now() - PROMPT_KEPT_FOR + 2 * ASKING_CLOCK_MS + 1000).toISOString()
+    const tree = bars()
+    act(() => continuityPromptStore.set(isThisYou({ receivedAt })))
     act(() => void jest.advanceTimersByTime(ASKING_CLOCK_MS))
     expect(tree.getByTestId(BAR)).toBeTruthy()
 

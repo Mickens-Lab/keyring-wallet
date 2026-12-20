@@ -4,8 +4,12 @@
  * closed, has a way in from the list: each prompt comes back on its own only when the app next starts.
  *
  * Both stores hold what is still open: a continuity prompt until it is answered or lapses, a confirm request until it
- * is answered or its time is past. A confirm request runs out with no event, so while one is listed the list is read
- * again on a clock. Confirm requests are listed only with the "Confirm it's you" switch on.
+ * is answered or its time is past. Either runs out with no event, so while any is listed the list is read again on a
+ * clock. Confirm requests are listed only with the "Confirm it's you" switch on.
+ *
+ * The stores are read outside React's own work (in an event, a timer, an effect), never inside a state updater:
+ * reading the continuity store lets a lapsed prompt go, which tells its other listeners, and that must not happen
+ * while a component is being drawn.
  *
  * @module vrc/hooks/useContactsAsking
  */
@@ -22,7 +26,7 @@ export interface ContactAsking {
   asker: string
 }
 
-/** How often the list is read again while a confirm request is on it. */
+/** How often the list is read again while a request is on it. */
 export const ASKING_CLOCK_MS = 15 * 1000
 
 /** The list as the stores have it now: "Is this you?" first (newest first), then the confirm requests. */
@@ -44,8 +48,11 @@ export function useContactsAsking(): ContactAsking[] {
   const [asking, setAsking] = useState<ContactAsking[]>(contactsAsking)
 
   useEffect(() => {
-    // The same list keeps its identity, so a read that changed nothing draws nothing.
-    const refresh = () => setAsking((before) => (same(before, contactsAsking()) ? before : contactsAsking()))
+    const refresh = () => {
+      const next = contactsAsking()
+      // The same list keeps its identity, so a read that changed nothing draws nothing.
+      setAsking((before) => (same(before, next) ? before : next))
+    }
     refresh()
     const names = ['prompt', 'promptCleared'] as const
     for (const name of names) {
@@ -60,15 +67,15 @@ export function useContactsAsking(): ContactAsking[] {
     }
   }, [])
 
-  const timed = asking.some((ask) => ask.kind === 'confirm')
+  const listed = asking.length > 0
   useEffect(() => {
-    if (!timed) return
-    const timer = setInterval(
-      () => setAsking((before) => (same(before, contactsAsking()) ? before : contactsAsking())),
-      ASKING_CLOCK_MS
-    )
+    if (!listed) return
+    const timer = setInterval(() => {
+      const next = contactsAsking()
+      setAsking((before) => (same(before, next) ? before : next))
+    }, ASKING_CLOCK_MS)
     return () => clearInterval(timer)
-  }, [timed])
+  }, [listed])
 
   return asking
 }
