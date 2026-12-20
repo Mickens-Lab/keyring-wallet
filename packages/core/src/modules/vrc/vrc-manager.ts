@@ -56,6 +56,7 @@ import {
   noteQueueStatus,
   queueWaitMs,
 } from './lateStep'
+import { watchPersonMessages } from '../chat/noPersonChat'
 
 const WITNESS_BACKGROUND_TIMEOUT_MS = 15000 // 15 seconds — if no session-challenge arrives, counterparty is not on the witness
 
@@ -128,12 +129,17 @@ async function logIssuedCredentialSnapshot(
  *       of it from the one-time capability notice (modules/chat/notice.ts),
  *       since this handshake is sent once per relationship. v6 implies v5.
  *
+ * This build announces v5, not v6: it has no conversation with a person and shows no chat event, so it must not
+ * say that it speaks `keyring/chat/1.0`. A contact on a build with chat then sends it plain BasicMessages, never a
+ * chat event, exactly as to a build from before chat; a contact that learned v6 from an earlier build of this app
+ * is told by the refusal of its next chat event (modules/chat/noPersonChat.ts). v5 keeps everything below it.
+ *
  * The version is announced in the relationshipDid handshake message
  * (`vrc:rceVersion:<n>`). A peer that doesn't announce one is treated as v1,
  * so exchanges with pre-VC-2.0 app versions still produce credentials the
  * old peer can validate.
  */
-export const RCE_PROTOCOL_VERSION = 6
+export const RCE_PROTOCOL_VERSION = 5
 
 /** A parsed `vrc:relationshipDid:… vrc:rceVersion:N` legacy announcement. */
 export interface LegacyRelationshipAnnouncement {
@@ -2331,6 +2337,9 @@ export function setupVrcConnectionHandler(agent: Agent) {
   }
   agent.events.on(DidCommBasicMessageEventTypes.DidCommBasicMessageStateChanged, onBasicMessageStateChanged)
   agent.events.on(DidCommBasicMessageEventTypes.DidCommBasicMessageV2StateChanged, onBasicMessageStateChanged)
+  // This app has no conversation with a person: what is left of a plain message once the handler above has had the
+  // protocol ones (a person's words) is deleted as it is stored. Registered after it, and it reads the same rule.
+  watchPersonMessages(agent)
 
   // Set up global credential state change listener for both logging and request handling
   agent.events.on(
