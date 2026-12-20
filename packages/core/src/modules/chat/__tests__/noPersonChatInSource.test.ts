@@ -38,13 +38,20 @@ function liveSource(root: string): string[] {
   return out
 }
 
-const files = [...liveSource(CORE_SRC), ...liveSource(path.join(APP, 'src')), path.join(APP, 'container-imp.ts')]
+/** The app root's own source files (App.tsx, index.js, the container files): where a handler would be wired back. */
+const appRoot = fs
+  .readdirSync(APP, { withFileTypes: true })
+  .filter((entry) => entry.isFile() && /\.(ts|tsx|js|jsx)$/.test(entry.name) && !/\.config\.js$/.test(entry.name))
+  .map((entry) => path.join(APP, entry.name))
+
+const files = [...liveSource(CORE_SRC), ...liveSource(path.join(APP, 'src')), ...appRoot]
 
 describe('no code for a conversation with a person', () => {
   test('the scan read the source: the framework and the app, and the file that turns such messages away', () => {
     expect(files.filter((file) => file.startsWith(CORE_SRC)).length).toBeGreaterThan(800)
     expect(files.filter((file) => file.startsWith(APP)).length).toBeGreaterThan(20)
     expect(files).toContain(path.join(CORE_SRC, 'modules/chat/noPersonChat.ts'))
+    for (const name of ['App.tsx', 'index.js', 'container-imp.ts']) expect(files).toContain(path.join(APP, name))
     // The patterns match what they are meant to (the same scan over a line that names one of each).
     const control = [
       "type = 'https://keyring.example/chat/1.0/event'",

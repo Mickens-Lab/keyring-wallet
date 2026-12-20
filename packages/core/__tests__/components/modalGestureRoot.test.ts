@@ -1,16 +1,15 @@
 /**
  * A react-native-gesture-handler touchable inside an RN Modal needs a GestureHandlerRootView inside that Modal. On
  * Android a Modal is its own native window, outside every gesture root above it, so gesture-handler never sees the
- * touch: the sheet shows and takes no taps, only system Back. That was the disappearing-messages sheet and the
- * long-press actions on Android from 272. iOS works either way, and jest can't tell the difference at all.
+ * touch: the sheet shows and takes no taps, only system Back. That was two sheets of the removed conversation screen
+ * on Android from 272. iOS works either way, and jest can't tell the difference at all.
  *
  * So this reads each file in src that renders a <Modal> or <SafeAreaModal>, and asks for a GestureHandlerRootView
  * within a Modal when either:
  * - the file imports from gesture-handler itself (its touchables may be built outside the Modal's JSX, as the
  *   removed message actions sheet's entries were), or
  * - the Modal renders a component from a file that imports gesture-handler and has no Modal of its own, as that
- *   sheet rendered its reaction bar. A component that brings its own Modal (DisappearingMessagesSheet) answers
- *   for that Modal itself.
+ *   sheet rendered its reaction bar. A component that brings its own Modal answers for that Modal itself.
  *
  * Each Modal is checked on its own, so one Modal's root can't stand in for a sibling's. A Modal is matched from its
  * open tag to the first close after it, so a nested pair would be scoped wrongly; every file's matched Modals are
@@ -103,9 +102,7 @@ test('finds the Modals that need a gesture root (a guard that read nothing would
   // The floor: named files, so a broken file walk or Modal match fails instead of passing with nothing read. If one
   // of these stops using gesture-handler in a Modal, name another here; don't remove the check.
   const byName = Object.fromEntries(modalFiles.map(({ file, modals }) => [path.basename(file), modals]))
-  expect(Object.keys(byName)).toEqual(
-    expect.arrayContaining(['DisappearingMessagesSheet.tsx', 'RCardPhotoCropModal.tsx'])
-  )
+  expect(Object.keys(byName)).toEqual(expect.arrayContaining(['RCardPhotoCropModal.tsx']))
   // The component rule (a Modal rendering a gesture-handler component from another file) has no file in src since
   // the message actions sheet was removed: it is shown on files written for it, in the fixtures below.
 })
@@ -126,9 +123,9 @@ test('every Modal in src is matched whole: none nested, none left open', () => {
       matched: modalsIn(read(file), []).length,
     }))
     .filter(({ opens, matched }) => opens !== matched)
-  expect(allModalFiles.map((file) => path.basename(file))).toEqual(
-    expect.arrayContaining(['DisappearingMessagesSheet.tsx'])
-  )
+  // The floor for this walk: a named file with a Modal, and far more than a handful of them.
+  expect(allModalFiles.map((file) => path.basename(file))).toEqual(expect.arrayContaining(['RCardPhotoCropModal.tsx']))
+  expect(allModalFiles.length).toBeGreaterThan(30)
   expect(mismatched).toEqual([])
 })
 
