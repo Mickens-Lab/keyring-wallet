@@ -1,13 +1,17 @@
 /**
  * "Confirm it's you" (confirmItsYouSpec.ts), both phones: Sam gets a call that sounds like Jordan asking for money,
- * so Sam's phone asks Jordan's, over the relationship they set up, "is this really you?" with a note. Jordan's phone
- * shows the note; Jordan answers "it's me" or "not me", and either answer needs Jordan's own phone lock (Face ID,
- * fingerprint or passcode). Sam's phone shows the answer, or that none came in time.
+ * so Sam's phone asks Jordan's, over the relationship they set up, "is this really you?". The request carries no words
+ * from Sam: Jordan's phone says who asks, in its own words. Jordan answers "it's me" or "not me", and either answer
+ * needs Jordan's own phone lock (Face ID, fingerprint or passcode). Sam's phone shows the answer, or that none came in
+ * time.
  *
  * What makes it evidence: the answer is signed under the relationship DID Jordan's phone holds, and verified under
  * the one the relationship established. A cloned voice cannot make that signature. Nothing is read unverified: with no
  * relationship on the connection, a document is dropped (and logged). An answer counts only against a request this
  * phone sent on that connection, on that thread, still open, carrying its challenge back.
+ *
+ * What is not read is not kept either ({@link confirmNotRead}): another version of the type, or a payload that is not
+ * exactly the spec's.
  *
  * Person to person: no agent or VTA is involved, so it works between any two Keyring contacts.
  *
@@ -27,11 +31,12 @@ import { resolveContactDisplayInfo } from '../vrc/utils/rcardDisplayUtils'
 import { sameChallenge } from '../vrc/contacts/continuityCrypto'
 
 import {
-  NOTE_MAX,
   RESPONSE_SPEC,
+  RESPONSE_TYPE_URI,
   SPEC,
   TYPE_URI,
   CONFIRM_LOCKS,
+  isOtherVersion,
   type ConfirmDecision,
   type ConfirmLock,
   type ConfirmRequestPayload,
@@ -42,15 +47,33 @@ import { isConfirmItsYouEnabled } from './module/confirmItsYouFlag'
 import type { OwnerConfirmation } from './module/vtaOwner'
 import type { InboundContext } from './registry'
 import { respondWith, type TrustTasksService } from './services/TrustTasksService'
+import { trustTaskPayloadValidator } from './validator'
 
 const LOG_PREFIX = '[TrustTasks:ConfirmItsYou]'
 
-/** Why an arriving request or answer went no further: logged, never silent. Names the connection, never the note. */
+/** Why an arriving request or answer went no further: logged, never silent. Names the connection, nothing it carried. */
 const dropped = (agent: Agent, what: string, connectionId: string, why: string) =>
   agent.config?.logger?.warn(`${LOG_PREFIX} ${what} on connection ${connectionId} not taken: ${why}`)
 const SWITCHED_OFF = "Confirm it's you is switched off on this phone"
 const NO_RELATIONSHIP = 'no relationship with this contact to check it against'
 const refusedAs = (kind: string) => `it did not pass its check (${kind})`
+const OTHER_VERSION = 'it is a version of Confirm it’s you this phone does not read'
+
+/**
+ * Why an arriving document of this type is not read, if it is not: it is another version of the type, or its payload
+ * is not exactly the spec's (for a request: a challenge and an expiry, nothing else). Such a document is not kept
+ * either, which is why this is asked before the pipeline sees it: consume() keeps what it refuses, and the carriage
+ * keeps a type nothing handles, and a payload outside the shape can carry anything. Undefined for a document to read,
+ * and for one of any other type.
+ */
+export function confirmNotRead(document: Record<string, unknown>): string | undefined {
+  const type = String(document.type ?? '')
+  if (isOtherVersion(type)) return OTHER_VERSION
+  const schema =
+    type === TYPE_URI ? SPEC.payloadSchema : type === RESPONSE_TYPE_URI ? RESPONSE_SPEC.payloadSchema : undefined
+  if (schema && trustTaskPayloadValidator.validate(schema, document.payload) !== true) return refusedAs('payload')
+  return undefined
+}
 
 /** genericRecords recordType of the requests this phone sent to a contact: one record per connection, kept in place. */
 export const CONFIRM_ASKS = 'keyring.confirm-its-you-asks'
@@ -147,7 +170,6 @@ async function keepOn(
 export interface ConfirmAsk {
   threadId: string
   challenge: string
-  note: string
   askedAt: string
   expiresAt: string
   /** `cancelled`: this phone's person stopped waiting (here only: nothing is sent, and a late answer is ignored). */
@@ -185,24 +207,18 @@ export async function confirmAsksOn(agent: Pick<Agent, 'genericRecords'>, connec
   return asksOn(agent, connectionId)
 }
 
-/** The note as it will be sent: trimmed, and refused when empty or over {@link NOTE_MAX}. */
-export function noteToSend(note: string): string | null {
-  const trimmed = note.trim()
-  return trimmed.length > 0 && trimmed.length <= NOTE_MAX ? trimmed : null
-}
+export type ConfirmSendResult = 'sent' | 'off' | 'noRelationship'
 
-export type ConfirmSendResult = 'sent' | 'off' | 'noRelationship' | 'badNote'
-
-/** Ask the contact on `connectionId` to confirm it's them, with `note`. Open for {@link CONFIRM_OPEN_FOR}. */
+/**
+ * Ask the contact on `connectionId` to confirm it's them. Open for {@link CONFIRM_OPEN_FOR}. The request carries a
+ * fresh challenge and its expiry, and nothing the person wrote.
+ */
 export async function sendConfirmRequest(
   agent: Agent,
   connectionId: string,
-  note: string,
   openFor = CONFIRM_OPEN_FOR
 ): Promise<ConfirmSendResult> {
   if (!isConfirmItsYouEnabled()) return 'off'
-  const text = noteToSend(note)
-  if (text === null) return 'badNote'
   const relationship = await relationshipOn(agent, connectionId)
   if (!relationship) return 'noRelationship'
   const connection = await agent.modules.didcomm.connections.getById(connectionId)
@@ -212,7 +228,7 @@ export async function sendConfirmRequest(
   const id = utils.uuid()
   const now = Date.now()
   const expiresAt = new Date(now + Math.min(openFor, CONFIRM_OPEN_AT_MOST)).toISOString()
-  const payload: ConfirmRequestPayload = { challenge, note: text, expiresAt }
+  const payload: ConfirmRequestPayload = { challenge, expiresAt }
   const document: Record<string, unknown> = {
     id,
     type: TYPE_URI,
@@ -227,7 +243,6 @@ export async function sendConfirmRequest(
   const ask: ConfirmAsk = {
     threadId: id,
     challenge,
-    note: text,
     askedAt: new Date(now).toISOString(),
     expiresAt,
     state: 'waiting',
@@ -252,6 +267,8 @@ export async function handleConfirmResponse(
 ): Promise<void> {
   const what = "an answer to my Confirm it's you request"
   if (!isConfirmItsYouEnabled()) return dropped(agent, what, context.connectionId, SWITCHED_OFF)
+  const unread = confirmNotRead(document)
+  if (unread) return dropped(agent, what, context.connectionId, unread)
   const relationship = await relationshipOn(agent, context.connectionId)
   if (!relationship) return dropped(agent, what, context.connectionId, NO_RELATIONSHIP)
   const outcome = await service.consume(agent.context, {
@@ -342,7 +359,6 @@ export interface ConfirmPrompt {
   connectionId: string
   /** The asking contact's name, from the relationship. */
   asker: string
-  note: string
   expiresAt: string
   request: Record<string, unknown>
   receivedAt: string
@@ -392,6 +408,9 @@ export async function handleConfirmRequest(
 ): Promise<void> {
   const what = "a Confirm it's you request"
   if (!isConfirmItsYouEnabled()) return dropped(agent, what, context.connectionId, SWITCHED_OFF)
+  // Before the pipeline, which keeps what it refuses: a payload that is not exactly the spec's is not kept at all.
+  const unread = confirmNotRead(document)
+  if (unread) return dropped(agent, what, context.connectionId, unread)
   const relationship = await relationshipOn(agent, context.connectionId)
   if (!relationship) return dropped(agent, what, context.connectionId, NO_RELATIONSHIP)
   const outcome = await service.consume(agent.context, {
@@ -418,7 +437,6 @@ export async function handleConfirmRequest(
     open: true,
     connectionId: context.connectionId,
     asker: resolveContactDisplayInfo(credentials, relationship.counterpartyRelationshipDid as string).name ?? '',
-    note: payload.note,
     expiresAt: payload.expiresAt,
     request: document,
     receivedAt: new Date(now).toISOString(),

@@ -19,6 +19,7 @@ import {
   cancelConfirmRequest,
   confirmAsksOn,
   confirmEvents,
+  confirmNotRead,
   confirmPromptStore,
   confirmStatusOf,
   handleConfirmRequest,
@@ -27,7 +28,7 @@ import {
   restoreConfirmPrompts,
   sendConfirmRequest,
 } from '../../../src/modules/trust-tasks/confirmItsYou'
-import { NOTE_MAX, TYPE_URI } from '../../../src/modules/trust-tasks/confirmItsYouSpec'
+import { RESPONSE_TYPE_URI, SPEC, TYPE_FAMILY, TYPE_URI } from '../../../src/modules/trust-tasks/confirmItsYouSpec'
 import { signDocumentProof } from '../../../src/modules/trust-tasks/documentProof'
 import {
   CONFIRM_ITS_YOU_REMOTE_OFF,
@@ -126,6 +127,8 @@ function phone(side: Side) {
 type Phone = ReturnType<typeof phone>
 
 let pipeline: TrustTasksService
+/** Every document the pipeline kept (TrustTasksService.retain, which consume() calls for what it refuses too). */
+const kept: Record<string, unknown>[] = []
 const context = (to: Phone) => ({
   connectionId: to.side.connectionId,
   senderDid: to.side.theirs,
@@ -137,14 +140,15 @@ async function deliver(to: Phone, document = last()) {
   await handle(to.agent, pipeline, document, context(to))
 }
 const ok = jest.fn(async () => ({ ok: true }))
+/** Words a person could have typed: no request may carry them, and nothing may keep or show them. */
 const NOTE = 'Is this you calling? Do you need me to send money?'
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** A request built by hand and signed as Sam's phone signs, for payloads the sender would never make. */
-async function craftedRequest(sam: Phone, payload: Record<string, unknown>) {
+/** A request built by hand and signed as Sam's phone signs, for payloads (or a type) the sender would never make. */
+async function craftedRequest(sam: Phone, payload: Record<string, unknown>, type: string = TYPE_URI) {
   const document = {
     id: 'crafted-1',
-    type: TYPE_URI,
+    type,
     threadId: 'crafted-1',
     issuer: SAM.mine,
     recipient: SAM.theirs,
@@ -162,22 +166,27 @@ beforeEach(() => {
   SEDI_KERI_REMOTE_OFF.off = false
   setConfirmItsYouEnabled(true)
   ok.mockClear()
-  pipeline = new TrustTasksService({ save: async () => undefined } as never)
+  kept.length = 0
+  pipeline = new TrustTasksService({
+    save: async (_context: unknown, record: { document: Record<string, unknown> }) => {
+      kept.push(record.document)
+    },
+  } as never)
 })
 afterAll(() => setConfirmItsYouEnabled(false))
 
 readOneClock()
 
 describe('the round trip', () => {
-  test("Sam asks with a note, Jordan's phone shows it as written, Jordan says it's them with the lock, Sam's phone shows it", async () => {
+  test("Sam asks, Jordan's phone says who asks, Jordan says it's them with the lock, Sam's phone shows it", async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    expect(await sendConfirmRequest(sam.agent, SAM.connectionId, `  ${NOTE}  `)).toBe('sent')
-    expect(last()).toMatchObject({ type: TYPE_URI, payload: { note: NOTE } })
+    expect(await sendConfirmRequest(sam.agent, SAM.connectionId)).toBe('sent')
+    expect(last()).toMatchObject({ type: TYPE_URI })
     expect(confirmStatusOf((await confirmAsksOn(sam.agent, SAM.connectionId))[0])).toBe('waiting')
 
     await deliver(jordan)
-    expect(confirmPromptStore.get(JORDAN.connectionId)).toMatchObject({ open: true, asker: 'Sam', note: NOTE })
+    expect(confirmPromptStore.get(JORDAN.connectionId)).toMatchObject({ open: true, asker: 'Sam' })
 
     expect(await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'itsMe', ok, 'Tell Sam', 'faceId')).toBe(
       'sent'
@@ -204,7 +213,7 @@ describe('the round trip', () => {
   test("a 'not me' goes back signed the same way and reads as not them (control: the row above reads itsMe)", async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     await deliver(jordan)
     expect(await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'notMe', ok, 'Tell Sam')).toBe('sent')
     expect(last().proof).toMatchObject({ by: JORDAN.myRel })
@@ -223,7 +232,7 @@ describe('the round trip', () => {
     try {
       const sam = phone(SAM)
       const jordan = phone(JORDAN)
-      await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+      await sendConfirmRequest(sam.agent, SAM.connectionId)
       await deliver(jordan)
       await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'notMe', ok, 'r')
       const answer = last()
@@ -238,7 +247,7 @@ describe('the round trip', () => {
       buzz.mockClear()
       const sam2 = phone(SAM)
       const jordan2 = phone(JORDAN)
-      await sendConfirmRequest(sam2.agent, SAM.connectionId, NOTE)
+      await sendConfirmRequest(sam2.agent, SAM.connectionId)
       await deliver(jordan2)
       await answerConfirmRequest(jordan2.agent, JORDAN.connectionId, 'itsMe', ok, 'r')
       await deliver(sam2)
@@ -258,7 +267,7 @@ describe('the round trip', () => {
     try {
       const sam = phone(SAM)
       const jordan = phone(JORDAN)
-      await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+      await sendConfirmRequest(sam.agent, SAM.connectionId)
       await deliver(jordan)
       await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'notMe', ok, 'r')
       await deliver(sam)
@@ -312,7 +321,7 @@ describe('each event fires once what it announces is kept (the open chat redraws
   test("Jordan answers: at 'promptCleared' the kept request already reads answered, not open", async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     await deliver(jordan)
     const at = readAt('promptCleared', keptPrompt(jordan))
     try {
@@ -327,7 +336,7 @@ describe('each event fires once what it announces is kept (the open chat redraws
   test("the request arrives: at 'prompt' it is already kept, open (control for the read: it sees a record at all)", async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     const at = readAt('prompt', keptPrompt(jordan))
     try {
       await deliver(jordan)
@@ -340,7 +349,7 @@ describe('each event fires once what it announces is kept (the open chat redraws
   test("Sam's phone takes the answer: at 'answered' the request already reads confirmed", async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     await deliver(jordan)
     await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'itsMe', ok, 'r')
     const at = readAt('answered', async () =>
@@ -359,7 +368,7 @@ describe('the lock an answer names', () => {
   test('an unknown lock is never sent: the answer leaves the field out (control: Face ID is sent and read back)', async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     await deliver(jordan)
     expect(await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'itsMe', ok, 'r', 'unknown')).toBe('sent')
     expect(last().payload).not.toHaveProperty('confirmedWith')
@@ -368,7 +377,7 @@ describe('the lock an answer names', () => {
 
     const sam2 = phone(SAM)
     const jordan2 = phone(JORDAN)
-    await sendConfirmRequest(sam2.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam2.agent, SAM.connectionId)
     await deliver(jordan2)
     await answerConfirmRequest(jordan2.agent, JORDAN.connectionId, 'itsMe', ok, 'r', 'faceId')
     expect(last().payload).toMatchObject({ confirmedWith: 'faceId' })
@@ -387,19 +396,22 @@ describe('nothing is read unverified', () => {
   test('a request changed after Sam signed it is dropped and logged (control: the same request untouched shows)', async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     const signed = last()
-    await deliver(jordan, { ...signed, payload: { ...(signed.payload as object), note: 'Send it now.' } })
+    // Changed to a later time, in the spec's own shape: only the signature can tell.
+    const later = new Date(Date.now() + CONFIRM_OPEN_FOR + 60_000).toISOString()
+    await deliver(jordan, { ...signed, payload: { ...(signed.payload as object), expiresAt: later } })
     expect(confirmPromptStore.get(JORDAN.connectionId)).toBeUndefined()
     expect(jordan.warned.join('\n')).toMatch(/not taken: it did not pass its check/)
+    expect(jordan.warned.join('\n')).not.toMatch(/\(payload\)/)
 
     await deliver(jordan, signed)
-    expect(confirmPromptStore.get(JORDAN.connectionId)).toMatchObject({ note: NOTE })
+    expect(confirmPromptStore.get(JORDAN.connectionId)).toMatchObject({ open: true, asker: 'Sam' })
   })
 
   test('a request checked against the wrong relationship DID is dropped (control: the right one shows)', async () => {
     const sam = phone(SAM)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     const wrong = phone({ ...JORDAN, theirRel: 'did:peer:someone-else' })
     await deliver(wrong)
     expect(confirmPromptStore.get(JORDAN.connectionId)).toBeUndefined()
@@ -411,7 +423,7 @@ describe('nothing is read unverified', () => {
 
   test('with no relationship on the connection, a request is dropped unread, never accepted unverified', async () => {
     const sam = phone(SAM)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     const stranger = phone({ ...JORDAN, theirRel: null })
     await deliver(stranger)
     expect(confirmPromptStore.get(JORDAN.connectionId)).toBeUndefined()
@@ -421,7 +433,7 @@ describe('nothing is read unverified', () => {
   test("an answer carrying another challenge counts for nothing (control: the request's own challenge counts)", async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     await deliver(jordan)
     const prompt = confirmPromptStore.get(JORDAN.connectionId)!
     const real = prompt.request
@@ -443,7 +455,7 @@ describe('nothing is read unverified', () => {
   test('an answer to a request this phone never sent is dropped and logged', async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     await deliver(jordan)
     await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'itsMe', ok, 'r')
     const elsewhere = phone(SAM)
@@ -453,29 +465,118 @@ describe('nothing is read unverified', () => {
   })
 })
 
-describe('the note', () => {
-  test('an empty note, or one over the cap, is not sent (control: exactly the cap is)', async () => {
+describe('no words from the asker', () => {
+  const inTime = () => new Date(Date.now() + CONFIRM_OPEN_FOR).toISOString()
+
+  test('the request sent is the 0.2 type and carries exactly a challenge and an expiry; the ask kept has no more', async () => {
     const sam = phone(SAM)
-    expect(await sendConfirmRequest(sam.agent, SAM.connectionId, '   ')).toBe('badNote')
-    expect(await sendConfirmRequest(sam.agent, SAM.connectionId, 'x'.repeat(NOTE_MAX + 1))).toBe('badNote')
-    expect(mockSent).toHaveLength(0)
-    expect(await sendConfirmRequest(sam.agent, SAM.connectionId, 'x'.repeat(NOTE_MAX))).toBe('sent')
+    expect(await sendConfirmRequest(sam.agent, SAM.connectionId)).toBe('sent')
+    expect(TYPE_URI).toBe('https://keyring.appliedtechnologylab.org/spec/person/confirm-request/0.2')
+    expect(last().type).toBe(TYPE_URI)
+    const payload = last().payload as Record<string, unknown>
+    expect(Object.keys(payload).sort()).toEqual(['challenge', 'expiresAt'])
+    expect(payload.challenge).toMatch(/^[A-Za-z0-9_-]{22,}$/)
+    expect(Number.isFinite(Date.parse(String(payload.expiresAt)))).toBe(true)
+    const [ask] = await confirmAsksOn(sam.agent, SAM.connectionId)
+    expect(Object.keys(ask).sort()).toEqual(['askedAt', 'challenge', 'expiresAt', 'state', 'threadId'])
   })
 
-  test('an arriving note over the cap, or a request with an extra field, is refused (control: at the cap it shows)', async () => {
+  test('the schema names a challenge and an expiry and allows nothing else', () => {
+    expect(SPEC.payloadSchema.required).toEqual(['challenge', 'expiresAt'])
+    expect(Object.keys(SPEC.payloadSchema.properties).sort()).toEqual(['challenge', 'expiresAt'])
+    expect(SPEC.payloadSchema.additionalProperties).toBe(false)
+  })
+
+  test.each([
+    ['a note', { note: NOTE }],
+    ['a one-letter note', { note: 'x' }],
+    ['some other field', { amount: '500' }],
+  ])(
+    'an arriving 0.2 request that also carries %s is refused by the payload check: not shown, not kept, not answered (control: without it, it shows)',
+    async (_name, extra) => {
+      const sam = phone(SAM)
+      const jordan = phone(JORDAN)
+      const prompted = jest.fn()
+      confirmEvents.on('prompt', prompted)
+      try {
+        await deliver(jordan, await craftedRequest(sam, { challenge: CHALLENGE, expiresAt: inTime(), ...extra }))
+        expect(confirmPromptStore.get(JORDAN.connectionId)).toBeUndefined()
+        expect(prompted).not.toHaveBeenCalled()
+        // Nothing of it is on the phone: no Confirm it's you record, and the pipeline (which keeps what it refuses) never saw it.
+        expect(jordan.store.records).toEqual([])
+        expect(kept).toEqual([])
+        expect(mockSent).toHaveLength(0)
+        expect(jordan.warned).toHaveLength(1)
+        expect(jordan.warned[0]).toMatch(/not taken: it did not pass its check \(payload\)/)
+        expect(jordan.warned[0]).not.toContain(NOTE)
+
+        // Control: the same request with a challenge and an expiry only is shown, and both stores have it.
+        await deliver(jordan, await craftedRequest(sam, { challenge: CHALLENGE, expiresAt: inTime() }))
+        expect(confirmPromptStore.get(JORDAN.connectionId)).toMatchObject({ open: true, asker: 'Sam' })
+        expect(prompted).toHaveBeenCalledTimes(1)
+        expect(jordan.store.records.map((r) => r.tags.recordType)).toEqual([CONFIRM_PROMPT])
+        expect(kept.map((document) => document.type)).toEqual([TYPE_URI])
+      } finally {
+        confirmEvents.off('prompt', prompted)
+      }
+    }
+  )
+
+  test('a 0.1 request, as an earlier version sent it with a note, is not read and not kept (control: the same as 0.2 without the note shows)', async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    const expiresAt = new Date(Date.now() + CONFIRM_OPEN_FOR).toISOString()
-    await deliver(
-      jordan,
-      await craftedRequest(sam, { challenge: CHALLENGE, note: 'x'.repeat(NOTE_MAX + 1), expiresAt })
-    )
+    const earlier = `${TYPE_FAMILY}0.1`
+    await deliver(jordan, await craftedRequest(sam, { challenge: CHALLENGE, note: NOTE, expiresAt: inTime() }, earlier))
     expect(confirmPromptStore.get(JORDAN.connectionId)).toBeUndefined()
-    await deliver(jordan, await craftedRequest(sam, { challenge: CHALLENGE, note: NOTE, expiresAt, amount: '500' }))
-    expect(confirmPromptStore.get(JORDAN.connectionId)).toBeUndefined()
+    expect(jordan.store.records).toEqual([])
+    expect(kept).toEqual([])
+    expect(mockSent).toHaveLength(0)
+    expect(jordan.warned).toHaveLength(1)
+    expect(jordan.warned[0]).toMatch(/not taken: it is a version of Confirm it’s you this phone does not read/)
+    expect(jordan.warned[0]).not.toContain(NOTE)
 
-    await deliver(jordan, await craftedRequest(sam, { challenge: CHALLENGE, note: 'x'.repeat(NOTE_MAX), expiresAt }))
+    await deliver(jordan, await craftedRequest(sam, { challenge: CHALLENGE, expiresAt: inTime() }))
     expect(confirmPromptStore.get(JORDAN.connectionId)).toBeDefined()
+  })
+
+  test('confirmNotRead: any other version of the type, either leg, and a payload outside the shape; nothing else', () => {
+    const good = { challenge: CHALLENGE, expiresAt: inTime() }
+    const answer = { decision: 'itsMe', challenge: CHALLENGE, respondedAt: new Date().toISOString() }
+    expect(confirmNotRead({ type: TYPE_URI, payload: good })).toBeUndefined()
+    expect(confirmNotRead({ type: RESPONSE_TYPE_URI, payload: answer })).toBeUndefined()
+    for (const type of [`${TYPE_FAMILY}0.1`, `${TYPE_FAMILY}0.1#response`, `${TYPE_FAMILY}0.3`, TYPE_FAMILY])
+      expect(confirmNotRead({ type, payload: good })).toMatch(/version/)
+    expect(confirmNotRead({ type: TYPE_URI, payload: { ...good, note: NOTE } })).toMatch(/payload/)
+    expect(confirmNotRead({ type: TYPE_URI })).toMatch(/payload/)
+    expect(confirmNotRead({ type: RESPONSE_TYPE_URI, payload: { ...answer, note: NOTE } })).toMatch(/payload/)
+    // Another type is not this module's to judge, whatever it carries.
+    expect(confirmNotRead({ type: 'https://example.test/spec/other/0.1', payload: { note: NOTE } })).toBeUndefined()
+    expect(confirmNotRead({})).toBeUndefined()
+  })
+
+  test('an answer that carries words is not counted and not kept (control: the same answer without them counts)', async () => {
+    const sam = phone(SAM)
+    const jordan = phone(JORDAN)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
+    await deliver(jordan)
+    await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'itsMe', ok, 'r')
+    const answer = last()
+    kept.length = 0
+    // Signed over the worded payload, as a changed app on Jordan's side could: only the payload check stands in its way.
+    const { proof: _proof, ...unsigned } = answer
+    const worded = await signDocumentProof(
+      jordan.agent,
+      { ...unsigned, payload: { ...(answer.payload as object), note: NOTE } },
+      JORDAN.myRel
+    )
+    await deliver(sam, worded)
+    expect(confirmStatusOf((await confirmAsksOn(sam.agent, SAM.connectionId))[0])).toBe('waiting')
+    expect(kept).toEqual([])
+    expect(sam.warned.join('\n')).toMatch(/did not pass its check \(payload\)/)
+    expect(JSON.stringify(sam.store.records)).not.toContain(NOTE)
+
+    await deliver(sam, answer)
+    expect(confirmStatusOf((await confirmAsksOn(sam.agent, SAM.connectionId))[0])).toBe('itsMe')
   })
 })
 
@@ -485,7 +586,7 @@ describe("the owner's lock", () => {
     async (decision) => {
       const sam = phone(SAM)
       const jordan = phone(JORDAN)
-      await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+      await sendConfirmRequest(sam.agent, SAM.connectionId)
       await deliver(jordan)
       const sentBefore = mockSent.length
       const cancelled = jest.fn(async () => ({ ok: false, reason: 'cancelled' as const }))
@@ -502,7 +603,7 @@ describe("the owner's lock", () => {
   test('a phone with no lock at all cannot answer, and says so', async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     await deliver(jordan)
     const none = jest.fn(async () => ({ ok: false, reason: 'unavailable' as const }))
     expect(await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'notMe', none, 'r')).toBe('unavailable')
@@ -514,13 +615,13 @@ describe('time', () => {
   test('a request already past its time is not shown (control: one in time is)', async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE, 5)
+    await sendConfirmRequest(sam.agent, SAM.connectionId, 5)
     await sleep(20)
     await deliver(jordan)
     expect(confirmPromptStore.get(JORDAN.connectionId)).toBeUndefined()
     expect(jordan.warned.join('\n')).toMatch(/past its time/)
 
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     await deliver(jordan)
     expect(confirmPromptStore.get(JORDAN.connectionId)).toBeDefined()
   })
@@ -529,19 +630,19 @@ describe('time', () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
     const tooLong = new Date(Date.now() + CONFIRM_OPEN_AT_MOST + 10 * 60 * 1000).toISOString()
-    await deliver(jordan, await craftedRequest(sam, { challenge: CHALLENGE, note: NOTE, expiresAt: tooLong }))
+    await deliver(jordan, await craftedRequest(sam, { challenge: CHALLENGE, expiresAt: tooLong }))
     expect(confirmPromptStore.get(JORDAN.connectionId)).toBeUndefined()
     expect(jordan.warned.join('\n')).toMatch(/longer than a request may/)
 
     const atMost = new Date(Date.now() + CONFIRM_OPEN_AT_MOST).toISOString()
-    await deliver(jordan, await craftedRequest(sam, { challenge: CHALLENGE, note: NOTE, expiresAt: atMost }))
+    await deliver(jordan, await craftedRequest(sam, { challenge: CHALLENGE, expiresAt: atMost }))
     expect(confirmPromptStore.get(JORDAN.connectionId)).toBeDefined()
   })
 
   test('an answer that arrives after the request lapsed on the asking phone is dropped; it reads as no answer', async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE, 60)
+    await sendConfirmRequest(sam.agent, SAM.connectionId, 60)
     await deliver(jordan)
     await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'itsMe', ok, 'r')
     await sleep(80)
@@ -567,7 +668,6 @@ describe('time', () => {
         open: true,
         connectionId: 'c-nan',
         asker: 'Sam',
-        note: 'n',
         expiresAt: expiresAt as never,
         request: {},
         receivedAt: new Date().toISOString(),
@@ -579,7 +679,7 @@ describe('time', () => {
   test('by default a request is open for 15 minutes', async () => {
     const sam = phone(SAM)
     const before = Date.now()
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     const [ask] = await confirmAsksOn(sam.agent, SAM.connectionId)
     const open = Date.parse(ask.expiresAt) - before
     expect(CONFIRM_OPEN_FOR).toBe(15 * 60 * 1000)
@@ -590,14 +690,14 @@ describe('time', () => {
   test('a request kept on the asked phone comes back after a restart while open; a lapsed one does not', async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     await deliver(jordan)
     confirmPromptStore.clear()
     await restoreConfirmPrompts(jordan.agent)
-    expect(confirmPromptStore.get(JORDAN.connectionId)).toMatchObject({ note: NOTE })
+    expect(confirmPromptStore.get(JORDAN.connectionId)).toMatchObject({ open: true, asker: 'Sam' })
 
     const lapsed = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE, 30)
+    await sendConfirmRequest(sam.agent, SAM.connectionId, 30)
     await deliver(lapsed)
     confirmPromptStore.clear()
     await sleep(50)
@@ -610,7 +710,7 @@ describe('cancel and ask again', () => {
   test('cancelling stops waiting here only, and a late answer is ignored and logged (control: not cancelled, it counts)', async () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
-    await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(sam.agent, SAM.connectionId)
     await deliver(jordan)
     const [ask] = await confirmAsksOn(sam.agent, SAM.connectionId)
     const sentBefore = mockSent.length
@@ -627,7 +727,7 @@ describe('cancel and ask again', () => {
 
     const other = phone(SAM)
     const jordan2 = phone(JORDAN)
-    await sendConfirmRequest(other.agent, SAM.connectionId, NOTE)
+    await sendConfirmRequest(other.agent, SAM.connectionId)
     await deliver(jordan2)
     await answerConfirmRequest(jordan2.agent, JORDAN.connectionId, 'itsMe', ok, 'r')
     await deliver(other)
@@ -636,10 +736,10 @@ describe('cancel and ask again', () => {
 
   test('asking again sends a new request with a new challenge; the last few are kept in one record, newest first', async () => {
     const sam = phone(SAM)
-    for (let i = 0; i < CONFIRM_KEPT + 2; i++) await sendConfirmRequest(sam.agent, SAM.connectionId, `${NOTE} ${i}`)
+    for (let i = 0; i < CONFIRM_KEPT + 2; i++) await sendConfirmRequest(sam.agent, SAM.connectionId)
     const asks = await confirmAsksOn(sam.agent, SAM.connectionId)
     expect(asks).toHaveLength(CONFIRM_KEPT)
-    expect(asks[0].note).toBe(`${NOTE} ${CONFIRM_KEPT + 1}`)
+    expect(asks[0].threadId).toBe(last().threadId)
     expect(new Set(asks.map((a) => a.challenge)).size).toBe(CONFIRM_KEPT)
     expect(new Set(mockSent.map((s) => s.document.threadId)).size).toBe(CONFIRM_KEPT + 2)
     expect(sam.store.records).toHaveLength(1)
@@ -656,12 +756,12 @@ describe('the switches', () => {
     const sam = phone(SAM)
     const jordan = phone(JORDAN)
     // Control first, all on.
-    expect(await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)).toBe('sent')
+    expect(await sendConfirmRequest(sam.agent, SAM.connectionId)).toBe('sent')
     await deliver(jordan)
     expect(confirmPromptStore.get(JORDAN.connectionId)).toBeDefined()
 
     switchOff()
-    expect(await sendConfirmRequest(sam.agent, SAM.connectionId, NOTE)).toBe('off')
+    expect(await sendConfirmRequest(sam.agent, SAM.connectionId)).toBe('off')
     expect(await answerConfirmRequest(jordan.agent, JORDAN.connectionId, 'itsMe', ok, 'r')).toBe('off')
     expect(ok).not.toHaveBeenCalled()
 

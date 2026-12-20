@@ -570,7 +570,6 @@
     "ConfirmChatMine": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
     "ConfirmChatMineLine": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
     "ConfirmChatNotMe": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatNote": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
     "ConfirmChatReceived": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
     "ConfirmChatSaid": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
     "ConfirmChatStatus": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
@@ -582,12 +581,10 @@
     "ConfirmItsYou": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouAlarm": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouAskAgain": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
-    "ConfirmItsYouAsked": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouButton": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouCancelCompose": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouCancelRequest": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouClose": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
-    "ConfirmItsYouCounter": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouDone": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
     "ConfirmItsYouEarlier": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouExpired": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
@@ -597,7 +594,6 @@
     "ConfirmItsYouLock": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
     "ConfirmItsYouNotMe": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
     "ConfirmItsYouNotNow": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
-    "ConfirmItsYouNote": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouOpen": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouProof": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouProofToggle": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
@@ -605,7 +601,6 @@
     "ConfirmItsYouSend": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouSent": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
     "ConfirmItsYouSheet": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
-    "ConfirmItsYouSheetNote": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
     "ConfirmItsYouShort": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouStatus": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouSteps": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
@@ -2192,9 +2187,6 @@
       "src/modules/trust-tasks/components/ConfirmItsYouModal.tsx": "ConfirmItsYouModalIds.notNow"
     },
     {
-      "src/modules/trust-tasks/components/ConfirmItsYouModal.tsx": "ConfirmItsYouModalIds.note"
-    },
-    {
       "src/modules/trust-tasks/components/ConfirmItsYouModal.tsx": "ConfirmItsYouModalIds.sent"
     },
     {
@@ -2306,9 +2298,6 @@
       "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.notMe"
     },
     {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.note"
-    },
-    {
       "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.received"
     },
     {
@@ -2333,9 +2322,6 @@
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.askAgain"
     },
     {
-      "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.asked"
-    },
-    {
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.button"
     },
     {
@@ -2345,16 +2331,10 @@
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.cancelRequest"
     },
     {
-      "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.counter"
-    },
-    {
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.earlier"
     },
     {
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.expiresIn"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.note"
     },
     {
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.open"

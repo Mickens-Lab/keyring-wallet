@@ -1,10 +1,14 @@
 /**
- * `person/confirm-request/0.1`: "Confirm it's you". One person asks a contact, over the relationship they already
+ * `person/confirm-request/0.2`: "Confirm it's you". One person asks a contact, over the relationship they already
  * have, to confirm that something is really them (a call that sounds like them asking for money: the voice could be
  * cloned, the relationship's keys cannot). The contact answers "it's me" or "not me" with their phone's own lock.
  *
  * Person to person: no agent or VTA is involved, and nothing here grants anything. The answer is evidence for the
  * asker to act on (or not), signed by the key the relationship established.
+ *
+ * The request carries no words from the asker: a challenge and an expiry, nothing else. A payload with any other
+ * field does not pass the schema. This phone reads this version only: a document of any other version of the type
+ * is turned away as it arrives ({@link isOtherVersion}), and is not kept.
  *
  * Minted under the private authority Keyring's own types use (`keyring.appliedtechnologylab.org`, as
  * `approver/role-offer/0.1` and the continuity check are), per trust_tasks_subtask.md §1 point 5.
@@ -15,20 +19,21 @@
  * @module trust-tasks/confirmItsYouSpec
  */
 
-export const TYPE_URI = 'https://keyring.appliedtechnologylab.org/spec/person/confirm-request/0.1'
+/** Every version of the type starts with this; the version follows. */
+export const TYPE_FAMILY = 'https://keyring.appliedtechnologylab.org/spec/person/confirm-request/'
+export const TYPE_URI = `${TYPE_FAMILY}0.2`
 export const RESPONSE_TYPE_URI = `${TYPE_URI}#response`
 
-/** The longest note, in characters: enough for a sentence or two, too short to carry anything else. */
-export const NOTE_MAX = 280
+/** A request or an answer of this type in a version this phone does not read (`documentType` is `document.type`). */
+export const isOtherVersion = (documentType: string): boolean =>
+  documentType.startsWith(TYPE_FAMILY) && documentType !== TYPE_URI && documentType !== RESPONSE_TYPE_URI
 
 const CHALLENGE_PATTERN = '^[A-Za-z0-9_-]{22,}$'
 
-/** The request: a note the asker wrote, a challenge the answer carries back, and when it stops being answerable. */
+/** The request: a challenge the answer carries back, and when it stops being answerable. Nothing else. */
 export interface ConfirmRequestPayload {
   /** base64url, fresh for this request. */
   challenge: string
-  /** Plain text, shown as it is (never as links or markup). */
-  note: string
   /** After this, the asked phone does not show it and the asking phone treats it as unanswered. */
   expiresAt: string
 }
@@ -70,10 +75,9 @@ export const SPEC = {
       'One person asks a contact, over an established relationship, to confirm that a request made in their name is really theirs.',
     type: 'object',
     additionalProperties: false,
-    required: ['challenge', 'note', 'expiresAt'],
+    required: ['challenge', 'expiresAt'],
     properties: {
       challenge: { type: 'string', pattern: CHALLENGE_PATTERN },
-      note: { type: 'string', minLength: 1, maxLength: NOTE_MAX },
       expiresAt: { type: 'string', format: 'date-time' },
     },
   },
