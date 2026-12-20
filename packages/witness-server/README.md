@@ -53,11 +53,11 @@ The `.reporting/` folder stores connection mappings and exchange edges, but **on
 For development/debugging purposes, message retention can be enabled:
 
 ```bash
-# NOT recommended for production - retains all messages
+# NOT recommended for production - retains protocol messages
 WITNESS_RETAIN_MESSAGES=true yarn start
 ```
 
-When enabled, all DIDComm messages are retained in the wallet for audit purposes. This should only be used in development or with explicit user consent.
+When enabled, the protocol's messages are retained in the wallet for audit purposes, and a message that is not part of the protocol is always deleted. This should only be used in development or with explicit user consent.
 
 ### Key Features
 

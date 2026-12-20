@@ -52,7 +52,10 @@ function fakeAgent() {
   const emit = async (type: string, payload: unknown) => {
     for (const fn of handlers.get(type) ?? []) await fn({ payload })
   }
-  return { agent: agent as never, deleteById, emit, handlers }
+  /** Every argument of every line the handler logged, as one string. */
+  const logged = () =>
+    JSON.stringify(Object.values(agent.config.logger).flatMap((level) => (level as jest.Mock).mock.calls))
+  return { agent: agent as never, deleteById, emit, handlers, logged }
 }
 
 const settle = async () => {
@@ -98,5 +101,36 @@ describe('setupVrcConnectionHandler and a plain message from a person', () => {
     ]) {
       expect(f.handlers.get(type)).toHaveLength(2)
     }
+  })
+
+  // A message that names the relationship DID marker and has no DID is a malformed announcement. The handler says
+  // so in a log line; whatever else the message said is not in it.
+  describe('a malformed relationship DID announcement', () => {
+    const MALFORMED = 'vrc:relationshipDid: meet me by the red door at noon vrc:rceVersion:5'
+
+    test('is logged as malformed, with its length and none of its words', async () => {
+      const f = fakeAgent()
+      setupVrcConnectionHandler(f.agent)
+      await settle()
+      await f.emit(DidCommBasicMessageEventTypes.DidCommBasicMessageStateChanged, stored('m-5', MALFORMED))
+      await settle()
+
+      const lines = f.logged()
+      expect(lines).toContain(`Received malformed relationshipDid message (${MALFORMED.length} characters)`)
+      for (const word of ['meet', 'red door', 'noon']) expect(lines).not.toContain(word)
+    })
+
+    test('control: a well-formed announcement is logged with its DID', async () => {
+      const f = fakeAgent()
+      setupVrcConnectionHandler(f.agent)
+      await settle()
+      await f.emit(
+        DidCommBasicMessageEventTypes.DidCommBasicMessageStateChanged,
+        stored('m-6', 'This is my relationship DID: vrc:relationshipDid:did:peer:4peer vrc:rceVersion:5')
+      )
+      await settle()
+
+      expect(f.logged()).toContain('Received relationshipDid via message: did:peer:4peer (RCE v5)')
+    })
   })
 })

@@ -1987,6 +1987,21 @@ describe('WitnessService - Message Handling', () => {
       expect(loggedText()).toContain(DISCARD_LOG)
     })
 
+    it.each([
+      ['a plain text message', 'Hello witness, are you there?'],
+      ['a JSON message with an unknown type', JSON.stringify({ type: 'lunch-plans', where: 'the red door' })],
+      ['a known type without its required field', JSON.stringify({ type: 'submit-presentation' })],
+    ])('should delete the record of %s even when WITNESS_RETAIN_MESSAGES=true', async (_label, content) => {
+      const witness = createListenerHarness({ retainMessages: true })
+
+      await witness.receive(content)
+
+      expect(witness.sendMessage).not.toHaveBeenCalled()
+      expect(witness.deleteById).toHaveBeenCalledTimes(1)
+      expect(witness.deleteById).toHaveBeenCalledWith(MESSAGE_ID)
+      expect(loggedText()).toContain(DISCARD_LOG)
+    })
+
     it('should log that a plain text message was discarded, and nothing of what it said', async () => {
       // verbose: the record-deletion log line is written too
       const witness = createListenerHarness({ verbose: true })
@@ -2051,6 +2066,27 @@ describe('WitnessService - Message Handling', () => {
       const logged = loggedText()
       expect(logged).toContain(`[test-witness] ← reporting-did-registration from ${PEER_NAME}`)
       expect(logged).not.toContain('non-protocol')
+    })
+
+    it('should keep the record of a protocol message when WITNESS_RETAIN_MESSAGES=true (control)', async () => {
+      const witness = createListenerHarness({ retainMessages: true, verbose: true })
+
+      await witness.receive(JSON.stringify({ type: 'verify-credential', credentialId: 'urn:uuid:not-issued-here' }))
+
+      // It was handled: the reply went out. Its record stays, as the flag says.
+      expect(witness.sendMessage).toHaveBeenCalledTimes(1)
+      expect(JSON.parse(witness.sendMessage.mock.calls[0][1]).type).toBe('verify-credential-response')
+      expect(witness.deleteById).not.toHaveBeenCalled()
+      expect(loggedText()).toContain('Retaining verify-credential message (WITNESS_RETAIN_MESSAGES=true)')
+    })
+
+    it('should keep the record of a protocol message whose handler throws when WITNESS_RETAIN_MESSAGES=true', async () => {
+      const witness = createListenerHarness({ retainMessages: true })
+      witness.sendMessage.mockRejectedValueOnce(new Error('transport down'))
+
+      await witness.receive(JSON.stringify({ type: 'verify-credential', credentialId: 'urn:uuid:not-issued-here' }))
+
+      expect(witness.deleteById).not.toHaveBeenCalled()
     })
 
     it('should send nothing more and delete the record when a protocol handler throws', async () => {

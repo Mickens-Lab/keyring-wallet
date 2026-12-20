@@ -219,7 +219,8 @@ export interface WitnessServerConfig {
   /**
    * Whether to retain basic message records in the wallet after processing.
    * When false (default), messages are deleted after being processed to preserve user privacy.
-   * When true, all messages are retained in the wallet for debugging/audit purposes.
+   * When true, protocol messages are retained in the wallet for debugging/audit purposes.
+   * A message that is not a protocol message (a person's words) is deleted in both cases.
    *
    * Note: This only affects the witness's storage - users' devices retain their own message history.
    *

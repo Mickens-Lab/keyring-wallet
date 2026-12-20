@@ -1,4 +1,4 @@
-import { BifoldError, AbstractBifoldLogger } from '@bifold/core'
+import { BifoldError, AbstractBifoldLogger, redactMessageBodies } from '@bifold/core'
 import { LogLevel } from '@credo-ts/core'
 import { DeviceEventEmitter, EmitterSubscription } from 'react-native'
 import { logger } from 'react-native-logs'
@@ -229,9 +229,13 @@ export class RemoteLogger extends AbstractBifoldLogger {
 
   /**
    * Helper method to parse logging arguments consistently across all log levels
+   *
+   * The level methods above write to `_log` themselves and do not call AbstractBifoldLogger's, so the step that
+   * keeps a message's text out of a line's data (`redactMessageBodies`) is done here, once, for all seven of them.
+   *
    * @param dataOrError - Either data object or Error instance
    * @param error - Optional Error instance when first param is data
-   * @returns Parsed data and error objects
+   * @returns Parsed data (redacted) and error objects
    */
   private parseLogArguments(
     dataOrError?: Record<string, unknown> | Error,
@@ -245,7 +249,7 @@ export class RemoteLogger extends AbstractBifoldLogger {
       actualError = dataOrError
     } else {
       // Second parameter is data (or undefined)
-      data = dataOrError
+      data = redactMessageBodies(dataOrError) as Record<string, unknown> | undefined
       actualError = error
     }
 

@@ -145,6 +145,7 @@ export {
 export { FileCache } from './utils/fileCache'
 export { removeWalletBackups, sweepStaleWalletBackups, WALLET_BACKUP_MAX_AGE_MS } from './utils/walletBackup'
 export { isProtocolMessage } from './utils/protocolMessage'
+export { redactMessageBodies } from './services/logRedaction'
 export type { CacheDataFile } from './utils/fileCache'
 export { defaultMessagePickupLifecycle } from './utils/messagePickupLifecycle'
 export type { MessagePickupLifecycle } from './utils/messagePickupLifecycle'
