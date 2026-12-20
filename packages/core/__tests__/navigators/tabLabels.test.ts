@@ -22,6 +22,15 @@ describe('the tab bar', () => {
     expect(keys).toEqual(expect.arrayContaining(['TabStack.Contacts', 'TabStack.Wallet', 'Screens.Settings']))
   })
 
+  // The Messages tab is gone (this fork has no conversation with a person): no label, no tab, no test id for it.
+  test('names no Messages tab', () => {
+    expect(keys).not.toContain('TabStack.Messages')
+    expect(source).not.toMatch(/\bMessageStack\b|testIdWithKey\('Message'\)/)
+    // CONTROL: the same scan finds the tabs that are there.
+    expect(source).toMatch(/TabStacks\.ContactStack/)
+    expect(source).toMatch(/testIdWithKey\('Contacts'\)/)
+  })
+
   test.each(Object.keys(LOCALES))('has every label in %s', (language) => {
     for (const key of keys) expect([key, typeof resolve(LOCALES[language], key)]).toEqual([key, 'string'])
   })
@@ -33,7 +42,7 @@ describe('the tab bar', () => {
       source.match(
         /numberOfLines=\{1\}\s*adjustsFontSizeToFit\s*minimumFontScale=\{0\.7\}\s*style=\{\{[^}]*?\.\.\.TabTheme\.tabBarTextStyle,/g
       ) ?? []
-    expect(labels).toBeGreaterThanOrEqual(6)
+    expect(labels).toBeGreaterThanOrEqual(5)
     expect(oneLine).toHaveLength(labels)
   })
 
@@ -41,7 +50,7 @@ describe('the tab bar', () => {
   // with no ellipsis ("Contact" for "Contacts", font scale 1.15). The gap between labels is the tab container's.
   test('keeps the gap between labels on the container, never as padding inside a label', () => {
     const labelStyles = source.match(/style=\{\{[^}]*?\.\.\.TabTheme\.tabBarTextStyle,[^}]*\}\}/g) ?? []
-    expect(labelStyles.length).toBeGreaterThanOrEqual(6)
+    expect(labelStyles.length).toBeGreaterThanOrEqual(5)
     for (const style of labelStyles) expect(style).not.toMatch(/padding/)
     const containers = source.match(/\.\.\.TabTheme\.tabBarContainerStyle,\s*\.\.\.labelGap,/g) ?? []
     expect(containers).toHaveLength(labelStyles.length)

@@ -1,8 +1,8 @@
 /**
  * The in-app toast for an AI agent's reply (283.7): an agent's chat keeps its events under `agent-chat:<record id>`
- * (`chatIdentity.ts`), which has no DIDComm connection. Before this, the toast was named "Contact" and its tap opened
- * the contact chat for that id, empty and nameless. Now it is named by the agent's record and opens the agent's chat
- * in Messages, as its row there does; a contact's message is the control, unchanged.
+ * (`chatIdentity.ts`), which has no DIDComm connection. The toast is named by the agent's record and opens the
+ * agent's chat over Contacts, as its row there does. A person's message gets no toast at all
+ * (InAppMessageNotifierChat.test.tsx).
  */
 import { useAgent } from '@bifold/react-hooks'
 import { EventEmitter, InjectionSymbols } from '@credo-ts/core'
@@ -83,8 +83,6 @@ beforeEach(async () => {
     genericRecords: memoryGenericRecords(),
     config: { logger: { info: jest.fn(), warn: jest.fn(), debug: jest.fn(), error: jest.fn() } },
     dependencyManager: { container, resolve: container.resolve },
-    modules: { didcomm: { connections: { findById: async () => ({ id: 'conn-1', theirLabel: 'Ana' }) } } },
-    w3cCredentials: { getAll: async () => [] },
   }
   ;(useAgent as jest.Mock).mockReturnValue({ agent })
   await new AgentConnectionStore(agent as never).put(agentRecord({ id: AGENT_ID, agentDid: AGENT_ID, name: 'Scout' }))
@@ -104,14 +102,14 @@ describe("an AI agent's reply", () => {
     expect(toasted()).toEqual([expect.objectContaining({ text1: 'Scout', text2: 'Done: three items saved.' })])
   })
 
-  test("tapped: the agent's chat opens in Messages, with its id and name, never the contact chat", async () => {
+  test("tapped: the agent's chat opens over Contacts, with its id and name, never the contact chat", async () => {
     arrives(CHAT, 'Done.')
     await settle()
     tapToast()
     expect(Toast.hide).toHaveBeenCalled()
     expect(navigate()).toHaveBeenCalledTimes(1)
     expect(navigate()).toHaveBeenCalledWith(Stacks.TabStack, {
-      screen: TabStacks.MessageStack,
+      screen: TabStacks.ContactStack,
       params: { screen: Screens.AgentChat, initial: false, params: { agentId: AGENT_ID, name: 'Scout' } },
     })
   })
@@ -134,17 +132,5 @@ describe("an AI agent's reply", () => {
     arrives(CHAT, 'Done.')
     await settle()
     expect(Toast.show).not.toHaveBeenCalled()
-  })
-})
-
-// The control: a person's message on the same notifier, named and opened as before.
-test("CONTROL: a contact's message: named by the contact, and its tap opens the contact chat", async () => {
-  arrives('conn-1', 'see you at noon')
-  await settle()
-  expect(toasted()).toEqual([expect.objectContaining({ text1: 'Ana', text2: 'see you at noon' })])
-  tapToast()
-  expect(navigate()).toHaveBeenCalledWith(Stacks.ContactStack, {
-    screen: Screens.Chat,
-    params: { connectionId: 'conn-1' },
   })
 })

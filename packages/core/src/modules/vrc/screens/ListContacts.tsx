@@ -5,7 +5,9 @@ import { useNavigation, useIsFocused } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import React, { useEffect, useMemo, useCallback, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlatList, View, StyleSheet } from 'react-native'
+import { ActivityIndicator, FlatList, View, StyleSheet } from 'react-native'
+
+import { ThemedText } from '../../../components/texts/ThemedText'
 
 import { DispatchAction } from '../../../contexts/reducers/store'
 import { useStore } from '../../../contexts/store'
@@ -34,6 +36,7 @@ import {
   hasVrcHardwareAttestation,
 } from '../utils/witnessCredentialUtils'
 import { resolveContactDisplayInfo } from '../utils/rcardDisplayUtils'
+import { messageWakeFetching, useReportMessagesListFocus } from '../../../utils/messageWake'
 import { testIdWithKey } from '../../../utils/testable'
 import { contactIdOf } from '../contacts/contactLinks'
 import { useContactFacts } from '../contacts/useContactFacts'
@@ -75,6 +78,10 @@ const ListContacts: React.FC = () => {
   useTheme()
   const { start, stop } = useTour()
   const screenIsFocused = useIsFocused()
+  // A tapped notification lands here (utils/messageWake): the list says when it has focus, and shows that the app is
+  // checking for anything new while it does.
+  useReportMessagesListFocus()
+  const checkingForNew = useSyncExternalStore(messageWakeFetching.subscribe, messageWakeFetching.get)
   const {
     openIdState: { w3cCredentialRecords, isLoading },
   } = useOpenIDCredentials()
@@ -89,6 +96,9 @@ const ListContacts: React.FC = () => {
     listContentContainer: {
       paddingVertical: 8,
     },
+    // The list's own background, so the line reads as its top.
+    checking: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, backgroundColor: '#F5F5F5' },
+    checkingText: { color: '#4A4A4A' },
   })
 
   // Helper function to check if contact has witness credentials
@@ -361,6 +371,12 @@ const ListContacts: React.FC = () => {
       <ExchangesInFlight />
       {/* A contact's request that waits for an answer ("Is this you?", "asks you to confirm") opens their page. */}
       <ContactsAsking />
+      {checkingForNew ? (
+        <View style={styles.checking} testID={testIdWithKey('ContactsCheckingForNew')}>
+          <ActivityIndicator color="#4A4A4A" />
+          <ThemedText style={styles.checkingText}>{t('MessageWake.Fetching')}</ThemedText>
+        </View>
+      ) : null}
       <FlatList<ContactCredentialDetails | AgentContactRow>
         style={styles.listContainer}
         contentContainerStyle={[{ flexGrow: 1 }, styles.listContentContainer]}

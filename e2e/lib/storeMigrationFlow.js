@@ -27,7 +27,7 @@ import {
 } from "./driver.js";
 import { APP_ID, APPIUM_PORT, ANDROID_APK, ANDROID_AVD, PIN } from "./config.js";
 import {
-  acceptCredentialOfferFromChat,
+  acceptCredentialOffer,
   assertVrcReceived,
   completeOnboarding,
   dismissTourIfPresent,
@@ -182,9 +182,11 @@ export async function runStoreMigration({ baselineApk, createPeerSession, primeP
     );
     console.log("[e2e] android: invitation delivered via deep link");
 
+    // The baseline build predates the Exchange screen: its offer is a YES / NO message in the contact's chat. The
+    // peer runs the new build, where the offer waits on the Exchange screen (or in Wallet).
     await Promise.all([
-      acceptCredentialOfferFromChat(android),
-      acceptCredentialOfferFromChat(peer),
+      acceptCredentialOffer(android, undefined, { baselineChat: true }),
+      acceptCredentialOffer(peer),
     ]);
     await assertVrcReceived(android, `${PEER.firstName} ${PEER.lastName}`);
     console.log("[e2e] ✅ old-format store populated with a real VRC");

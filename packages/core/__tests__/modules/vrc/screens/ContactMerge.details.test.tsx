@@ -238,8 +238,9 @@ describe('Same person? on a contact', () => {
       { wrapper: Container }
     )
     await tree.findByTestId(id('ContactMergedByYou'), LINKS_READ)
+    // The page's own connection has been read: its actions are usable.
     await waitFor(() =>
-      expect(tree.getByTestId(id('ContactViewMessages')).props.accessibilityState?.disabled).toBe(false)
+      expect(tree.getByTestId(id('RelationshipUpgradeResign')).props.accessibilityState?.disabled).toBe(false)
     )
     fireEvent.press(tree.getByTestId(id('ContactRemove')))
     // Not the plain removal question: one that says how many relationships go, with Separate right there.

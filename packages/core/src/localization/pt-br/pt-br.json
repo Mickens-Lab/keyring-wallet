@@ -3018,7 +3018,7 @@
     }
   },
   "MessageWake": {
-    "Fetching": "Buscando novas mensagens…"
+    "Fetching": "Verificando se há novidades…"
   },
   "MessagesList": {
     "WaitingMore_one": "Mais {{count}} esperando por você",

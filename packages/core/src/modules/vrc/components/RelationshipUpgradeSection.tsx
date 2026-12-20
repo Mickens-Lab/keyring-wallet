@@ -1,8 +1,9 @@
 /**
- * A contact's quick actions, under their name: Message, Sign again and Add a witness. The last two add to the
- * relationship you already have, never a new one: ask to sign the cards again (with secure hardware now), or sign
- * again in front of a witness when you are together. Each asks first and says what it shares; one tap sends once; a
- * pending request says so and can be withdrawn on this phone.
+ * A contact's quick actions, under their name: Sign again and Add a witness, and for a phone with the verifier
+ * preference on, Send a proof request. The first two add to the relationship you already have, never a new one: ask
+ * to sign the cards again (with secure hardware now), or sign again in front of a witness when you are together. Each
+ * asks first and says what it shares; one tap sends once; a pending request says so and can be withdrawn on this
+ * phone.
  *
  * An action that can't be used now is shown, disabled, with the reason under the row: never hidden, never looking as
  * if it works.
@@ -34,8 +35,8 @@ export interface RelationshipUpgradeSectionProps {
   name: string
   /** This contact's cards already carry verified hardware evidence. */
   hardwareSigned: boolean
-  /** Opens the contact's chat; absent when there is none to open. */
-  onMessage?: () => void
+  /** Opens the proof request templates for this contact; absent (and its tile not shown) unless this phone verifies. */
+  onRequestProof?: () => void
 }
 
 type Ask = 'resign' | 'witness'
@@ -99,7 +100,7 @@ export const RelationshipUpgradeSection: React.FC<RelationshipUpgradeSectionProp
   connectionId,
   name,
   hardwareSigned,
-  onMessage,
+  onRequestProof,
 }) => {
   const { t } = useTranslation()
   const { agent } = useAgent()
@@ -158,14 +159,15 @@ export const RelationshipUpgradeSection: React.FC<RelationshipUpgradeSectionProp
   return (
     <View style={styles.section} testID={testIdWithKey('RelationshipUpgrade')}>
       <View style={styles.tiles}>
-        <Tile
-          label={t('ContactDetails.QuickMessage')}
-          icon="message-text-outline"
-          onPress={onMessage}
-          disabled={!onMessage}
-          primary
-          testID={testIdWithKey('ContactViewMessages')}
-        />
+        {onRequestProof ? (
+          <Tile
+            label={t('Verifier.SendProofRequest')}
+            icon="file-search-outline"
+            onPress={onRequestProof}
+            disabled={false}
+            testID={testIdWithKey('ContactRequestProof')}
+          />
+        ) : null}
         <Tile
           label={t('Relationship.Resign')}
           icon="draw"

@@ -1,7 +1,8 @@
 /**
- * A contact's quick actions: Message, Sign again (secure hardware now) and Add a witness, on the existing
- * connection. Every request asks first and says what is shared; a pending one says so and can be withdrawn; nothing
- * is sent twice for one tap. An action that can't be used now is shown disabled, with the reason under the row.
+ * A contact's quick actions: Sign again (secure hardware now) and Add a witness, on the existing connection, and
+ * Send a proof request when the page gives one. Every request asks first and says what is shared; a pending one says
+ * so and can be withdrawn; nothing is sent twice for one tap. An action that can't be used now is shown disabled,
+ * with the reason under the row.
  */
 import { act, fireEvent, render } from '@testing-library/react-native'
 import React from 'react'
@@ -56,19 +57,27 @@ describe('adding to a relationship', () => {
   const disabled = (tree: Awaited<ReturnType<typeof show>>, key: string) =>
     tree.getByTestId(id(key)).props.accessibilityState?.disabled
 
-  test('three actions: Message, Sign again and Add a witness', async () => {
-    const onMessage = jest.fn()
-    const tree = await show({ onMessage })
-    expect(tree.getByTestId(id('ContactViewMessages'))).toHaveTextContent(/ContactDetails\.QuickMessage/)
+  test('two actions: Sign again and Add a witness, and no Message', async () => {
+    const tree = await show()
     expect(tree.getByTestId(id('RelationshipUpgradeResign'))).toHaveTextContent(/Relationship\.Resign/)
     expect(tree.getByTestId(id('RelationshipUpgradeWitness'))).toHaveTextContent(/Relationship\.Witness/)
-    await act(async () => fireEvent.press(tree.getByTestId(id('ContactViewMessages'))))
-    expect(onMessage).toHaveBeenCalledTimes(1)
+    expect(tree.queryByTestId(id('ContactViewMessages'))).toBeNull()
+    // Nothing to request a proof with was given: no such tile either.
+    expect(tree.queryByTestId(id('ContactRequestProof'))).toBeNull()
   })
 
-  test('no chat to open: Message is shown, disabled', async () => {
-    const tree = await show()
-    expect(disabled(tree, 'ContactViewMessages')).toBe(true)
+  test('given a way to request a proof: a third tile, usable, and one press calls it once', async () => {
+    const onRequestProof = jest.fn()
+    const tree = await show({ onRequestProof })
+    expect(tree.getByTestId(id('ContactRequestProof'))).toHaveTextContent(/Verifier\.SendProofRequest/)
+    expect(disabled(tree, 'ContactRequestProof')).toBe(false)
+    expect(tree.getByTestId(id('RelationshipUpgradeResign'))).toBeTruthy()
+    expect(tree.getByTestId(id('RelationshipUpgradeWitness'))).toBeTruthy()
+    await act(async () => fireEvent.press(tree.getByTestId(id('ContactRequestProof'))))
+    expect(onRequestProof).toHaveBeenCalledTimes(1)
+    // Its own action only: nothing is asked of the contact.
+    expect(tree.queryByTestId(id('RelationshipUpgradeConfirm'))).toBeNull()
+    expect(mockUpgrade).not.toHaveBeenCalled()
   })
 
   test('no connection yet: nothing can be asked, and that is said', async () => {
