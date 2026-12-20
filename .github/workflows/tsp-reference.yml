@@ -16,8 +16,6 @@ on:
     # rung reads a file outside tsp-reference/ that neither list below names.
     paths:
       - "tsp-reference/**"
-      # A rung's tests may read a plan (ref-25's recordings test quotes the agent connect plan's tables).
-      - "docs/plans/**"
       # ref-25 hcp/hcp.test.mjs: the HCP effect kinds (types.ts) and the match-number vectors.
       - "packages/core/src/modules/connected-agents/hcp/**"
       # ref-25 links.test.mjs: AGENT_PURPOSES.
@@ -30,7 +28,6 @@ on:
     # The same list as pull_request's.
     paths:
       - "tsp-reference/**"
-      - "docs/plans/**"
       - "packages/core/src/modules/connected-agents/hcp/**"
       - "packages/core/src/modules/connected-agents/pairing.ts"
       - "packages/core/src/modules/connected-agents/vectors/others-reply.json"

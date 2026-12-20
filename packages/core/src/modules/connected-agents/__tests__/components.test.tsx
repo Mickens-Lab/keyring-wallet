@@ -103,76 +103,6 @@ describe('ConnectedAgents words', () => {
     expect(missingMany({ ...PT, MemoryCount_many: PT.MemoryCount_one })).toEqual(['MemoryCount'])
   })
 
-  // The plan's §6 is the source: a string it quotes is settled, one it does not is a proposal (or a no-room cut of a
-  // settled one). Derived, not kept by hand, so the list cannot drift from the plan in either direction.
-  const PLAN = readFileSync(path.resolve(__dirname, '../../../../../../docs/plans/agent-connect-plan.md'), 'utf8')
-  const SECTION_6 = PLAN.slice(PLAN.indexOf('\n## 6. UX'), PLAN.indexOf('\n## 7. Steps'))
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  // "{{name}}" in a locale string is "<name>" (or "<n>", "<time>") in the plan's prose, and "{{name}}" itself in its
-  // key list, which quotes the i18n strings as they are written.
-  const asPlan = (text: string) =>
-    text
-      .split(/{{\s*\w+\s*}}/)
-      .map(escape)
-      .join('(?:<[^>"]+>|\\{\\{\\s*\\w+\\s*\\}\\})')
-  // The plan's prose names i18next's {{count}} "<n>"; every other placeholder keeps its name. Measured over §6: "n" is
-  // the only name that differs.
-  // An entry is a measured fact about the plan, not an exemption: a new one needs the same enumeration (every settled
-  // string's slot names against §6's), and a test below fails any entry no settled string needs.
-  const PLAN_NAME_ALIAS: Readonly<Record<string, string>> = { n: 'count' }
-  const placeholderNames = (text: string) => [...text.matchAll(/{{\s*(\w+)\s*}}/g)].map((m) => m[1])
-  /**
-   * Quoted in `section` with the same words AND the same placeholder names in the same order (after the alias), so a
-   * string whose plan line has "<time>" where it has "{{name}}" does not read as settled.
-   */
-  const quotedIn = (section: string, text: string, alias: Readonly<Record<string, string>> = PLAN_NAME_ALIAS) => {
-    const names = placeholderNames(text)
-    const capture = text
-      .split(/{{\s*\w+\s*}}/)
-      .map(escape)
-      .join('(?:<([^>"]+)>|\\{\\{\\s*(\\w+)\\s*\\}\\})')
-    return [...section.matchAll(new RegExp(`"${capture}"`, 'g'))].some((m) => {
-      const found = names.map((_, i) => m[1 + 2 * i] ?? m[2 + 2 * i])
-      return found.every((name, i) => (alias[name] ?? name) === names[i])
-    })
-  }
-  const quotedIn6 = (text: string) => quotedIn(SECTION_6, text)
-  const partOf6 = (text: string) => new RegExp(asPlan(text)).test(SECTION_6)
-  // A plural's "_one" stands or falls with its "_other", which is the form the plan quotes.
-  const settled = (key: string) => quotedIn6(EN[key.endsWith('_one') ? `${key.slice(0, -4)}_other` : key])
-
-  it('reads the plan: §6 is found and quotes the words it is known to quote', () => {
-    expect(SECTION_6.length).toBeGreaterThan(10000)
-    expect(settled('ApproveOwnTerminal')).toBe(true)
-    // Control: a proposal's words are not in §6, and a key word-for-word in §6 inside a longer string is not "quoted".
-    // The control's subject is a string still proposed. Guarded first, so the day none is left (or this one settles)
-    // the failure is here and says so ("Received array" without it), not a confusing one below: repoint it then.
-    expect(Object.keys(PROPOSED_COPY)).toContain('NoVtaTitle')
-    expect(settled('NoVtaTitle')).toBe(false)
-    // Control that never runs out: a sentence the plan does not say is not settled, and a settled key reads true.
-    expect(settled('SeeDetails')).toBe(true)
-    expect(quotedIn6('Keyring never says this sentence anywhere.')).toBe(false)
-    expect(quotedIn6('It will be able to read and change it.')).toBe(false)
-  })
-
-  it('binds placeholder names, not only words: a plan line with another placeholder name does not settle a string', () => {
-    // §6 quotes "Connected until <time>": the same words with a different name are not that line.
-    expect(quotedIn6(EN.ConnectedUntil)).toBe(true)
-    expect(quotedIn6('Connected until {{owner}}')).toBe(false)
-    // The one alias: the prose's "<n>" is i18next's {{count}}.
-    expect(quotedIn6(EN.MemoryCountRose)).toBe(true)
-    expect(quotedIn6('Up {{total}} since you last looked.')).toBe(false)
-  })
-
-  it('keeps no alias that no settled string needs', () => {
-    const unneeded = Object.keys(PLAN_NAME_ALIAS).filter((planName) => {
-      const without = Object.fromEntries(Object.entries(PLAN_NAME_ALIAS).filter(([k]) => k !== planName))
-      // Needed: some string is quoted in §6 with the full map and not without this entry.
-      return !Object.values(EN).some((text) => quotedIn(SECTION_6, text) && !quotedIn(SECTION_6, text, without))
-    })
-    expect(unneeded).toEqual([])
-  })
-
   // "only" and "read" in the three languages.
   const ONLY_OR_READ = /only|read|\blit\b|\blire\b|seulement|uniquement|lecture|só lê|\bler\b|apenas|somente|leitura/i
   // 283.20: nobody has measured whether a tool with memory access can write, so nothing says it can only read. And base
@@ -197,35 +127,13 @@ describe('ConnectedAgents words', () => {
     expect(before).toMatch(/tempor/i)
   })
 
-  it('carries no words that are neither in the plan nor listed as a proposal', () => {
-    const unlisted = Object.keys(EN).filter(
-      (key) => !settled(key) && !(key in PROPOSED_COPY) && !(key in NO_ROOM_FORMS) && !(key in SETTLED_ELSEWHERE)
-    )
-    expect(unlisted).toEqual([])
+  it('lists no proposal, no-room form or string settled elsewhere that the English strings do not carry', () => {
+    const listed = { ...PROPOSED_COPY, ...NO_ROOM_FORMS, ...SETTLED_ELSEWHERE }
+    for (const key of Object.keys(listed)) expect([key, key in EN]).toEqual([key, true])
   })
 
-  it('lists no proposal the plan has since settled, and none it does not carry', () => {
-    for (const key of Object.keys(PROPOSED_COPY)) expect([key, key in EN, settled(key)]).toEqual([key, true, false])
-  })
-
-  it('finds each string settled elsewhere quoted in the section it names, and not in §6', () => {
-    // A section runs from its "### 3.15" heading to the next heading.
-    const section = (number: string) => {
-      const start = PLAN.indexOf(`\n### ${number.replace('§', '')} `)
-      return start < 0 ? '' : PLAN.slice(start, PLAN.indexOf('\n#', start + 1))
-    }
-    for (const [key, where] of Object.entries(SETTLED_ELSEWHERE)) {
-      const quoted = quotedIn(section(where), EN[key])
-      expect([key, where, quoted, settled(key), key in PROPOSED_COPY]).toEqual([key, where, true, false, false])
-    }
-    // Control: the section reader finds §3.15 and not a string it lacks.
-    expect(section('§3.15')).toContain('Memories: a fixed set per agent')
-    expect(new RegExp(`"${asPlan(EN.SeeDetails)}"`).test(section('§3.15'))).toBe(false)
-  })
-
-  it('keeps each no-room form a cut of a §6 string', () => {
-    for (const key of Object.keys(NO_ROOM_FORMS))
-      expect([key, settled(key), partOf6(EN[key])]).toEqual([key, false, true])
+  it('lists no string settled elsewhere as a proposal too', () => {
+    for (const key of Object.keys(SETTLED_ELSEWHERE)) expect([key, key in PROPOSED_COPY]).toEqual([key, false])
   })
 
   // Global flag: use it with matchAll only, which clones it. A .test() or .exec() on this shared regex would start

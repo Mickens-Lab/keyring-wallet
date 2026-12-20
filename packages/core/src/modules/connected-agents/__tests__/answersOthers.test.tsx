@@ -9,14 +9,10 @@
  * fake of one or a container in a shared file.
  */
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
-import { readFileSync } from 'fs'
-import path from 'path'
 import React, { useState } from 'react'
 
 import { BasicAppContext } from '../../../../__tests__/helpers/app'
 import en from '../../../localization/en/en.json'
-import fr from '../../../localization/fr/fr.json'
-import ptBr from '../../../localization/pt-br/pt-br.json'
 import { testIdWithKey } from '../../../utils/testable'
 import { setAgentConnectEnabled } from '../agentConnectFlag'
 import { isAgentRoomsEnabled, setAgentRoomsEnabled } from '../agentRoomsFlag'
@@ -208,32 +204,6 @@ describe('AnswersOthersRow and its confirmation', () => {
     // Not a refusal: the switch stays, and the next change is tried. control: it reaches set again.
     turn(tree, false)
     await waitFor(() => expect(set).toHaveBeenCalledTimes(2))
-  })
-})
-
-describe('OthersReply', () => {
-  // §3.13's table, read from the plan: | en | "…" |, and the same for fr and pt-br.
-  const PLAN = readFileSync(path.resolve(__dirname, '../../../../../../docs/plans/agent-connect-plan.md'), 'utf8')
-  const start = PLAN.indexOf('\n### 3.13 ')
-  const SECTION = PLAN.slice(start, PLAN.indexOf('\n#', start + 1))
-  const cell = (locale: string) => SECTION.match(new RegExp(`^\\| ${locale} \\| "(.+)" \\|$`, 'm'))?.[1]
-  const word = (file: unknown) => (file as { ConnectedAgents: Record<string, string> }).ConnectedAgents.OthersReply
-
-  it.each([
-    ['en', en],
-    ['fr', fr],
-    ['pt-br', ptBr],
-  ])("in %s equals §3.13's table cell for that language", (locale, file) => {
-    expect(cell(locale)).toBeDefined()
-    expect(word(file)).toBe(cell(locale))
-  })
-
-  it('reads the table, not anything (control)', () => {
-    // control: the reader finds §3.13 and its en cell, and a language the table lacks has no cell.
-    expect(start).toBeGreaterThan(0)
-    expect(cell('en')).toContain("I'm an AI agent")
-    expect(cell('de')).toBeUndefined()
-    expect(word(fr)).not.toBe(cell('en'))
   })
 })
 

@@ -1,8 +1,7 @@
 /**
  * Agent connect, the screen catalogue: every P0 state in e2e/lib/agent-connect-screens.json is drawn from props
  * (fixtures/screenStates.tsx), its steps taken, and checked to show exactly the translated words the manifest lists
- * (not literal content: see shownKeys), with its marker on screen and its canvas frame and kit mockup on disk. A
- * failure names the state and its frame.
+ * (not literal content: see shownKeys), with its marker on screen. A failure names the state and its frame.
  *
  * The manifest is a curated list of the states chosen for the catalogue. Its agreement with the drawings, which this
  * checks both ways, is not coverage of every state the screens have. And it proves a state shows the words the
@@ -13,7 +12,7 @@
  * screenshot pairs on the emulator and the simulator. The walk reads the same manifest.
  */
 import { act, fireEvent, render } from '@testing-library/react-native'
-import { existsSync, readdirSync, readFileSync } from 'fs'
+import { readdirSync, readFileSync } from 'fs'
 import path from 'path'
 import React from 'react'
 
@@ -156,11 +155,9 @@ describe('agent connect screen catalogue (a check on words, not 7.11 evidence)',
     expect(/^agent-connect-screens.*\.json$/.test('agent-connect-screensaver.txt')).toBe(false)
   })
 
-  it('names a frame and a kit mockup that exist, or says why a state has no frame or no words', () => {
+  it('names a frame, or says why a state has no frame or no words', () => {
     const problems = MANIFEST.states.flatMap((s) => {
       const out: string[] = []
-      if (s.frame && !existsSync(path.join(ROOT, MANIFEST.canvas, s.frame))) out.push(`${s.id}: no frame ${s.frame}`)
-      if (s.kit && !existsSync(path.join(ROOT, MANIFEST.kit, s.kit))) out.push(`${s.id}: no kit mockup ${s.kit}`)
       if (!s.frame && !s.noFrame) out.push(`${s.id}: no frame and no reason`)
       if (s.frame && s.noFrame) out.push(`${s.id}: a frame and a no-frame reason`)
       // An empty word list makes the words check vacuous for that state, so it must say why.
@@ -169,8 +166,6 @@ describe('agent connect screen catalogue (a check on words, not 7.11 evidence)',
       return out
     })
     expect(problems).toEqual([])
-    // Control: a frame name that is not in the export is caught.
-    expect(existsSync(path.join(ROOT, MANIFEST.canvas, '99-not-a-frame.png'))).toBe(false)
   })
 
   it('collects words from a word source as it does t() keys, and only what the source names', () => {

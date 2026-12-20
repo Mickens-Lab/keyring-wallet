@@ -27,7 +27,6 @@ commands to re-check them; the rest changes only when a workflow file does.
 | Post-release smoke | A released OTA bundle, rebuilt and smoked after release; withdraws it on a red smoke | Not run locally | Post-release smoke and Brake watchdog, after each OTA release |
 | Device-only (hardware attestation, BLE, background) | Secure Enclave / StrongBox attestation, BLE locality | `yarn e2e:vrc:devices`, `yarn e2e:vrc:witnessed:devices`, `yarn e2e:vrc:witnessed:locality:devices` (attended, physical phones) | Never. Emulators and simulators fall back silently to a plain exchange, so only these runs prove attestation |
 | VTI conformance | Upstream's VTI SDK accepts Keyring's Vetting Card and statement | `scripts/openvtc/card-verify/check-keyring-card.sh` (wallet root; `external/` at the pins first: `node scripts/openvtc/setup-external.mjs`). The first run needs `CARD_VERIFY_BUILD=1`, a cargo build of `card-verify` against the pinned VTI that needs more than 14 GB of memory (heavy: follow the shared-machine rules). It checks the card and the vetted/1 statement; CI also runs the 0.47 statement (`card-verify-v047`) and the Trust Task documents, which have no local wrapper. Not run for this page (**unverified** here) | bifold VTI conformance (PR and push, path-filtered; downloads prebuilt Apple-silicon checkers, so it cannot be reused on Linux) |
-| Plan structure | Plans in the two-part format: Overview, part markers and banners, numbered precision section, `§` references, Mermaid blocks, mockup paths and their theme-token fingerprints; each linked mockups folder's contact sheet (`sheet.png`) embedded and current with its SVGs and the tokens (a hash compare against `sheet.manifest.json`; regenerate with `kit.ts sheet`); the mockup kit's tokens against the app theme | `node --experimental-strip-types scripts/plans/check-plans.ts` (Node 22.6+, or `bun scripts/plans/check-plans.ts`); tests: `node --experimental-strip-types --test scripts/plans/check-plans.test.ts scripts/plans/mockup-kit/*.test.ts`. Rules: [`plans/CLAUDE.md`](./plans/CLAUDE.md), "Checking a plan's structure" | Plan structure (PR touching `docs/plans/**`, `scripts/plans/**`, the app theme or the framework sources the mockup kit reads, any base) |
 
 Notes:
 
@@ -46,7 +45,7 @@ Notes:
 | Hook | Repo | Runs |
 |---|---|---|
 | `pre-commit` | wallet (`.husky/pre-commit`) | `scripts/check-commit-signing.sh`, `yarn pre-commit-lint` (lint-staged), `yarn typecheck` |
-| `pre-push` | wallet | `yarn test` (a plan-only PR is pushed with `--no-verify`; see "Before opening a PR"). Planned under the v1 review: narrow it to the tests related to the push |
+| `pre-push` | wallet | `yarn test`. Planned under the v1 review: narrow it to the tests related to the push |
 | `commit-msg` | wallet | `yarn commitlint` |
 | `prepare-commit-msg` | wallet | lefthook's `prepare-commit-msg` |
 
@@ -57,23 +56,14 @@ the root [`../CLAUDE.md`](../CLAUDE.md), "Commit conventions".
 
 ## Before opening a PR
 
-A PR that changes only plans and their assets (Markdown and `mockups/` files
-under `docs/`) does not run the app checks locally: run the plan structure
-checker instead, push with `git push --no-verify` (the `pre-push` hook runs the
-whole app suite), and let CI be the check. Anything else in the PR, including a
-script or a workflow, makes it a normal PR. The rule and its limits are in
-[`plans/CLAUDE.md`](./plans/CLAUDE.md), "A plan-only PR runs no app tests
-locally".
-
 Plans are implemented as stacked PRs into a feature branch, and each PR in a
 stack is opened only after lint, format, typecheck, a native build if it
 touches native code, and the tests related to the files it changes pass
-locally
-([`plans/CLAUDE.md`](./plans/CLAUDE.md), "Implementing a plan: stacked PRs").
+locally.
 The PR template ([`../.github/pull_request_template.md`](../.github/pull_request_template.md))
 has the stack fields and this checklist.
 
-Code Quality, Commit Requirements, Framework quality, Plan structure and
+Code Quality, Commit Requirements, Framework quality and
 Framework VTI conformance run on PRs against **any** base branch, so a PR in
 the middle of a stack gets the same checks as one into `main`. Only the
 `main` ruleset makes them blocking, so on a mid-stack PR a red check is a
@@ -92,7 +82,7 @@ decides with `scripts/ci/docs-only.mjs`, as the base branch has it. It looks at 
 base and the head, from git alone, and checks them against an allow-list: `docs/**` documents and images, and `*.md`
 outside `app/`, `packages/`, `scripts/` and `eslint-rules/`. Anything else makes the change code, and everything runs.
 That covers workflows, scripts, package files, lockfiles, agent instruction files (`CLAUDE.md`, skills) and documents a
-test reads (`docs/plans/agent-connect-plan.md`). Workflow files, DCO sign-off, Plan structure and the TSP reference
+test reads. Workflow files, DCO sign-off and the TSP reference
 tests still run on a docs-only change.
 
 ## CI: keyring-wallet (`.github/workflows/`)
@@ -101,7 +91,6 @@ tests still run on a docs-only change.
 |---|---|---|---|
 | Code Quality (`quality.yml`) · Docs-only guard, Workflow files, Lint+Format+Types, Testing | PR against any base branch, so mid-stack PRs too (opened, synchronize, reopened, edited); merge queue | Workflow files: actionlint, no private files (`*.local-al*`, `*.private.*`), only test builds set `E2E_CLOCKS`. Lint+Format+Types: `yarn prettier`, `yarn lint`, `yarn typecheck` in `app/`, e2e parse-check, testID check, every `*.test.mjs`/`*.test.sh` under `e2e/` and `scripts/`. Testing: `yarn test`, `node --test scripts/ota/` | none |
 | Commit Requirements (`commit-checks.yml`) · DCO sign-off and commit signature | PR against any base branch (incl. edited) | Every commit in the PR is signed off and cryptographically signed | none |
-| Plan structure (`plans.yml`) · Plan structure | PR against any base touching `docs/plans/**`, `scripts/plans/**`, `app/src/keyring-theme/**`, the framework theme, strings and components the mockup kit reads, or the workflow | The plan checker's and mockup kit's tests (the kit's token test reads the app theme and framework sources under `bifold/`), then the checker over `docs/plans/` (two-part-format files only), which also fails a contact sheet that is stale against its SVGs or the theme tokens | none |
 | Test builds (`test-builds.yml`) · heads, ios-simulator, android-apk | PR (any base) touching native, dependency, patch, framework native-module or build-config paths; push to `main` except docs/md/e2e/`tsp-reference`/`scripts/openvtc`/`scripts/roadmap`; manual (`clocks`, `platform`) | Store-configuration simulator app and test APK, uploaded as artifacts for the gate. Builds skipped for PRs from forks | `MEDIATOR_URL`; env `test-builds` |
 | Gate smoke (CI runners) (`gate-smoke.yml`) · Which build, iOS smoke, Android smoke | After Test builds completes green on a push to `main` (`workflow_run`); PR touching its own files; manual (`platform`, `run-id`, `wallet-sha`) | The gate's plain-launch smoke rows and the welcome slides on hosted macOS and KVM Android runners; Farm rows SKIP | none |
 | Gate OTA (CI runners) (`gate-ota.yml`) | PR into `main` or `spike/ota-hot-updater` touching OTA paths; manual | Throwaway update server behind a tunnel, OTA-enabled Release APK, emulator: apply, crash rollback, withdraw | `MEDIATOR_URL`; env `test-builds` |
@@ -201,7 +190,6 @@ successful run in that window.
 | wallet | Post-release smoke | 17.2 min (74.9) |
 | wallet | Brake watchdog | — (skipped when post-release is green) |
 | wallet | Promote Android build | 0.6 min (dry run) |
-| wallet | Plan structure | — (new) |
 | wallet | pnm for CI runners, Short invitation links, Push gateway image, deploy-to-dev-server, OTA fingerprint | — |
 | bifold | Code Quality (whole workflow) | 5.0 min (9.0) |
 | bifold | Commit Requirements | 0.1 min |

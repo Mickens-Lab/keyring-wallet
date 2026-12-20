@@ -1,6 +1,6 @@
 ---
 name: openvtc-workspace
-description: Conventions and setup for the OpenVTC/TSP integration workstream — the living plan, pinned upstream clones in external/, the sync policy, and the reference ladder. Use when working on TSP, Trust Tasks, the VTA, mediators, agent names, or anything under docs/plans/, scripts/openvtc/, or tsp-reference/.
+description: Conventions and setup for the OpenVTC/TSP integration workstream — pinned upstream clones in external/, the sync policy, and the reference ladder. Use when working on TSP, Trust Tasks, the VTA, mediators, agent names, or anything under scripts/openvtc/ or tsp-reference/.
 ---
 
 # OpenVTC integration workstream
@@ -8,14 +8,6 @@ description: Conventions and setup for the OpenVTC/TSP integration workstream �
 Keyring is being made interoperable with the OpenVTC / First Person Project
 infrastructure: **TSP** (the message envelope), **Trust Tasks** (the operation
 layer), and the **VTA** (the server-side agent a wallet enrols with).
-
-## Read first
-
-[`docs/plans/openvtc-integration-plan.md`](../../../docs/plans/openvtc-integration-plan.md)
-is the living plan and the single source of truth. Don't restate or re-derive
-its decisions from scratch — read it, then work from it.
-[`docs/plans/README.md`](../../../docs/plans/README.md) describes how plan
-changes are proposed and agreed.
 
 ## Upstream code lives in `external/`, pinned
 

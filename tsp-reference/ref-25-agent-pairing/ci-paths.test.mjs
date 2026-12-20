@@ -91,7 +91,6 @@ test("every file an opted-in rung reads outside tsp-reference/ is in both path l
   for (const known of [
     "packages/core/src/modules/connected-agents/hcp",
     "packages/core/src/modules/connected-agents/pairing.ts",
-    "docs/plans/agent-connect-plan.md",
   ]) {
     assert.ok(reads.some((r) => r.target === known), `the scan found ${known}`);
   }

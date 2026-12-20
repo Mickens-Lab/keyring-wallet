@@ -1031,7 +1031,6 @@
   "TabStack": {
     "WaitingForAnswer_one": "1 aguardando você",
     "WaitingForAnswer_other": "{{count}} aguardando você",
-    "Messages": "Mensagens",
     "Home": "Notificações",
     "Scan": "Scanear",
     "QRCode": "Código QR",
@@ -2793,12 +2792,6 @@
   "MessagesList": {
     "Unread_one": "{{count}} mensagem não lida",
     "Unread_other": "{{count}} mensagens não lidas",
-    "Delete": "Apagar",
-    "DeleteTitle": "Apagar sua conversa com {{name}}?",
-    "DeleteBody": "Todas as mensagens e fotos dela são apagadas deste telefone. Você pode desfazer por alguns segundos.",
-    "DeleteTheyKeep": "{{name}} continua com a própria cópia. Nada é enviado.",
-    "DeleteContactStays": "{{name}} continua nos seus contatos. A conversa volta aqui quando um de vocês escrever de novo.",
-    "DeleteConfirm": "Apagar conversa",
     "Undo": "Desfazer"
   },
   "Exchange": {
