@@ -739,6 +739,7 @@
     "ConnectionLoading": ["src/screens/Connection.tsx"],
     "Contact": ["src/components/listItems/ContactListItem.tsx"],
     "ContactAddedToYourWallet": ["src/screens/CredentialOfferAccept.tsx"],
+    "ContactAsking": ["src/modules/vrc/components/ContactsAsking.tsx"],
     "ContactAvatarImage": ["src/modules/vrc/components/ContactCard.tsx", "src/modules/vrc/screens/ContactDetails.tsx"],
     "ContactCard": ["src/modules/vrc/components/ContactCard.tsx", "src/modules/vrc/screens/ListContacts.tsx"],
     "ContactHardwareChecking": ["src/modules/vrc/components/ContactCard.tsx"],
@@ -781,6 +782,7 @@
     "ContactTrustWitnessed": ["src/modules/vrc/screens/ContactDetails.tsx"],
     "ContactViewMessages": ["src/modules/vrc/components/RelationshipUpgradeSection.tsx"],
     "Contacts": ["src/navigators/TabStack.tsx"],
+    "ContactsAsking": ["src/modules/vrc/components/ContactsAsking.tsx"],
     "ContactsList": ["src/modules/vrc/screens/WhatAreContacts.tsx"],
     "Continue": [
       "src/components/forms/WalletNameForm.tsx",

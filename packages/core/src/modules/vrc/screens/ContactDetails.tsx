@@ -1,5 +1,5 @@
 import { StackScreenProps } from '@react-navigation/stack'
-import React, { useCallback, useEffect, useState, useMemo } from 'react'
+import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import { StyleSheet, View, TouchableOpacity, ScrollView, Image } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useAgent, useConnections } from '@bifold/react-hooks'
@@ -27,6 +27,7 @@ import {
 import RelationshipLayers from '../components/RelationshipLayers'
 import RelationshipUpgradeSection from '../components/RelationshipUpgradeSection'
 import ContactMergeSection from '../components/ContactMergeSection'
+import ContinuityRequestCard from '../components/ContinuityRequestCard'
 import { relationshipLayers } from '../utils/relationshipLayers'
 import { resolveContactDisplayInfo } from '../utils/rcardDisplayUtils'
 import { useRCardCredential } from '../hooks/useRCardCredential'
@@ -35,6 +36,7 @@ import { testIdWithKey } from '../../../utils/testable'
 import { DidDetails } from '../../trust-tasks/screens/DidDetails'
 import ApproverAskRow from '../../trust-tasks/screens/ApproverAskRow'
 import ConfirmItsYouRow from '../../trust-tasks/screens/ConfirmItsYouRow'
+import TheirConfirmRequest from '../../trust-tasks/screens/TheirConfirmRequest'
 import { isConfirmItsYouEnabled } from '../../trust-tasks/module/confirmItsYouFlag'
 import { isTrustedApproversEnabled } from '../../trust-tasks/module/trustedApproversFlag'
 import { ContactLinks, loadContactLinks, relationshipsOfContact } from '../contacts/contactLinks'
@@ -152,6 +154,17 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ route, navigation }) =>
       (id) => unreadByConnection[id] ?? 0
     )
   }, [relationshipOf, relationships, activity, unreadByConnection, connectionRecords, connectionId])
+
+  // Every connection this contact has on this phone, the page's own first (one, unless relationships were merged):
+  // what a contact asks of this phone ("Is this you?", "asks you to confirm") arrives on one of them, and waits here.
+  const contactConnectionIds = useMemo(() => {
+    const own = relationshipOf
+      ? [...relationshipOf].filter(([, did]) => relationships.includes(did)).map(([id]) => id)
+      : []
+    return [...new Set([...(connectionId ? [connectionId] : []), ...own])]
+  }, [relationshipOf, relationships, connectionId])
+  // The "asks you to confirm" requests this page's top has shown open (TheirConfirmRequest): kept for the page's life.
+  const confirmSeenOpen = useRef(new Set<string>()).current
 
   useEffect(() => {
     const lookupConnection = async () => {
@@ -392,6 +405,20 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ route, navigation }) =>
           )}
         </View>
 
+        {/* What this contact asks of this phone, until it is answered: "Is this you?" and "asks you to confirm". Each
+            draws nothing when there is nothing to answer, so the page is as it was. */}
+        {contactConnectionIds.map((id) => (
+          <React.Fragment key={id}>
+            <ContinuityRequestCard connectionId={id} />
+            <TheirConfirmRequest
+              connectionId={id}
+              name={displayName || t('Approver.UnnamedContact')}
+              place="top"
+              seenOpen={confirmSeenOpen}
+            />
+          </React.Fragment>
+        ))}
+
         {/* Quick actions: Message, Sign again, Add a witness. */}
         <RelationshipUpgradeSection
           connectionId={connectionId}
@@ -489,6 +516,16 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ route, navigation }) =>
               {t('ConfirmItsYou.SafetyTitle')}
             </ThemedText>
             <ConfirmItsYouRow connectionId={connectionId} name={displayName || t('Approver.UnnamedContact')} />
+            {/* The contact's own requests to this phone that are settled: a line each, as a record. */}
+            {contactConnectionIds.map((id) => (
+              <TheirConfirmRequest
+                key={id}
+                connectionId={id}
+                name={displayName || t('Approver.UnnamedContact')}
+                place="safety"
+                seenOpen={confirmSeenOpen}
+              />
+            ))}
             <ApproverAskRow connectionId={connectionId} name={displayName || t('Approver.UnnamedContact')} />
           </View>
         ) : null}

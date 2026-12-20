@@ -37,6 +37,7 @@ import { resolveContactDisplayInfo } from '../utils/rcardDisplayUtils'
 import { testIdWithKey } from '../../../utils/testable'
 import { contactIdOf } from '../contacts/contactLinks'
 import { useContactFacts } from '../contacts/useContactFacts'
+import ContactsAsking from '../components/ContactsAsking'
 import ExchangesInFlight from '../components/ExchangesInFlight'
 import { useContactLinks } from '../contacts/useContactLinks'
 import type { ContactCardProps } from '../../../types/contact-card'
@@ -358,6 +359,8 @@ const ListContacts: React.FC = () => {
       {/* An exchange that has started and not finished has no row yet: its way back in is here, above the list
           (nothing at all when there is none). */}
       <ExchangesInFlight />
+      {/* A contact's request that waits for an answer ("Is this you?", "asks you to confirm") opens their page. */}
+      <ContactsAsking />
       <FlatList<ContactCredentialDetails | AgentContactRow>
         style={styles.listContainer}
         contentContainerStyle={[{ flexGrow: 1 }, styles.listContentContainer]}
