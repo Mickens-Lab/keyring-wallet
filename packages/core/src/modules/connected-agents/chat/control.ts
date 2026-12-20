@@ -79,7 +79,8 @@
  * - `sendSettings(id)` after each change of `answersOthers` (`setAnswersOthers`, fb-P1e) and on an app-language change
  *   (`useSettingsLocale`);
  * - `resendPending()`, the repair: `services.reconcile`, as its own step, after `reconcileAgents` (fb-P1e);
- * - `sendRoomOffer`: `addAgentToRoom` (fb-P1c); its intents are resent by `resendPending` like the others.
+ * - `sendRoomOffer`: no caller since the rooms were removed; an offer's intent left unsent is dropped by
+ *   `resendPending`, never resent.
  * - `sendCredentialRemoved`: the credential reconcile (`credentials/reconcile.ts`, 7.23 K23-d), through
  *   `services.reconcile`; its intents are resent by `resendPending` like the others.
  *
@@ -1031,8 +1032,9 @@ export class AgentControl {
   /**
    * The repair: send again every intent the carrier has not taken (a crash between the intent and the send, or a send
    * answered unreachable or paced). A refused intent is settled and never resent: a refusal spends it. A grant intent
-   * whose grant was re-issued since sends the current grant instead. An intent whose record is gone is dropped. Must
-   * run at app start (`services.reconcile`, after `reconcileAgents`).
+   * whose grant was re-issued since sends the current grant instead. An intent whose record is gone is dropped, and so
+   * is any room offer left unsent (the rooms are removed). Must run at app start (`services.reconcile`, after
+   * `reconcileAgents`).
    */
   public async resendPending(): Promise<{ sent: string[]; pending: string[]; dropped: string[] }> {
     const outcome = { sent: [] as string[], pending: [] as string[], dropped: [] as string[] }
@@ -1047,9 +1049,13 @@ export class AgentControl {
         // Settings go again as the record holds them now (the newest state), in the locale last intended.
         else if (base === BASE.settings) result = await this.sendSettings(intent.agentId)
         else if (base === BASE.revoked) result = await this.sendRevoked(intent.agentId)
-        // A room offer goes again as it was intended: the same offer, so the same envelope id, stamped afresh.
-        else if (base === BASE.roomOffer && intent.roomId)
-          result = await this.sendRoomOffer(intent.agentId, intent.payload as RoomOffer)
+        // A room offer is never sent again: the rooms are removed, so nothing makes one now, and one left unsent by an
+        // earlier build is dropped here instead of reaching the agent from an app that has no rooms.
+        else if (base === BASE.roomOffer) {
+          await deleteKeyed(this.deps.agent, RECORD_TYPE, INTENT, intentKey(intent.agentId, base, intent.roomId))
+          outcome.dropped.push(label)
+          continue
+        }
         // Keyring's line goes again as it was intended: the same document, the same event id. P1's (7.23), so only
         // with its switch on; off, the intent is left as it is for a later repair.
         else if (base === BASE.chat && intent.lineKey) {
