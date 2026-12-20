@@ -423,7 +423,6 @@
     "BadgeCardFrom": ["src/modules/badges/wallet/BadgeCardPass.tsx"],
     "BadgeCardGivenBy": ["src/modules/badges/wallet/BadgeCardDetails.tsx"],
     "BadgeCardName": ["src/modules/badges/wallet/BadgeCardPass.tsx"],
-    "BadgeCardNotes": ["src/modules/badges/wallet/BadgeCardDetails.tsx"],
     "BadgeCardOpen": ["src/modules/badges/wallet/BadgeCardPass.tsx"],
     "BadgeCardPicture": ["src/modules/badges/wallet/BadgeCardPass.tsx"],
     "BadgeCardValidUntil": ["src/modules/badges/wallet/BadgeCardDetails.tsx"],
@@ -498,7 +497,6 @@
     "CommunityBadgeOffer": ["src/modules/badges/components/Badges.ids.ts"],
     "CommunityBadgeOfferExpires": ["src/modules/badges/components/Badges.ids.ts"],
     "CommunityBadgeOfferFailed": ["src/modules/badges/components/Badges.ids.ts"],
-    "CommunityBadgeOfferNote": ["src/modules/badges/components/Badges.ids.ts"],
     "CommunityBadges": ["src/modules/badges/components/Badges.ids.ts"],
     "CommunityBadgesOnlyYou": ["src/modules/badges/components/Badges.ids.ts"],
     "CommunityCardDetails": [
@@ -2035,9 +2033,6 @@
     },
     {
       "src/modules/badges/components/CommunityBadgesSection.tsx": "BadgesIds.offerFailed"
-    },
-    {
-      "src/modules/badges/components/CommunityBadgesSection.tsx": "BadgesIds.offerNote"
     },
     {
       "src/modules/badges/components/CommunityBadgesSection.tsx": "BadgesIds.onlyYou"

@@ -97,7 +97,10 @@ function parseHeld(v: unknown, communityDid: string): HeldBadge | undefined {
   }
 }
 
-/** An offer of `mine/list`: only an award still `offered`, naming a badge it describes. */
+/**
+ * An offer of `mine/list`: only an award still `offered`, naming a badge it describes. The note its giver wrote on the
+ * award is not read: none of it is kept or shown.
+ */
 function parseOffer(v: unknown, communityDid: string): BadgeOffer | undefined {
   const o = obj(v)
   const award = obj(o?.award)
@@ -107,7 +110,6 @@ function parseOffer(v: unknown, communityDid: string): BadgeOffer | undefined {
   if (!badge || !awardId || !AWARD_ID.test(awardId) || award?.state !== 'offered' || !offeredAt) return undefined
   if (award?.badgeId !== undefined && award.badgeId !== badge.badgeId) return undefined
   const expiresAt = instant(award?.expiresAt)
-  const note = text(award?.note, 500)
   // The giver as the directory shows them to this member: a name, never the entry id or a DID.
   const givenBy = text(obj(o?.givenBy)?.displayName, 64)
   return {
@@ -115,7 +117,6 @@ function parseOffer(v: unknown, communityDid: string): BadgeOffer | undefined {
     awardId,
     offeredAt,
     ...(expiresAt ? { expiresAt } : {}),
-    ...(note ? { note } : {}),
     ...(givenBy ? { givenBy } : {}),
   }
 }

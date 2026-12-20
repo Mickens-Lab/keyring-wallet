@@ -1,10 +1,9 @@
 /**
  * A badge's details in the Wallet (docs/plans/member-badges-plan.md, Wallet): the picture, the badge's name and what it
- * is for, who gave it (the community), each time it was earned, how long it is valid, and the notes its givers wrote.
- * "All cards" returns to the Wallet.
+ * is for, who gave it (the community), each time it was earned, and how long it is valid. "All cards" returns to the
+ * Wallet.
  *
- * The notes travel in the credential's evidence and are the holder's alone (Rules, Notes stay private): this screen is
- * the only place they show, and it says so.
+ * It draws no words a giver wrote: the view it is given carries none.
  *
  * Gated at render, not only where it is opened: with badges off it draws nothing, so a kill reaches a card already open.
  *
@@ -39,7 +38,6 @@ export const BadgeCardDetails: React.FC<BadgeCardDetailsProps> = ({ view, pictur
   const { ColorPalette } = useTheme()
   if (!isMemberBadgesOn()) return null
   const face = badgeCardFace(view, t, published)
-  const notes = view.evidence.map((e) => e.note?.trim()).filter((n): n is string => Boolean(n))
 
   const styles = StyleSheet.create({
     safe: { flex: 1, backgroundColor: ColorPalette.brand.primaryBackground },
@@ -58,8 +56,6 @@ export const BadgeCardDetails: React.FC<BadgeCardDetailsProps> = ({ view, pictur
       borderBottomColor: ColorPalette.grayscale.lightGrey,
     },
     rowLabel: { fontSize: 13, color: ColorPalette.grayscale.mediumGrey },
-    heading: { fontSize: 15, fontWeight: '600', marginHorizontal: 4 },
-    note: { color: ColorPalette.grayscale.mediumGrey, marginHorizontal: 4 },
   })
 
   const row = (label: string, value: string, testID?: string) => (
@@ -102,19 +98,6 @@ export const BadgeCardDetails: React.FC<BadgeCardDetailsProps> = ({ view, pictur
             ? row(t('BadgeCard.ValidUntil'), face.validUntil, testIdWithKey('BadgeCardValidUntil'))
             : null}
         </View>
-        {notes.length ? (
-          <View style={{ gap: 6 }} testID={testIdWithKey('BadgeCardNotes')}>
-            <ThemedText style={styles.heading}>{t('BadgeCard.Notes')}</ThemedText>
-            <View style={styles.group}>
-              {notes.map((note, i) => (
-                <View key={i} style={styles.row}>
-                  <ThemedText>{note}</ThemedText>
-                </View>
-              ))}
-            </View>
-            <ThemedText style={styles.note}>{t('BadgeCard.NotesPrivate')}</ThemedText>
-          </View>
-        ) : null}
       </ScrollView>
     </SafeAreaView>
   )

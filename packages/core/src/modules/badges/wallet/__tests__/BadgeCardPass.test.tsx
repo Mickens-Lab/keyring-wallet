@@ -14,7 +14,8 @@ import en from '../../../../localization/en/en.json'
 import fr from '../../../../localization/fr/fr.json'
 import ptBr from '../../../../localization/pt-br/pt-br.json'
 import { testIdWithKey } from '../../../../utils/testable'
-import type { BadgeCardView } from '../../../trust-tasks/module/badgeCredentials'
+import { badgeCredential } from '../../../trust-tasks/__tests__/fixtures/badgeCredential'
+import { badgeCardView, type BadgeCardView } from '../../../trust-tasks/module/badgeCredentials'
 import { communityTarget } from '../../../trust-tasks/module/vtiCommunityLink'
 import { unnamedRef } from '../../../trust-tasks/screens/communityName'
 import { localDate } from '../../../trust-tasks/screens/localTime'
@@ -44,7 +45,7 @@ const badge = (over: Partial<View> = {}): View => ({
   communityName: 'Makers',
   issuedAt: '2026-11-10T12:00:00Z',
   validUntil: '2027-11-10T12:00:00Z',
-  evidence: [{ note: 'Thanks for the help at the meetup.', acceptedAt: '2026-11-10T12:00:00Z' }],
+  evidence: [{ acceptedAt: '2026-11-10T12:00:00Z' }],
   badgeId: 'bdg_helper',
   imageSha256: SHA,
   ...over,
@@ -119,7 +120,7 @@ describe('the face', () => {
   })
 
   it('falls back to the issue date when no award says when it was accepted, and says nothing without either', () => {
-    expect(earnedDatesOf(badge({ evidence: [{ note: 'x' }] }))).toEqual(['2026-11-10T12:00:00Z'])
+    expect(earnedDatesOf(badge({ evidence: [{}] }))).toEqual(['2026-11-10T12:00:00Z'])
     const none = badgeCardFace(badge({ evidence: [], issuedAt: undefined, validUntil: 'not a date' }), t)
     expect(none.earned).toBeUndefined()
     expect(none.validUntil).toBeUndefined()
@@ -170,7 +171,7 @@ describe('the picture', () => {
 })
 
 describe('the details', () => {
-  it("show what it is for, who gave it, its dates, and the givers' notes, said to be the holder's only", async () => {
+  it('show what it is for, who gave it and its dates', async () => {
     service()
     const tree = await card(badge())
     fireEvent.press(tree.getByTestId(id('BadgeCardOpen')))
@@ -179,15 +180,34 @@ describe('the details', () => {
     expect(text(tree, id('BadgeCardGivenBy'))).toBe('Makers')
     expect(text(tree, id('BadgeCardEarnedOn'))).toBe(localDate('2026-11-10T12:00:00Z'))
     expect(text(tree, id('BadgeCardValidUntil'))).toBe(localDate('2027-11-10T12:00:00Z'))
-    expect(tree.getByText('Thanks for the help at the meetup.')).toBeTruthy()
-    expect(tree.getByText('BadgeCard.NotesPrivate')).toBeTruthy()
   })
 
-  it('without a note, has no notes section', async () => {
+  it('draw no words a giver wrote, even when the view in hand carries a note on an award', async () => {
     service()
-    const tree = await card(badge({ evidence: [{ acceptedAt: '2026-11-10T12:00:00Z', note: ' ' }] }))
+    // A view with a note on its award, which `badgeCardView` never gives.
+    const award = { acceptedAt: '2026-11-10T12:00:00Z', note: 'Thanks for the help at the meetup.' }
+    const tree = await card(badge({ evidence: [award] }))
     fireEvent.press(tree.getByTestId(id('BadgeCardOpen')))
-    expect(tree.queryByTestId(id('BadgeCardNotes'))).toBeNull()
+    expect(text(tree, id('BadgeCardEarnedOn'))).toBe(localDate('2026-11-10T12:00:00Z'))
+    expect(tree.queryByText(/Thanks for the help|meetup/)).toBeNull()
+    const drawn = JSON.stringify(tree.toJSON())
+    expect(drawn).not.toMatch(/Thanks for the help|meetup/)
+    // Control: the same read sees what the details do draw.
+    expect(drawn).toContain('Answered a newcomer’s question.')
+  })
+
+  it("draw none of a credential's evidence narrative: the card and its details, from the credential itself", async () => {
+    service()
+    const words = 'Thank you for a year of Saturdays.'
+    const vc = badgeCredential({ note: words })
+    // Control: the credential, as the community issued it, carries the words.
+    expect((vc.evidence as { narrative: string }[])[0].narrative).toBe(words)
+    const tree = await card(badgeCardView(vc))
+    fireEvent.press(tree.getByTestId(id('BadgeCardOpen')))
+    expect(text(tree, id('BadgeCardDetailsName'))).toBe('Helper')
+    expect(text(tree, id('BadgeCardEarnedOn'))).toBe(localDate('2026-11-10T08:59:00Z'))
+    expect(tree.queryByText(/Saturdays|Thank you/)).toBeNull()
+    expect(JSON.stringify(tree.toJSON())).not.toMatch(/Saturdays|Thank you/)
   })
 })
 

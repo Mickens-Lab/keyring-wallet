@@ -3327,9 +3327,7 @@
     "AllCards": "Todos os cartões",
     "GivenBy": "Dado por",
     "EarnedOn": "Recebido",
-    "ValidUntil": "Válido até",
-    "Notes": "Recados de quem deu",
-    "NotesPrivate": "Só você vê estes recados."
+    "ValidUntil": "Válido até"
   },
   "Badges": {
     "Badges": "Distintivos",
@@ -3339,7 +3337,6 @@
     "OfferedToYou": "Oferecido a você",
     "FromCommunity": "Um distintivo de {{community}}",
     "FromCommunityBy": "Um distintivo de {{community}}, oferecido por {{name}}",
-    "NoteToYou": "O recado para você",
     "AnswerBy": "Responda até {{date}}",
     "WhatAnswersDo": "Aceite para adicioná-lo aos seus distintivos em {{community}}. Se recusar, ninguém é avisado.",
     "AnswerFailed": "Não deu certo. Tente de novo.",

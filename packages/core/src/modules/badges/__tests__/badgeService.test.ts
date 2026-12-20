@@ -47,12 +47,46 @@ describe("the parsers, on upstream's own answers (trust-tasks-tf 4fddc096a)", ()
     expect(mine.offers[0]).toMatchObject({
       awardId: 'awd_H7q2Lm9Xc4Vt1Bz8',
       name: 'One year aboard',
-      note: 'A year of Saturdays. Thank you.',
       givenBy: 'Ben',
       expiresAt: '2026-12-05T20:00:00Z',
     })
     expect(mine.kudosTotal).toBe(0)
     expect(mine.visibility).toBe('members')
+  })
+
+  it('reads no note from an offer: the words its giver wrote are nowhere in what is parsed', async () => {
+    // Control: upstream's own answer carries a note on the award.
+    expect(mineList.offers[0].award.note).toBe('A year of Saturdays. Thank you.')
+    const words = /Saturdays|Thank you/
+    const mine = parseMine(mineList, COMMUNITY)
+    expect(mine.offers).toHaveLength(1)
+    expect(mine.offers[0]).not.toHaveProperty('note')
+    // Every field an offer has, so the words cannot come back under another name.
+    expect(Object.keys(mine.offers[0]).sort()).toEqual(
+      [
+        'awardId',
+        'badgeId',
+        'communityDid',
+        'description',
+        'expiresAt',
+        'givenBy',
+        'image',
+        'kind',
+        'name',
+        'offeredAt',
+      ].sort()
+    )
+    expect(JSON.stringify(mine)).not.toMatch(words)
+    // The same through the service the screens read.
+    const { b } = backend(() => mineList)
+    expect(JSON.stringify(await createBadgeService(b).mine(COMMUNITY))).not.toMatch(words)
+    // A note of any shape on an offer that is otherwise read: still nothing of it.
+    const p = JSON.parse(JSON.stringify(mineList))
+    p.offers[0].award.note = 'x'.repeat(600)
+    p.offers[0].note = 'Outside the award.'
+    const again = parseMine(p, COMMUNITY)
+    expect(again.offers).toHaveLength(1)
+    expect(JSON.stringify(again)).not.toMatch(/xxxx|Outside the award/)
   })
 
   it("never carries the giver's entry id or a DID into an offer", () => {

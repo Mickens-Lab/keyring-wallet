@@ -13,6 +13,7 @@ import en from '../../../localization/en/en.json'
 import fr from '../../../localization/fr/fr.json'
 import ptBr from '../../../localization/pt-br/pt-br.json'
 import { testIdWithKey } from '../../../utils/testable'
+import { createBadgeService } from '../badgeService'
 import { MEMBER_BADGES } from '../badgesSwitch'
 import { BadgesIds } from '../components/Badges.ids'
 import { CommunityBadgesSection } from '../components/CommunityBadgesSection'
@@ -22,6 +23,9 @@ import BadgeDetail from '../screens/BadgeDetail'
 import type { BadgeService, MyBadges, WallBadge } from '../types'
 import * as hooks from '../useBadges'
 import { resetBadgeService, setBadgeServiceForTests } from '../useBadges'
+import { BADGE_TASK } from '../wire'
+
+import mineList from './fixtures/mine-list.response.json'
 
 // The shared mock runs a focus effect on every render; here it runs as focus does, once per change of its callback,
 // so the real hooks read once on opening and again on refresh.
@@ -56,14 +60,13 @@ afterEach(() => {
 })
 
 describe('the Badges section on the community screen', () => {
-  test('offers first, each with Accept and Decline and the note to this member, then held badges, then kudos', async () => {
+  test('offers first, each with Accept and Decline, then held badges, then kudos', async () => {
     inject(createFakeBadgeService())
     const tree = section()
     await waitFor(() => expect(tree.getByTestId(id(BadgesIds.section))).toBeTruthy())
     expect(tree.getAllByTestId(id(BadgesIds.offer))).toHaveLength(1)
     expect(tree.getByText('Event organiser')).toBeTruthy()
     expect(tree.getByText('Badges.FromCommunityBy')).toBeTruthy() // the giver's name, when the directory shows it
-    expect(tree.getByText('“For the meetup.”')).toBeTruthy()
     expect(tree.getByTestId(id(BadgesIds.accept))).toBeTruthy()
     expect(tree.getByTestId(id(BadgesIds.decline))).toBeTruthy()
     expect(tree.getAllByTestId(id(BadgesIds.held))).toHaveLength(1) // the kudos badge is not a held row
@@ -71,6 +74,38 @@ describe('the Badges section on the community screen', () => {
     expect(tree.getByTestId(id(BadgesIds.kudosTotal))).toBeTruthy()
     expect(tree.getByText('Thanks! ×3')).toBeTruthy()
     expect(tree.queryByTestId(id(BadgesIds.onlyYou))).toBeNull()
+  })
+
+  test('an offer draws no words its giver wrote, even when the offer in hand carries a note', async () => {
+    const mine = (await createFakeBadgeService().mine(COMMUNITY)) as MyBadges
+    // A service that hands the section an offer with a note on it, which the parser never gives.
+    const withNote: MyBadges = {
+      ...mine,
+      offers: mine.offers.map((offer) => ({ ...offer, note: 'For the meetup, with thanks.' })),
+    }
+    inject(createFakeBadgeService({ mine: withNote }))
+    const tree = section()
+    await waitFor(() => expect(tree.getAllByTestId(id(BadgesIds.offer))).toHaveLength(1))
+    expect(tree.queryByText(/meetup|with thanks/)).toBeNull()
+    const drawn = JSON.stringify(tree.toJSON())
+    expect(drawn).not.toMatch(/meetup|with thanks/)
+    // Control: the same read sees the words an offer does draw.
+    expect(drawn).toContain('Event organiser')
+  })
+
+  test("upstream's own answer carries a note on its offer, and the section draws none of it", async () => {
+    expect(mineList.offers[0].award.note).toBe('A year of Saturdays. Thank you.')
+    setBadgeServiceForTests(
+      createBadgeService({
+        communityTask: async (_community, type) => (type === BADGE_TASK.mineList ? mineList : undefined),
+      })
+    )
+    const tree = section()
+    await waitFor(() => expect(tree.getAllByTestId(id(BadgesIds.offer))).toHaveLength(1))
+    const drawn = JSON.stringify(tree.toJSON())
+    expect(drawn).toContain('One year aboard')
+    expect(drawn).not.toMatch(/Saturdays|Thank you/)
+    expect(tree.queryByText(/Saturdays|Thank you/)).toBeNull()
   })
 
   test('a badge given more than once says how many; a wall nobody sees says so to its owner', async () => {
