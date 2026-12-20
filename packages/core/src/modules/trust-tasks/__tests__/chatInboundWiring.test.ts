@@ -14,8 +14,6 @@ import { EventEmitter, InjectionSymbols } from '@credo-ts/core'
 import { setTspCarriageEnabled, setupTrustTasksInbound } from '../ceremony'
 import { TSP_ENVELOPE_PROTOCOL_URI } from '../module/contactTspCapability'
 import { TspEnvelopeMessage } from '../messages/TspEnvelopeMessage'
-import { ChatCapabilityMessage } from '../../chat/messages/ChatCapabilityMessage'
-import { ChatEventMessage } from '../../chat/messages/ChatEventMessage'
 import { TrustTaskMessage } from '../messages/TrustTaskMessage'
 
 jest.mock('../../vrc/vrc-manager', () => ({
@@ -66,8 +64,11 @@ describe('setupTrustTasksInbound wiring', () => {
     setupTrustTasksInbound(agent)
 
     const supported = registered.flatMap((handler) => handler.supportedMessages)
-    expect(supported).not.toContain(ChatEventMessage)
-    expect(supported).not.toContain(ChatCapabilityMessage)
+    const typeUris = supported.map((message) => (message as { type: { messageTypeUri: string } }).type.messageTypeUri)
+    // The chat protocol's two message types, as other Keyring builds send them: this app has no class for either.
+    expect(typeUris.filter((uri) => /\/chat\/\d/.test(uri))).toEqual([])
+    expect(typeUris).not.toContain('https://keyring.berkmancenter.org/chat/1.0/event')
+    expect(typeUris).not.toContain('https://keyring.berkmancenter.org/chat/1.0/capability')
     expect(supported).toContain(TrustTaskMessage)
   })
 

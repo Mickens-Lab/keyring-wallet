@@ -112,7 +112,6 @@ module.exports = {
     '/__tests__/',
     '<rootDir>/src/navigators/defaultStackOptions.tsx',
     '<rootDir>/src/defaultConfiguration.ts',
-    '<rootDir>/src/components/buttons/InfoIcon.tsx',
     '<rootDir>/src/hooks/deep-links.ts',
   ],
   cacheDirectory: '.jest/cache',

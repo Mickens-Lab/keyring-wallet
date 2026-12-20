@@ -1,6 +1,6 @@
 /**
- * This fork has no conversation with a person. A phone on another Keyring build can still write to one of this
- * phone's contacts, so what arrives is turned away here and never kept.
+ * This app has no conversation with a person, and no code for one. A phone on a Keyring build that has it can still
+ * write to one of this phone's contacts, so what arrives is turned away here and never kept.
  *
  * 0. The relationship handshake says RCE v5, not v6 (`RCE_PROTOCOL_VERSION` in vrc/vrc-manager.ts): a new contact on
  *    a build with chat never takes this phone for one that speaks chat, and sends plain BasicMessages from the start.
@@ -9,14 +9,13 @@
  *    type, so the DIDComm dispatcher answers each with its generic "message type is not supported" problem report,
  *    threaded to the message's id. That is what a build from before chat answers, and a build with chat reads it as
  *    "this contact does not speak chat": it stops sending chat events to this phone, sends the words again as a plain
- *    BasicMessage, and sends plain ones from then on (`receiveChatProblemReport` in notice.ts, on that phone).
+ *    BasicMessage, and sends plain ones from then on.
  * 2. A plain BasicMessage from a person is deleted as soon as it is stored. BasicMessages stay as a transport: the
  *    relationship exchange, the witness and the late-step checks travel as them, and those are told apart by the one
  *    rule every other reader uses (`isProtocolMessage`: a JSON payload with a type, or a `vrc:` line). Only what that
  *    rule calls chat is deleted.
  * 3. A generic problem report gets a handler that does nothing. Without one the dispatcher treats the report itself
- *    as an unsupported message; the handler this replaces (notice.ts) also resent a refused message of this phone's
- *    as plain text, and this phone sends no message to a person.
+ *    as an unsupported message.
  *
  * The person is told nothing and neither is the sender: nothing is shown, and no reply is written. What the phone
  * already holds from before (earlier chats) is not touched here.
@@ -69,8 +68,8 @@ export async function discardPersonMessage(
 }
 
 /**
- * The handler half (points 1 and 3 of the module's description). Called once after agent initialization, where the
- * chat handlers were registered before; registration is an explicit call, never an import side effect.
+ * The handler half (points 1 and 3 of the module's description). Called once after agent initialization;
+ * registration is an explicit call, never an import side effect.
  */
 export function setupNoPersonChat(agent: Agent): void {
   const registry = agent.dependencyManager.container.resolve(DidCommMessageHandlerRegistry)

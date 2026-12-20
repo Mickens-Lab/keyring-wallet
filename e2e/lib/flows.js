@@ -1629,51 +1629,35 @@ export async function returnToContacts(driver) {
 }
 
 /**
- * Open a stored contact's DETAIL screen. Tapping a Contacts row either opens
- * the CHAT (then the VRC ContactDetails screen — shields, Witness Records —
- * sits behind the chat header's ContactMenu → "View Contact") or opens
- * Contact Details directly; the helper detects which. If the chat is already
- * open for this peer, it starts from the menu.
+ * Open a stored contact's DETAIL screen: a Contacts row opens Contact Details
+ * (shields, Witness Records) directly. There is no chat with a person in
+ * between.
  */
 export async function openContactDetail(driver, peerName) {
-  // Already on the peer's chat? (header menu present + peer name visible)
-  const alreadyOnPeerChat =
-    (await existsTestId(driver, "ContactMenu", 2000)) &&
-    (await byTextContains(driver, peerName).isExisting());
-  if (!alreadyOnPeerChat) {
-    let onTab = false;
-    for (let backs = 0; backs < 3 && !onTab; backs++) {
-      // Same overlay race as assertVrcReceived: a "Relationship confirmed"
-      // overlay's pointerEvents="auto" swallows a Contacts-tab/BackButton
-      // tap underneath, spinning this loop until it gives up and the row
-      // lookup below times out — even though the peer is already there.
-      if (await byTextContains(driver, "Relationship confirmed").isExisting()) {
-        await dismissVrcConfirmationOverlayIfPresent(driver);
-        onTab = true;
-        break;
-      }
-      if (await existsTestId(driver, "Contacts", 3000)) {
-        await tapTestId(driver, "Contacts");
-        onTab = true;
-        break;
-      }
-      await unlockIfLocked(driver);
-      if (await existsTestId(driver, "BackButton", 2000)) {
-        await tapTestIdReliable(driver, "BackButton", () => leftStackedScreen(driver)).catch(() => {});
-      }
+  let onTab = false;
+  for (let backs = 0; backs < 3 && !onTab; backs++) {
+    // Same overlay race as assertVrcReceived: a "Relationship confirmed"
+    // overlay's pointerEvents="auto" swallows a Contacts-tab/BackButton
+    // tap underneath, spinning this loop until it gives up and the row
+    // lookup below times out — even though the peer is already there.
+    if (await byTextContains(driver, "Relationship confirmed").isExisting()) {
+      await dismissVrcConfirmationOverlayIfPresent(driver);
+      onTab = true;
+      break;
     }
-    const row = byTextContains(driver, peerName);
-    await row.waitForExist({ timeout: 30000 });
-    await row.click();
+    if (await existsTestId(driver, "Contacts", 3000)) {
+      await tapTestId(driver, "Contacts");
+      onTab = true;
+      break;
+    }
+    await unlockIfLocked(driver);
+    if (await existsTestId(driver, "BackButton", 2000)) {
+      await tapTestIdReliable(driver, "BackButton", () => leftStackedScreen(driver)).catch(() => {});
+    }
   }
-  // Two shapes: the row opens the CHAT (header ContactMenu → View Contact),
-  // or it opens Contact Details directly — detect which, don't assume.
-  if (await existsTestId(driver, "ContactMenu", 5000)) {
-    await tapTestId(driver, "ContactMenu", 5000);
-    const viewContact = byTextContains(driver, "View Contact");
-    await viewContact.waitForExist({ timeout: 10000 });
-    await viewContact.click();
-  }
+  const row = byTextContains(driver, peerName);
+  await row.waitForExist({ timeout: 30000 });
+  await row.click();
 }
 
 /**

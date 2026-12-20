@@ -118,7 +118,6 @@ export { default as ListContacts } from './screens/ListContacts'
 export { default as ContactDetails } from './screens/ContactDetails'
 export { default as WhatAreContacts } from './screens/WhatAreContacts'
 export { default as EmptyContactsList } from './components/EmptyContactsList'
-export { default as InfoIcon } from './components/InfoIcon'
 export { default as QRCodeExchangeSlider } from './components/QRCodeExchangeSlider'
 
 // Export witness connection
