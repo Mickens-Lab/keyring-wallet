@@ -11,9 +11,9 @@
  * 2. A message never seen is never deleted by its timer, however old.
  *
  * The conversation screen with a person, which reported each message's first display and started its clock then, is
- * removed in this fork, and only an agent's chat marks messages seen now. So a timed message RECEIVED FROM A PERSON
- * (an older build can still send one) falls under rule 2: it is stored, shown nowhere, and not deleted by its timer;
- * the Keep messages sweep (retention.ts) is what removes it. What such a message should get is an open decision.
+ * removed in this fork, and only an agent's chat marks messages seen now. A message from a person is no longer taken
+ * at all (noPersonChat.ts), so no new one is stored. One stored by an earlier build, timed or not, falls under rule
+ * 2: it is shown nowhere and not deleted by its timer; the Keep messages sweep (retention.ts) is what removes it.
  *
  * @module chat/expiry
  */

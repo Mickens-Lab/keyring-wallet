@@ -73,7 +73,7 @@ import * as confirmItsYouSpec from './confirmItsYouSpec'
 import { handleConfirmRequest, handleConfirmResponse } from './confirmItsYou'
 import type { VwcPresentationBundle } from './outcomeEvidence'
 import { createDidCommV1Carriage } from './module/DidCommV1Carriage'
-import { setupChatInbound } from '../chat/inbound'
+import { setupNoPersonChat } from '../chat/noPersonChat'
 import { createDidCommV2Carriage } from './module/DidCommV2Carriage'
 import { createTspCarriage } from './module/TspCarriage'
 import { advertiseTspCarriage, peerReadsTsp, recordPeerReadsTsp } from './module/contactTspCapability'
@@ -843,12 +843,13 @@ export function setupTrustTasksInbound(agent: Agent): void {
     await service.retain(agent.context, document, 'request', context.connectionId)
   }
 
-  // keyring/chat/1.0 (rich-messaging-plan.md) rides the same inbound setup so
-  // every app that receives Trust Tasks also receives chat events: a contact
-  // that announces chat support must never reach a build that drops them.
-  // Registered before the Trust Task carriages, for the same last-handler
+  // This fork has no conversation with a person (chat/noPersonChat.ts): keyring/chat/1.0 events and the chat
+  // capability notice get NO handler here, so the dispatcher answers them as a build without chat does and the
+  // other phone stops sending them. A chat event must never be taken and then dropped in silence: either it is
+  // handled, or, as here, it is refused. (A person's plain message is deleted as it is stored: that half is
+  // started in setupVrcConnectionHandler.) Registered before the Trust Task carriages, for the same last-handler
   // reason given below.
-  setupChatInbound(agent)
+  setupNoPersonChat(agent)
 
   // The v2 binding's handler is always registered: it only ever fires for
   // messages of its own type, and a v2 peer may reach us whatever the flag.

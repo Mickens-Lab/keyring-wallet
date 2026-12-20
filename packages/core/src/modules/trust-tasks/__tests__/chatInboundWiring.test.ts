@@ -1,9 +1,12 @@
 /**
- * setupTrustTasksInbound must register the keyring/chat/1.0 handler.
+ * setupTrustTasksInbound must NOT take chat from a person: this fork has no conversation with one
+ * (chat/noPersonChat.ts). No handler is registered for a keyring/chat/1.0 event or for the chat capability notice,
+ * so the dispatcher answers each as a build without chat does, and the other phone stops sending them. What must
+ * never happen is a handler that takes a chat event and drops it in silence. (The other half, deleting a person's
+ * plain message as it is stored, is wired where the relationship exchange listens: see noPersonChatWiring.test.ts.)
  *
- * The other ceremony fakes keep only the last registered handler, so they
- * cannot see the chat registration at all. This one collects every
- * registration, so deleting the setupChatInbound call fails here.
+ * The other ceremony fakes keep only the last registered handler, so they cannot see these registrations at all.
+ * This one collects every registration, so bringing the chat handlers back, or dropping the setup, fails here.
  */
 import { DidCommFeatureRegistry, DidCommMessageHandlerRegistry, DidCommProblemReportMessage } from '@credo-ts/didcomm'
 import { EventEmitter, InjectionSymbols } from '@credo-ts/core'
@@ -58,35 +61,27 @@ function makeCollectingAgent() {
 }
 
 describe('setupTrustTasksInbound wiring', () => {
-  it('registers the chat event handler alongside the Trust Task carriages', () => {
+  it('takes no chat event and no capability notice: neither type has a handler (control: the Trust Task does)', () => {
     const { agent, registered } = makeCollectingAgent()
     setupTrustTasksInbound(agent)
 
     const supported = registered.flatMap((handler) => handler.supportedMessages)
-    expect(supported).toContain(ChatEventMessage)
+    expect(supported).not.toContain(ChatEventMessage)
+    expect(supported).not.toContain(ChatCapabilityMessage)
     expect(supported).toContain(TrustTaskMessage)
   })
 
-  it('registers the capability notice and the generic problem report handlers with chat', () => {
+  it('gives the generic problem report a handler, before the v1 carriage', () => {
     const { agent, registered } = makeCollectingAgent()
     setupTrustTasksInbound(agent)
 
-    const supported = registered.flatMap((handler) => handler.supportedMessages)
-    expect(supported).toContain(ChatCapabilityMessage)
-    expect(supported).toContain(DidCommProblemReportMessage)
+    const reportIndex = registered.findIndex((handler) =>
+      handler.supportedMessages.includes(DidCommProblemReportMessage)
+    )
     const v1Index = registered.findIndex((handler) => handler.supportedMessages.includes(TrustTaskMessage))
-    const noticeIndex = registered.findIndex((handler) => handler.supportedMessages.includes(ChatCapabilityMessage))
-    expect(noticeIndex).toBeLessThan(v1Index)
-  })
-
-  it('registers chat before the v1 carriage, so last-handler fakes keep exercising v1', () => {
-    const { agent, registered } = makeCollectingAgent()
-    setupTrustTasksInbound(agent)
-
-    const chatIndex = registered.findIndex((handler) => handler.supportedMessages.includes(ChatEventMessage))
-    const v1Index = registered.findIndex((handler) => handler.supportedMessages.includes(TrustTaskMessage))
-    expect(chatIndex).toBeGreaterThanOrEqual(0)
-    expect(chatIndex).toBeLessThan(v1Index)
+    expect(reportIndex).toBeGreaterThanOrEqual(0)
+    expect(reportIndex).toBeLessThan(v1Index)
+    // Last-handler fakes keep exercising v1.
     expect(registered[registered.length - 1].supportedMessages).toContain(TrustTaskMessage)
   })
 })
