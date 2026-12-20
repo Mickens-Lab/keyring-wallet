@@ -4,8 +4,6 @@
 # body and the review lane's explicit agreement. `--write` only to record fixes.
 # On a merge conflict here, rebase and regenerate (node scripts/tsc-ratchet.mjs --write); never
 # resolve it by hand.
-7	__tests__/components/ChatMessage.test.tsx	TS2353
-1	__tests__/components/ChatMessage.test.tsx	TS2503
 4	__tests__/components/QRScanner.test.tsx	TS2578
 2	__tests__/components/VetterHeaderBackground.test.tsx	TS2698
 6	__tests__/modules/vrc/EvidenceBuilder.test.ts	TS18048

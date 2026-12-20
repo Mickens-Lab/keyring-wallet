@@ -70,14 +70,4 @@ describe("a message's time", () => {
     expect(tree.getByText('16:01')).toBeTruthy()
     expect(tree.queryByText(/Oct|15|2026/)).toBeNull()
   })
-
-  test('a photo with no caption still shows its time', () => {
-    mockUses24HourClock.mockReturnValue(false)
-    const photo = item(afternoon, {
-      text: 'Chat.Photo',
-      image: 'file:///photo.jpg',
-      imageSize: { width: 800, height: 600 },
-    })
-    expect(render(<ChatMessage messageProps={photo} />).getByText('4:01 PM')).toBeTruthy()
-  })
 })

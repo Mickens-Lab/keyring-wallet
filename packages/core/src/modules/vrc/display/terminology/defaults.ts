@@ -43,8 +43,6 @@ export const defaultCredentialTerminology: CredentialTerminology = {
   tourAddDescription: 'Tour.AddCredentialsDescription',
 
   // Chat message text
-  chatOfferTitle: 'Chat.CredentialOfferTitle',
-  chatReceivedTitle: 'Chat.CredentialReceivedTitle',
 }
 
 /**
@@ -83,6 +81,4 @@ export const contactTerminology: CredentialTerminology = {
   tourAddDescription: 'Contacts.TourAddDescription',
 
   // Chat message text
-  chatOfferTitle: 'Chat.ContactOfferTitle',
-  chatReceivedTitle: 'Chat.ContactReceivedTitle',
 }

@@ -127,12 +127,6 @@ export interface CredentialTerminology {
   tourAddTitle: string
   /** Tour description for adding items */
   tourAddDescription: string
-
-  // Chat message text
-  /** Chat message when offer received: "Contact offer received", "Credential offer received" */
-  chatOfferTitle: string
-  /** Chat message when credential received: "Contact received", "Credential received" */
-  chatReceivedTitle: string
 }
 
 /**

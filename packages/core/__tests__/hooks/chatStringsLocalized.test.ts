@@ -75,7 +75,7 @@ describe('the chat speaks every language it is set to', () => {
       expect.arrayContaining([
         'Chat.Flow.TookTooLong',
         'Chat.ViewContacts',
-        'Chat.AcceptOfferQuestion',
+        'Chat.ReplyExpired',
         'Exchange.Title',
         'Exchange.Connected',
       ])

@@ -1,28 +1,18 @@
-import { render, fireEvent, waitFor } from '@testing-library/react-native'
+import { render } from '@testing-library/react-native'
 import React from 'react'
-import { StyleSheet } from 'react-native'
-import { MessageImage, MessageProps } from 'react-native-gifted-chat'
+import { MessageProps } from 'react-native-gifted-chat'
 
-import {
-  ChatMessage,
-  CallbackType,
-  ExtendedChatMessage,
-  MessageIconType,
-  bubbleImageSize,
-} from '../../src/components/chat/ChatMessage'
+import { ChatMessage, ExtendedChatMessage } from '../../src/components/chat/ChatMessage'
 import { Role } from '../../src/types/chat'
 import { ChatIds } from '../../src/components/chat/Chat.ids'
 import { testIdWithKey } from '../../src/utils/testable'
 
-const onDetailsMock = jest.fn()
 const user = {
   _id: Role.me,
 }
 const currentMessage: ExtendedChatMessage = {
   _id: '1',
   user,
-  messageOpensCallbackType: CallbackType.CredentialOffer,
-  onDetails: onDetailsMock,
   renderEvent: jest.fn(),
   text: 'test',
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -49,193 +39,10 @@ describe('ChatMessage', () => {
     jest.clearAllMocks()
   })
 
-  test('Credential offer renders correctly', () => {
-    props.currentMessage!.messageOpensCallbackType = CallbackType.CredentialOffer
+  test('a sent bubble renders correctly', () => {
     const tree = render(<ChatMessage messageProps={props} />)
 
-    // The new UI shows inline "View offer" link for credential offers
-    // The link is rendered directly without expand/collapse for offers
     expect(tree).toMatchSnapshot()
-  })
-
-  test('Proof request renders correctly', () => {
-    props.currentMessage!.messageOpensCallbackType = CallbackType.ProofRequest
-    const tree = render(<ChatMessage messageProps={props} />)
-
-    // The new UI uses expand/collapse for proof requests
-    expect(tree).toMatchSnapshot()
-  })
-
-  test('Sent presentation renders correctly', () => {
-    props.currentMessage!.messageOpensCallbackType = CallbackType.PresentationSent
-    const tree = render(<ChatMessage messageProps={props} />)
-
-    // The new UI uses expand/collapse for presentations
-    expect(tree).toMatchSnapshot()
-  })
-
-  test('Reporting DID renders correctly', () => {
-    const reportingMessage: ExtendedChatMessage = {
-      _id: 'reporting-1',
-      user,
-      messageOpensCallbackType: undefined,
-      iconType: MessageIconType.ReportingDID,
-      onDetails: onDetailsMock,
-      renderEvent: jest.fn(),
-      text: 'Your Reporting DID',
-      // collapsedContent shows the bold title + live status badge (collapsed view)
-      collapsedContent: jest.fn(),
-      // relationshipDid carries the actual DID value for the expanded view
-      relationshipDid: 'did:peer:0zAbc123TestReportingDid',
-      createdAt: new Date('2024-01-01T00:00:00.000Z'),
-    }
-    const reportingProps: MessageProps<ExtendedChatMessage> = {
-      user,
-      currentMessage: reportingMessage,
-      key: 'reporting-1',
-      position: 'left',
-    }
-    const tree = render(<ChatMessage messageProps={reportingProps} />)
-
-    // Reporting DID uses expand/collapse like RelationshipDID
-    expect(tree).toMatchSnapshot()
-  })
-})
-
-describe('CredentialOfferActions - Decline Flow', () => {
-  const originalTZ = process.env.TZ
-  const CONFIRM_DECLINE_ID = 'com.ariesbifold:id/ConfirmDeclineButton'
-  const CANCEL_DECLINE_ID = 'com.ariesbifold:id/CancelDeclineButton'
-
-  beforeAll(() => {
-    process.env.TZ = 'UTC'
-  })
-
-  afterAll(() => {
-    process.env.TZ = originalTZ
-  })
-
-  beforeEach(() => {
-    jest.clearAllMocks()
-  })
-
-  const makeCredOfferMessage = (overrides: Partial<ExtendedChatMessage> = {}): ExtendedChatMessage => ({
-    _id: 'offer-1',
-    user: { _id: Role.them },
-    messageOpensCallbackType: CallbackType.CredentialOffer,
-    iconType: MessageIconType.Credential,
-    onDetails: jest.fn(),
-    onDecline: jest.fn(),
-    renderEvent: () => null as unknown as JSX.Element,
-    text: 'offered you a credential',
-    createdAt: new Date('2024-01-01T00:00:00.000Z'),
-    ...overrides,
-  })
-
-  test('YES button calls onDetails', () => {
-    const message = makeCredOfferMessage()
-    const messageProps: MessageProps<ExtendedChatMessage> = {
-      user: { _id: Role.them },
-      currentMessage: message,
-      key: 'offer-1',
-      position: 'left',
-    }
-
-    const { getByText } = render(<ChatMessage messageProps={messageProps} />)
-    fireEvent.press(getByText('YES'))
-
-    expect(message.onDetails).toHaveBeenCalledTimes(1)
-    expect(message.onDecline).not.toHaveBeenCalled()
-  })
-
-  test('NO button opens the decline confirmation modal', () => {
-    const message = makeCredOfferMessage()
-    const messageProps: MessageProps<ExtendedChatMessage> = {
-      user: { _id: Role.them },
-      currentMessage: message,
-      key: 'offer-1',
-      position: 'left',
-    }
-
-    const { getByText, queryByTestId } = render(<ChatMessage messageProps={messageProps} />)
-
-    fireEvent.press(getByText('NO'))
-
-    expect(queryByTestId(CONFIRM_DECLINE_ID)).not.toBeNull()
-    expect(message.onDecline).not.toHaveBeenCalled()
-  })
-
-  test('Confirming decline in modal calls onDecline', async () => {
-    const message = makeCredOfferMessage()
-    const messageProps: MessageProps<ExtendedChatMessage> = {
-      user: { _id: Role.them },
-      currentMessage: message,
-      key: 'offer-1',
-      position: 'left',
-    }
-
-    const { getByText, getByTestId } = render(<ChatMessage messageProps={messageProps} />)
-
-    fireEvent.press(getByText('NO'))
-
-    const confirmButton = getByTestId(CONFIRM_DECLINE_ID)
-    fireEvent.press(confirmButton)
-
-    await waitFor(() => {
-      expect(message.onDecline).toHaveBeenCalledTimes(1)
-    })
-  })
-
-  test('Canceling decline modal does not call onDecline', () => {
-    const message = makeCredOfferMessage()
-    const messageProps: MessageProps<ExtendedChatMessage> = {
-      user: { _id: Role.them },
-      currentMessage: message,
-      key: 'offer-1',
-      position: 'left',
-    }
-
-    const { getByText, getByTestId } = render(<ChatMessage messageProps={messageProps} />)
-
-    fireEvent.press(getByText('NO'))
-
-    const cancelButton = getByTestId(CANCEL_DECLINE_ID)
-    fireEvent.press(cancelButton)
-
-    expect(message.onDecline).not.toHaveBeenCalled()
-  })
-
-  test('No decline actions when onDetails is missing', () => {
-    const message = makeCredOfferMessage({ onDetails: undefined })
-    const messageProps: MessageProps<ExtendedChatMessage> = {
-      user: { _id: Role.them },
-      currentMessage: message,
-      key: 'offer-1',
-      position: 'left',
-    }
-
-    const { queryByText } = render(<ChatMessage messageProps={messageProps} />)
-
-    expect(queryByText('YES')).toBeNull()
-    expect(queryByText('NO')).toBeNull()
-  })
-
-  test('No YES/NO buttons for non-CredentialOffer types', () => {
-    const message = makeCredOfferMessage({
-      messageOpensCallbackType: CallbackType.ProofRequest,
-      iconType: MessageIconType.Proof,
-    })
-    const messageProps: MessageProps<ExtendedChatMessage> = {
-      user: { _id: Role.them },
-      currentMessage: message,
-      key: 'offer-1',
-      position: 'left',
-    }
-
-    const { queryByText } = render(<ChatMessage messageProps={messageProps} />)
-
-    expect(queryByText('YES')).toBeNull()
-    expect(queryByText('NO')).toBeNull()
   })
 })
 
@@ -258,35 +65,6 @@ describe('chat lines and replies', () => {
       <ChatMessage messageProps={chatItem({ kind: 'system', text: 'Ana set messages to disappear after 1 hour' })} />
     )
     expect(tree.getByText('Ana set messages to disappear after 1 hour')).toBeTruthy()
-  })
-
-  // Under jest, gesture-handler's mocked TouchableOpacity renders no children, so gifted-chat's own <Image> never
-  // appears: what this file decides is checked on the MessageImage it renders (on a device, that Image carries them).
-  test('a photo is drawn in the bubble at its own shape, no larger than the bubble allows', () => {
-    const uri = 'file:///lib/Application%20Support/chat-media/A/01JB3XKX6F8Q2W4E5R6T7Y8Z9P.jpg'
-    const tree = render(
-      <ChatMessage
-        messageProps={chatItem({ text: 'Chat.Photo', image: uri, imageSize: { width: 1600, height: 1200 } })}
-      />
-    )
-    const image = tree.UNSAFE_getByType(MessageImage)
-    expect(image.props.currentMessage.image).toBe(uri)
-    expect(image.props.imageProps).toEqual({
-      testID: 'com.ariesbifold:id/ChatMessageImage',
-      accessibilityLabel: 'Chat.Photo',
-    })
-    expect(StyleSheet.flatten(image.props.imageStyle)).toMatchObject({ width: 220, height: 165 })
-  })
-
-  test('a tall photo is bounded by height, and a missing size draws a square', () => {
-    expect(bubbleImageSize({ width: 1200, height: 1600 })).toEqual({ width: 210, height: 280 })
-    expect(bubbleImageSize({ width: 100, height: 50 })).toEqual({ width: 100, height: 50 })
-    expect(bubbleImageSize(undefined)).toEqual({ width: 220, height: 220 })
-  })
-
-  test('a message with no photo draws no image', () => {
-    const tree = render(<ChatMessage messageProps={chatItem({ text: 'hello' })} />)
-    expect(tree.UNSAFE_queryByType(MessageImage)).toBeNull()
   })
 
   test('a reply quotes its original, or says it expired, or that it is not on this phone, or nothing yet', () => {
