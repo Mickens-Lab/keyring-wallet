@@ -6,7 +6,7 @@ import { useAgent } from '@bifold/react-hooks'
 
 import ContactDetails from '../../../../src/modules/vrc/screens/ContactDetails'
 import { TEST_CONTACTS, generateTestDid } from '../fixtures/dtg-credentials'
-import { ContactCredentialDetails } from '../../../../src/types/navigators'
+import { ContactCredentialDetails, Screens, Stacks } from '../../../../src/types/navigators'
 import { useOpenIDCredentials } from '../../../../src/modules/openid/context/OpenIDCredentialRecordProvider'
 import { WITNESS_VERIFIED_TAG } from '../../../../src/modules/vrc/utils/witnessCredentialUtils'
 import { testIdWithKey } from '../../../../src/utils/testable'
@@ -113,8 +113,8 @@ describe('ContactDetails Screen', () => {
   })
 
   /**
-   * The screen's one asynchronous read: the relationship record, which gives the connection (Message and the
-   * relationship actions) and the profile shared with this contact. A test about what that read supplies waits for it
+   * The screen's one asynchronous read: the relationship record, which gives the connection (the relationship
+   * actions) and the profile shared with this contact. A test about what that read supplies waits for it
    * to answer, so it cannot pass on the screen as it is before the answer (hanging the read fails such a test).
    */
   const relationshipRead = async () => {
@@ -202,27 +202,6 @@ describe('ContactDetails Screen', () => {
     })
   })
 
-  test('Shows View Messages button when connection exists', async () => {
-    const connectionId = 'test-connection-123'
-    mockRepository.findByCounterpartyRelationshipDid.mockResolvedValue({
-      connectionId,
-      myRelationshipDid: generateTestDid('myrel'),
-      counterpartyRelationshipDid: generateTestDid('theirrel'),
-    })
-
-    const contact: ContactCredentialDetails = {
-      issuer: TEST_CONTACTS.alice.issuer,
-    }
-
-    const { getByTestId } = render(<ContactDetails {...createRouteParams(contact)} />, {
-      wrapper: TestContainerWrapper,
-    })
-
-    // The tile is always shown; the connection is what makes it usable.
-    await relationshipRead()
-    expect(enabled(getByTestId(testIdWithKey('ContactViewMessages')))).toBe(true)
-  })
-
   // Upgrading a relationship in place: offered on a contact with a connection,
   // and the layers it has so far, from the records on this phone.
   test('offers adding to the relationship when a connection exists, and lists its layers', async () => {
@@ -272,23 +251,7 @@ describe('ContactDetails Screen', () => {
     expect(await findByText('Relationship.NoRelationship')).toBeTruthy()
   })
 
-  test('Disables View Messages button when no connection exists', async () => {
-    mockRepository.findByCounterpartyRelationshipDid.mockResolvedValue(null)
-
-    const contact: ContactCredentialDetails = {
-      issuer: TEST_CONTACTS.alice.issuer,
-    }
-
-    const { getByLabelText } = render(<ContactDetails {...createRouteParams(contact)} />, {
-      wrapper: TestContainerWrapper,
-    })
-
-    // Disabled once the read has answered without a connection, not merely before it answers.
-    await relationshipRead()
-    expect(getByLabelText('ContactDetails.QuickMessage').props.accessibilityState?.disabled).toBe(true)
-  })
-
-  test('Disables View Messages button when connection has no connectionId', async () => {
+  test('a relationship record with no connectionId: the actions are disabled', async () => {
     mockRepository.findByCounterpartyRelationshipDid.mockResolvedValue({
       connectionId: undefined,
       myRelationshipDid: generateTestDid('myrel'),
@@ -299,33 +262,13 @@ describe('ContactDetails Screen', () => {
       issuer: TEST_CONTACTS.alice.issuer,
     }
 
-    const { getByLabelText } = render(<ContactDetails {...createRouteParams(contact)} />, {
+    const { getByTestId } = render(<ContactDetails {...createRouteParams(contact)} />, {
       wrapper: TestContainerWrapper,
     })
 
     // Disabled once the read has answered without a connection, not merely before it answers.
     await relationshipRead()
-    expect(getByLabelText('ContactDetails.QuickMessage').props.accessibilityState?.disabled).toBe(true)
-  })
-
-  test('View Messages button navigates to Chat screen', async () => {
-    const connectionId = 'test-connection-123'
-    mockRepository.findByCounterpartyRelationshipDid.mockResolvedValue({
-      connectionId,
-      myRelationshipDid: generateTestDid('myrel'),
-      counterpartyRelationshipDid: generateTestDid('theirrel'),
-    })
-
-    const contact: ContactCredentialDetails = {
-      issuer: TEST_CONTACTS.alice.issuer,
-    }
-
-    const { getByText } = render(<ContactDetails {...createRouteParams(contact)} />, { wrapper: TestContainerWrapper })
-
-    // One press, once the read has given the connection: not pressed again and again until a time budget runs out.
-    await relationshipRead()
-    fireEvent.press(getByText('ContactDetails.QuickMessage'))
-    expect(mockNavigate).toHaveBeenCalledWith('Chat', { connectionId })
+    expect(getByTestId(testIdWithKey('RelationshipUpgradeResign')).props.accessibilityState?.disabled).toBe(true)
   })
 
   test('Throws error when route params are missing', () => {
@@ -347,13 +290,13 @@ describe('ContactDetails Screen', () => {
       issuer: TEST_CONTACTS.alice.issuer,
     }
 
-    const { getByLabelText } = render(<ContactDetails {...createRouteParams(contact)} />, {
+    const { getByTestId } = render(<ContactDetails {...createRouteParams(contact)} />, {
       wrapper: TestContainerWrapper,
     })
 
     await waitFor(() => {
-      // Button should be visible but disabled after error
-      const button = getByLabelText('ContactDetails.QuickMessage')
+      // The actions should be visible but disabled after error
+      const button = getByTestId(testIdWithKey('RelationshipUpgradeResign'))
       expect(button).toBeTruthy()
       expect(button.props.accessibilityState?.disabled).toBe(true)
     })
@@ -519,39 +462,79 @@ describe('ContactDetails Screen', () => {
       issuer: TEST_CONTACTS.alice.issuer,
     }
 
-    const { getByLabelText } = render(<ContactDetails {...createRouteParams(contact)} />, {
+    const { getByTestId } = render(<ContactDetails {...createRouteParams(contact)} />, {
       wrapper: TestContainerWrapper,
     })
 
     await waitFor(() => {
       expect(mockRepository.findByCounterpartyRelationshipDid).not.toHaveBeenCalled()
-      // Button should be visible but disabled when agent is undefined
-      const button = getByLabelText('ContactDetails.QuickMessage')
+      // The actions should be visible but disabled when agent is undefined
+      const button = getByTestId(testIdWithKey('RelationshipUpgradeResign'))
       expect(button).toBeTruthy()
       expect(button.props.accessibilityState?.disabled).toBe(true)
     })
   })
 
-  test('View Messages button has correct accessibility labels', async () => {
+  // "Send a proof request" is a quick action for a phone that verifies (the preference in Settings): it opens the
+  // request templates for this contact. There is no Message action: this fork has no conversation with a person.
+  describe('the "Send a proof request" tile', () => {
     const connectionId = 'test-connection-123'
-    mockRepository.findByCounterpartyRelationshipDid.mockResolvedValue({
-      connectionId,
-      myRelationshipDid: generateTestDid('myrel'),
-      counterpartyRelationshipDid: generateTestDid('theirrel'),
+    const contact: ContactCredentialDetails = { issuer: TEST_CONTACTS.alice.issuer }
+    const withConnection = () =>
+      mockRepository.findByCounterpartyRelationshipDid.mockResolvedValue({
+        connectionId,
+        myRelationshipDid: generateTestDid('myrel'),
+        counterpartyRelationshipDid: generateTestDid('theirrel'),
+      })
+    const renderWithVerifier = (useVerifierCapability: boolean) =>
+      render(<ContactDetails {...createRouteParams(contact)} />, {
+        wrapper: ({ children }) => (
+          <StoreProvider
+            initialState={{
+              ...testDefaultState,
+              preferences: { ...testDefaultState.preferences, useVerifierCapability },
+            }}
+            reducer={defaultReducer}
+          >
+            <TestContainerWrapper>{children}</TestContainerWrapper>
+          </StoreProvider>
+        ),
+      })
+
+    test("with the verifier preference on: the tile is shown, and a press opens the templates for this contact's connection", async () => {
+      withConnection()
+      const { getByTestId } = renderWithVerifier(true)
+      await relationshipRead()
+      const tile = getByTestId(testIdWithKey('ContactRequestProof'))
+      expect(tile).toHaveTextContent(/Verifier\.SendProofRequest/)
+      expect(enabled(tile)).toBe(true)
+      expect(mockNavigate).not.toHaveBeenCalled()
+      fireEvent.press(tile)
+      expect(mockNavigate).toHaveBeenCalledTimes(1)
+      expect(mockNavigate).toHaveBeenCalledWith(Stacks.ProofRequestsStack, {
+        screen: Screens.ProofRequests,
+        params: { connectionId },
+      })
     })
 
-    const contact: ContactCredentialDetails = {
-      issuer: TEST_CONTACTS.alice.issuer,
-    }
-
-    const { getByLabelText } = render(<ContactDetails {...createRouteParams(contact)} />, {
-      wrapper: TestContainerWrapper,
+    test('CONTROL, the preference off: no such tile, and no Message tile either; the other actions are there', async () => {
+      withConnection()
+      const { getByTestId, queryByTestId } = renderWithVerifier(false)
+      await relationshipRead()
+      // The row is drawn and its connection read: the tile is absent by the preference, not because nothing rendered.
+      expect(enabled(getByTestId(testIdWithKey('RelationshipUpgradeResign')))).toBe(true)
+      expect(getByTestId(testIdWithKey('RelationshipUpgradeWitness'))).toBeTruthy()
+      expect(queryByTestId(testIdWithKey('ContactRequestProof'))).toBeNull()
+      expect(queryByTestId(testIdWithKey('ContactViewMessages'))).toBeNull()
     })
 
-    await relationshipRead()
-    const button = getByLabelText('ContactDetails.QuickMessage')
-    expect(button.props.accessibilityRole).toBe('button')
-    expect(enabled(button)).toBe(true)
+    test('the preference on, but no connection to ask over: no tile', async () => {
+      mockRepository.findByCounterpartyRelationshipDid.mockResolvedValue(null)
+      const { getByTestId, queryByTestId } = renderWithVerifier(true)
+      await relationshipRead()
+      expect(getByTestId(testIdWithKey('RelationshipUpgradeResign'))).toBeTruthy()
+      expect(queryByTestId(testIdWithKey('ContactRequestProof'))).toBeNull()
+    })
   })
 
   describe('locality confirmation', () => {

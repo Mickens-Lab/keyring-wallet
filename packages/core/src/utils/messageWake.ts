@@ -5,7 +5,7 @@
  * message id (gateway patch 0003). So which chat it is for can only be learnt
  * once the waiting messages are on the phone. On a tap the app
  *
- * 1. opens the Messages list at once, saying it is fetching new messages, so
+ * 1. opens Contacts at once, saying it is checking for anything new, so
  *    nothing on screen is blank while it does;
  * 2. picks up from the mediator now, rather than at the polling loop's next
  *    round (its first round comes one polling interval after a restart);
@@ -16,15 +16,17 @@
  *    - an exchange is signing, witnessing or sending on this phone: stay, so
  *      nothing is pushed over its biometric prompt or witness session;
  *    - someone has just answered one of this phone's invitations (a shared
- *      link opened later): open that new contact's chat, where the exchange
+ *      link opened later): open the exchange with that new contact, which
  *      shows its progress;
- *    - a continuity question ("Is this you?") waits: open its chat;
- *    - a "Confirm it's you" request waits (the tap was most likely for it: it
- *      has no chat message of its own, so the unread rule never finds it):
- *      open the asker's chat, where its card is, and the sheet pops over it;
- *    - otherwise the chat with the newest unread message, a BasicMessage or a
- *      keyring/chat message alike — the rule the Messages badge counts by — or
- *      the list when nothing is unread.
+ *    - a continuity question ("Is this you?") waits: open the asker's page,
+ *      where its card is;
+ *    - a "Confirm it's you" request waits: open the asker's page, where its
+ *      card is, and the sheet pops over it;
+ *    - otherwise stay on Contacts, whose bars list what still waits.
+ *
+ * There is no conversation with a person to open: this fork has none. A
+ * caller may still give `newestUnread` (the rule the old Messages badge
+ * counted by); the app's wiring does not.
  *
  * A person who has gone anywhere by then is not moved: the tap brought them to
  * the list, and what they did next wins.
@@ -48,7 +50,6 @@ import {
 
 import { isConnectionExcludedFromNotifications } from '../hooks/notifications'
 import { isUnreadChatMessage, isUnreadKeyringChatEvent } from '../hooks/useUnreadMessages'
-import { getChatEventRepository } from '../modules/chat/ChatModule'
 import { ChatEventRecord } from '../modules/chat/records/ChatEventRecord'
 import { confirmEvents, confirmPromptStore } from '../modules/trust-tasks/confirmItsYou'
 import { isConfirmItsYouEnabled } from '../modules/trust-tasks/module/confirmItsYouFlag'
@@ -146,7 +147,7 @@ const releaseHold = (opened: string | undefined) => {
 }
 
 /**
- * Whether the Messages list is in focus, said by the list itself
+ * Whether the list a tap lands on (Contacts) is in focus, said by the list itself
  * ({@link useReportMessagesListFocus}), the way Chat says which chat is open
  * (activeChatTracker). Not read from navigation state: the app's state is
  * nested under a root stack, and reading it for the focused route answered
@@ -179,7 +180,7 @@ export const messagesListFocus: MessagesListFocus = {
   },
 }
 
-/** Say, from the Messages list, when it has focus and when it loses it. */
+/** Say, from the list a tap lands on (Contacts), when it has focus and when it loses it. */
 export function useReportMessagesListFocus(): void {
   useFocusEffect(
     useCallback(() => {
@@ -190,7 +191,7 @@ export function useReportMessagesListFocus(): void {
 }
 
 export interface MessageWakeDeps {
-  /** Show the Messages list. */
+  /** Show the list a tap lands on (Contacts). */
   openList(): void
   /** Collect what waits at the mediator now; resolves when that pickup is done. */
   pickUpNow(): Promise<void>
@@ -207,17 +208,17 @@ export interface MessageWakeDeps {
   exchangeWorking?(): boolean
   /** The next continuity question ("Is this you?") to arrive, if the tap was for one. */
   nextContinuityPrompt?(): { arrived: Promise<void>; cancel(): void }
-  /** The connection whose chat holds the newest continuity question still waiting, if any. */
+  /** The connection of the newest continuity question still waiting, if any. */
   continuityPending?(): string | undefined
   /** The next "Confirm it's you" request to arrive, if the tap was for one. */
   nextConfirmPrompt?(): { arrived: Promise<void>; cancel(): void }
-  /** The connection of the newest "Confirm it's you" request still open, if any: the asker's chat. */
+  /** The connection of the newest "Confirm it's you" request still open, if any: the asker's. */
   confirmPending?(): string | undefined
-  /** The connection to open, read once the messages are in. */
-  newestUnread(): Promise<string | undefined>
-  /** Open that connection's chat. */
+  /** The connection to open when nothing else decides, read once the messages are in. Absent: stay on the list. */
+  newestUnread?(): Promise<string | undefined>
+  /** Open that connection: its contact's page, or the exchange with it while there is no page yet. */
   openChat(connectionId: string): void
-  /** The Messages list's own report of its focus ({@link messagesListFocus}). */
+  /** The list's own report of its focus ({@link messagesListFocus}). */
   listFocus: MessagesListFocus
   log?(message: string, data?: Record<string, unknown>): void
   waitMs?: number
@@ -291,7 +292,7 @@ async function resolveWake(deps: MessageWakeDeps, opening: (id: string) => void)
   const landed = await untilFocused(deps.listFocus, deps.landingMs ?? MESSAGE_WAKE_LANDING_MS, sleep)
   if (!landed) {
     setFetching(false)
-    deps.log?.('message wake: the Messages list never took focus; opening nothing')
+    deps.log?.('message wake: the list never took focus; opening nothing')
     return 'notShown'
   }
   const blursAtLanding = deps.listFocus.blurs()
@@ -352,7 +353,7 @@ async function resolveWake(deps: MessageWakeDeps, opening: (id: string) => void)
     deps.openChat(confirming)
     return 'confirm'
   }
-  const connectionId = await deps.newestUnread().catch(() => undefined)
+  const connectionId = await deps.newestUnread?.().catch(() => undefined)
   if (!connectionId) return 'list'
   opening(connectionId)
   deps.openChat(connectionId)
@@ -453,19 +454,21 @@ export interface WakeNavigation {
 
 /**
  * The app's wiring for {@link openMessageWake}, from the main stack's
- * navigation: the Messages tab, a chat the way a contact row opens one
- * (`Stacks.ContactStack` → `Screens.Chat`), and the agent's mediator and
- * messages.
+ * navigation: the Contacts tab as the list, a connection opened the way the
+ * rest of the app opens one (`openContact`: its page, or the exchange with it),
+ * and the agent's mediator.
  */
 export function appMessageWakeDeps(options: {
   navigation: WakeNavigation
   agent: Agent
-  names: { tabStack: string; messageStack: string; contactStack: string; chat: string }
+  names: { tabStack: string; listStack: string }
+  /** Opens a connection: the contact's page, or the exchange with it while there is no page yet. */
+  openContact: (connectionId: string) => void
   log?: (message: string, data?: Record<string, unknown>) => void
 }): MessageWakeDeps {
-  const { navigation, agent, names, log } = options
+  const { navigation, agent, names, openContact, log } = options
   return {
-    openList: () => navigation.navigate(names.tabStack, { screen: names.messageStack }),
+    openList: () => navigation.navigate(names.tabStack, { screen: names.listStack }),
     pickUpNow: () => pickUpNow(agent),
     nextMessage: () => nextReceivedMessage(agent),
     nextConnection: () => nextAnsweredInvitation(agent),
@@ -510,25 +513,7 @@ export function appMessageWakeDeps(options: {
             .sort((a, b) => Date.parse(a.receivedAt) - Date.parse(b.receivedAt))
             .pop()?.connectionId
         : undefined,
-    newestUnread: async () => {
-      const basicMessages = (agent.modules as { didcomm?: any }).didcomm?.basicMessages
-      const records: DidCommBasicMessageRecord[] = (await basicMessages?.findAllByQuery?.({})) ?? []
-      // Received keyring/chat messages; if they cannot be read, the BasicMessages still decide.
-      let chatEvents: ChatEventRecord[] = []
-      try {
-        chatEvents = await getChatEventRepository(agent).findByQuery(agent.context, {
-          role: 'received',
-          eventType: 'message',
-        })
-      } catch (error) {
-        log?.('message wake: chat messages could not be read', {
-          error: error instanceof Error ? error.message : String(error),
-        })
-      }
-      return newestUnreadAcross(records, chatEvents)
-    },
-    openChat: (connectionId) =>
-      navigation.navigate(names.contactStack, { screen: names.chat, params: { connectionId } }),
+    openChat: openContact,
     listFocus: messagesListFocus,
     log,
   }

@@ -2,7 +2,7 @@ import { StackScreenProps } from '@react-navigation/stack'
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import { StyleSheet, View, TouchableOpacity, ScrollView, Image } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useAgent, useConnections } from '@bifold/react-hooks'
+import { useAgent } from '@bifold/react-hooks'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { useTranslation } from 'react-i18next'
 import Toast from 'react-native-toast-message'
@@ -10,8 +10,9 @@ import Toast from 'react-native-toast-message'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import { ToastType } from '../../../components/toast/BaseToast'
 import { TOKENS, useServices } from '../../../container-api'
+import { useStore } from '../../../contexts/store'
 import { useTheme } from '../../../contexts/theme'
-import { ContactStackParams, Screens } from '../../../types/navigators'
+import { ContactStackParams, Screens, Stacks } from '../../../types/navigators'
 import { RelationshipDidRepository } from '../repositories/RelationshipDidRepository'
 import CommonRemoveModal from '../../../components/modals/CommonRemoveModal'
 import SafeAreaModal from '../../../components/modals/SafeAreaModal'
@@ -41,10 +42,7 @@ import { isConfirmItsYouEnabled } from '../../trust-tasks/module/confirmItsYouFl
 import { isTrustedApproversEnabled } from '../../trust-tasks/module/trustedApproversFlag'
 import { ContactLinks, loadContactLinks, relationshipsOfContact } from '../contacts/contactLinks'
 import { separateContact } from '../contacts/mergeContacts'
-import { connectionToOpen } from '../contacts/messageRows'
 import { useConnectionRelationships, useContactFacts } from '../contacts/useContactFacts'
-import { useConnectionActivity } from '../../../hooks/useConnectionActivity'
-import { useUnreadMessages } from '../../../hooks/useUnreadMessages'
 import { localDate } from '../../trust-tasks/screens/localTime'
 import { useContactLinks } from '../contacts/useContactLinks'
 
@@ -136,24 +134,7 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ route, navigation }) =>
     [w3cCredentialRecords, relationships, witnessRecords]
   )
 
-  // Message opens the chat the Messages row for this contact opens: of its connections holding unread messages the
-  // newest, else the newest (messageRows' connectionToOpen), by the same activity, a connection's making included.
   const relationshipOf = useConnectionRelationships()
-  const activity = useConnectionActivity()
-  const { unreadByConnection } = useUnreadMessages()
-  const { records: connectionRecords } = useConnections()
-  const messageConnectionId = useMemo(() => {
-    const madeAt = new Map(connectionRecords.map((record) => [record.id, record.createdAt]))
-    const own = relationshipOf
-      ? [...relationshipOf].filter(([, did]) => relationships.includes(did)).map(([id]) => id)
-      : []
-    if (own.length === 0) return connectionId
-    return connectionToOpen(
-      own,
-      (id) => activity(id, madeAt.get(id)),
-      (id) => unreadByConnection[id] ?? 0
-    )
-  }, [relationshipOf, relationships, activity, unreadByConnection, connectionRecords, connectionId])
 
   // Every connection this contact has on this phone, the page's own first (one, unless relationships were merged):
   // what a contact asks of this phone ("Is this you?", "asks you to confirm") arrives on one of them, and waits here.
@@ -269,10 +250,14 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ route, navigation }) =>
     removeButtonText: { ...TextTheme.bold, fontSize: 16, color: ColorPalette.semantic.error },
   })
 
-  const handleViewMessages = () => {
-    if (messageConnectionId) {
-      navigation.getParent()?.navigate(Screens.Chat, { connectionId: messageConnectionId })
-    }
+  // "Send a proof request", for a phone with the verifier preference on: the request templates, for this contact.
+  const [store] = useStore()
+  const handleRequestProof = () => {
+    if (!connectionId) return
+    navigation.getParent()?.navigate(Stacks.ProofRequestsStack, {
+      screen: Screens.ProofRequests,
+      params: { connectionId },
+    })
   }
 
   const handleRemoveContact = useCallback(() => {
@@ -419,12 +404,12 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ route, navigation }) =>
           </React.Fragment>
         ))}
 
-        {/* Quick actions: Message, Sign again, Add a witness. */}
+        {/* Quick actions: Sign again and Add a witness; with the verifier preference on, Send a proof request too. */}
         <RelationshipUpgradeSection
           connectionId={connectionId}
           name={displayName}
           hardwareSigned={hwVerified}
-          onMessage={messageConnectionId ? handleViewMessages : undefined}
+          onRequestProof={store.preferences.useVerifierCapability && connectionId ? handleRequestProof : undefined}
         />
 
         {/* "Confirm with <name>": the full-width way to start Confirm it's you (the Safety row below stays). Behind the

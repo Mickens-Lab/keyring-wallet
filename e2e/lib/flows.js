@@ -1374,21 +1374,11 @@ export async function handleBiometricConfirmIfPresent(driver, { appearWithin = 1
 }
 
 /**
- * After the connection completes, the app opens the contact chat and a
- * "Credential offer received — Would you like to accept it? YES / NO" message
- * appears (both wallets: the VRC flow is bidirectional). Tap YES → CredentialOffer
- * screen → Accept → wait for "added to your wallet" → Done.
- *
- * options.expectAttestation (real-device runs): require the "Secure Exchange"
- * banner (testID AttestationVerified) on the offer screen — i.e. the peer's
- * hardware-attestation evidence chain-validated on THIS device — and fail if
- * it's absent.
+ * A build from before the Exchange screen (the store-migration BASELINE apk): after the connection completes it opens
+ * the contact chat, and a "Credential offer received — Would you like to accept it? YES / NO" message appears.
+ * Tap YES until the offer screen opens.
  */
-export async function acceptCredentialOfferFromChat(
-  driver,
-  timeout = 300000,
-  options = {}
-) {
+async function openOfferFromBaselineChat(driver, timeout) {
   const yesDeadline = Date.now() + timeout;
   while (!(await byText(driver, "YES").isExisting())) {
     if (Date.now() > yesDeadline) {
@@ -1417,7 +1407,63 @@ export async function acceptCredentialOfferFromChat(
       `${driver.e2ePlatform}: offer screen did not open after tapping YES 10 times`
     );
   }
-  console.log(`[e2e] ${driver.e2ePlatform}: credential offer opened from chat`);
+}
+
+/**
+ * After the connection completes, a credential offer that waits for an answer (both wallets: the legacy VRC flow is
+ * bidirectional) is opened and accepted: offer screen → Accept → wait for "added to your wallet" → Done.
+ *
+ * Where the offer waits: after a scan the app shows the Exchange screen, and an offer that waits is its "View offer"
+ * button (testID ExchangeViewOffer). The same offer is a row in the Wallet tab (testID WaitingOffer), which is where
+ * it is opened from when the Exchange screen is not what is on screen.
+ *
+ * options.baselineChat: the device runs a build from before the Exchange screen (the store-migration BASELINE apk),
+ * where the offer is a "Credential offer received — Would you like to accept it? YES / NO" message in the contact's
+ * chat. Only that caller sets it; no current build has a chat with a person.
+ *
+ * options.expectAttestation (real-device runs): require the "Secure Exchange"
+ * banner (testID AttestationVerified) on the offer screen — i.e. the peer's
+ * hardware-attestation evidence chain-validated on THIS device — and fail if
+ * it's absent.
+ */
+export async function acceptCredentialOffer(
+  driver,
+  timeout = 300000,
+  options = {}
+) {
+  if (options.baselineChat) {
+    await openOfferFromBaselineChat(driver, timeout);
+  } else {
+    const offerDeadline = Date.now() + timeout;
+    let opened = false;
+    while (!opened) {
+      if (Date.now() > offerDeadline) {
+        throw new Error(
+          `${driver.e2ePlatform}: no credential offer to open within ${timeout}ms (no ExchangeViewOffer on the Exchange screen, no WaitingOffer row in Wallet)`
+        );
+      }
+      await acceptSystemAlertIfPresent(driver);
+      await handleBiometricConfirmIfPresent(driver);
+      await unlockIfLocked(driver);
+      if (await existsTestId(driver, "ExchangeViewOffer", 2000)) {
+        await tapTestId(driver, "ExchangeViewOffer", 5000).catch(() => {});
+      } else if (await existsTestId(driver, "Exchange", 1000)) {
+        // On the Exchange screen, and the offer has not arrived yet: it shows here when it does.
+        await sleep(2000);
+        continue;
+      } else if (await existsTestId(driver, "WaitingOffer", 1000)) {
+        await tapTestId(driver, "WaitingOffer", 5000).catch(() => {});
+      } else {
+        // Not on the Exchange screen (it was left, or the scan did not land there): the offer waits in Wallet. The
+        // row is looked for on the next round, so a tab bar that is not on screen just yet costs one round.
+        if (await existsTestId(driver, "Wallet", 1000)) await tapTestId(driver, "Wallet", 5000).catch(() => {});
+        await sleep(2000);
+        continue;
+      }
+      opened = await existsTestId(driver, "AcceptCredentialOffer", 5000);
+    }
+  }
+  console.log(`[e2e] ${driver.e2ePlatform}: credential offer opened`);
 
   // Reported to the caller so a later, separate check of the SAME underlying
   // fact (e.g. assertContactShields' Secure Exchange badge) can be told not
@@ -1495,7 +1541,7 @@ export async function acceptCredentialOfferFromChat(
  * (ListCredentials.shouldHideFromWallet filters RelationshipCredential/DTGCredential);
  * they surface as Contacts. So verify the exchange by finding the peer in the
  * Contacts tab. (The strong completion signal — credential state CredentialReceived/Done —
- * was already asserted by acceptCredentialOfferFromChat's "added to your wallet" wait.)
+ * was already asserted by acceptCredentialOffer's "added to your wallet" wait.)
  */
 /**
  * Connect a wallet to the witness. Connecting to a witness is the SAME
@@ -1643,7 +1689,7 @@ export async function openContactDetail(driver, peerName) {
  * when present.
  *
  * options.requireSecureExchange (default true): pass false when the caller
- * already saw acceptCredentialOfferFromChat report a "warning" outcome for
+ * already saw acceptCredentialOffer report a "warning" outcome for
  * this same peer — this contact-detail screen has no separate warning state
  * (ContactDetails.tsx just omits the badge, same as if there were no evidence
  * at all), so re-requiring it here would fail the run over the same

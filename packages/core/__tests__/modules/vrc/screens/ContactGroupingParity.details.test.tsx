@@ -6,6 +6,9 @@
  * One deliberate change since: the two Alice relationships share a name, so each now carries the "Same person?"
  * merge offer (ContactMergeSection). Their snapshots gained that section and nothing else; Bob's is as recorded.
  *
+ * Another: the Message tile left the quick actions when the Messages tab went (this fork has no conversation with a
+ * person). Every snapshot lost that one tile and nothing else.
+ *
  * Recorded with "Confirm it's you" off, which was how it shipped. It ships on now and adds a Safety section to the
  * page, so it is turned off here: this file is about how relationships are grouped, and the Safety section has its own
  * rows (ContactDetails.test.tsx).

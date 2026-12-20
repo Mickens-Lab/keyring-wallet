@@ -2,6 +2,9 @@
  * The REAL tab stack, drawn, with a link opened from outside waiting in the store (IN-1283). What runs beside the tabs
  * (inboxes, sweeps, notices) and the stacks inside them are stood in for; the component and its handling of the link are
  * its own. Nothing else draws it, so a mistake in it (a name used before it is set, a missing import) showed nowhere.
+ *
+ * Also here, since this is the one place the component is drawn: which tabs it registers (no Messages tab), and where
+ * a tapped message notification's link (`keyring://messages`) goes: Contacts.
  */
 import { act, render } from '@testing-library/react-native'
 import React from 'react'
@@ -19,7 +22,10 @@ import {
 } from '../../modules/connected-agents/agentCode'
 import { setAgentConnectEnabled } from '../../modules/connected-agents/agentConnectFlag'
 import { setHcpEnabled } from '../../modules/connected-agents/hcp/hcpFlag'
+import { MESSAGES_LINK } from '../../modules/trust-tasks/module/vtiLinks'
 import { Screens, Stacks, TabStacks } from '../../types/navigators'
+import { openMessageWake, type MessageWakeDeps } from '../../utils/messageWake'
+import { testIdWithKey } from '../../utils/testable'
 import TabStack from '../TabStack'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
@@ -39,10 +45,20 @@ jest.mock('@react-navigation/bottom-tabs', () => {
     ...jest.requireActual('@react-navigation/bottom-tabs'),
     createBottomTabNavigator: () => ({
       Navigator: ({ children }: { children: unknown }) => R.createElement(R.Fragment, null, children),
-      Screen: () => null,
+      // Each tab the component registers, as it is drawn: its route name and its tab's test id.
+      Screen: ({ name, options }: { name: string; options?: { tabBarTestID?: string } }) => {
+        mockTabs.push({ name, testID: options?.tabBarTestID })
+        return null
+      },
     }),
   }
 })
+let mockTabs: { name: string; testID?: string }[] = []
+// The wake itself is not run here (messageWake*.test.tsx run it): what the component hands it is read instead.
+jest.mock('../../utils/messageWake', () => ({
+  ...jest.requireActual('../../utils/messageWake'),
+  openMessageWake: jest.fn(async () => 'list'),
+}))
 // The navigation the tab stack gets, the same one the tests read.
 const mockNavigation = { navigate: jest.fn(), getParent: () => undefined }
 jest.mock('@react-navigation/native', () => ({
@@ -140,6 +156,8 @@ beforeEach(() => {
   takeAgentCode()
   mockDeepLink = undefined
   mockUnlocked = true
+  mockTabs = []
+  ;(openMessageWake as jest.Mock).mockClear()
   mockDispatch.mockClear()
   mockNavigation.navigate.mockClear()
   shown = jest.spyOn(Toast, 'show').mockImplementation(() => undefined)
@@ -205,4 +223,52 @@ it('CONTROL: with agent connect off, the same link is not opened as one', async 
   await show()
   expect(heldAgentCode()).toBeUndefined()
   expect(mockNavigation.navigate).not.toHaveBeenCalled()
+})
+
+describe('the tabs', () => {
+  it('registers Contacts, QR Code, Wallet, AI agents and Settings, and no Messages tab', async () => {
+    await show()
+    // Drawn more than once; the set of tabs is what is registered.
+    const tabs = [...new Map(mockTabs.map((tab) => [tab.name, tab.testID])).entries()]
+    expect(tabs).toEqual([
+      [TabStacks.ContactStack, testIdWithKey('Contacts')],
+      [TabStacks.ConnectStack, testIdWithKey('QR Code')],
+      [TabStacks.CredentialStack, testIdWithKey('Wallet')],
+      [TabStacks.MyAgentStack, testIdWithKey('MyAgent')],
+      [TabStacks.SettingStack, testIdWithKey('Settings')],
+    ])
+    expect(tabs.map(([name]) => name)).not.toContain(TabStacks.MessageStack)
+    expect(tabs.map(([, testID]) => testID)).not.toContain(testIdWithKey('Message'))
+  })
+})
+
+describe('a tapped message notification (keyring://messages)', () => {
+  it('Contacts is the list it lands on, a connection is opened as a contact, and there is no chat to choose', async () => {
+    mockDeepLink = MESSAGES_LINK
+    await show()
+    expect(mockDispatch).toHaveBeenCalledWith(CLEARED)
+    expect(openMessageWake).toHaveBeenCalledTimes(1)
+    const deps = (openMessageWake as jest.Mock).mock.calls[0][0] as MessageWakeDeps
+    expect(mockNavigation.navigate).not.toHaveBeenCalled()
+
+    deps.openList()
+    expect(mockNavigation.navigate.mock.calls).toEqual([[Stacks.TabStack, { screen: TabStacks.ContactStack }]])
+    // Nothing chooses "the newest unread chat": with nothing asked of this phone, the tap stays on Contacts.
+    expect(deps.newestUnread).toBeUndefined()
+
+    // A connection the wake decides to open (someone asks something, or has just answered an invitation) goes
+    // through openContact: with no relationship on file yet, the exchange with them.
+    mockNavigation.navigate.mockClear()
+    deps.openChat('conn-1')
+    await act(async () => undefined)
+    expect(mockNavigation.navigate.mock.calls).toEqual([
+      [Stacks.ContactStack, { screen: Screens.Exchange, params: { connectionId: 'conn-1' } }],
+    ])
+  })
+
+  it('CONTROL: with no link waiting, nothing is navigated and no wake is run', async () => {
+    await show()
+    expect(mockNavigation.navigate).not.toHaveBeenCalled()
+    expect(openMessageWake).not.toHaveBeenCalled()
+  })
 })

@@ -2,13 +2,19 @@
  * A tapped message notification with REAL navigators, driven the way the app
  * drives it: from inside the main stack, with the navigation the TabStack
  * component gets from useNavigation(), under an outer root stack (RootStack →
- * MainStack → TabStack, MessageStack, ContactStack → Chat). The Messages list
- * says when it has focus (useReportMessagesListFocus), as the real one does.
+ * MainStack → TabStack → the Contacts tab's own stack; and the main stack's
+ * ContactStack → a contact's page or the exchange with them). The Contacts
+ * list says when it has focus (useReportMessagesListFocus), as the real one
+ * does, and a connection is opened by the app's own `openContact`.
  *
- * Build 265 (VTRM-RFH2) opened no chat: the check read navigation state for
+ * Build 265 (VTRM-RFH2) opened nothing: the check read navigation state for
  * the focused route, and in the app's nested tree it never saw the list, even
  * while the list was on screen. The test before this one drove the wake from
  * the container's root ref, and so never ran the app's path.
+ *
+ * There is no conversation with a person to open in this fork: a tap for a
+ * person's message settles on Contacts. What it still opens is the contact
+ * who asks something of this phone, or who has just answered an invitation.
  */
 import { RepositoryEventTypes } from '@credo-ts/core'
 import { DidCommBasicMessageEventTypes, DidCommConnectionEventTypes } from '@credo-ts/didcomm'
@@ -19,13 +25,14 @@ import { act, render } from '@testing-library/react-native'
 import React, { useEffect, useState } from 'react'
 import { Text } from 'react-native'
 
-import { ChatEventRepository } from '../../modules/chat/records/ChatEventRepository'
 import * as confirmItsYou from '../../modules/trust-tasks/confirmItsYou'
 import { CONFIRM_ITS_YOU_REMOTE_OFF, setConfirmItsYouEnabled } from '../../modules/trust-tasks/module/confirmItsYouFlag'
 import { SEDI_KERI_REMOTE_OFF } from '../../modules/trust-tasks/module/sediKeriRemoteOff'
+import { continuityPromptStore, resetContinuityLimits } from '../../modules/vrc/contacts/continuity'
+import { RelationshipDidRepository } from '../../modules/vrc/repositories/RelationshipDidRepository'
+import { openContact } from '../../modules/vrc/utils/openContact'
 import { vrcFlowStore } from '../../modules/vrc/witnessStatusStore'
 import { Screens, Stacks, TabStacks } from '../../types/navigators'
-import { setActiveChatConnectionId } from '../activeChatTracker'
 import {
   appMessageWakeDeps,
   messageWakeHold,
@@ -44,52 +51,55 @@ let listMountsAfterMs = 0
 /** The main stack's navigation, as TabStack's handleDeepLink holds it. */
 let mainNavigation: WakeNavigation | undefined
 
-const Contacts = () => <Text testID="ContactsScreen">contacts</Text>
+const Wallet = () => <Text testID="WalletScreen">wallet</Text>
 const List = () => {
   useReportMessagesListFocus()
-  return <Text testID="MessagesScreen">messages</Text>
+  return <Text testID="ContactsScreen">contacts</Text>
 }
-const Messages = () => {
+const Contacts = () => {
   const [mounted, setMounted] = useState(listMountsAfterMs === 0)
   useEffect(() => {
     if (mounted) return
     const timer = setTimeout(() => setMounted(true), listMountsAfterMs)
     return () => clearTimeout(timer)
   }, [mounted])
-  return mounted ? <List /> : <Text testID="MessagesLoading">loading</Text>
+  return mounted ? <List /> : <Text testID="ContactsLoading">loading</Text>
 }
-const Chat = () => {
+/** The exchange with a connection that has no contact page yet. */
+const Exchange = () => {
   const { connectionId } = useRoute().params as { connectionId: string }
-  useEffect(() => {
-    setActiveChatConnectionId(connectionId)
-    return () => setActiveChatConnectionId(undefined)
-  }, [connectionId])
-  return <Text testID={`Chat_${connectionId}`}>chat</Text>
+  return <Text testID={`Exchange_${connectionId}`}>exchange</Text>
+}
+/** A contact's page, named here by the relationship it is for. */
+const Page = () => {
+  const { contact } = useRoute().params as { contact: { issuer: { id: string } } }
+  return <Text testID={`Page_${contact.issuer.id}`}>page</Text>
 }
 
 const Tabs = createBottomTabNavigator()
-const MessageStack = createStackNavigator()
+const ContactsTabStack = createStackNavigator()
 const ContactStack = createStackNavigator()
 const Main = createStackNavigator()
 const Root = createStackNavigator()
-const MessagesTab = () => (
-  <MessageStack.Navigator>
-    <MessageStack.Screen name={Screens.Messages} component={Messages} />
-  </MessageStack.Navigator>
+const ContactsTab = () => (
+  <ContactsTabStack.Navigator>
+    <ContactsTabStack.Screen name={Screens.Contacts} component={Contacts} />
+  </ContactsTabStack.Navigator>
 )
-/** As TabStack.tsx: it takes the main stack's navigation with useNavigation(). */
+/** As TabStack.tsx: it takes the main stack's navigation with useNavigation(). It starts on another tab. */
 const TabStack = () => {
   mainNavigation = useNavigation() as unknown as WakeNavigation
   return (
-    <Tabs.Navigator initialRouteName="Contacts">
-      <Tabs.Screen name="Contacts" component={Contacts} />
-      <Tabs.Screen name={TabStacks.MessageStack} component={MessagesTab} />
+    <Tabs.Navigator initialRouteName={TabStacks.CredentialStack}>
+      <Tabs.Screen name={TabStacks.ContactStack} component={ContactsTab} />
+      <Tabs.Screen name={TabStacks.CredentialStack} component={Wallet} />
     </Tabs.Navigator>
   )
 }
 const Contact = () => (
   <ContactStack.Navigator>
-    <ContactStack.Screen name={Screens.Chat} component={Chat} />
+    <ContactStack.Screen name={Screens.ContactDetails} component={Page} />
+    <ContactStack.Screen name={Screens.Exchange} component={Exchange} />
   </ContactStack.Navigator>
 )
 const MainStack = () => (
@@ -138,18 +148,21 @@ function agentWith(
   waiting: ReturnType<typeof record>[],
   duringPickup?: () => Promise<void>,
   connections: ReturnType<typeof answered>[] = [],
-  chat: {
-    stored?: ReturnType<typeof chatMessage>[]
+  more: {
     waiting?: ReturnType<typeof chatMessage>[]
     /** The pickup never ends once the messages are in: only their arrival can end the wait. */
     pickupHangs?: boolean
+    /** Connections that have become contacts: each has a relationship on file, so a page to open. */
+    contacts?: string[]
   } = {}
 ) {
-  const chatStored = chat.stored ?? []
-  // The chat module's repository, resolved as getChatEventRepository resolves it.
-  const chatRepository = {
-    findByQuery: async (_context: unknown, query: Record<string, string>) =>
-      chatStored.filter((r) => Object.entries(query).every(([k, v]) => (r as Record<string, unknown>)[k] === v)),
+  // The relationship records, read as openContact reads them (vrcNameHelper): a connection in them has a page.
+  const relationships = {
+    getAll: async () =>
+      (more.contacts ?? []).map((connectionId) => ({
+        connectionId,
+        counterpartyRelationshipDid: `did:${connectionId}`,
+      })),
   }
   // One listener set per event type, as Credo's event emitter keeps them.
   const listeners = new Map<string, Set<(event: unknown) => void>>()
@@ -179,11 +192,10 @@ function agentWith(
                 payload: { basicMessageRecord: message },
               })
             }
-            for (const message of chat.waiting ?? []) {
-              chatStored.push(message)
+            for (const message of more.waiting ?? []) {
               emit(RepositoryEventTypes.RecordSaved, { payload: { record: message } })
             }
-            if (chat.pickupHangs) await new Promise<void>(() => undefined)
+            if (more.pickupHangs) await new Promise<void>(() => undefined)
           }),
         },
         basicMessages: { findAllByQuery: async () => stored },
@@ -191,35 +203,33 @@ function agentWith(
     },
     context: {},
     dependencyManager: {
-      container: {
-        isRegistered: (token: unknown) => token === ChatEventRepository,
-        resolve: (token: unknown) => {
-          if (token !== ChatEventRepository) throw new Error(`fake container cannot resolve ${String(token)}`)
-          return chatRepository
-        },
+      resolve: (token: unknown) => {
+        if (token !== RelationshipDidRepository) throw new Error(`fake agent cannot resolve ${String(token)}`)
+        return relationships
       },
     },
   } as never
 }
 
-/** The app's tap: the main stack's own navigation, the app's own wiring. */
+/** Every connection the tap asked to open, in order. */
+let asked: string[] = []
+/** The app's tap: the main stack's own navigation, the app's own wiring, the app's own openContact (TabStack.tsx). */
 const tap = (agent: never) =>
   openMessageWake({
     ...appMessageWakeDeps({
       navigation: mainNavigation!,
       agent,
-      names: {
-        tabStack: Stacks.TabStack,
-        messageStack: TabStacks.MessageStack,
-        contactStack: Stacks.ContactStack,
-        chat: Screens.Chat,
+      names: { tabStack: Stacks.TabStack, listStack: TabStacks.ContactStack },
+      openContact: (connectionId) => {
+        asked.push(connectionId)
+        void openContact(agent, connectionId, (name, params) => mainNavigation!.navigate(name, params))
       },
     }),
     graceMs: 0,
   })
 
 /**
- * Resolves once the Messages list reports it no longer has focus.
+ * Resolves once the Contacts list reports it no longer has focus.
  *
  * If "a person who goes elsewhere after the list took focus is not moved" fails again (Received "chat"), suspect
  * this wait first. The flake it replaced (run 40184117411) never reproduced locally, so #578's fix rests on removing
@@ -252,9 +262,24 @@ async function settle<T>(work: Promise<T>): Promise<T> {
   return value as T
 }
 
+/** Let anything the tap left running (openContact's read, then its navigation) reach the screen. */
+const quiet = async () => {
+  for (let i = 0; i < 5; i++)
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
+}
+/** Nothing was opened: nothing asked for, and no page or exchange on screen once everything has settled. */
+const nothingOpened = async (tree: ReturnType<typeof render>) => {
+  await quiet()
+  expect(asked).toEqual([])
+  expect(tree.queryAllByTestId(/^(Exchange|Page)_/)).toHaveLength(0)
+}
+
 beforeEach(() => {
   listMountsAfterMs = 0
   mainNavigation = undefined
+  asked = []
 })
 
 afterEach(() => {
@@ -263,49 +288,87 @@ afterEach(() => {
 })
 
 describe('a tapped message notification, driven as the app drives it', () => {
-  it('two contacts with unread messages: the chat with the newest one opens', async () => {
+  it('it brings Contacts up from another tab', async () => {
     const tree = render(<App />)
-    const agent = agentWith([record('ada', '2026-10-20T10:00:00Z')], [record('bob', '2026-10-20T10:05:00Z')])
-    expect(await settle(tap(agent))).toBe('chat')
-    expect(await tree.findByTestId('Chat_bob')).toBeTruthy()
-    expect(tree.queryByTestId('Chat_ada')).toBeNull()
+    expect(tree.getByTestId('WalletScreen')).toBeTruthy()
+    expect(await settle(tap(agentWith([], [])))).toBe('list')
+    expect(tree.getByTestId('ContactsScreen')).toBeTruthy()
   })
 
-  it('a cold-start tap, the list mounting 1.5 s late: the chat still opens (build 265 stayed put)', async () => {
+  it('a cold-start tap, the list mounting 1.5 s late: what waits still opens (build 265 stayed put)', async () => {
     listMountsAfterMs = 1500
     const tree = render(<App />)
-    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')])
-    expect(await settle(tap(agent))).toBe('chat')
-    expect(await tree.findByTestId('Chat_bob')).toBeTruthy()
+    const agent = agentWith([], [], undefined, [answered('new')])
+    expect(await settle(tap(agent))).toBe('newContact')
+    expect(await tree.findByTestId('Exchange_new')).toBeTruthy()
   })
 
   it('a person who goes elsewhere after the list took focus is not moved', async () => {
     const tree = render(<App />)
-    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], async () => {
-      mainNavigation!.navigate(Stacks.TabStack, { screen: 'Contacts' })
-      // The person has moved once the list says it lost focus, which it does
-      // when React commits the navigation, on a task of its own. A fixed
-      // settle raced that commit and let the messages land first (run
-      // 40184117411): wait for the list's own report, as the wake does.
-      await listLostFocus()
-    })
+    const agent = agentWith(
+      [],
+      [],
+      async () => {
+        mainNavigation!.navigate(Stacks.TabStack, { screen: TabStacks.CredentialStack })
+        // The person has moved once the list says it lost focus, which it does
+        // when React commits the navigation, on a task of its own. A fixed
+        // settle raced that commit and let the messages land first (run
+        // 40184117411): wait for the list's own report, as the wake does.
+        await listLostFocus()
+      },
+      // Someone answered an invitation meanwhile: it would open, had the person stayed (the test above).
+      [answered('new')]
+    )
     expect(await settle(tap(agent))).toBe('moved')
-    expect(tree.getByTestId('ContactsScreen')).toBeTruthy()
-    expect(tree.queryByTestId('Chat_bob')).toBeNull()
+    expect(tree.getByTestId('WalletScreen')).toBeTruthy()
+    await nothingOpened(tree)
     expect(messageWakeHold.isHolding()).toBe(false)
   })
 
-  it('nothing unread: it stays on the Messages list', async () => {
+  it('nothing waiting: it stays on Contacts', async () => {
     const tree = render(<App />)
     expect(await settle(tap(agentWith([], [])))).toBe('list')
-    expect(tree.getByTestId('MessagesScreen')).toBeTruthy()
+    expect(tree.getByTestId('ContactsScreen')).toBeTruthy()
+    await nothingOpened(tree)
+  })
+})
+
+/**
+ * A person's message has no conversation to open: the tap settles on Contacts, whatever is unread. (The rule that
+ * chose the newest unread chat, `newestUnreadAcross`, is still exported and has its own rows in messageWake.test.ts;
+ * the app's wiring gives the wake none.)
+ */
+describe("a tap for a person's message: nothing of theirs to open", () => {
+  it('two contacts with unread BasicMessages, one stored and one waiting: it stays on Contacts', async () => {
+    const tree = render(<App />)
+    const agent = agentWith([record('ada', '2026-10-20T10:00:00Z')], [record('bob', '2026-10-20T10:05:00Z')])
+    expect(await settle(tap(agent))).toBe('list')
+    expect(tree.getByTestId('ContactsScreen')).toBeTruthy()
+    await nothingOpened(tree)
+  })
+
+  it('a keyring/chat message waiting: it stays on Contacts', async () => {
+    const tree = render(<App />)
+    const agent = agentWith([], [], undefined, [], { waiting: [chatMessage('cal', '2026-10-20T10:05:00Z')] })
+    expect(await settle(tap(agent))).toBe('list')
+    expect(tree.getByTestId('ContactsScreen')).toBeTruthy()
+    await nothingOpened(tree)
+  })
+
+  it('its arrival still ends the wait: the tap settles though the pickup never ends', async () => {
+    const tree = render(<App />)
+    const agent = agentWith([], [], undefined, [], {
+      waiting: [chatMessage('cal', '2026-10-20T10:05:00Z')],
+      pickupHangs: true,
+    })
+    expect(await settle(tap(agent))).toBe('list')
+    await nothingOpened(tree)
   })
 })
 
 /**
  * Confirm it's you (Alberto, 278.18: the request was seen only once the app was opened). A tap for the wake that
- * carried the request opens the asker's chat, where its card is and the sheet pops: the request has no chat message,
- * so the unread rule alone opened another chat, or none.
+ * carried the request opens the asker's page, where its card is and the sheet pops.
  */
 describe("a tap for a Confirm it's you request", () => {
   const MIN = 60 * 1000
@@ -332,109 +395,108 @@ describe("a tap for a Confirm it's you request", () => {
     setConfirmItsYouEnabled(false)
   })
 
-  it("the request arrives with the tap: the asker's chat opens, not the newer unread one", async () => {
+  it("the request arrives with the tap: the asker's page opens, and nothing for a contact with a newer message", async () => {
     const tree = render(<App />)
-    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], requestFrom('sam'))
-    expect(await settle(tap(agent))).toBe('confirm')
-    expect(await tree.findByTestId('Chat_sam')).toBeTruthy()
-    expect(tree.queryByTestId('Chat_bob')).toBeNull()
-  })
-
-  it("two open requests restored out of order (a cold start): the NEWER asker's chat opens", async () => {
-    const tree = render(<App />)
-    const agent = agentWith([], [], async () => {
-      const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * MIN).toISOString()
-      const base = {
-        open: true,
-        asker: 'x',
-        note: 'Is this you?',
-        expiresAt: new Date(Date.now() + 10 * MIN).toISOString(),
-        request: { payload: { challenge: 'c'.repeat(43) } },
-      }
-      // The newer first and the older second, as a restore can insert them: the store's own order is the wrong one.
-      confirmItsYou.confirmPromptStore.set({
-        ...base,
-        connectionId: 'sam',
-        receivedAt: at(1),
-      } as confirmItsYou.ConfirmPrompt)
-      confirmItsYou.confirmPromptStore.set({
-        ...base,
-        connectionId: 'tia',
-        receivedAt: at(4),
-      } as confirmItsYou.ConfirmPrompt)
-      confirmItsYou.confirmEvents.emit('prompt', { connectionId: 'tia' })
+    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], requestFrom('sam'), [], {
+      contacts: ['sam', 'bob'],
     })
     expect(await settle(tap(agent))).toBe('confirm')
-    expect(await tree.findByTestId('Chat_sam')).toBeTruthy()
-    expect(tree.queryByTestId('Chat_tia')).toBeNull()
+    expect(await tree.findByTestId('Page_did:sam')).toBeTruthy()
+    expect(asked).toEqual(['sam'])
   })
 
-  it('with the switch off nothing of it is read: the newest unread chat opens (control: on, above)', async () => {
+  it("two open requests restored out of order (a cold start): the NEWER asker's page opens", async () => {
+    const tree = render(<App />)
+    const agent = agentWith(
+      [],
+      [],
+      async () => {
+        const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * MIN).toISOString()
+        const base = {
+          open: true,
+          asker: 'x',
+          note: 'Is this you?',
+          expiresAt: new Date(Date.now() + 10 * MIN).toISOString(),
+          request: { payload: { challenge: 'c'.repeat(43) } },
+        }
+        // The newer first and the older second, as a restore can insert them: the store's own order is the wrong one.
+        confirmItsYou.confirmPromptStore.set({
+          ...base,
+          connectionId: 'sam',
+          receivedAt: at(1),
+        } as confirmItsYou.ConfirmPrompt)
+        confirmItsYou.confirmPromptStore.set({
+          ...base,
+          connectionId: 'tia',
+          receivedAt: at(4),
+        } as confirmItsYou.ConfirmPrompt)
+        confirmItsYou.confirmEvents.emit('prompt', { connectionId: 'tia' })
+      },
+      [],
+      { contacts: ['sam', 'tia'] }
+    )
+    expect(await settle(tap(agent))).toBe('confirm')
+    expect(await tree.findByTestId('Page_did:sam')).toBeTruthy()
+    expect(asked).toEqual(['sam'])
+  })
+
+  it('with the switch off nothing of it is read: it stays on Contacts (control: on, above)', async () => {
     setConfirmItsYouEnabled(false)
     const tree = render(<App />)
-    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], requestFrom('sam'))
-    expect(await settle(tap(agent))).toBe('chat')
-    expect(await tree.findByTestId('Chat_bob')).toBeTruthy()
+    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], requestFrom('sam'), [], {
+      contacts: ['sam', 'bob'],
+    })
+    expect(await settle(tap(agent))).toBe('list')
+    await nothingOpened(tree)
   })
 
-  it('a request already past its time opens nothing of its own (control: in time, above)', async () => {
+  it('a request already past its time opens nothing (control: in time, above)', async () => {
     const tree = render(<App />)
-    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], async () => {
-      await requestFrom('sam')()
-      const kept = confirmItsYou.confirmPromptStore.get('sam')!
-      confirmItsYou.confirmPromptStore.set({ ...kept, expiresAt: new Date(Date.now() - MIN).toISOString() })
-    })
-    expect(await settle(tap(agent))).toBe('chat')
-    expect(await tree.findByTestId('Chat_bob')).toBeTruthy()
+    const agent = agentWith(
+      [],
+      [record('bob', '2026-10-20T10:05:00Z')],
+      async () => {
+        await requestFrom('sam')()
+        const kept = confirmItsYou.confirmPromptStore.get('sam')!
+        confirmItsYou.confirmPromptStore.set({ ...kept, expiresAt: new Date(Date.now() - MIN).toISOString() })
+      },
+      [],
+      { contacts: ['sam', 'bob'] }
+    )
+    expect(await settle(tap(agent))).toBe('list')
+    await nothingOpened(tree)
   })
 })
 
-/** K↔K chat: a tap for a keyring/chat message must open its chat, as a BasicMessage's does. */
-describe('a tap for a keyring/chat message', () => {
-  it('a keyring/chat message waiting: its chat opens', async () => {
+/** "Is this you?": a continuity question waits on the asker's page, and a tap for the wake that carried it opens it. */
+describe('a tap for a continuity question', () => {
+  /** The question landing during the pickup, as handleContinuityRequest lands one: into the store, which says so. */
+  const askedBy = (connectionId: string) => async () =>
+    continuityPromptStore.set({
+      connectionId,
+      asker: 'Ana',
+      earlier: 'Ana',
+      request: {},
+      challenge: 'c'.repeat(43),
+      receivedAt: new Date().toISOString(),
+    })
+  afterEach(() => resetContinuityLimits())
+
+  it("the question arrives with the tap: the asker's page opens", async () => {
     const tree = render(<App />)
-    const agent = agentWith([], [], undefined, [], { waiting: [chatMessage('cal', '2026-10-20T10:05:00Z')] })
-    expect(await settle(tap(agent))).toBe('chat')
-    expect(await tree.findByTestId('Chat_cal')).toBeTruthy()
+    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], askedBy('ana'), [], {
+      contacts: ['ana', 'bob'],
+    })
+    expect(await settle(tap(agent))).toBe('continuity')
+    expect(await tree.findByTestId('Page_did:ana')).toBeTruthy()
+    expect(asked).toEqual(['ana'])
   })
 
-  it('its arrival ends the wait: the chat opens though the pickup never ends', async () => {
+  it('CONTROL: the same tap with no question: it stays on Contacts', async () => {
     const tree = render(<App />)
-    const agent = agentWith([], [], undefined, [], {
-      waiting: [chatMessage('cal', '2026-10-20T10:05:00Z')],
-      pickupHangs: true,
-    })
-    expect(await settle(tap(agent))).toBe('chat')
-    expect(await tree.findByTestId('Chat_cal')).toBeTruthy()
-  })
-
-  it('a BasicMessage waiting, with none of keyring/chat: its chat still opens', async () => {
-    const tree = render(<App />)
-    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], undefined, [], {
-      stored: [],
-    })
-    expect(await settle(tap(agent))).toBe('chat')
-    expect(await tree.findByTestId('Chat_bob')).toBeTruthy()
-  })
-
-  it('both kinds unread: the newest wins, a keyring/chat message over an older BasicMessage', async () => {
-    const tree = render(<App />)
-    const agent = agentWith([record('ada', '2026-10-20T10:00:00Z')], [], undefined, [], {
-      waiting: [chatMessage('cal', '2026-10-20T10:05:00Z')],
-    })
-    expect(await settle(tap(agent))).toBe('chat')
-    expect(await tree.findByTestId('Chat_cal')).toBeTruthy()
-    expect(tree.queryByTestId('Chat_ada')).toBeNull()
-  })
-
-  it('both kinds unread: the newest wins, a BasicMessage over an older keyring/chat message', async () => {
-    const tree = render(<App />)
-    const agent = agentWith([], [record('bob', '2026-10-20T10:09:00Z')], undefined, [], {
-      stored: [chatMessage('cal', '2026-10-20T10:05:00Z')],
-    })
-    expect(await settle(tap(agent))).toBe('chat')
-    expect(await tree.findByTestId('Chat_bob')).toBeTruthy()
-    expect(tree.queryByTestId('Chat_cal')).toBeNull()
+    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], undefined, [], { contacts: ['ana', 'bob'] })
+    expect(await settle(tap(agent))).toBe('list')
+    await nothingOpened(tree)
   })
 })
 
@@ -444,12 +506,14 @@ describe('a tap for a keyring/chat message', () => {
  * the exchange on.
  */
 describe('a tap that brings in an answer to a shared invitation', () => {
-  it("B answered the link: B's chat opens, ahead of an older unread chat", async () => {
+  it('B answered the link: the exchange with B opens (no page yet), and nothing for a contact with an older message', async () => {
     const tree = render(<App />)
-    const agent = agentWith([record('ada', '2026-10-20T10:00:00Z')], [], undefined, [answered('new')])
+    const agent = agentWith([record('ada', '2026-10-20T10:00:00Z')], [], undefined, [answered('new')], {
+      contacts: ['ada'],
+    })
     expect(await settle(tap(agent))).toBe('newContact')
-    expect(await tree.findByTestId('Chat_new')).toBeTruthy()
-    expect(tree.queryByTestId('Chat_ada')).toBeNull()
+    expect(await tree.findByTestId('Exchange_new')).toBeTruthy()
+    expect(asked).toEqual(['new'])
   })
 
   it("B's proposal came in with the answer: it stays on the list for the consent sheet", async () => {
@@ -463,41 +527,46 @@ describe('a tap that brings in an answer to a shared invitation', () => {
       [answered('new')]
     )
     expect(await settle(tap(agent))).toBe('consent')
-    expect(tree.getByTestId('MessagesScreen')).toBeTruthy()
-    expect(tree.queryByTestId('Chat_new')).toBeNull()
-    expect(tree.queryByTestId('Chat_ada')).toBeNull()
+    expect(tree.getByTestId('ContactsScreen')).toBeTruthy()
+    await nothingOpened(tree)
   })
 
   it('an exchange signing on this phone: nothing is pushed over its prompt', async () => {
     const tree = render(<App />)
-    const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], async () => {
-      vrcFlowStore.setStatus('ada', 'preparing-offer')
-    })
+    const agent = agentWith(
+      [],
+      [],
+      async () => {
+        vrcFlowStore.setStatus('ada', 'preparing-offer')
+      },
+      // An answer that would open (the first test here), were nothing signing.
+      [answered('new')]
+    )
     expect(await settle(tap(agent))).toBe('exchange')
-    expect(tree.getByTestId('MessagesScreen')).toBeTruthy()
-    expect(tree.queryByTestId('Chat_bob')).toBeNull()
+    expect(tree.getByTestId('ContactsScreen')).toBeTruthy()
+    await nothingOpened(tree)
   })
 
-  it('a witness connection moving is not a new contact: the unread chat opens', async () => {
+  it('a witness connection moving is not a new contact: it stays on Contacts', async () => {
     const tree = render(<App />)
     const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], undefined, [
       answered('witness', 'completed', { witnessConnection: { url: 'w' } }),
     ])
-    expect(await settle(tap(agent))).toBe('chat')
-    expect(await tree.findByTestId('Chat_bob')).toBeTruthy()
+    expect(await settle(tap(agent))).toBe('list')
+    await nothingOpened(tree)
   })
 })
 
 /**
  * Why the list reports its own focus, pinned so it stays true or says it no
  * longer is. In this tree, the main stack's state (what TabStack's
- * navigation.getState() returns) reaches the tabs but not the message stack's
- * own state, so a walk for the focused route stops at the tab while the list is
+ * navigation.getState() returns) reaches the tabs but not the Contacts tab's
+ * own stack, so a walk for the focused route stops at the tab while the list is
  * on screen. That is what build 265 tripped over. If a react-navigation upgrade
  * makes the nested state visible here, this fails: the focus report still
  * holds, but the reason recorded for it would then be out of date.
  */
-describe('why the Messages list reports its own focus', () => {
+describe('why the Contacts list reports its own focus', () => {
   const deepest = (state: unknown): string | undefined => {
     let node = state as { index?: number; routes?: { name: string; state?: unknown }[] } | undefined
     let name: string | undefined
@@ -512,15 +581,15 @@ describe('why the Messages list reports its own focus', () => {
   it("the main stack's state stops at the tab while the list is on screen", async () => {
     const tree = render(<App />)
     await act(async () => {
-      mainNavigation!.navigate(Stacks.TabStack, { screen: TabStacks.MessageStack })
+      mainNavigation!.navigate(Stacks.TabStack, { screen: TabStacks.ContactStack })
     })
     for (let i = 0; i < 10; i++)
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 20))
       })
-    expect(tree.getByTestId('MessagesScreen')).toBeTruthy()
+    expect(tree.getByTestId('ContactsScreen')).toBeTruthy()
     const seen = deepest((mainNavigation as unknown as { getState(): unknown }).getState())
-    expect(seen).toBe(TabStacks.MessageStack)
-    expect(seen).not.toBe(Screens.Messages)
+    expect(seen).toBe(TabStacks.ContactStack)
+    expect(seen).not.toBe(Screens.Contacts)
   })
 })

@@ -62,7 +62,8 @@ const A = { agentId: 'did:key:a', name: 'Alpha' }
 const B = { agentId: 'did:key:b', name: 'Beta' }
 type Nav = { navigate: (name: string, params?: object) => void }
 const OPENERS: [string, (nav: Nav, agent: typeof A) => void][] = [
-  ['Messages, as a message notice opens it', (nav, agent) => openChatOf(nav, { kind: 'agent', ...agent })],
+  // A message notice's tap (openChatOf): over Contacts now, where it was Messages.
+  ['a message notice, as its tap opens it', (nav, agent) => openChatOf(nav, { kind: 'agent', ...agent })],
   [
     'My Agent',
     (nav, agent) =>

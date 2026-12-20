@@ -26,20 +26,21 @@ test('a build without the testIDs is a SKIP of every row', () => {
     writeFileSync(path.join(dir, 'main.jsbundle'), bundle);
     return execFileSync('bash', ['-c', `set -u; CAND_APP=${dir}; ${check}; echo "[$miss]"`], { encoding: 'utf8' }).trim();
   };
-  assert.equal(run('…"MyQRShareLink"…"MessagesFetchingNew"…'), '[]');
-  assert.equal(run('…"MyQRShareLink"…'), '[ MessagesFetchingNew]');
+  assert.equal(run('…"MyQRShareLink"…"ContactsCheckingForNew"…'), '[]');
+  assert.equal(run('…"MyQRShareLink"…'), '[ ContactsCheckingForNew]');
+  // The Messages list's line is not what the leg asks for any more: a build that has only it is skipped.
+  assert.equal(run('…"MyQRShareLink"…"MessagesFetchingNew"…'), '[ ContactsCheckingForNew]');
   assert.match(leg, /for r in \$PAIR_ROWS; do row "\$r" SKIP "the build lacks\$miss/);
 });
 
 test('the rows say what they do not prove, and the wake is judged by the screen', () => {
   assert.match(driver, /\(iOS; Android unproven\)/);
   assert.match(driver, /tap path only; the mediator wake isn't exercised/);
-  assert.match(driver, /return \{ ok: chat, detail/);
-  assert.match(driver, /return \{ ok: list && !chat, detail/);
+  assert.match(driver, /return \{ ok: list && !stacked, detail/);
   assert.doesNotMatch(leg + driver, /simctl (erase|delete)/, 'the simulators are never erased or deleted');
 });
 
-test('the wake rows are NOT RUN on a build that names no push gateway, and run on one that does', () => {
+test('the wake row is NOT RUN on a build that names no push gateway, and runs on one that does', () => {
   const check = leg.match(/^PAIR_WAKE=on$[\s\S]*?PAIR_WAKE=off; fi$/m)[0];
   const run = (keys) => {
     const dir = path.join(mkdtempSync(path.join(tmpdir(), 'pair-')), 'KeyRing.app');
@@ -52,7 +53,7 @@ test('the wake rows are NOT RUN on a build that names no push gateway, and run o
   assert.equal(run(['MEDIATOR_URL', 'PUSH_GATEWAY_URL']), 'on', 'a build that names the gateway');
   assert.equal(run([]), 'on', 'a binary whose config could not be read is not taken for push-off');
   assert.match(driver, /NOT RUN \(no push permission in gate builds\)/);
-  assert.equal((driver.match(/\{ skip: WAKE_NOT_RUN \}/g) ?? []).length, 2);
+  assert.equal((driver.match(/\{ skip: WAKE_NOT_RUN \}/g) ?? []).length, 1);
 });
 
 test('pair-ios reads the share link through WebDriverAgent first and knows the "made (long|short)" wording', () => {
@@ -65,4 +66,12 @@ test('pair-ios reads the share link through WebDriverAgent first and knows the "
   for (const line of ['[VRC] invitation link: made, share sheet opened', '[VRC] invitation link: made (long), share sheet opened', '[VRC] invitation link: made (short), share sheet opened'])
     assert.match(line, re, line);
   assert.doesNotMatch('[VRC] invitation link: failed, share sheet not opened', re);
+});
+
+test('no row drives a conversation with a person: the leg names the rows the driver has, and no chat id is left', () => {
+  const named = leg.match(/^PAIR_ROWS="([^"]*)"/m)[1].split(' ');
+  const driven = [...driver.matchAll(/rows\.row\("([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(driven, ['pair-share-link-made', 'pair-share-link-connects', 'pair-wake-lands-on-contacts']);
+  assert.deepEqual(named, driven);
+  assert.doesNotMatch(driver, /ContactViewMessages|GC_SEND_TOUCHABLE|MessagesFetchingNew|ChatDisappearing|EmojiPicker|openChatWith/);
 });

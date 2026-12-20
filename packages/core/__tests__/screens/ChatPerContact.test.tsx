@@ -1,6 +1,8 @@
 /**
- * A chat opened for one contact and then for another, as a message notice opens it: REAL navigators, the real Contacts
- * stack and the real chat screen. The notice opens the chat on the route already open, with the new contact.
+ * A chat opened for one contact and then for another on the route already open, as a message notice used to open it
+ * (`Stacks.ContactStack` → `Screens.Chat`): REAL navigators, the real Contacts stack and the real chat screen. Nothing
+ * in the app opens a person's chat that way now (a person's message has no toast); the chat screen is still there, and
+ * while it is, what was typed for one contact stays that contact's.
  */
 import { useAgent, useBasicMessagesByConnectionId, useConnectionById } from '@bifold/react-hooks'
 import { DidCommConnectionRecord, DidCommDidExchangeRole, DidCommDidExchangeState } from '@credo-ts/didcomm'
@@ -11,10 +13,9 @@ import React from 'react'
 
 import * as network from '../../src/contexts/network'
 import { useChatMessagesByConnection } from '../../src/hooks/chat-messages'
-import { openChatOf } from '../../src/components/InAppMessageNotifier'
 import { sendChatText } from '../../src/modules/chat/send'
 import ContactStack from '../../src/navigators/ContactStack'
-import { Stacks } from '../../src/types/navigators'
+import { Screens, Stacks } from '../../src/types/navigators'
 import { BasicAppContext } from '../helpers/app'
 
 jest.unmock('@react-navigation/native')
@@ -103,7 +104,7 @@ const show = async () => {
   await settle()
   const nav = { navigate: (name: string, params?: object) => navRef.current.navigate(name, params) }
   const open = async (connectionId: string) => {
-    act(() => openChatOf(nav, { kind: 'contact', name: connectionId, connectionId }))
+    act(() => nav.navigate(Stacks.ContactStack, { screen: Screens.Chat, params: { connectionId } }))
     // Laid out at once, as on a phone, before the kept draft is read.
     for (const wrapper of tree.getAllByTestId('GC_WRAPPER'))
       fireEvent(wrapper, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } } })

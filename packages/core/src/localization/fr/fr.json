@@ -3102,7 +3102,7 @@
     }
   },
   "MessageWake": {
-    "Fetching": "Récupération des nouveaux messages…"
+    "Fetching": "Recherche de nouveautés…"
   },
   "MessagesList": {
     "WaitingMore_one": "{{count}} autre en attente de vous",

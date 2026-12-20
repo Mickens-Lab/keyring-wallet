@@ -17,11 +17,12 @@ import { DispatchAction } from '../contexts/reducers/store'
 import { useStore } from '../contexts/store'
 import { useTheme } from '../contexts/theme'
 import { BifoldError } from '../types/error'
-import { Screens, Stacks, TabStackParams, TabStacks } from '../types/navigators'
+import { Stacks, TabStackParams, TabStacks } from '../types/navigators'
 import { connectFromScanOrDeepLink } from '../utils/helpers'
 import { findUsedInvitation, openUsedInvitation, usedInvitationToast } from '../utils/usedInvitation'
 import { deepLinkCarriesInvitation, invitationLinkError } from '../utils/invitationLink'
 import { appMessageWakeDeps, openMessageWake, type WakeNavigation } from '../utils/messageWake'
+import { openContact } from '../modules/vrc/utils/openContact'
 import { isOpenIdCredentialOffer } from '../utils/parsers'
 import { testIdWithKey } from '../utils/testable'
 import { useChatExpirySweep } from '../modules/chat/expiry'
@@ -61,12 +62,10 @@ import { communityTarget } from '../modules/trust-tasks/module/vtiCommunityLink'
 import { useSavedCommunityNames } from '../modules/trust-tasks/module/savedCommunityNames'
 import { useChosenCommunityDid } from '../modules/trust-tasks/screens/useCommunity'
 
-import { useUnreadMessages } from '../hooks/useUnreadMessages'
 import { useWaitingForYou, walletTabBadge } from '../hooks/useWaitingForYou'
 import InAppMessageNotifier from '../components/InAppMessageNotifier'
 import ContactStack from './ContactStack'
 import CredentialStack from './CredentialStack'
-import MessageStack from './MessageStack'
 import MyAgentStack from './MyAgentStack'
 import { openOutsideAgentCode } from './outsideAgentCode'
 import { useForgetExpiredAgentCode } from './useForgetExpiredAgentCode'
@@ -164,7 +163,6 @@ const TabStack: React.FC = () => {
   // label's last letter was clipped with no ellipsis ("Contact" for "Contacts" at font scale 1.15).
   const labelGap = { paddingHorizontal: 2 }
   const [showQRCodeBottomSheet, setShowQRCodeBottomSheet] = React.useState(false)
-  const { totalUnread } = useUnreadMessages()
   // Credential offers and proof requests that wait for an answer: counted on Wallet, where they are listed.
   const walletBadge = walletTabBadge(useWaitingForYou().length, t)
   // Requests waiting for this phone's decision: said on the tab, wherever the person is.
@@ -192,28 +190,24 @@ const TabStack: React.FC = () => {
     async (deepLink: string) => {
       logger.info(`Handling deeplink: ${linkForLog(deepLink)}`)
 
-      // A tapped message notification (MESSAGES_LINK): the Messages tab,
-      // through the main stack so it comes above any open modal.
-      // The wake carries no content, so the chat it is for is found after the
-      // tap: the list at once, a pickup now, then the newest unread chat
+      // A tapped message notification (MESSAGES_LINK, still what older notifications carry): Contacts, through the
+      // main stack so it comes above any open modal. The wake carries no content, so what it is for is found after
+      // the tap: the list at once, a pickup now, then the contact who asks something of this phone
       // (utils/messageWake.ts).
       if (isMessagesLink(deepLink)) {
         dispatch({ type: DispatchAction.ACTIVE_DEEP_LINK, payload: [undefined] })
         const nav = navigation as unknown as WakeNavigation
         if (!agent) {
-          nav.navigate(Stacks.TabStack, { screen: TabStacks.MessageStack })
+          nav.navigate(Stacks.TabStack, { screen: TabStacks.ContactStack })
           return
         }
         void openMessageWake(
           appMessageWakeDeps({
             navigation: nav,
             agent,
-            names: {
-              tabStack: Stacks.TabStack,
-              messageStack: TabStacks.MessageStack,
-              contactStack: Stacks.ContactStack,
-              chat: Screens.Chat,
-            },
+            names: { tabStack: Stacks.TabStack, listStack: TabStacks.ContactStack },
+            openContact: (connectionId) =>
+              void openContact(agent, connectionId, (name, params) => nav.navigate(name, params)),
             log: (message, data) => logger.info(message, data),
           })
         ).then((outcome) => logger.info(`message wake: ${outcome}`))
@@ -428,50 +422,6 @@ const TabStack: React.FC = () => {
             tabBarShowLabel: false,
             tabBarAccessibilityLabel: t('TabStack.Contacts'),
             tabBarTestID: testIdWithKey('Contacts'),
-          }}
-        />
-        <Tab.Screen
-          name={TabStacks.MessageStack}
-          component={MessageStack}
-          options={{
-            tabBarIconStyle: styles.tabBarIcon,
-            tabBarBadge: totalUnread > 0 ? totalUnread : undefined,
-            tabBarBadgeStyle: styles.tabBarBadge,
-            tabBarIcon: ({ color, focused }) => (
-              <AttachTourStep tourID={BaseTourID.HomeTour} index={0}>
-                <View
-                  style={{
-                    ...TabTheme.tabBarContainerStyle,
-                    ...labelGap,
-                    justifyContent: showLabels ? 'flex-end' : 'center',
-                  }}
-                >
-                  {focused ? (
-                    <Assets.svg.tabFourFocusedIcon height={20} width={20} fill={color} />
-                  ) : (
-                    <Assets.svg.tabFourIcon height={20} width={20} fill={color} />
-                  )}
-                  {showLabels && (
-                    <Text
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.7}
-                      style={{
-                        ...TabTheme.tabBarTextStyle,
-                        color: focused ? TabTheme.tabBarActiveTintColor : TabTheme.tabBarInactiveTintColor,
-                        fontWeight: focused ? TextTheme.bold.fontWeight : TextTheme.normal.fontWeight,
-                      }}
-                    >
-                      {t('TabStack.Messages')}
-                    </Text>
-                  )}
-                </View>
-              </AttachTourStep>
-            ),
-            tabBarShowLabel: false,
-            tabBarAccessibilityLabel:
-              totalUnread > 0 ? `${t('TabStack.Messages')}, ${totalUnread} unread` : t('TabStack.Messages'),
-            tabBarTestID: testIdWithKey('Message'),
           }}
         />
         <Tab.Screen

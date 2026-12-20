@@ -1,5 +1,6 @@
-import { createStackNavigator } from '@react-navigation/stack'
-import React, { useState } from 'react'
+import type { ParamListBase, RouteProp } from '@react-navigation/native'
+import { createStackNavigator, type StackNavigationProp } from '@react-navigation/stack'
+import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import HeaderRightHome from '../components/buttons/HeaderHome'
@@ -22,7 +23,7 @@ import WhatAreConnections from '../modules/vrc/screens/WhatAreConnections'
 import WitnessConnections from '../modules/vrc/screens/WitnessConnections'
 import OpenIDCredentialDetails from '../modules/openid/screens/OpenIDCredentialDetails'
 import { BaseTourID } from '../types/tour'
-import { ContactStackParams, Screens } from '../types/navigators'
+import { ContactStackParams, Screens, TabStacks } from '../types/navigators'
 
 import { useDefaultStackOptions } from './defaultStackOptions'
 import { inConnectedAgentsRoot } from './inConnectedAgentsRoot'
@@ -33,12 +34,27 @@ const AgentChat = inConnectedAgentsRoot(AgentChatScreen)
 // The agent's details, opened from its chat here (its title and Details), so Back returns to the chat.
 const AgentDetails = inConnectedAgentsRoot(AgentDetailsScreen)
 
-const ContactStack: React.FC = () => {
+interface ContactStackProps {
+  route?: RouteProp<ParamListBase>
+  navigation?: StackNavigationProp<ParamListBase>
+}
+
+const ContactStack: React.FC<ContactStackProps> = ({ route, navigation }) => {
   const Stack = createStackNavigator<ContactStackParams>()
   const theme = useTheme()
   const { t } = useTranslation()
   const defaultStackOptions = useDefaultStackOptions(theme)
   const [ScreenOptionsDictionary] = useServices([TOKENS.OBJECT_SCREEN_CONFIG])
+  // A toast for an agent's message opens its chat here through the Contacts tab route's `{ screen: … }`
+  // (InAppMessageNotifier's `openChatOf`). React Navigation keeps that param on the tab, and the tab unmounts on blur
+  // (`TabStack.tsx`), so each return would rebuild this stack and open the chat again. The stack has acted on it by
+  // the time this effect runs, so it is dropped here, as in MyAgentStack. Only as the tab: the same stack pushed over
+  // the tabs (`Stacks.ContactStack`) is not rebuilt on a return, and keeps its route as it was given.
+  const routedScreen =
+    route?.name === TabStacks.ContactStack ? (route?.params as { screen?: string } | undefined)?.screen : undefined
+  useEffect(() => {
+    if (routedScreen) navigation?.setParams({ screen: undefined, params: undefined })
+  }, [routedScreen, navigation])
   // Agent connect's developer switch, read once when the stack mounts (as Messages and My Agent do): with it off, no
   // agent route is registered.
   const [agentConnect] = useState(isAgentConnectEnabled)

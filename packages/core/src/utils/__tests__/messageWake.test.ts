@@ -9,6 +9,7 @@ import { addExcludedNotificationConnectionId, clearExcludedNotificationConnectio
 import type { ChatEventRecord } from '../../modules/chat/records/ChatEventRecord'
 import { BasicMessageMetadata } from '../../types/metadata'
 import {
+  appMessageWakeDeps,
   messageWakeFetching,
   messageWakeHold,
   newestUnreadAcross,
@@ -352,6 +353,66 @@ describe('resolving a tap', () => {
 
     it('none waiting: the newest unread chat, as before (control for the rows above)', async () => {
       const { d, calls } = deps({ confirmPending: () => undefined })
+      await expect(openMessageWake(d)).resolves.toBe('chat')
+      expect(calls).toEqual(['list', 'pickup', 'chat:bob'])
+    })
+  })
+
+  /**
+   * The app's wiring gives no `newestUnread` (appMessageWakeDeps): this fork has no conversation with a person, so
+   * a tap opens only the contact who asks something of this phone or has just answered an invitation, and otherwise
+   * stays on the list. What is opened is opened through the one `openChat` the wiring is given (`openContact`).
+   */
+  describe("wired as the app wires it: no newestUnread, a connection opened by the caller's openContact", () => {
+    const wired = (over: Partial<MessageWakeDeps> = {}) => deps({ newestUnread: undefined, ...over })
+
+    it('the wiring itself: Contacts as the list, the given openContact to open with, and no newestUnread', () => {
+      const navigate = jest.fn()
+      const openContact = jest.fn()
+      const app = appMessageWakeDeps({
+        navigation: { navigate },
+        agent: {} as never,
+        names: { tabStack: 'Tab Stack', listStack: 'Tab Contact Stack' },
+        openContact,
+      })
+      expect(app.newestUnread).toBeUndefined()
+      app.openList()
+      expect(navigate.mock.calls).toEqual([['Tab Stack', { screen: 'Tab Contact Stack' }]])
+      app.openChat('conn-1')
+      expect(openContact.mock.calls).toEqual([['conn-1']])
+      // Opening is the caller's alone: the wiring navigates nowhere for it.
+      expect(navigate).toHaveBeenCalledTimes(1)
+    })
+
+    it('someone answers an invitation: that connection is opened', async () => {
+      const invites = invitations()
+      const handle = wired({ nextConnection: invites.nextConnection })
+      handle.d.pickUpNow = jest.fn(async () => invites.answer('new-contact'))
+      await expect(openMessageWake(handle.d)).resolves.toBe('newContact')
+      expect(handle.calls).toEqual(['list', 'chat:new-contact'])
+    })
+
+    it('a continuity question waits: its connection is opened', async () => {
+      const { d, calls } = wired({ continuityPending: () => 'alice' })
+      await expect(openMessageWake(d)).resolves.toBe('continuity')
+      expect(calls).toEqual(['list', 'pickup', 'chat:alice'])
+    })
+
+    it('a "Confirm it\'s you" request is open: its connection is opened', async () => {
+      const { d, calls } = wired({ confirmPending: () => 'sam' })
+      await expect(openMessageWake(d)).resolves.toBe('confirm')
+      expect(calls).toEqual(['list', 'pickup', 'chat:sam'])
+    })
+
+    it('nothing waits: it stays on the list, and nothing is opened', async () => {
+      const { d, calls } = wired({ continuityPending: () => undefined, confirmPending: () => undefined })
+      await expect(openMessageWake(d)).resolves.toBe('list')
+      expect(calls).toEqual(['list', 'pickup'])
+      expect(d.openChat).not.toHaveBeenCalled()
+    })
+
+    it('CONTROL: the same tap given a newestUnread still opens it', async () => {
+      const { d, calls } = deps({ continuityPending: () => undefined, confirmPending: () => undefined })
       await expect(openMessageWake(d)).resolves.toBe('chat')
       expect(calls).toEqual(['list', 'pickup', 'chat:bob'])
     })
