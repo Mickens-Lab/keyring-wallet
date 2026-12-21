@@ -203,7 +203,7 @@ describe('RCardOnboarding Screen', () => {
 
     // No `allowsEditing` — cropping must not be delegated to the OS picker UI,
     // which was found to sometimes hand back a stale, previously-cropped image
-    // instead of the one just picked (docs/plans/rcard-profile-picture-plan/2026-09-18-bam.md).
+    // instead of the one just picked.
     expect(mockLaunchImageLibraryAsync).toHaveBeenCalledWith(
       expect.not.objectContaining({ allowsEditing: expect.anything() })
     )

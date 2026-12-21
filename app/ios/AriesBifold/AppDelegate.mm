@@ -48,8 +48,7 @@ static NSString *KeyringWakeLink(NSDictionary *userInfo)
 // the previous bundle and asks React Native to reload into it. Under the New
 // Architecture that reload fails ("AppRegistryBinding::startSurface failed.
 // Global was not installed"), and the app sits on a black screen until the
-// person force-quits it (docs/plans/release-cadence-and-testing-strategy/
-// 2026-10-21-al.md). The next launch is fine: the bad bundle is rolled back and
+// person force-quits it. The next launch is fine: the bad bundle is rolled back and
 // blocked. So when the first launch of a downloaded update shows nothing for
 // KeyringOtaWatchdogSeconds, this closes the app (abort), and the person's next
 // tap opens the previous bundle.

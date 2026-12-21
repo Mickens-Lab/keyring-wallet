@@ -9,9 +9,8 @@
  * Deliberately NOT under the `trusttasks.org` binding namespace —
  * `TrustTaskMessage`'s type URI names an actual registered ecosystem binding
  * (0.2); this message type is Keyring-internal, wallet-to-wallet/wallet-to-
- * witness only, and not an ecosystem binding (see the parent repo's
- * docs/plans/openvtc-integration-plan.md §5.4 stage-4 scope correction —
- * this proves the real TSP crypto stack live, it is not an interop claim).
+ * witness only, and not an ecosystem binding (this proves the real TSP
+ * crypto stack live, it is not an interop claim).
  *
  * Lives here (not in @bifold/core, where it originated) so the witness
  * server — a plain Node process with no React Native dependency — can also

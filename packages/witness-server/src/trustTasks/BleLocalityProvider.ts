@@ -5,16 +5,16 @@
  * A DELIBERATELY SEPARATE port from `../LocalityProvider.ts`'s
  * `LocalityProvider`/`NullLocalityProvider` — that interface still backs
  * the legacy basic-message ceremony's own (never actually wired to real
- * hardware) locality gate, which the locality plan explicitly leaves alone
- * ("the legacy LocalityService... is standing down for v4 pairs and is not
- * worth reworking" — reworking its interface in place would have broken
+ * hardware) locality gate, which is deliberately left alone
+ * (the legacy LocalityService is standing down for v4 pairs and is not
+ * worth reworking — reworking its interface in place would have broken
  * that still-serving legacy path for no benefit). This is the REVISED
- * design (plan §5.2) the legacy interface's own doc comment already
+ * design the legacy interface's own doc comment already
  * anticipated as a distinct "planned implementation": the witness no
  * longer advertises a rotating challenge for a device to sign and report
  * back — a broadcast challenge is a shared secret with a multi-minute
  * life, and a device's account of what it heard on the radio is a software
- * claim, not evidence (§1). The revised direction (matching FIDO CTAP 2.2
+ * claim, not evidence. The revised direction (matching FIDO CTAP 2.2
  * hybrid): the DEVICE advertises a per-session ephemeral id, the WITNESS'S
  * SENSOR scans for it, connects, and runs the bounded GATT round trip that
  * produces the signed transcript.
@@ -25,7 +25,7 @@
  * script, over BlueZ's D-Bus interface via `node-ble`, not a raw HCI socket
  * (`@abandonware/noble`/`bleno` silently produced zero discover events
  * against a live advert while `bluetoothd` ran on the same box D-Bus
- * scanning worked on — see docs/plans/locality-plan/2026-08-20-bam.md).
+ * scanning worked on).
  */
 
 import { randomBytes } from 'node:crypto'
@@ -40,7 +40,7 @@ export interface LocalityObserveParams {
   challenge: string
   sensorDid: string
   /**
-   * The sensor's own trust parameter (plan §5.5): measured from when this
+   * The sensor's own trust parameter: measured from when this
    * sensor starts scanning for the session's expected EID to when it first
    * observes a matching advert — never from when the directive was minted,
    * and never the device's own advertise timeout (which is a UX choice,
@@ -70,7 +70,7 @@ export interface TaskLocalityProvider {
    * Watch for the device advertising the EID this session's challenge and
    * task digest derive, connect when found, and run the GATT round trip.
    * Resolves `null` if `windowSeconds` elapses with no matching advert
-   * (§7.1's `windowLost` — the app backgrounded, locked, or the ceremony
+   * (`windowLost` — the app backgrounded, locked, or the ceremony
    * moved on before the radio phase completed). Several sessions may be
    * observed concurrently; implementations must not serialize scanning.
    */
@@ -178,8 +178,8 @@ interface PendingObservation {
 }
 
 /**
- * Bounded retries within the SAME ceremony window — `windowSeconds` (plan
- * §5.5) is the security parameter and stays the outer bound; this is a
+ * Bounded retries within the SAME ceremony window — `windowSeconds`
+ * is the security parameter and stays the outer bound; this is a
  * reliability cap on top of it, not a substitute. A single mid-exchange GATT
  * failure (a real, observed failure mode — see `runScanLoop`'s own catch-site
  * comment) no longer permanently loses the session while retries are still
@@ -192,7 +192,7 @@ const MAX_TRANSCRIPT_ATTEMPTS = 3
  * The BLE sensor, over BlueZ's D-Bus interface. One continuous scan serves
  * every concurrent `observeSession` call — the scan runs for as long as any
  * observation is pending, and a matching advert is dispatched to whichever
- * pending observation's expected EID it satisfies (plan §4.2: the observed
+ * pending observation's expected EID it satisfies (the observed
  * set is a live map, not one session at a time).
  */
 export class BleLocalityProvider implements TaskLocalityProvider {
@@ -257,7 +257,7 @@ export class BleLocalityProvider implements TaskLocalityProvider {
         for (const [serviceUuid, waiter] of this.pending) {
           if (now > waiter.windowDeadline) {
             this.pending.delete(serviceUuid)
-            waiter.resolve(null) // windowLost — the plan's §7.1 reason, not a signature failure
+            waiter.resolve(null) // windowLost, not a signature failure
           }
         }
         if (this.pending.size === 0) break
@@ -339,9 +339,9 @@ export async function runTranscriptExchange(device: BleDevice, serviceUuid: stri
     const coreCharacteristic = await service.getCharacteristic(GATT_CORE_CHARACTERISTIC_UUID)
     const signatureCharacteristic = await service.getCharacteristic(GATT_SIGNATURE_CHARACTERISTIC_UUID)
 
-    // §5.3: the sensor mints the nonce, fresh, on the radio link — it
+    // The sensor mints the nonce, fresh, on the radio link — it
     // never travels the task channel. Writing it is what starts the
-    // bounded round trip §5.5's timing bound measures; the device signs
+    // bounded round trip the timing bound measures; the device signs
     // the transcript over THIS nonce once it has received it. Only the
     // core characteristic is written to — the signature characteristic
     // is read-only and becomes valid once the device has finished

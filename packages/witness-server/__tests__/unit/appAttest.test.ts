@@ -10,7 +10,7 @@
  * Every "wrong" case is asserted explicitly rather than relying on the happy
  * path passing, because every one of them fails *silently* — @noble/curves
  * returns false rather than throwing for a mis-derived nonce, exactly the
- * failure mode that cost a day on the Android path (locality-plan/2026-08-21-bam.md).
+ * failure mode that cost a day on the Android path.
  */
 import { createHash, randomBytes } from 'crypto'
 import { p256 } from '@noble/curves/nist.js'

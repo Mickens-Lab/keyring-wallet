@@ -1,18 +1,16 @@
 /**
  * The wallet-side `DeviceLocalityProvider` implementation wrapping
- * `@bifold/react-native-locality-peripheral` (locality-plan.md §10.3 item 9).
+ * `@bifold/react-native-locality-peripheral`.
  *
  * Platform-neutral: everything below is the same on Android and iOS, because
  * the entire platform difference lives behind the native module's one
  * `respondToSensor` call. Named `Android…` until 2026-09-12 only because
  * Android was the only implementation.
  *
- * Proven live end to end on a physical Android device (2026-08-21, see
- * `docs/plans/locality-plan/2026-08-21-bam.md`): the native peripheral
+ * Proven live end to end on a physical Android device: the native peripheral
  * advertised, witness-server's real `BleLocalityProvider` connected, wrote
  * the nonce, read back the signed transcript, and `verifyTranscript()`
- * confirmed it. iOS has not had that run yet — see
- * `docs/plans/locality-plan/2026-09-12-al.md`.
+ * confirmed it. iOS has not had that run yet.
  * `createDeviceLocalityProvider()` below is what `ceremony.ts`'s real call
  * site uses.
  */
@@ -151,7 +149,7 @@ export async function determineHardwareAttestationState(agent: Agent): Promise<H
  * Android or iOS with the native module linked gets the real peripheral;
  * anything else (an unsupported platform, or a build where the Gradle module
  * or pod was not linked) gets the no-op, matching
- * §7.1's `declinedByHolder`/`windowLost` outcome rather than throwing.
+ * the `declinedByHolder`/`windowLost` outcome rather than throwing.
  */
 export function createDeviceLocalityProvider(agent: Agent): DeviceLocalityProvider {
   // Lazy require: a static import evaluates `TurboModuleRegistry` at module

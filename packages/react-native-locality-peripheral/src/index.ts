@@ -1,14 +1,10 @@
 /**
  * React Native Locality Peripheral.
  *
- * locality-plan.md §10.3 item 9: advertise the device's rendezvous EID as a
+ * Advertise the device's rendezvous EID as a
  * service UUID, serve one GATT characteristic (write nonce, then read the
  * signed transcript), all inside the ceremony window and foreground only.
- * See this package's README.md for what's here, and
- * `docs/plans/locality-plan/2026-08-21-bam.md` for the reasoning trail
- * (why the hardware-attestation key's per-operation biometric auth needs to
- * be split from the actual signing operation, why this had to be its own
- * package rather than an addition to `@bifold/react-native-attestation`).
+ * See this package's README.md for what's here.
  *
  * NATIVE MODULES: both platforms are now real.
  *
@@ -27,8 +23,7 @@
  * (the Swift logs `signingElapsedMs` for exactly this), and the signature is
  * a CBOR App Attest assertion rather than bare DER — which witness-server
  * learned to verify in `trustTasks/appAttest.ts`. Read that file's header
- * and `docs/plans/locality-plan/2026-09-12-al.md` before changing either
- * side.
+ * before changing either side.
  */
 
 import { NativeModules, Platform } from 'react-native';
