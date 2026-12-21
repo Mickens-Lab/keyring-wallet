@@ -1,7 +1,7 @@
 /**
- * Agent connect, backlog 3 Part T5: how the agent chat with a mention report in e2e/lib/agent-connect-screens.mention.json
+ * Agent connect: how the agent chat with a mention report in e2e/lib/agent-connect-screens.mention.json
  * is drawn from props, for the catalogue test (screenCatalogue.test.tsx). Test support, not a test: the manifest names
- * each state, its canvas frame and the words it shows; this file says which view and props draw it.
+ * each state, its frame and the words it shows; this file says which view and props draw it.
  */
 import React from 'react'
 
@@ -11,7 +11,7 @@ import AgentChatView, { type AgentChatViewMessage, type AgentChatViewReport } fr
 const none = () => undefined
 const formatTime = (iso: string) => iso.slice(11, 16)
 
-// Frame 27, as the canvas draws it: made-up names only.
+// Sample data: made-up names only.
 const CHAT: AgentChatViewMessage[] = [
   { id: 'm1', mine: true, text: "Summarise my notes from Tuesday's lecture.", at: '2026-11-27T10:38:00.000Z' },
   {

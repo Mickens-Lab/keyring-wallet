@@ -1,5 +1,5 @@
 /**
- * The HCP phase (LAB_HCP=1): 7.27's demo script (lib/hcpScript.mjs) on the lab's emulator, against a VTA built with
+ * The HCP phase (LAB_HCP=1): the HCP demo script (lib/hcpScript.mjs) on the lab's emulator, against a VTA built with
  * hcp and the agent's Rust CLI. It replaces the base leg's lab for that run: its own stack (hcp/compose.yml, run by
  * hcp/stack.mjs) under its own compose project and ports, with the pins of lab.config.json's `hcp` block. Without
  * LAB_HCP nothing here is used and the base leg is unchanged.
@@ -50,7 +50,7 @@ export function hcpConfigProblems(config) {
 }
 
 /**
- * What is wrong with the `hcp.vtc` pin and port (D5, the rooms part): the VTC built from the VTA's own VTI commit, so
+ * What is wrong with the `hcp.vtc` pin and port (the rooms part): the VTC built from the VTA's own VTI commit, so
  * the room host and the VTA that mints the room presentations speak the same `rooms/*` versions.
  */
 export function vtcConfigProblems(h) {
@@ -84,7 +84,7 @@ export function apkPackageProblems(badging, appId) {
 /**
  * The HCP phase's settings. From the environment: LAB_HCP (1: run it), LAB_HCP_CLI_BIN (the CLI binary; default the config's, under the lab home),
  * LAB_APK (the Keyring Dev build), LAB_APP_ID (checked as `.dev` like the config's), DOCKER_HOST (the daemon the
- * stack runs on), LAB_HCP_ROOMS (1: the stack also runs the VTC that hosts the lab's rooms, D5).
+ * stack runs on), LAB_HCP_ROOMS (1: the stack also runs the VTC that hosts the lab's rooms).
  */
 export function resolveHcp(config, env, home, labHome) {
   const h = config.hcp;
@@ -210,7 +210,7 @@ export function handoffEntry(subject, context, now, ttlMs = 3_600_000) {
 export const setupDidFromKey = (text) => String(text ?? "").match(/did:key:z[1-9A-HJ-NP-Za-km-z]+/)?.[0] ?? "";
 
 /**
- * The HCP rows of the P1 exit (7.17, 7.29) and what each waits on. None runs on this stack yet: each needs a VTI V1
+ * The HCP rows of the P1 exit and what each waits on. None runs on this stack yet: each needs a VTI V1
  * task VTI main does not serve (A7 it does: see hcp-answers-on), or the lab's room setup (README, "Rooms on the HCP stack"). Recorded, never faked.
  */
 export const HCP_P1_ROWS = Object.freeze([

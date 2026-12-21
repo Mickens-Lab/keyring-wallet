@@ -1,5 +1,5 @@
 /**
- * "Approve a request" (eb's drawing, frames 1 to 3, approved by Alberto). It only draws what it is given: the
+ * "Approve a request". It only draws what it is given: the
  * community's name from this phone's own records, the identity, the action, and the community's reason. Approve and
  * Decline call back; nothing here signs or sends.
  *

@@ -1,5 +1,5 @@
 // node --test scripts/roadmap/scan.test.mjs   (made-up names and identifiers only; never real ones)
-// The canary suite of docs/plans/public-roadmap-plan.md §7.1: the scan must reject every canary, and a scan that
+// The canary suite: the scan must reject every canary, and a scan that
 // passes any of them blocks creation.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

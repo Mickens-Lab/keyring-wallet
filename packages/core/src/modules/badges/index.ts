@@ -1,5 +1,5 @@
 /**
- * Member badges (docs/plans/member-badges-plan.md).
+ * Member badges.
  *
  * @module badges
  */

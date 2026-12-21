@@ -1,5 +1,5 @@
 // node --test e2e/gate/sweepScope.test.mjs
-// The start-of-run sweep calls pnm only on the runners the run's legs use (W9, docs/plans/farm-test-footprint-plan.md):
+// The start-of-run sweep calls pnm only on the runners the run's legs use:
 // a pair-ios-only run makes no pnm call at all, and a run whose legs use a runner still removes a leftover gate rule
 // seeded there. The leg scripts are the real ones (legs/*.sh); pnm-locked is a fake that logs every call by slug.
 import { test } from 'node:test';

@@ -1,6 +1,7 @@
 /**
- * Memories for agent connect (docs/plans/agent-connect-plan.md §3.15, §2.6, §7.7): what the picker offers, what "Your
- * memories" lists (§3.19), "New memory", the count the details show, and the guard a connect starts with. Everything goes through a narrow port
+ * Memories for agent connect: what the picker offers, what "Your
+ * memories" lists, "New memory", the count the details show, and the guard a connect starts with. Everything goes
+ * through a narrow port
  * over the owner's VTA session (`VtaClient`), so the rules are tested against fakes held to the specification's
  * schemas.
  *
@@ -18,11 +19,11 @@ export interface MemoryPort {
   task(type: string, payload: Record<string, unknown>): Promise<unknown>
 }
 
-/** A memory's id prefix (§3.15, D35): `keyring-memory-` and 10 random base32 characters, derived from nothing. */
+/** A memory's id prefix: `keyring-memory-` and 10 random base32 characters, derived from nothing. */
 export const MEMORY_ID_PREFIX = 'keyring-memory-'
 
 /**
- * The prefix of the empty context Keyring creates for an agent bound to no memory (§3.3's `act` row). It is the agent's,
+ * The prefix of the empty context Keyring creates for an agent bound to no memory. It is the agent's,
  * not a memory, so the picker never offers it.
  */
 export const AGENT_CONTEXT_PREFIX = 'keyring-agent-'
@@ -55,18 +56,18 @@ export function ownMemoryName(
   return t('ConnectedAgents.AgentOwnMemory', { name: `${name.slice(0, room).trimEnd()}…`, ...RAW })
 }
 
-/** Contexts that are never a memory: the persona context (§3.15, "never create under the persona context") and the VTA's default. */
+/** Contexts that are never a memory: the persona context and the VTA's default. */
 export const NOT_MEMORIES: readonly string[] = ['keyring', 'vta']
 
-/** §3.15's tunable warning: a memory holding more items than this is flagged in the details. */
+/** A tunable warning: a memory holding more items than this is flagged in the details. */
 export const MEMORY_COUNT_WARNING = 1000
 
 /** `vta/memory/list` at 0.3: the first version with `includeValues`, so a count reads no value. */
 // version-pinned: includeValues, which keeps a count from reading any value, exists only from 0.3
 export const MEMORY_LIST_TASK = 'https://trusttasks.org/spec/vta/memory/list/0.3'
 
-/** `vta/memory/delete` at 0.3, as §3.15 names it: forget one item by its key (the VTA keeps a tombstone). */
-// version-pinned: §3.15 names vta/memory/delete/0.3; an older one is never asked
+/** `vta/memory/delete` at 0.3: forget one item by its key (the VTA keeps a tombstone). */
+// version-pinned: vta/memory/delete/0.3 is the agreed version; an older one is never asked
 export const MEMORY_DELETE_TASK = 'https://trusttasks.org/spec/vta/memory/delete/0.3'
 
 /** The most pages read for one count (500 items a page): past it the count is reported as incomplete. */
@@ -74,7 +75,7 @@ export const MEMORY_COUNT_MAX_PAGES = 40
 
 const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567'
 
-/** 10 lowercase base32 characters (50 bits) from `randomBytes`, the phone's secure generator (§3.15). */
+/** 10 lowercase base32 characters (50 bits) from `randomBytes`, the phone's secure generator. */
 export function randomContextSuffix(randomBytes: (length: number) => Uint8Array): string {
   const bytes = randomBytes(10)
   if (bytes.length < 10) throw new Error('not enough random bytes')
@@ -82,7 +83,7 @@ export function randomContextSuffix(randomBytes: (length: number) => Uint8Array)
 }
 
 /**
- * Whether the session is an unrestricted administrator (§3.15, §1.5): `admin` among its roles and no scopes, as step
+ * Whether the session is an unrestricted administrator: `admin` among its roles and no scopes, as step
  * 0.1(p) recorded it (`{"roles": ["admin"], "scopes": []}`). A scoped administrator cannot create a top-level context.
  */
 export function isUnrestrictedAdministrator(who: { roles?: string[]; scopes?: string[] } | undefined): boolean {
@@ -102,9 +103,9 @@ const isMemoryContext = (id: string) =>
   !NOT_MEMORIES.some((n) => id.startsWith(`${n}/`))
 
 /**
- * The memories the picker offers (§3.15, §6): every context but the persona context, the VTA's default and agents'
+ * The memories the picker offers: every context but the persona context, the VTA's default and agents'
  * own contexts, each by its name (a context without one is not offered: a context id is never a label). A context
- * that contains another, whose id is its own followed by "/" (step 0.1(o)), is greyed. Sorted by name.
+ * that contains another, whose id is its own followed by "/", is greyed. Sorted by name.
  */
 export async function pickerMemories(port: Pick<MemoryPort, 'listContexts'>): Promise<PickerMemory[]> {
   const contexts = await port.listContexts()
@@ -120,16 +121,16 @@ export async function pickerMemories(port: Pick<MemoryPort, 'listContexts'>): Pr
 }
 
 /**
- * A memory as "Your memories" lists it (§3.19 "Showing memories", step 7.31 part 1): its id, and its name when it has
+ * A memory as "Your memories" lists it: its id, and its name when it has
  * one. No `name` means an unnamed memory, which the list words as "Unnamed memory"; the id is never a label.
  */
 export type ListedMemory = { id: string; name?: string }
 
 /**
- * The memories "Your memories" lists (§3.19, §6): the same contexts as the picker (every context but the persona
+ * The memories "Your memories" lists: the same contexts as the picker (every context but the persona
  * context, the VTA's default and agents' own contexts), but none is left out for its name, so an unnamed memory can
- * still be opened and deleted. An agent's own context is listed too when it is that agent's memory (D68): `own`, the
- * ids an agent record names among its `memoryContexts`. One an agent can only read (paired before D68, for chat) is
+ * still be opened and deleted. An agent's own context is listed too when it is that agent's memory: `own`, the
+ * ids an agent record names among its `memoryContexts`. One an agent can only read (an older pairing's, for chat) is
  * not a memory, and is left out. A context with no name, a blank one, or one whose name equals its id is unnamed (no
  * `name`). The named ones come first, sorted by name; the unnamed ones follow, in id order so the list does not move.
  * Only this list keeps unnamed memories: the picker ({@link pickerMemories}) offers named ones only.
@@ -152,15 +153,15 @@ export async function listedMemories(
   return [...named, ...unnamed]
 }
 
-/** The most ids drawn for one new memory or agent context: a collision is a redraw (§3.15), and 50 bits make a second one vanishingly rare. */
+/** The most ids drawn for one new memory or agent context: a collision is a redraw, and 50 bits make a second one vanishingly rare. */
 const CREATE_ATTEMPTS = 3
 
 /** What creating an agent's own context answers: its id, or why there is none. */
 export type CreateAgentContextResult = { ok: true; id: string } | { ok: false; code: 'heldForApproval' | 'failed' }
 
 /**
- * The agent's own context, for a connect with no memory chosen (§3.3's `act` row: "the entry's context is a new empty
- * context Keyring creates for the agent"): a top-level context `keyring-agent-<10 random base32>`, named after the
+ * The agent's own context, for a connect with no memory chosen (a new empty
+ * context Keyring creates for the agent): a top-level context `keyring-agent-<10 random base32>`, named after the
  * agent. It is no memory, so the picker never offers it (`isMemoryContext`) and no memory's name can collide with it.
  * Like a memory create (step 5), it is sent without waiting for consent: one an approval rule holds is
  * `heldForApproval`, never retried. A collision with an existing id is a redraw.
@@ -211,7 +212,7 @@ export async function createAgentContext(
 }
 
 /**
- * "New memory" (§3.15): a top-level context `keyring-memory-<10 random base32>` named as typed (1 to 64 characters
+ * "New memory": a top-level context `keyring-memory-<10 random base32>` named as typed (1 to 64 characters
  * after trimming). A name another memory already has is refused before anything is created (`duplicateName`,
  * compared ignoring case). The id is never derived from the name; a collision with an existing id is a redraw.
  */
@@ -242,7 +243,7 @@ export async function createMemory(
       return { ok: true, memory: { id, name } }
     } catch (error) {
       if (isHeld(error)) return { ok: false, code: 'heldForApproval' }
-      // A create refused because the id exists (step 0.1(p): a second create is refused) is a redraw; anything else
+      // A create refused because the id exists (a second create is refused) is a redraw; anything else
       // fails. Keyring cannot tell the two apart from the refusal, so it re-lists: a now-listed id was a collision.
       try {
         const after = await port.listContexts()
@@ -260,11 +261,11 @@ export async function createMemory(
   return { ok: false, code: 'failed' }
 }
 
-/** A memory's size as the details show it (§3.15): live items, and the latest write among them. */
+/** A memory's size as the details show it: live items, and the latest write among them. */
 export type MemoryCount = { ok: true; count: number; lastChange?: string; complete: boolean } | { ok: false }
 
 /**
- * Count one memory's live items with `vta/memory/list/0.3`, `includeValues: false`, every page (§3.15). Counted when
+ * Count one memory's live items with `vta/memory/list/0.3`, `includeValues: false`, every page. Counted when
  * the details open, never on a timer: the caller decides when. The last change is the latest `updatedAt` among the live
  * items (`MemoryRecord.updatedAt` is required at the pin). A listing cut short by the page limit is `complete: false`.
  */
@@ -302,18 +303,18 @@ export async function countMemory(port: Pick<MemoryPort, 'task'>, contextId: str
   return { ok: true, count, ...(latestIso ? { lastChange: latestIso } : {}), complete: false }
 }
 
-/** Whether a count crossed §3.15's warning, and by how much it rose since the last opening. */
+/** Whether a count crossed the warning, and by how much it rose since the last opening. */
 export function countNotice(count: number, previous: number | undefined): { overWarning: boolean; rose?: number } {
   const rose = previous !== undefined && count > previous ? count - previous : undefined
   return { overWarning: count > MEMORY_COUNT_WARNING, ...(rose ? { rose } : {}) }
 }
 
-/** The answer of the guard a connect starts with (§3.15, §2.6). */
+/** The answer of the guard a connect starts with. */
 export type ConnectGuard = 'ok' | 'notAdministrator' | 'unreachable'
 
 /**
- * The guard before the picker shows (§3.15): an unrestricted administrator may connect; anything else ends the
- * connect with nothing created. §2.6's version check runs beside it (`vtaTooOld`, step 7.7's driver).
+ * The guard before the picker shows: an unrestricted administrator may connect; anything else ends the
+ * connect with nothing created. A VTA version check runs beside it (`vtaTooOld`).
  */
 export async function connectGuard(port: Pick<MemoryPort, 'whoAmI'>): Promise<ConnectGuard> {
   try {

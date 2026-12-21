@@ -1,15 +1,15 @@
 /**
- * Who an agent in a room is (§3.16, §6; step 7.14; canvas frames 14, 39 and 40; backlog 3 Section B, part T4): the
+ * Who an agent in a room is: the
  * body RoomIdentitySheet draws in place of a person's when `useAgentIdentity(roomId, did)` finds an agent. A view:
  * every name arrives as the words to draw, and nothing here resolves a DID or reads a record. The sheet's wiring (the
  * hook call, inside the sheet, only when `isAgentRoomsEnabled()`) is a follow-up once fb's logic part merges.
  *
- * - **own** (frame 14): the owner's own agent, from Keyring's local records: the mark, "Belongs to <owner>" from the
+ * - **own**: the owner's own agent, from Keyring's local records: the mark, "Belongs to <owner>" from the
  *   VDC, "Mention it as", then "Answers other people".
- * - **verified** (frame 39): another member's agent with a verified delegation (§3.16 layer 2): the mark, the owner,
+ * - **verified**: another member's agent with a verified delegation: the mark, the owner,
  *   the ✓ line, "Not a member of this community…", then its identity and its verified name, or "No verified name".
- * - **unverified** (frame 40): no evidence. The heading is the shortened DID, never the name it gave itself, and there
- *   is no mark and no robot (PLAN:861).
+ * - **unverified**: no evidence. The heading is the shortened DID, never the name it gave itself, and there
+ *   is no mark and no robot.
  *
  * @module connected-agents/screens/AgentIdentityBody
  */
@@ -26,7 +26,7 @@ import { AgentAvatar, AgentTag } from '../components/AgentMark'
 import AnswersOthersRow, { AnswersOthersRowProps } from '../components/AnswersOthersRow'
 import { AGENT_COLORS } from '../components/agentStyle'
 
-/** What `useAgentIdentity(roomId, did)` returns (backlog 3 Section B, "The result types, exactly"). */
+/** What `useAgentIdentity(roomId, did)` returns. */
 export type AgentIdentity =
   | { kind: 'none' }
   | { kind: 'own'; agentId: string; name: string; handle: string; owner: string; revoked?: true }
@@ -34,7 +34,7 @@ export type AgentIdentity =
   | { kind: 'unverified'; did: string; calledName?: string }
 
 /**
- * A verified agent name as the sheet draws it: `domain/@name` (§2.1, §6 "Verified name: <domain/@name>"). The port
+ * A verified agent name as the sheet draws it: `domain/@name` ("Verified name: <domain/@name>"). The port
  * keeps the whole `alsoKnownAs` claim (`https://domain/@name`) wherever it is matched, compared or copied; only the
  * drawn line drops a leading `https://`. Any other scheme is drawn as it is, without guessing.
  */
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   copy: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 })
 
-/** "Mention it as @<handle>." as a line among the facts (frames 39 and 40). */
+/** "Mention it as @<handle>." as a line among the facts. */
 const MentionFact: React.FC<{ handle: string; first?: boolean }> = ({ handle, first }) => {
   const { t } = useTranslation()
   return (
@@ -133,7 +133,7 @@ const MentionFact: React.FC<{ handle: string; first?: boolean }> = ({ handle, fi
   )
 }
 
-/** "Its identity: <short DID>" with the copy action, which copies the whole DID (§3.16 layer 3). */
+/** "Its identity: <short DID>" with the copy action, which copies the whole DID. */
 const IdentityFact: React.FC<{ did: string; first?: boolean }> = ({ did, first }) => {
   const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
@@ -164,7 +164,7 @@ const OwnBody: React.FC<{
   answersOthers?: AnswersOthersRowProps
 }> = ({ identity, answersOthers }) => {
   const { t } = useTranslation()
-  // A repair (backlog 3 Section B, part T4): an own agent the owner has revoked, still found because fb's
+  // A repair: an own agent the owner has revoked, still found because fb's
   // `markOwnAgents` keeps marking its past posts as the owner's. It is still the owner's agent, so it is drawn as one,
   // with "Revoked" under the owner line, and without "Mention it as" or "Answers other people": a mention would reach
   // nothing, and the setting no longer applies. "Keyring can't tell who this belongs to." would be false here.
@@ -250,7 +250,7 @@ const VerifiedBody: React.FC<{ identity: Extract<AgentIdentityShown, { kind: 've
 
 const UnverifiedBody: React.FC<{ identity: Extract<AgentIdentityShown, { kind: 'unverified' }> }> = ({ identity }) => {
   const { t } = useTranslation()
-  // No mark and no robot (PLAN:861): with no proof, Keyring can't even say this is an agent.
+  // No mark and no robot: with no proof, Keyring can't even say this is an agent.
   return (
     <View style={styles.body}>
       <View style={styles.head}>
@@ -258,7 +258,7 @@ const UnverifiedBody: React.FC<{ identity: Extract<AgentIdentityShown, { kind: '
           <ThemedText style={styles.unknownMark}>?</ThemedText>
         </View>
         <View style={styles.headText}>
-          {/* The heading is the identifier, never the name it gave itself (§3.16 layer 1). */}
+          {/* The heading is the identifier, never the name it gave itself. */}
           <ThemedText style={styles.didHeading} accessibilityRole="header">
             {shortDid(identity.did)}
           </ThemedText>

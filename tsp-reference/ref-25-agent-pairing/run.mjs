@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// run.mjs: the mediator cases of agent-connect-plan.md step 0.1(a) and 0.1(q),
+// run.mjs: the rung's mediator cases,
 // against the lab mediator `lab/mediator.sh` started.
 //
 //   node run.mjs                 run every case for the mode the lab is in
@@ -9,7 +9,7 @@
 //
 // Each case reports what it observed as a small object. The run compares that
 // with fixtures/recorded-<mode>.json (what this rung measured and froze) and
-// exits 1 on any difference. What the plan says for each case is in the
+// exits 1 on any difference. What was expected for each case is in the
 // README, beside what was measured.
 //
 // The lab is found by asking `lab/mediator.sh status`; MEDIATOR_DID and
@@ -62,8 +62,7 @@ const retryAfterAsSent = (answer) => {
 /**
  * A sender of one of two kinds.
  *
- *   none     never authenticated and holds no session: it POSTs a sealed forward and nothing else. This is the
- *            sender of the plan's section 2.4.
+ *   none     never authenticated and holds no session: it POSTs a sealed forward and nothing else.
  *   session  an account: it authenticated, switched its own SEND_FORWARDED on, and sends with its session token.
  *            This is what a phone or an agent is on the wallet mailbox.
  */

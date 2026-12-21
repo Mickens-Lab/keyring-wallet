@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// p1-exit/run.mjs: the P1 lab run of agent-connect-plan.md step 7.17, protocol half, against a ref-25 lab that is
+// p1-exit/run.mjs: the P1 lab run, protocol half, against a ref-25 lab that is
 // already up (lab/vta.sh) and one open room the lab's room file names. It starts and stops nothing.
 //
 //   P1_LAB_DIR=<the lab's directory> node p1-exit/run.mjs --dry-run     the checks and each row's plan; contacts nothing, writes nothing
@@ -86,7 +86,7 @@ const ROOM_FIELDS = ["roomId", "hostDid", "hostUrl", "tier", "personaContext", "
 /**
  * The room file: the one open room the run uses, its host, the owner's persona and its context on the lab VTA, and
  * the second member. Checked before anything is contacted: the host's address must be callable, no DID may be at a
- * denied host, the room must be `open` (Keyring adds an agent to no other, §3.6), and the member's seed must be in
+ * denied host, the room must be `open` (Keyring adds an agent to no other), and the member's seed must be in
  * the lab directory.
  */
 export function readRoomFile(file, dir, { tunnels = [], readFile = readFileSync, realpath = realpathSync } = {}) {

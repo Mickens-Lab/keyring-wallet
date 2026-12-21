@@ -447,7 +447,7 @@ describe('vtiAgent — the peer leg on TSP', () => {
   })
 })
 
-// B4 of the TSP 1.0 bridge on the community leg (cutover plan §6.2), with the real codec.
+// B4 of the TSP 1.0 bridge on the community leg, with the real codec.
 describe('vtiAgent — the community leg on TSP 1.0', () => {
   const community = vetter
   const controller = vtiAgent as unknown as {

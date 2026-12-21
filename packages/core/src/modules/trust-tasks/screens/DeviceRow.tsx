@@ -1,5 +1,5 @@
 /**
- * One device on My devices (new-phone-new-device-plan.md §B): its name, what
+ * One device on My devices: its name, what
  * it is and when it was last seen, and one action. Another phone gets
  * "Remove this phone"; anything else a plain Remove; this phone is never
  * removed here, only renamed. A device the agent still lists as removed says

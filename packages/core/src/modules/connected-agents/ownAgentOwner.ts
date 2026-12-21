@@ -7,8 +7,8 @@
 import type { AgentConnection } from './types'
 
 /**
- * The owner of one of the owner's own agents (backlog 7, OWN-VDC; Plan §6, "read from the VDC's issuer, resolved to
- * the persona's name"): the stored grant's `issuer`, the persona that signed it, by its name. Where the record has no
+ * The owner of one of the owner's own agents, read from the VDC's issuer and resolved to
+ * the persona's name: the stored grant's `issuer`, the persona that signed it, by its name. Where the record has no
  * stored grant, its `issuer` is not a string, or the issuer is not one of this phone's personas (no name), the record's
  * `ownerPersonaDid`; an issuer that is another of the phone's personas than `ownerPersonaDid` names that persona, since
  * the grant is what that persona signed.

@@ -1,22 +1,22 @@
 /**
  * LocalityPreflightModal
  *
- * The witness-connect pre-flight sheet (locality-plan.md §8.4 row 2, §10.3
- * items 8 and 11). Shown at most once per install, right after a NEW witness
+ * The witness-connect pre-flight sheet.
+ * Shown at most once per install, right after a NEW witness
  * connection completes, primed by `WitnessConnectionProvider`'s
  * `localityPreflight` state. Two concerns share this one sheet rather than
- * two — §8.4's governing principle is that locality "must not add a second
- * question to the ceremony", and both concerns are pre-ceremony, about the
+ * two — locality must not add a second
+ * question to the ceremony, and both concerns are pre-ceremony, about the
  * same radio leg, at the same moment: (1) priming the OS Bluetooth
- * permission request before it fires (item 8), and (2) naming what the
+ * permission request before it fires, and (2) naming what the
  * locality assertion discloses if confirmed — venue, time window, witness
- * name (§9.1) — before it happens rather than after (item 11's remaining
- * "what will be shared" half; the three-state reader/renderer half of item
- * 11 already exists in `WitnessCredentialHandler.ts`).
+ * name — before it happens rather than after (the
+ * "what will be shared" half; the three-state reader/renderer half
+ * already exists in `WitnessCredentialHandler.ts`).
  *
- * Two states, matching §8.4's sequencing exactly:
+ * Two states:
  *  - Offer: shown for a witness whose discovery answer declares locality
- *    `offered` or `required` (`getWitnessLocalitySupport` — §8.2's
+ *    `offered` or `required` (`getWitnessLocalitySupport` — the
  *    `offeredExt`/`requiredExt` markers). A witness that declares `off`, or
  *    never answers, is skipped: there is nothing for Bluetooth permission to
  *    enable behind it.
@@ -35,7 +35,7 @@
  * Android 31+ runtime permissions the native module's manifest actually
  * declares (`BLUETOOTH_ADVERTISE`, `BLUETOOTH_SCAN`). It does NOT request
  * pre-API-31 `ACCESS_FINE_LOCATION` — the manifest doesn't declare that
- * permission at all (locality-plan.md §10.3 item 9's own write-up), so
+ * permission at all, so
  * requesting it here would silently no-op; adding it is a manifest change,
  * not a sheet change, and is left as a known gap rather than papered over.
  * iOS never shows this sheet — there is no native peripheral to prime a
@@ -74,7 +74,7 @@ const LocalityPreflightModal: React.FC = () => {
   const { localityPreflight, resolveLocalityPreflight } = useWitnessConnection()
   const { ColorPalette } = useTheme()
   const [busy, setBusy] = useState(false)
-  // Only reached when the user declines a `required` witness — §8.4's
+  // Only reached when the user declines a `required` witness — the
   // second, harder message, never shown first.
   const [showRequiredRefusal, setShowRequiredRefusal] = useState(false)
 
@@ -127,7 +127,7 @@ const LocalityPreflightModal: React.FC = () => {
       setBusy(false)
       // Allowed is allowed regardless of the OS grant outcome — a denial
       // here surfaces later as `windowLost`/no observation, not as a
-      // second prompt (§7.1's explicit-negative states already cover it).
+      // second prompt (the explicit-negative states already cover it).
       finish(true)
     }
   }

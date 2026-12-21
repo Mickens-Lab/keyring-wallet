@@ -1,5 +1,5 @@
 /**
- * Moving an existing install's persona keys into memory (#10, plan part E).
+ * Moving an existing install's persona keys into memory (#10).
  *
  * Phones installed before persona keys were held in memory only keep a copy of
  * each persona's keys in the wallet's store. On upgrade each copy moves: the

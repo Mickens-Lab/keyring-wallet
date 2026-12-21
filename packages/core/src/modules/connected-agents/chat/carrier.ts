@@ -1,22 +1,22 @@
 /**
- * The agent chat's carrier (docs/plans/agent-connect-plan.md §3.5, §2.4, §2.5; backlog 2 fb-C1): what replaces the
+ * The agent chat's carrier: what replaces the
  * Credo send for a chat whose peer is an agent `K_a`.
  *
  * **Sending.** From Keyring's `chatDid` (`K_c`, `./chatIdentity.ts`), an authcrypt DIDComm v2 message to the agent's
  * current key (`agentDid`), wrapped in an **authcrypt** `routing/2.0/forward` with `next` = `K_a`, posted to **the
- * owner's own mediator** (P0, §3.5) over a {@link VtiMediatorSession} signed in as `chatDid` (`sendToSettled`,
- * which authcrypts the inner message, forwards it and fences it: fb-P1a, #1118). The session packs every frame to the mediator with `chatDid`'s
+ * owner's own mediator** (P0) over a {@link VtiMediatorSession} signed in as `chatDid` (`sendToSettled`,
+ * which authcrypts the inner message, forwards it and fences it: #1118). The session packs every frame to the mediator with `chatDid`'s
  * key as sender, so an anoncrypt outer forward is never sent: the mailbox's configuration refuses one
- * (`block_anonymous_outer_envelope`, measured 400 `w.m.message.anonymous`, §2.4).
+ * (`block_anonymous_outer_envelope`, measured 400 `w.m.message.anonymous`).
  *
  * **The self-grant.** On the wallet mailbox's configuration a new account holds `SEND_FORWARDED_CHANGE`, not
- * `SEND_FORWARDED` (§2.5), so `chatDid` switches its own forwarding on with a signed `messaging/account/update` once
+ * `SEND_FORWARDED`, so `chatDid` switches its own forwarding on with a signed `messaging/account/update` once
  * per session, after signing in and before its first send. As the wallet mailbox does (`walletMailbox.ts`), the grant
  * is asked again at every session's open and never remembered across them: the right lives in the mediator's account,
  * which a restore of its store can roll back. A refused self-grant is {@link CarrierResult} `closedMediator`, and
  * nothing is sent.
  *
- * **Results.** Every send ends in one code, each with its own copy in §6: `sent` (our mediator did not refuse the frame:
+ * **Results.** Every send ends in one code, each with its own copy: `sent` (our mediator did not refuse the frame:
  * fenced, or not refused within the session's bound; see {@link AgentChatCarrier.send}); `closedMediator` (403
  * `e.p.authorization.send` or `send_forwarded`, or the self-grant refused); `refused` (any other refusal this carrier
  * has no case for: a code or a status alone, never offered again); `paced` (503 `e.p.limits.queue.peer`, honouring
@@ -30,20 +30,20 @@
  * are awaited before the session acknowledges the message, so a handler that throws leaves it queued at the mediator
  * for the next drain (`VtiMediatorSession`'s persist-before-ack).
  *
- * **Where the chat's events live (decided in fb-C1).** The chat module stores an agent chat's events under
+ * **Where the chat's events live.** The chat module stores an agent chat's events under
  * `chatConnectionId`, so its storage and `mergeByTime` run unchanged; this carrier replaces only the Credo send. A
  * message is the caller's to record (as an outgoing event under `chatConnectionId`) before it is handed to `send`, and
  * a resend passes the same `id`: a send cannot be taken back, so its record goes first.
  *
- * **Not here.** `chatDid` is never announced to the agent (§11 Q7 is open), and nothing is signed as a chat or control
- * envelope (fb-C2). How a refusal reaches this carrier: `VtiMediatorSession.sendToSettled` rejects with the mediator's
+ * **Not here.** `chatDid` is never announced to the agent, and nothing is signed as a chat or control
+ * envelope. How a refusal reaches this carrier: `VtiMediatorSession.sendToSettled` rejects with the mediator's
  * problem-report words when our mediator refuses the forward (threaded to it by `pthid`), and the mapping below reads
  * the refusal from them (an HTTP status and `Retry-After`, or the mediator's code in the words).
  *
- * **Who calls it (not wired here; fb-C1 writes no existing file).** One carrier per app is built beside the
- * connected-agents services (fb-W1's `ConnectedAgentsRoot`, or fb-C3 where it first sends), and closed with them.
+ * **Who calls it (not wired here).** One carrier per app is built beside the
+ * connected-agents services (`ConnectedAgentsRoot`, or the control where it first sends), and closed with them.
  * `open(record)` must run for every `active` record when they start, or the agent's replies sit at the mediator until
- * the first send; fb-C4's `useAgentChat` calls `send` and listens through `onMessage`.
+ * the first send; `useAgentChat` calls `send` and listens through `onMessage`.
  *
  * @module connected-agents/chat/carrier
  */
@@ -91,12 +91,12 @@ const messageKind = (type: string): string => {
 }
 
 /**
- * How long a `paced` send waits when the 503 carries no `Retry-After`: the starter mediator's own value (§2.4, measured
+ * How long a `paced` send waits when the 503 carries no `Retry-After`: the starter mediator's own value (measured
  * `Retry-After: 30`). Only that refusal carries the header there, so this is a fallback for a mediator that omits it.
  */
 export const DEFAULT_RETRY_AFTER_SECONDS = 30
 
-/** The mediator's codes this carrier reads (§2.4, §3.5). */
+/** The mediator's codes this carrier reads. */
 export const MEDIATOR_CODES = {
   send: 'e.p.authorization.send',
   sendForwarded: 'e.p.authorization.send_forwarded',
@@ -111,7 +111,7 @@ export type UnreachableReason =
   | 'noMediator'
   /** `chatDid` could not sign in at the mediator, or the mediator could not be resolved. */
   | 'signIn'
-  /** 403 `e.p.delivery.refused`: the agent has no account at the mediator yet (§2.4); a later send may reach it. */
+  /** 403 `e.p.delivery.refused`: the agent has no account at the mediator yet; a later send may reach it. */
   | 'recipientUnknown'
   /**
    * The send or the self-grant failed with an error carrying neither a status nor a mediator's code (a closed or
@@ -126,7 +126,7 @@ export type UnreachableReason =
    */
   | 'unsettled'
 
-/** The outcome of one {@link AgentChatCarrier.send}; each has its own copy in §6, never a generic failure line. */
+/** The outcome of one {@link AgentChatCarrier.send}; each has its own copy, never a generic failure line. */
 export type CarrierResult =
   | {
       result: 'sent'
@@ -169,7 +169,7 @@ export type SendStep = 'mediator' | 'signIn' | 'selfGrant' | 'send'
 // Only a code this file already knows by name, or an HTTP status, is printed; everything else is `other`.
 const PRINTABLE_CODES: ReadonlySet<string> = new Set([
   ...Object.values(MEDIATOR_CODES),
-  // Measured on the lab mediator (plan §2.4): an anonymous outer envelope.
+  // Measured on the lab mediator: an anonymous outer envelope.
   'w.m.message.anonymous',
   // A trust-task-error's own code for a missing right.
   'authorization.permission',
@@ -208,11 +208,11 @@ export function sendOutcomeName(result: CarrierResult): string {
 }
 
 /**
- * Whether the send that ended in `result` may be offered again (backlog 2's common rule: a refusal spends the action,
+ * Whether the send that ended in `result` may be offered again (the common rule: a refusal spends the action,
  * the words and the control both). Only `unreachable` leaves it offered. `closedMediator` and `paced` are the
  * mediator's refusals: the copy offers no retry and the control that sent it is not left live. `paced` names when a
  * new send may go; this carrier answers `paced` itself until then, and never sends the refused message again.
- * `unreachable` includes 403 `e.p.delivery.refused` (`recipientUnknown`): the plan retries that one (§2.4, §3.5),
+ * `unreachable` includes 403 `e.p.delivery.refused` (`recipientUnknown`): that one is retried,
  * since the agent has not signed in at the mediator yet, which is not a refusal of this phone.
  */
 export const sendOfferedAgain = (result: CarrierResult): boolean => result.result === 'unreachable'
@@ -258,7 +258,7 @@ export interface AgentChatCarrierDeps {
   store: AgentConnectionStore
   kms: ChatIdentityKms
   /**
-   * The mediator an agent's chat runs through: the owner's own (P0, §3.5). Default {@link ownerMediatorOf}: the
+   * The mediator an agent's chat runs through: the owner's own (P0). Default {@link ownerMediatorOf}: the
    * record's `mediatorDid`, else the DIDComm mediator the owner's VTA advertises.
    */
   mediatorFor?: (record: AgentConnection) => Promise<string | undefined>
@@ -275,7 +275,7 @@ export interface AgentChatCarrierDeps {
   now?: () => number
 }
 
-/** The mediator of the owner's own: the record's `mediatorDid`, else the one the owner's VTA advertises (P0, §3.5). */
+/** The mediator of the owner's own: the record's `mediatorDid`, else the one the owner's VTA advertises (P0). */
 export const ownerMediatorOf =
   (agent: Agent) =>
   async (record: AgentConnection): Promise<string | undefined> =>
@@ -369,7 +369,7 @@ type Classified =
   | { result: 'paced'; retryAfterSeconds: number }
   | { result: 'unreachable'; reason: UnreachableReason }
 
-/** A failed send, as a result. Exported for the tests of the mapping (§2.4's cases). */
+/** A failed send, as a result. Exported for the tests of the mapping. */
 export function classifySendFailure(error: unknown): Classified {
   const refusal = mediatorRefusalOf(error)
   if (!refusal) return { result: 'unreachable', reason: 'transport' }
@@ -425,14 +425,14 @@ export class AgentChatCarrier {
   }
 
   /**
-   * Send `plaintext` to `record`'s agent. Makes the chat identity first if the record has none (never announcing it,
-   * §11 Q7), signs in, self-grants once per session, then sends. Never throws for a mediator's refusal or a transport
+   * Send `plaintext` to `record`'s agent. Makes the chat identity first if the record has none (never announcing it),
+   * signs in, self-grants once per session, then sends. Never throws for a mediator's refusal or a transport
    * failure: each is a {@link CarrierResult}. Throws only when the record is gone (`AgentChatRecordMissing`).
    *
    * **`sent` means our mediator did not refuse the frame, not that the agent has the message or will get it.** Record
    * it as sent, never as delivered. `settled` says how: `fenced` (our mediator took it: a status-request after it was
    * answered with no refusal before) or `notRefusedWithin` (the session's bound passed with no refusal on a live
-   * socket). A session that stopped before either is `unreachable`/`unsettled` and offered again (ac's mapping, #1118).
+   * socket). A session that stopped before either is `unreachable`/`unsettled` and offered again (#1118).
    */
   public async send(record: AgentConnection, plaintext: AgentChatPlaintext): Promise<CarrierResult> {
     let result: CarrierResult

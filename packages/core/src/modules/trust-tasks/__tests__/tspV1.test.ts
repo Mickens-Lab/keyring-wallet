@@ -1,5 +1,5 @@
 /**
- * TSP 1.0 (`YTSP-BAA`) — step B2 of the TSP 1.0 bridge: the Rev 3 layout under
+ * TSP 1.0 (`YTSP-BAA`): the Rev 3 layout under
  * the 1.0 marker, with the sender VID required in every confidential payload
  * (trustoverip/tswg-tsp-specification@ccda6b3 §3.2, §3.7 step 7).
  *

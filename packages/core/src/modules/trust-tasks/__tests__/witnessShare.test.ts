@@ -1,5 +1,5 @@
 /**
- * Witness-share tests (subtask §9 step 7) — the Witnessed indicator is
+ * Witness-share tests — the Witnessed indicator is
  * earned by verification, never granted on receipt:
  *
  *  - a conforming bundle (VP over the sender's VWC + its outcome pair,

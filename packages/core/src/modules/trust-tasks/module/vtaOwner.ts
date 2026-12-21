@@ -1,11 +1,11 @@
 /**
  * vtaOwner — what owning an agent from this phone needs beyond linking it
- * (own_agent_subtask.md §2–§4): the owner checks the app plugs in, the errors
+ * : the owner checks the app plugs in, the errors
  * the device screens word, and how the agent's refusals of an owner act read.
  *
  * An owner act is a change to who else may run the agent — adding a backup
  * device (`acl/grant/0.1`) or removing one (`acl/revoke/0.1`). The phone's key
- * is a software key in the wallet (plan §3, D1), so every owner act needs a
+ * is a software key in the wallet, so every owner act needs a
  * fresh confirmation by the person at that moment, not only the app unlock.
  * The confirmation itself (biometrics or passcode) belongs to the app; the
  * controller only takes it through `configure()`, and refuses loudly when it

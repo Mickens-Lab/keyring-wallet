@@ -23,7 +23,7 @@ export type Jwk = { kty: 'EC'; crv: 'P-256'; x: string; y: string } | { kty: 'OK
 const b64url = (bytes: Uint8Array) => b64Encode(bytes).slice(0, Math.ceil((bytes.length * 4) / 3))
 
 /**
- * A verification key as a public JWK. P-256 as DBI §5.1 has it: `kty` EC, `crv` P-256, uncompressed x and y (the CESR
+ * A verification key as a public JWK. P-256: `kty` EC, `crv` P-256, uncompressed x and y (the CESR
  * form is the 33-byte compressed point). Undefined for a code this package cannot express.
  */
 export function jwkOf(keyQb64: string): Jwk | undefined {

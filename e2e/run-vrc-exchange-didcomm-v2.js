@@ -1,5 +1,5 @@
 /**
- * Two-wallet VRC exchange E2E over DIDComm v2 (didcomm_v2_subtask.md C14):
+ * Two-wallet VRC exchange E2E over DIDComm v2:
  *   fresh install → onboarding on both devices →
  *   make sure the "DIDComm v2" and "wallet mailbox" developer settings are on
  *   (both on by default; a switch found off is tapped and the app restarted) →

@@ -1,5 +1,5 @@
 /**
- * One read of each agent's entry (backlog fb-2): `listed` by deviceId first, then by subject; `notListed` only from a
+ * One read of each agent's entry: `listed` by deviceId first, then by subject; `notListed` only from a
  * complete, empty listing for a record with a deviceId; everything else `unknown`. Only `active` and `expired` records
  * are read, and `entryContexts` gives drift a value only from a listed entry stating `contexts` or `none`.
  */

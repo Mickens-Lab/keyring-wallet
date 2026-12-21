@@ -8,8 +8,7 @@
  * (for the agent current now), read with useSyncExternalStore: every screen
  * shows the same reading, a screen that mounts shows the last one at once
  * rather than nothing, and a change is read even while no screen is mounted
- * (tabs unmount on blur), so coming back never shows the state before it
- * (UI-smoothness plan, Phase 2).
+ * (tabs unmount on blur), so coming back never shows the state before it.
  *
  * @module trust-tasks/module/communityJourney
  */
@@ -34,8 +33,8 @@ export interface CommunityJourney {
   /**
    * The parts that could not be read and hold a stand-in ("none") rather than
    * an answer — absent when every part was read. A stand-in is not a "no": a
-   * member whose read failed is not thereby a non-member (UI-smoothness plan,
-   * Phase 2). Read the join through {@link joinKnown}.
+   * member whose read failed is not thereby a non-member.
+   * Read the join through {@link joinKnown}.
    */
   unread?: ReadonlyArray<JourneyPart>
   /**

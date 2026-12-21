@@ -1,6 +1,6 @@
 /**
  * Link your agent — the success screen is shown once, and names this phone
- * (new-phone-new-device-plan.md §A). Continue registers the name and sets the
+ * . Continue registers the name and sets the
  * stack to the offer instead of pushing on top of it, so a return to the tab
  * does not bring "Linked ✓" back.
  */

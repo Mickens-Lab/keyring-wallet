@@ -1,4 +1,4 @@
-// rows.mjs: the rows of the P0 lab run (agent-connect-plan.md step 7.12), over ports.
+// rows.mjs: the rows of the P0 lab run, over ports.
 //
 // Every call goes through `ctx`, so the same rows run against the lab (run.mjs) and against an in-memory lab in the
 // tests (fake-lab.mjs). A row is { id, title, plan, status, evidence, why }.
@@ -11,7 +11,7 @@ export const PASS = "PASS";
 export const FAIL = "FAIL";
 export const NOT_RUN = "NOT RUN";
 export const NOT_COUNTED = "NOT COUNTED";
-/** Recorded and never judged: something the plan lists as under measurement. It does not count toward the exit. */
+/** Recorded and never judged: something still under measurement. It does not count toward the exit. */
 export const MEASURED = "MEASURED";
 
 const FOUR_HOURS_MS = 4 * 3600e3;
@@ -513,13 +513,13 @@ export async function runRows(ctx) {
       before.list.ok &&
       // "Found by deviceId" is shown by the pair below: the key the device names is revoked, and the agent's entry is
       // then gone. (`deviceListNamesTheNewestKey` is in the evidence; it adds nothing to that pair.)
-      // An answer of `ok` for a key that holds no entry would be the empty success the plan rules out.
+      // An answer of `ok` for a key that holds no entry would be an empty success: the row needs the refusal.
       refusedWith(revokeTheStaleKey, "subjectNotPresent") &&
       entryAfterTheStaleRevoke &&
       revoke.ok &&
       !deviceStillListed &&
       !entryStillListed &&
-      // The plan's words: the agent's memory reads at its next request, a new sign-in, and a new enrolment.
+      // What must be refused: the agent's memory reads at its next request, a new sign-in, and a new enrolment.
       // The codes the rung recorded for these reads after a revoke: a rate limit, a 404 or an ended session is not one.
       refusedWith(after.get, ...REVOKED_READ_CODES) &&
       refusedWith(after.list, ...REVOKED_READ_CODES) &&

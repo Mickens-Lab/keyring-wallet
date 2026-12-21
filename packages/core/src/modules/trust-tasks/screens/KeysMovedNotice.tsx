@@ -1,5 +1,5 @@
 /**
- * The one-time notice on an upgraded phone (new-phone-new-device-plan.md §E):
+ * The one-time notice on an upgraded phone:
  * this phone used to keep its own copies of the persona keys, and no longer
  * does. Copies already on old backups or other phones can't be recalled, so
  * it points to My devices, where changing the agent's keys makes them useless.

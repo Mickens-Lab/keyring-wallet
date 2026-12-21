@@ -1,5 +1,5 @@
 /**
- * Backlog 2 R2, step 7.8 (agent-connect plan §6 "Where the screens sit", §7.8; D20, D26; frames 12 and 20). With the
+ * Where the screens sit. With the
  * agent-connect switch on, the My Agent tab opens on the AI agents and the VTA's screens move under Settings as
  * "My VTA"; every link that opened a VTA screen opens it there. With it off, everything is as it was (the controls).
  *
@@ -147,7 +147,7 @@ const english = (key: string): string => {
   const [group, name] = key.split('.')
   return (en as unknown as Record<string, Record<string, string>>)[group]?.[name] ?? key
 }
-// §7.8's copy rule, over English titles: one that calls the VTA "your agent" (or "My Agent", the AI agents' tab now)
+// The copy rule, over English titles: one that calls the VTA "your agent" (or "My Agent", the AI agents' tab now)
 // must also say "My VTA".
 const breaksTheRule = (title: string) => /\b(your|my) agent\b/i.test(title) && !title.includes('My VTA')
 
@@ -184,7 +184,7 @@ describe('"My VTA" under Settings', () => {
     const before = stackOf(<MyAgentStack />)
     setAgentConnectEnabled(true)
     const moved = stackOf(<VtaStack />)
-    // §7.16's second entrance (backlog 4 part 1): the VTA home's "Your memories" opens the list in this stack.
+    // The second entrance: the VTA home's "Your memories" opens the list in this stack.
     expect(moved.names).toEqual([...MOVED, Screens.AgentMemories, Screens.MemoryItems])
     expect(moved.initial).toBe(before.initial)
     // The same components: the list is one function both stacks call, not a copy.

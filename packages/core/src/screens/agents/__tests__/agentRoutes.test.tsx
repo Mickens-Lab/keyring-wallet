@@ -1,15 +1,15 @@
 /**
- * Backlog 2 R1: the agent-connect routes, their containers, and the Contacts row (agent-connect plan §3.14, §3.15,
- * §6, §7.7, §7.10). The hooks are mocked (`ConnectedAgentsProvider`), so what is under test is what each container
+ * The agent-connect routes, their containers, and the Contacts row.
+ * The hooks are mocked (`ConnectedAgentsProvider`), so what is under test is what each container
  * draws from them and what it calls; the views' own words are their suites'.
  *
  * - With the developer switch off, My Agent registers none of the agent screens and Contacts shows no agent row.
  * - With it on, each container draws its view; AgentDetails' Revoke calls `revokeAgentConnection(deps, id)` and shows
  *   each outcome; ConnectAgent draws each pairing phase's view.
- * - The HCP routes (backlog 4 part 5, HCP-R): with HCP off, "AI agents" draws the base list and calls no HCP hook, and
+ * - The HCP routes: with HCP off, "AI agents" draws the base list and calls no HCP hook, and
  *   HcpConnect is not registered (the control); with HCP on, it draws the HCP list, whose Connect scans a link into
  *   HcpConnect, and HcpConnect draws the HCP approve flow over `useHcpApproveFlow()`.
- * - The HCP details (backlog 5 part 5, HCP-DET): a tap on an HCP card and Done's "See details" open HcpAgentDetails,
+ * - The HCP details: a tap on an HCP card and Done's "See details" open HcpAgentDetails,
  *   whose Revoke and New memory go through `useHcpActions()`; with HCP off it is not registered (the control).
  */
 import type { Agent } from '@credo-ts/core'
@@ -164,7 +164,7 @@ jest.mock('../../../modules/connected-agents/revoke', () => ({
   ...jest.requireActual('../../../modules/connected-agents/revoke'),
   revokeAgentConnection: jest.fn(),
 }))
-// The agent chat's service (fb-C4's AgentChatProvider): mounted or not, per test (R3).
+// The agent chat's service (AgentChatProvider): mounted or not, per test.
 let mockChatService: object | undefined
 // Unread messages from the agents, as the Contacts list reads them (agentUnread.test.tsx tests the count itself).
 let mockAgentUnread: { byAgent: Record<string, number>; total: number } = { byAgent: {}, total: 0 }
@@ -381,7 +381,7 @@ beforeEach(() => {
   mockNamed.failed = false
   mockNamed.refresh = jest.fn()
   mockHooks.useKeepConnectedOffered = jest.fn(() => false)
-  // With the rooms switch on, the details also mount "Answers other people" (7.14), which reads this hook.
+  // With the rooms switch on, the details also mount "Answers other people", which reads this hook.
   mockHooks.useAnswersOthers = jest.fn(() => ({ value: false, offered: false, pending: false, set: jest.fn() }))
   // A queued answer one test leaves unconsumed must not reach the next: every test starts from a confirmed owner.
   ;(confirmOwner as jest.Mock).mockReset().mockImplementation(async () => ({ ok: true }))
@@ -1176,7 +1176,7 @@ describe('AiAgentsScreen: Extend from a row', () => {
   })
 })
 
-// The HCP lane's fakes (backlog 4 part 5). A connection that is still running, whatever today's date.
+// The HCP lane's fakes. A connection that is still running, whatever today's date.
 const HCP_CONNECTION = {
   id: 'did:key:z6MkNotes',
   name: 'Notes helper',
@@ -1272,7 +1272,7 @@ describe('the HCP routes (backlog 4 part 5)', () => {
       // the base Connect still opens the base connect screen
       fireEvent.press(view.getByTestId(id('AgentListConnect')))
       expect(nav.navigate).toHaveBeenCalledWith(Screens.ConnectAgent)
-      // and a tap on a row still opens the base details, never the HCP details (backlog 5 part 5)
+      // and a tap on a row still opens the base details, never the HCP details
       fireEvent.press(view.getByTestId(id('AgentRowOpen')))
       expect(nav.navigate).toHaveBeenCalledWith(Screens.AgentDetails, {
         agentId: 'did:key:agent-1',
@@ -1791,7 +1791,7 @@ describe('the HCP routes (backlog 4 part 5)', () => {
       const view = show(<YourProfileScreen {...screenProps(nav)} />)
       fireEvent.press(view.getByTestId(id('HcpAgentRowWhatItSaw')))
       expect(nav.navigate).toHaveBeenCalledWith(Screens.HcpWhatItSaw, { id: HCP_CONNECTION.id, name: 'Notes helper' })
-      // frame 52's short label, read aloud as the screen's title, which names the agent
+      // the short label, read aloud as the screen's title, which names the agent
       expect(view.getByText('What it read')).toBeTruthy()
       expect(view.getByLabelText('What "Notes helper" read')).toBeTruthy()
       expect(nav.navigate).not.toHaveBeenCalledWith(Screens.HcpNewMemory, expect.anything())
@@ -3398,9 +3398,9 @@ describe('AgentDetailsScreen', () => {
     expect(nav.navigate).toHaveBeenCalledWith(Screens.AgentChat, { agentId: 'did:key:agent-1', name: 'Notes helper' })
   })
 
-  // 7.16's first entrance (backlog 4 part 1): "Your memories", in its own group after the memories group, opens the
-  // memories list. 7.16 is P1
-  // (plan §7.0), so the row is offered only with the rooms switch on as well as agent connect's.
+  // The first entrance: "Your memories", in its own group after the memories group, opens the
+  // memories list. It is P1
+  // , so the row is offered only with the rooms switch on as well as agent connect's.
   describe('"Your memories" (P1)', () => {
     type TreeNode = { props?: Record<string, unknown>; children?: (TreeNode | string)[] | null }
     const holdsTestId = (node: TreeNode, testID: string): boolean =>
@@ -3432,7 +3432,7 @@ describe('AgentDetailsScreen', () => {
       const view = details(nav)
       const row = view.getByTestId(id('AgentDetailsYourMemories'))
       // In a group of its own, not inside this agent's memories group, so it does not read as this agent's list
-      // (plan §6; Keyring's room-copy brief, item 2), with its helper under the label.
+      // (Keyring's room-copy brief, item 2), with its helper under the label.
       expect(view.getByTestId(id('AgentDetailsMemories'))).not.toContainElement(row)
       expect(row).toHaveTextContent(/ConnectedAgents\.MemoriesTitle/)
       expect(row).toHaveTextContent(/ConnectedAgents\.MemoriesEntryHelper/)
@@ -3480,7 +3480,7 @@ describe('AgentDetailsScreen', () => {
     })
   })
 
-  // Keep it connected (step 7.28, canvas 5c): the press opens KeepConnectedSheet; its "Keep connected" takes the
+  // Keep it connected: the press opens KeepConnectedSheet; its "Keep connected" takes the
   // owner's confirmation once (the containers' confirm), and only then is the act run.
   const ask = () => confirmOwner as jest.Mock
   const keepFrom = async (view: ReturnType<typeof render>, opener: string) => {
@@ -4789,7 +4789,7 @@ describe('MyAgentStack registers the agent screens only with the switch on', () 
     setHcpEnabled(true)
     const screens = stack()
     const names = screens.map((s) => s.name)
-    // The base gained the agent chat (step 7.9) after the four since #1206 was written, and one memory's screen
+    // The base gained the agent chat after the four since #1206 was written, and one memory's screen
     // (MemoryItems) right after Your memories, which opens it; HCP's routes follow the chat.
     expect(names.slice(0, 7)).toEqual([...AGENT_SCREENS, Screens.MemoryItems, Screens.AgentChat, Screens.HcpConnect])
     const hcp = screens.find((s) => s.name === Screens.HcpConnect)
@@ -5003,7 +5003,7 @@ describe('ListContacts with the agents', () => {
 
 /**
  * The four acts that give an agent something (Approve, Extend, Keep it connected, widening its memories) each wait
- * for the owner's confirmation on the phone (`confirmOwner`, plan §3.2 step 6), and nothing else stands in for it.
+ * for the owner's confirmation on the phone (`confirmOwner`), and nothing else stands in for it.
  * Each act, each answer: only `{ ok: true }` lets the act run.
  */
 describe("the owner's confirmation gates each act that gives an agent something", () => {
@@ -5565,7 +5565,7 @@ describe('the memory picker before the memories are listed (Change memories; Con
     }
   )
 
-  // D68: Connect an agent makes the agent a memory of its own and asks for none. CONTROL for the cases above: the
+  // Connect an agent makes the agent a memory of its own and asks for none. CONTROL for the cases above: the
   // form never draws the picker, whether the list is loading, could not be read, is empty or has memories.
   it.each([
     ['loading', () => listing(true, [])],

@@ -132,7 +132,7 @@ describe("a contact's screen grouped by contact", () => {
   })
 })
 
-// UI-smoothness plan, Phase 4: the contact's page verified hardware evidence itself, from false, so the Secure Exchange
+// The contact's page verified hardware evidence itself, from false, so the Secure Exchange
 // badge appeared late — and again after the Contacts list had verified the same evidence.
 describe("a contact's Secure Exchange badge", () => {
   const openWithFacts = async () => {

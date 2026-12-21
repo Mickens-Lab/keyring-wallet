@@ -1,6 +1,6 @@
 /**
- * "Also open as you", from the presence loop (new-phone-new-device-plan.md
- * §F). The loop emits {@link SIBLING_SEEN_EVENT} when another device starts
+ * "Also open as you", from the presence loop.
+ * The loop emits {@link SIBLING_SEEN_EVENT} when another device starts
  * acting as this agent; this names it once a session, as openvtc does, with a
  * way to My devices.
  *
@@ -97,7 +97,7 @@ export const SiblingNoticeStrip: React.FC = () => {
       onOpen={() => {
         setNotice(NONE)
         const nav = navigation as unknown as { navigate: (n: string, p?: object) => void }
-        // With agent connect on, the devices are in "My VTA" under Settings (agent-connect plan §7.8).
+        // With agent connect on, the devices are in "My VTA" under Settings.
         const moved = myVtaRoute(Screens.VtaDevices)
         if (moved) {
           nav.navigate(moved.name, moved.params)

@@ -1,9 +1,9 @@
 /**
- * The phone's half of D63 pairing's three messages (docs/plans/agent-connect-plan/2026-12-01-bam-4.md finding 6;
- * 2026-12-02-bam-5.md R1 to R11): the phone builds and signs `pair-claim` and `pair-number` with its fresh pairing key
+ * The phone's half of sign-in style pairing's three messages: the phone builds and signs `pair-claim` and
+ * `pair-number` with its fresh pairing key
  * `K_p`, and reads the agent's `pair-verdict`. Held to the shared vectors in `../vectors/pairing.json`.
  *
- * It builds and reads messages only. Sending them, and signing `K_p` in on the link's mediator first (R4), are not here.
+ * It builds and reads messages only. Sending them, and signing `K_p` in on the link's mediator first, are not here.
  *
  * @module connected-agents/pairClaim/messages
  */
@@ -18,7 +18,7 @@ export const PAIR_TYPE = {
   verdict: 'keyring/agent/pair-verdict/1.0',
 } as const
 
-/** What a scanned 0.2 link says about this pairing (bam-4 finding 3). */
+/** What a scanned 0.2 link says about this pairing. */
 export interface PairLink {
   /** `_id`: this pairing's request id. */
   requestId: string
@@ -28,7 +28,7 @@ export interface PairLink {
   mediatorHost: string
 }
 
-/** What the phone asserts in its number (finding 6): its VTA and its administrator, as it stores them (R5). */
+/** What the phone asserts in its number: its VTA and its administrator, as it stores them. */
 export interface PhoneIdentity {
   vtaDid: string
   granterDid: string
@@ -48,12 +48,12 @@ export interface SignedPairDocument extends PairDocument {
   proof: Record<string, unknown>
 }
 
-/** `pair-claim`'s payload: `replyMediator` is the link's mediator host (R11). */
+/** `pair-claim`'s payload: `replyMediator` is the link's mediator host. */
 export function claimPayload(link: PairLink, claimant: string): Record<string, unknown> {
   return { version: '1.0', requestId: link.requestId, claimant, replyMediator: link.mediatorHost }
 }
 
-/** `pair-number`'s payload: `number` is already six digits (`numberToSend`); the DIDs are sent as stored (R5). */
+/** `pair-number`'s payload: `number` is already six digits (`numberToSend`); the DIDs are sent as stored. */
 export function numberPayload(
   link: PairLink,
   claimant: string,
@@ -74,7 +74,7 @@ export function numberPayload(
 
 /**
  * A claim or a number, signed by `K_p` for `assertionMethod`, addressed to the agent's `K_t`. Pass `id` to sign a
- * resend: R2 sends the identical message again, never a rebuilt one, so the caller keeps the first signed document and
+ * resend: the identical message goes again, never a rebuilt one, so the caller keeps the first signed document and
  * resends it as it is.
  */
 export async function signPairMessage(
@@ -98,15 +98,15 @@ export async function signPairMessage(
   return signed as unknown as SignedPairDocument
 }
 
-/** What the phone makes of a `pair-verdict` (R6, R9). */
+/** What the phone makes of a `pair-verdict`. */
 export type VerdictReading =
   | { kind: 'waiting' }
-  /** `remainingMs`: graceEndsAt minus the verdict's issuedAt, both on the agent's clock (R3). */
+  /** `remainingMs`: graceEndsAt minus the verdict's issuedAt, both on the agent's clock. */
   | { kind: 'proceed'; remainingMs: number }
   | { kind: 'refused'; code: VerdictCode }
-  /** "Could not pair. Try again." (R6). */
+  /** "Could not pair. Try again." */
   | { kind: 'unknown' }
-  /** Not for this pairing, or unreadable: no state change, and the wait goes on (R9). */
+  /** Not for this pairing, or unreadable: no state change, and the wait goes on. */
   | { kind: 'ignore'; why: 'proof' | 'issuer' | 'recipient' | 'request' | 'schema' }
 
 export const VERDICT_CODES = ['numberMismatch', 'expired', 'claimed', 'pinMismatch'] as const
@@ -116,7 +116,7 @@ const VERDICT_MEMBERS = ['version', 'requestId', 'result', 'code', 'graceEndsAt'
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-/** The verdict's own form (R6): exactly its members at 1.0, `code` only with refused, `graceEndsAt` only with proceed. */
+/** The verdict's own form: exactly its members at 1.0, `code` only with refused, `graceEndsAt` only with proceed. */
 function verdictSchemaHolds(p: Record<string, unknown>, typeVersion: string): boolean {
   if (p.version !== typeVersion) return false
   if (p.version === '1.0' && Object.keys(p).some((m) => !VERDICT_MEMBERS.includes(m))) return false
@@ -128,8 +128,8 @@ function verdictSchemaHolds(p: Record<string, unknown>, typeVersion: string): bo
 }
 
 /**
- * Read a received `pair-verdict`, in R9's order: that its issuer is the link's `_from` and its proof verifies by that
- * key, that it is addressed to this pairing's `K_p`, that it names this request, then its version and form (R6).
+ * Read a received `pair-verdict`, in this order: that its issuer is the link's `_from` and its proof verifies by that
+ * key, that it is addressed to this pairing's `K_p`, that it names this request, then its version and form.
  *
  * The issuer is compared before any proof is checked, so the only DID ever looked up is the link's agent key.
  */
@@ -152,7 +152,7 @@ export async function readVerdict(
   const p = doc.payload
   if (p.requestId !== expect.link.requestId) return { kind: 'ignore', why: 'request' }
   const typeVersion = doc.type.slice(doc.type.lastIndexOf('/') + 1)
-  // Another major is a verdict this phone can't read (R6).
+  // Another major is a verdict this phone can't read.
   if (!typeVersion.startsWith('1.')) return { kind: 'unknown' }
   if (!verdictSchemaHolds(p, typeVersion)) return { kind: 'ignore', why: 'schema' }
   if (p.result === 'waiting') return { kind: 'waiting' }

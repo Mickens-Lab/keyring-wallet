@@ -1,5 +1,5 @@
 /**
- * The Badges section on a community's screen, for a member (docs/plans/member-badges-plan.md, What we build 2): the
+ * The Badges section on a community's screen, for a member: the
  * badges this community offers them, each with Accept and Decline, then the badges they hold, then the kudos other
  * members gave them, which are read only. A row opens the badge.
  *

@@ -57,9 +57,9 @@ export interface ApproveViewProps {
   purposes: AgentPurpose[]
   /** The time the grant will run to, formatted for this phone; from the logic (`expiresAt`), never computed here. */
   until: string
-  /** The client's own name for itself, from the pairing: a claim nothing vouches for (§3.2 step 5). */
+  /** The client's own name for itself, from the pairing: a claim nothing vouches for. */
   requester?: string
-  /** Whether the terminal is on this phone's network; undefined when unknown (§3.2 step 5). */
+  /** Whether the terminal is on this phone's network; undefined when unknown. */
   sameNetwork?: boolean
   /**
    * Asks the phone's face or fingerprint check; true only when it passed. Whatever this phone uses to ask (the app's
@@ -71,8 +71,8 @@ export interface ApproveViewProps {
 }
 
 /**
- * Approve (§6 "Approve", HCP's checklist as it applies to the base path, D42; canvas frame 5). Every line is the
- * plan's, in its order: who runs it, chat, the memories "and no others" (or none), the purposes when there is memory,
+ * Approve (HCP's checklist as it applies to the base path). Every line is the
+ * agreed one, in order: who runs it, chat, the memories "and no others" (or none), the purposes when there is memory,
  * 4 hours and until when, and that approving is not signing in. The room sentence is the P1 form and is left out in
  * P0. Then the warning box, and "Approve", which asks the phone's face or fingerprint check: approval is never sent
  * without it passing (the seam's condition, held by this view's test). Nothing here elects persistence.

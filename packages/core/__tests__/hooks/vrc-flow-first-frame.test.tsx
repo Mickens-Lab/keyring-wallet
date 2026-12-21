@@ -1,6 +1,6 @@
 /**
  * A screen that opens on a connection whose exchange is already under way has the overlay in its first frame
- * (UI-smoothness plan, Phase 4). The overlay started hidden and an effect read the flow after the screen had painted,
+ * . The overlay started hidden and an effect read the flow after the screen had painted,
  * so Chat showed once without it. Every committed frame is kept in order (a layout effect runs once per commit; a
  * render React discards, as one that sets state while rendering, is not a frame), so "first frame" is the first one.
  */

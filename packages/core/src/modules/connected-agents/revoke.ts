@@ -1,5 +1,5 @@
 /**
- * Revoking a connected agent (docs/plans/agent-connect-plan.md §3.9, §3.10, step 7.10).
+ * Revoking a connected agent.
  *
  * The agent is found by what it cannot change, its `deviceId`, not by the key it uses today: `acl/swap-key` is
  * self-service and moves the whole entry to a key the agent chooses, so `acl/revoke` on the stored `agentDid` finds
@@ -17,20 +17,20 @@
  * 3. The agent is told over the chat, best effort, on the one run that confirms step 1. Not relied on.
  * 4. The record goes from `revoking` to `revoked` only once a full listing no longer shows the entry.
  *
- * **What it writes.** Of the `AgentConnection` record (§3.11), exactly `state`, `lastReconciledAt`, `keyChanged`,
+ * **What it writes.** Of the `AgentConnection` record, exactly `state`, `lastReconciledAt`, `keyChanged`,
  * `agentDid` and `entryGoneAt`, each write one `connections.update(record.id, r => ({ ...r, ...fields }))`: the store
  * reads, changes and writes the record under its lock for that `id`, so a member another writer changed meanwhile (the
  * driver's VDC grant, a rename) is kept. `fields` holds only those five ({@link Written}), and every read that decides
  * a write is taken inside the callback, on the `r` it is given. `keyChanged` and `agentDid` are written by the reconcile alone,
- * when it finds the agent's `deviceId` under a subject other than `agentDid` (§3.9: "it records the new subject, sets
- * `keyChanged`"; the plan's 7.10 acceptance: "the app-start reconcile records a changed key"): `agentDid` becomes the
+ * when it finds the agent's `deviceId` under a subject other than `agentDid`
+ * (the app-start reconcile records a changed key): `agentDid` becomes the
  * new subject and `keyChanged` becomes `true`, in the same update as `lastReconciledAt`. It also reports it
  * ({@link ReconcileResult}). Nothing here sets `keyChanged` back to `false`.
  *
- * **Access that ended elsewhere (12-05).** When a full listing shows no entry with the `deviceId` or under `agentDid`
+ * **Access that ended elsewhere.** When a full listing shows no entry with the `deviceId` or under `agentDid`
  * for an `active` record, the reconcile writes `entryGoneAt` (the time it first saw that) in the same update as
  * `lastReconciledAt`, and `statusOf` shows the record as "Access ended". It is a mark, not a state: `state` stays
- * `active`, since §3.9 keeps the state changes to Revoke's own two, and only the owner's Remove (this phone's record
+ * `active`, since the state changes are kept to Revoke's own two, and only the owner's Remove (this phone's record
  * alone) or "Connect again" moves on from it. A later reconcile that lists the entry again (`unchanged` or
  * `keyChanged`) takes the mark off in its own update. It is written here, not by the reconcile's caller, because the
  * decision must be taken on the record under its lock, against the listing that was asked for that record's
@@ -38,15 +38,15 @@
  * partial listing (`unknown`) writes nothing, so it neither sets nor clears the mark; nor does a record in any other
  * state. The record's `id` (its first key, and the
  * store's key), `chatDid`, `chatConnectionId` and `handle` are never written: the chat is not moved. They survive
- * because the callback spreads `r`; the store refuses only an `id` change. 7.10 never calls `put` or `remove`.
+ * because the callback spreads `r`; the store refuses only an `id` change. Revoke never calls `put` or `remove`.
  *
  * **Keys.** After a key change `id` stays the agent's first key and `agentDid` is its current one. A record is looked
  * up by `id` (`get`, `update`); the VTA is addressed by `agentDid` (with the `deviceId`); a DID that could be either
  * goes through `findByKey`. Revoke always works from the stored `agentDid` as the agent's current key.
  *
- * **The store.** Step 7.7's `AgentConnectionStore` (`list`, `get`, `put`, `update`, `upsert`, `findByKey`, `remove`)
+ * **The store.** `AgentConnectionStore` (`list`, `get`, `put`, `update`, `upsert`, `findByKey`, `remove`)
  * is in #1065, not merged yet. Until it is, this module names the members it uses ({@link RevokableConnection}) and
- * that store's calls ({@link RevokeConnectionStore}). 7.7's `AgentConnection` and `AgentConnectionStore` satisfy both
+ * that store's calls ({@link RevokeConnectionStore}). `AgentConnection` and `AgentConnectionStore` satisfy both
  * structurally; once #1065 merges, the local types can become imports.
  *
  * @module connected-agents/revoke
@@ -55,28 +55,28 @@
 import type { VtaClient } from '../trust-tasks/module/VtaClient'
 import { isAbandoned, rawOf, ReconcileAbandoned } from './reconcileGuard'
 
-/** Rounds of revoke and re-list before the record is left `revoking` (§3.9 step 1, "at most three rounds"). */
+/** Rounds of revoke and re-list before the record is left `revoking`. */
 export const REVOKE_MAX_ROUNDS = 3
 
-/** §3.11's states, as step 7.7's `AgentConnectionState`. */
+/** The record's states, as `AgentConnectionState` has them. */
 export type RevokableState = 'pairing' | 'active' | 'expired' | 'revoking' | 'revoked' | 'notFinished'
 
-/** The states a revoke starts from (§3.9). `pairing` and `notFinished` are the pairing's (§3.10). */
+/** The states a revoke starts from. `pairing` and `notFinished` are the pairing's. */
 export const REVOKABLE_FROM: readonly RevokableState[] = ['active', 'expired']
 
 /**
- * The members of step 7.7's `AgentConnection` this step uses. A record carries more; every other member is kept as it
+ * The members of `AgentConnection` that Revoke uses. A record carries more; every other member is kept as it
  * is, since each write is a store `update` that spreads the record read under the lock and changes only `state`,
  * `lastReconciledAt`, `keyChanged` and `agentDid`. In particular `id`, `chatDid`, `chatConnectionId` and `handle` are
  * never written.
  */
 export type RevokableConnection = {
-  /** The record's key (7.7 keys it by the agent's first DID). Never changed here, even when `agentDid` is. */
+  /** The record's key (the store keys it by the agent's first DID). Never changed here, even when `agentDid` is. */
   id: string
   name: string
   /**
    * The agent's current key: the DID it was paired with, until the reconcile finds its `deviceId` under another
-   * subject and records that one here (§3.9). Revoke uses it as the current key. The chat is not moved with it.
+   * subject and records that one here. Revoke uses it as the current key. The chat is not moved with it.
    */
   agentDid: string
   /** Set by `device/register`, copied by every `acl/swap-key`: what the agent is found by. */
@@ -84,7 +84,7 @@ export type RevokableConnection = {
   /** The VTA the agent was connected through. Absent on an older record, which is then asked about as before. */
   vtaDid?: string
   state: RevokableState
-  /** Set to `true` by the reconcile when the agent changed its key without Keyring (§3.9); never set back here. */
+  /** Set to `true` by the reconcile when the agent changed its key without Keyring; never set back here. */
   keyChanged: boolean
   /** ISO 8601; absent for a persistent agent. */
   expiresAt?: string
@@ -97,8 +97,8 @@ export type RevokableConnection = {
 }
 
 /**
- * The calls of step 7.7's `AgentConnectionStore` (#1065 at d8aadd5b5) this step relies on, with that store's
- * signatures. 7.10 writes only through `update`; `put` and `remove` are listed as the store has them, and 7.10 calls
+ * The calls of `AgentConnectionStore` (#1065 at d8aadd5b5) that Revoke relies on, with that store's
+ * signatures. Revoke writes only through `update`; `put` and `remove` are listed as the store has them, and it calls
  * neither.
  */
 export interface RevokeConnectionStore<C extends RevokableConnection = RevokableConnection> {
@@ -118,13 +118,13 @@ export interface RevokeConnectionStore<C extends RevokableConnection = Revokable
   remove(id: string): Promise<void>
 }
 
-/** The two VTA calls this step makes (step 7.4). */
+/** The two VTA calls this step makes. */
 export type RevokeVta = Pick<VtaClient, 'findAgentEntries' | 'revokeSubject'>
 
 export interface RevokeDeps<C extends RevokableConnection = RevokableConnection> {
   store: RevokeConnectionStore<C>
   vta: RevokeVta
-  /** Sends the chat's `revoked` message (§3.9 step 3, step 7.9's chat). Left out until the chat exists. */
+  /** Sends the chat's `revoked` message (step 3 above). Left out until the chat exists. */
   tellAgent?: (record: C) => Promise<void>
   now?: () => number
   /**
@@ -154,9 +154,9 @@ export type NotConfirmedReason = 'noDeviceId' | 'listingFailed' | 'partialListin
 /**
  * What a revoke came to. Only `revoked` is success.
  * - `notConfirmed`: "Revoke not confirmed" and, in the details, `ConnectedAgents.RevokeNotConfirmedBody` with "Try
- *   again" (§6).
+ *   again".
  * - `unreachable`: no VTA call got any answer: `ConnectedAgents.RevokeUnreachable`, "We couldn't reach your VTA, so
- *   "<name>" is still connected." (§6, Revoke incomplete). The record is `revoking` all the same and is retried.
+ *   "<name>" is still connected." The record is `revoking` all the same and is retried.
  */
 export type RevokeOutcome =
   | { kind: 'revoked' }
@@ -210,9 +210,9 @@ export async function removeAgentEntries(
 const inFlight = new WeakMap<object, Map<string, { job: Promise<RevokeOutcome>; abandoned: () => boolean }>>()
 
 /**
- * Revoke the agent of record `id` (§3.9). Safe to call again on a `revoking` record ("Try again", app start, opening
+ * Revoke the agent of record `id`. Safe to call again on a `revoking` record ("Try again", app start, opening
  * the list); a `revoked` record answers `revoked` without a VTA call. A `pairing` or `notFinished` record has no
- * revoke (§3.10 ends it) and is refused with an error.
+ * revoke (it is the pairing's to end) and is refused with an error.
  */
 export function revokeAgentConnection<C extends RevokableConnection>(
   deps: RevokeDeps<C>,
@@ -288,8 +288,8 @@ async function runRevoke<C extends RevokableConnection>(deps: RevokeDeps<C>, id:
 }
 
 /**
- * The only members this step writes. `keyChanged` only ever to `true`: nothing in 7.10 clears it; clearing it (for
- * example once the owner has seen the change) is left to the record's owner (step 7.7). `entryGoneAt` given as
+ * The only members this step writes. `keyChanged` only ever to `true`: nothing here clears it; clearing it (for
+ * example once the owner has seen the change) is left to the record's owner. `entryGoneAt` given as
  * undefined takes the mark off the record.
  */
 type Written = {
@@ -328,7 +328,7 @@ async function write<C extends RevokableConnection>(
  * What the reconcile found for one record. A `keyChanged` result is also written to the record (`agentDid` is
  * the new subject, `keyChanged: true`).
  * `gone` on an `active` record is written as the mark `entryGoneAt`, never as a state (a state change outside Revoke's
- * two, §3.9, is not this step's); `statusOf` shows it as "Access ended". `unchanged` and `keyChanged` take the mark off.
+ * two is not this step's); `statusOf` shows it as "Access ended". `unchanged` and `keyChanged` take the mark off.
  */
 export type ReconcileResult =
   | { id: string; kind: 'revoke'; outcome: RevokeOutcome }
@@ -341,7 +341,7 @@ export type ReconcileResult =
   | { id: string; kind: 'unknown' }
 
 /**
- * The reconcile at app start, and on opening the list or the details (§3.9), for every record not `revoked`:
+ * The reconcile at app start, and on opening the list or the details, for every record not `revoked`:
  * - `revoking`: the revoke runs again, and the record becomes `revoked` once a full listing shows no entry;
  * - `active` or `expired`: one full listing, stamped as `lastReconciledAt`. The agent's `deviceId` under a subject
  *   other than `agentDid` is recorded as the new `agentDid` and `keyChanged: true`, in the same update as the
@@ -349,7 +349,7 @@ export type ReconcileResult =
  *   record's `id` and the chat (`chatDid`, `chatConnectionId`, `handle`) are not moved, since a rotation Keyring did
  *   not witness proves nothing about who holds the new key. No entry at all is reported as `gone`, and on an
  *   `active` record marked `entryGoneAt` ("Access ended"); an entry found again takes the mark off.
- * `pairing` and `notFinished` records are the pairing's (§3.10) and are left alone. One record at a time.
+ * `pairing` and `notFinished` records are the pairing's and are left alone. One record at a time.
  */
 export async function reconcileAgents<C extends RevokableConnection>(
   deps: RevokeDeps<C>,
@@ -395,7 +395,7 @@ export async function reconcileAgents<C extends RevokableConnection>(
       const moved = listing.matches.find((m) => m.deviceId === r.deviceId && m.entry.subject !== r.agentDid)
       if (moved) {
         result = { id: r.id, kind: 'keyChanged', subject: moved.entry.subject }
-        // Set-only in 7.10: nothing in 7.10 clears `keyChanged`; clearing it is left to the record's owner (step 7.7).
+        // Set-only here: nothing in this module clears `keyChanged`; clearing it is left to the record's owner.
         return { lastReconciledAt, agentDid: moved.entry.subject, keyChanged: true, ...unmark }
       }
       if (listing.matches.length > 0) {

@@ -14,7 +14,7 @@
  * leading byte `0xF8`, text `-E…`. Rev 3's count covers the ciphertext, so a
  * message past 4095 quadlets (~12 KB) takes the six-byte long form, leading
  * byte `0xFB`, text `--E…`. A classifier that knows only the first drops every
- * large Rev 3 message on the floor, silently (`tsp_rev3_subtask.md` §3.3) —
+ * large Rev 3 message on the floor, silently —
  * which is why both are matched here and the boundary is asserted in tests.
  *
  * Neither prefix is ambiguous against DIDComm, which is JSON (`{`) or a

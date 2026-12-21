@@ -1,5 +1,5 @@
 /**
- * The agent chat (plan §7.9; backlog 2 R3): the view's header, bubbles, states and composer (frames 27 and 28), and
+ * The agent chat: the view's header, bubbles, states and composer, and
  * its route's container over `useAgentChat`. Its registration in the stacks is navigators/__tests__'s.
  */
 import { act, fireEvent, render, within } from '@testing-library/react-native'
@@ -24,7 +24,7 @@ import { ThemeProvider } from '../../../contexts/theme'
 import { bifoldTheme } from '../../../theme'
 import AgentChatView, { type AgentChatViewProps, DELIVERY_KEY } from '../screens/AgentChatView'
 
-// The hooks fb-C4 gives, stood in for: the chat service and one agent's chat.
+// The chat's hooks, stood in for: the chat service and one agent's chat.
 let mockService: object | undefined
 let mockChat: UseAgentChat
 const mockUseAgentChat = jest.fn((agentId: string) => {

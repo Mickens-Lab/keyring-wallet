@@ -5,8 +5,7 @@
  * (nothing is checked out or built); a change is JS-only only when BOTH say so.
  *
  *   1. The change, file by file: the wallet diff, whose packages/… paths (the
- *      framework, at packages/ since its move in Phase 2 of
- *      docs/plans/single-codebase-plan.md) are judged by the framework rules.
+ *      framework, at packages/ since its move) are judged by the framework rules.
  *      An allowlist: a file is JS (goes into the bundle), none (not in the
  *      app: tests, docs, e2e, server-only packages), or native. Anything the
  *      list does not know is native. Any native file → full build. A range

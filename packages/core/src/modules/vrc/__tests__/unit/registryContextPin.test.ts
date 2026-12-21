@@ -4,7 +4,7 @@
  * SHA-256; this asserts the bytes we ship still match that digest, so an edit
  * to the bundled copy (or a re-serialization of it) turns this suite red.
  * Source of truth for the digest: dtgwg-cred-spec 94af2d8, registry bytes at
- * dtgwg-vsc-registry eb29484 (vsc-migration-plan D7 / G26).
+ * dtgwg-vsc-registry eb29484.
  */
 import { createHash } from 'crypto'
 import fs from 'fs'

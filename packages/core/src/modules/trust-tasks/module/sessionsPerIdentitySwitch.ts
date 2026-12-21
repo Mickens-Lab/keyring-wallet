@@ -1,10 +1,10 @@
 /**
- * Whether a rooms ask for a community goes out on that community's identity's own session (sessions phase B,
- * rooms-slow §8b, `vtiAgent.askAs`) instead of switching the shared session to it. Two values a release (an OTA
+ * Whether a rooms ask for a community goes out on that community's identity's own session
+ * (`vtiAgent.askAs`) instead of switching the shared session to it. Two values a release (an OTA
  * included) sets, and nothing else:
  *
- * - `on`: the release's choice. On from 278.25, on Alberto's word ("turn it on now", 11-17), ahead of the mini A/B
- *   (rooms-slow §8e), which still runs and is recorded on the pull request.
+ * - `on`: the release's choice. On from 278.25, ahead of the mini A/B,
+ *   which still runs and is recorded on the pull request.
  * - `remoteOff`: the release's kill. Set it to `true` and every ask goes the shared way at the next start, whatever
  *   `on` says, until a release sets it back.
  *

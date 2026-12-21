@@ -11,7 +11,7 @@
  * `DeviceLocalityProvider` is the port `runWitnessSession`
  * (./witnessCeremony.ts) calls through — mirroring the witness's own
  * `TaskLocalityProvider`/`BleLocalityProvider` split, for the same reason:
- * the protocol/ext wiring (locality-plan.md §10.3 item 10) is tested against
+ * the protocol/ext wiring is tested against
  * `NullDeviceLocalityProvider`, and the real native BLE peripheral (item 9 —
  * advertise, serve the GATT characteristic, sign with the existing
  * hardware-attestation key) is a second implementation of this same
@@ -40,7 +40,7 @@ function toHex(bytes: Uint8Array): string {
 
 export const LOCALITY_EXT_NAMESPACE = 'edu.harvard.seas.atl.keyring'
 
-// -------------------------------------------------------------- the EID (§5.3)
+// -------------------------------------------------------------- the EID
 // Byte-for-byte mirror of witness-server's trustTasks/locality.ts — the two
 // sides must derive the identical EID/service UUID independently, or the
 // witness's sensor never recognizes what the device advertises. Cross-
@@ -78,13 +78,13 @@ export const LOCALITY_CHARACTERISTIC_UUID = '4b524c32-0000-1000-8000-2a2b3c4d5e6
  * own comment explains. Read-only — nothing is ever written to it.
  */
 export const LOCALITY_SIGNATURE_CHARACTERISTIC_UUID = '4b524c33-0000-1000-8000-2a2b3c4d5e6f'
-/** Versioned per plan §5.4 — bump this, not the shape, if the binding ever needs to change. */
+/** Versioned: bump this, not the shape, if the binding ever needs to change. */
 export const LOCALITY_BINDING_CONTEXT = 'keyring-locality-v1'
 
 /**
  * The rendezvous EID: HKDF-SHA256(ikm = challenge, salt = EID_SALT,
  * info = taskDigestMultibase(sessionDoc), L = 12 bytes) — locates a device;
- * proves nothing on its own (plan §5.3).
+ * proves nothing on its own.
  */
 export function deriveEid(challenge: string, sessionTaskDigestMultibase: string): string {
   const enc = new TextEncoder()
@@ -124,7 +124,7 @@ export interface LocalityTranscript {
   hardwareAttestation: HardwareAttestationState
 }
 
-/** The sensor directive carried in `witness/session#response`'s `ext` (plan §6 table row 2). */
+/** The sensor directive carried in `witness/session#response`'s `ext`. */
 export interface LocalitySensorDirective {
   policy: 'offered' | 'required'
   method: LocalityMethod
@@ -139,7 +139,7 @@ export interface DeviceLocalityProvider {
    * the GATT characteristic, and sign the transcript with the hardware-
    * attestation key once the sensor connects and writes its nonce.
    * Resolves `null` if the ceremony window elapsed with no connection —
-   * the app backgrounded, locked, or the ceremony moved on (§7.1's
+   * the app backgrounded, locked, or the ceremony moved on (the outcome
    * `windowLost`, a UX/timing outcome, not an error this should throw for).
    */
   respondToSensor(params: {
@@ -158,11 +158,11 @@ export class NullDeviceLocalityProvider implements DeviceLocalityProvider {
 }
 
 /**
- * The five-value binding both directions commit to (plan §5.4): context
+ * The five-value binding both directions commit to: context
  * string, session task digest, challenge, sensor nonce, sensor DID. JCS'd so
  * signer (this file) and verifier (witness-server's `verifyTranscript`) agree
  * on the exact bytes. This is what `signLocalityTranscript` on the native
- * peripheral (§10.3 item 9, not yet built) must sign — via `SHA256withECDSA`,
+ * peripheral must sign — via `SHA256withECDSA`,
  * so the raw bytes go in, not a pre-hashed digest; the hardware signing key
  * hashes internally, matching `signVrcWithHardwareKey`'s existing pattern.
  */
@@ -183,7 +183,7 @@ export function bindingFor(t: {
   )
 }
 
-/** §5.4: the digest over the full transcript, matching witness-server's `locality.ts` exactly — signer and verifier must agree on these bytes. */
+/** The digest over the full transcript, matching witness-server's `locality.ts` exactly — signer and verifier must agree on these bytes. */
 export function transcriptDigestMultibase(transcript: LocalityTranscript): string {
   const canonical = new TextEncoder().encode(jcsCanonicalize(transcript))
   return `sha256:${toHex(sha256(canonical))}`

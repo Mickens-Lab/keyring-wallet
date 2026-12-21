@@ -427,7 +427,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
     }
   }
 
-  // "My VTA" (§7.8, frame 20): the VTA's screens, moved here from the My Agent tab, first in App Settings. Put in after
+  // "My VTA": the VTA's screens, moved here from the My Agent tab, first in App Settings. Put in after
   // every other row, so the rows placed above by position (Data retention's) keep the places they had.
   if (agentConnect)
     settingsSections

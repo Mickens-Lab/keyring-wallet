@@ -3,8 +3,7 @@
 // One seed gives the signing pair (a Trust Task's document proof), an X25519
 // pair derived from it (authcrypt key agreement) and a self-resolving
 // `did:key`. That is the shape both parties of the agent pairing have: the
-// agent's key and the phone's chat key are plain `did:key`s with no service
-// (agent-connect-plan.md section 2.4).
+// agent's key and the phone's chat key are plain `did:key`s with no service.
 
 import { ed25519, x25519 } from "@noble/curves/ed25519.js";
 import { didKey, didPeer, jwk, multibase } from "@openvtc/vti-didcomm-js";

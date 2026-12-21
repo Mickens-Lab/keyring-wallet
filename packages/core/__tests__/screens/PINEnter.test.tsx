@@ -211,7 +211,7 @@ describe('PINEnter Screen', () => {
     await waitFor(() => expect(tree.getByTestId(testIdWithKey('EnterPIN')).props.value).toBe(''))
   })
 
-  // smoke's wrong-pin-clears (gate efficiency item 12), as a component test: a wrong PIN says so (inline, or in the
+  // smoke's wrong-pin-clears, as a component test: a wrong PIN says so (inline, or in the
   // Incorrect PIN popup, whichever the build configures) and empties the field; the right PIN then unlocks.
   test('a wrong PIN is said and cleared, and the right one then unlocks', async () => {
     const setAuthenticatedMock = jest.fn()

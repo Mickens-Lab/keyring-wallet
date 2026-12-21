@@ -1,6 +1,6 @@
 /**
- * The one-time offer on a newly linked phone (new-phone-new-device-plan.md
- * §B): the person's other phones, each with Keep and Remove as equal choices,
+ * The one-time offer on a newly linked phone:
+ * the person's other phones, each with Keep and Remove as equal choices,
  * as openvtc offers and never preselects. Nothing is removed without a press,
  * and Done leaves at any point with the rest kept. My devices stays the place
  * to change this later. Done sits in a footer below the list, in reach

@@ -1,5 +1,5 @@
 /**
- * The HCP directive behind "Answers on" (step 7.29, C5): Keyring, as the person's Management Client, sends
+ * The HCP directive behind "Answers on": Keyring, as the person's Management Client, sends
  * `hcp/directives/set/0.1` to their own VTA, without `accessToken`. The plugin applies the directive in code
  * (track B); nothing here does.
  *

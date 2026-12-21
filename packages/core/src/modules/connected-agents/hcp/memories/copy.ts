@@ -1,5 +1,5 @@
 /**
- * The strings of memories on HCP (step 7.29, C10), in the shape of `../copy.ts`: here, not in the localization files,
+ * The strings of memories on HCP, in the shape of `../copy.ts`: here, not in the localization files,
  * which are not this work's. One key for now, for a future screen: C10 cannot be built until Keyring has a Management
  * Client access token (see `./management.ts`). Every string is PROPOSED, and French and Portuguese need a native
  * reader's approval before they move into the localization files.

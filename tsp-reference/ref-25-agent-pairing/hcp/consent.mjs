@@ -2,8 +2,8 @@
 //
 // The VTA holds the CLI's `hcp/grants/request` and asks the person's phone to approve it. The effects are the V0
 // contract of VTI `docs/05-design-notes/hcp.md` §5.1 (VTI 0cc18df23, blob 06537e4f6): one `hcpClient`, one
-// `hcpCategory` per category, one `hcpPurpose` per purpose, `hcpUseUntil`, `hcpGrantTerm` and `hcpDirectives`. The
-// backlog brief's Section B part 2 fixes the framework members. The thread is not in the payload: the document that
+// `hcpCategory` per category, one `hcpPurpose` per purpose, `hcpUseUntil`, `hcpGrantTerm` and `hcpDirectives`.
+// The thread is not in the payload: the document that
 // carries it names the held `grants/request` as its `parentThreadId`. This is the rung's reading of §5.1, written
 // apart from Keyring, which reads such a payload in `hcp/approvals.ts`.
 //

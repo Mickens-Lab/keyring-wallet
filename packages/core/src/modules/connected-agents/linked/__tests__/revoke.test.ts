@@ -1,5 +1,5 @@
 /**
- * The combined Revoke (plan §11 Q11; 2026-12-01-bam-3.md section 1.2, tests T21 to T25): the grant before the entry,
+ * The combined Revoke: the grant before the entry,
  * the entry always tried, each half's answer as a `HalfState`, "Try again" sending only a half that has not ended, an
  * unlinked record revoked by its own function only, and one Revoke per agent at a time. Both revoke functions are the
  * real ones, over fake VTAs and stores in memory (`./fixtures/fakes.ts`).

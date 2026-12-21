@@ -1,4 +1,4 @@
-// Throwaway plugin channel for agent-connect step 0.3(f).
+// Throwaway plugin channel for agent connect's notification checks.
 // POST /owner  -> an owner event; held while the turn-trust marker says "other", delivered once Stop clears it
 // POST /other  -> a third party's request; writes the marker "other", then pushes with sender_role=other
 // The reply tool is marked anthropic/alwaysLoad so the gate need not let ToolSearch through.

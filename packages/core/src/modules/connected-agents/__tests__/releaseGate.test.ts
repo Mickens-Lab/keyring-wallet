@@ -1,6 +1,6 @@
 /**
- * The release gate the plan owner requires (#1060 findings 15, 19 and 21, relayed): the build fails while the
- * agent-connect developer flag can be on before Revoke (step 7.10) and the chat's VDC acceptance (step 7.9) are
+ * The release gate (#1060 findings 15, 19 and 21): the build fails while the
+ * agent-connect developer flag can be on before Revoke and the chat's VDC acceptance are
  * wired. A check, not a convention.
  *
  * - **"The flag can be on":** any mention of `setAgentConnectEnabled` outside the tests and the flag's own file, in
@@ -174,7 +174,7 @@ export function releaseGate(files: SourceFile[]): {
   return { flagReachable, revokeWired, acceptanceWired, missing }
 }
 
-// ---- P1's room conditions (backlog 3, fb-P1h) --------------------------------------------------------------------
+// ---- P1's room conditions --------------------------------------------------------------------
 
 // The switch's own file is `ROOMS_FLAG_FILE`, declared with the build gate below (read at call time).
 const ROOMS_SETTER = /\bsetAgentRoomsEnabled\b/
@@ -197,7 +197,7 @@ export const ROOM_OPEN_EXCEPTION = {
 const NATIVE_LOCALES = ['fr', 'pt-br'] as const
 
 /**
- * Alberto's exception to D16, 2026-12-02: "English-only exception: agents in rooms go on with the rest". Agents in
+ * The exception to the native read: "English-only exception: agents in rooms go on with the rest". Agents in
  * rooms are on for everyone (they left Developer options) while `others-reply.json` is still PROPOSED for these two
  * locales. Scoped to exactly these, and to the state they are in: a locale is set aside only while its source entry is
  * the literal string "PROPOSED". A missing or unreadable source, any other value, and any other locale still fail.
@@ -307,13 +307,13 @@ export function proposedLocales(othersReply: string | undefined): string[] {
 }
 
 /**
- * The release gate's room conditions (fb-P1h). Conditions 1 and 2 apply while the P1 switch is reachable
+ * The release gate's room conditions. Conditions 1 and 2 apply while the P1 switch is reachable
  * (`setAgentRoomsEnabled` mentioned outside the tests and its file, or its initial value not the literal `false`, read
  * as `SETTER` and `defaultOn` are); `assumeReachable` asks them of a tree where it is not yet, to show they hold.
- * Condition 3 applies always. Condition 4, the native read (D16), applies while the rooms switch could be on by
- * default: its initial value not the literal `false`, or its file not found. Alberto, 2026-12-01: B, re-scope condition 4
- * to D16. Every build carries both switches, off by default (Alberto, 2026-11-30), so a store build is no longer what
- * it reads; D16's own gate, the plugin's release checklist, is not this test's.
+ * Condition 3 applies always. Condition 4, the native read, applies while the rooms switch could be on by
+ * default: its initial value not the literal `false`, or its file not found.
+ * Every build carries both switches, off by default, so a store build is no longer what
+ * it reads; the native read's own gate, the plugin's release checklist, is not this test's.
  *
  * The tree's files it reads (`roomSources`) are the P0 conditions' (`packages/core/src` and `app/src`) and also
  * `app/container-imp.ts` (GATE-CI), where the app's start-up apply sits, outside `app/src`: a setter named there makes
@@ -366,9 +366,9 @@ export function roomGate(
   for (const f of live)
     if (!f.path.endsWith(ROOMS_TASK_ALLOWED) && ROOMS_TASK_NAMED.test(f.text))
       missing.push(`room condition 5: ${f.path} names a vtc/rooms/ task type (the rooms were removed)`)
-  // 4. The native read (D16), while the rooms switch could be on by default. Strict: a flag file not found counts as on.
-  // On for everyone counts too: the app's start-up turning it on with the literal true (Alberto, 2026-12-02). Alberto's
-  // exception to D16 of that day (`D16_EXCEPTION`) sets aside exactly fr and pt-br.
+  // 4. The native read, while the rooms switch could be on by default. Strict: a flag file not found counts as on.
+  // On for everyone counts too: the app's start-up turning it on with the literal true. The
+  // exception to the native read (`D16_EXCEPTION`) sets aside exactly fr and pt-br.
   const startUpOn = raw.some(
     (f) => f.path.endsWith('container-imp.ts') && callArguments(f.path, f.text, 'setAgentRoomsEnabled').includes('true')
   )
@@ -418,7 +418,7 @@ describe('the agent-connect release gate (#1060 finding 21)', () => {
     }
   })
 
-  // The gate is open from backlog 2's R4 (the Developer rows reach the setter), with both wirings it waited for in
+  // The gate is open (the Developer rows reach the setter), with both wirings it waited for in
   // place. The verdict in full, so a later change that quietly unwires either one fails here, not only above.
   it('today the gate is open: the flag is reachable, Revoke and the acceptance are wired, and nothing is missing', () => {
     expect(releaseGate([...sources(CORE_SRC), ...sources(APP_SRC)])).toEqual({
@@ -795,7 +795,7 @@ describe('control: the every-build gate bites', () => {
   })
 })
 
-/** The tree's own file for the room conditions: `others-reply.json` (fb-P1g's). */
+/** The tree's own file for the room conditions: `others-reply.json`. */
 const REPO_ROOT = join(CORE_SRC, '..', '..', '..')
 const nativeOfTree = () => {
   const read = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : undefined)
@@ -1224,7 +1224,7 @@ describe("the release gate's room conditions (backlog 3, fb-P1h)", () => {
 // ---- 7.23's credential conditions (K23-f) -----------------------------------------------------------------------
 //
 // Additive: the conditions above stay as written. Both apply always, switch or not: 7.23's rule is that no part of it
-// writes the agent's `act`, and §3.15 and §6 keep the words out of its copy whatever builds carry it.
+// writes the agent's `act`, and the copy rules keep the forbidden words out of its copy whatever builds carry it.
 
 const CREDENTIALS_DIR = `${join('connected-agents', 'credentials')}${sep}`
 const inCredentials = (path: string) => path.includes(CREDENTIALS_DIR) && !isTest(path)
@@ -1818,7 +1818,7 @@ function moduleUses(file: SourceFile): ModuleUse[] {
  *   is a failure, not a pass.
  *
  * Each failure names the file and the form. Reading the agent's entry (`entryRead.ts`'s `readAgentEntry`, over
- * `findAgentEntries`) is not a write, and is what §7.23's acceptance asks for: `act` read before and after. `files` is
+ * `findAgentEntries`) is not a write, and is what 7.23's acceptance asks for: `act` read before and after. `files` is
  * the whole tree, so the writers are read from it; `map` is how the tree resolves a specifier that is not relative.
  *
  * **What it cannot see:** a call by a computed name (`x[name](…)`); a write sent by code handed in at run time under a
@@ -2033,7 +2033,7 @@ export const CREDENTIAL_KEYS = [
 const NAMES_A_CREDENTIAL = /credential|credencia|attestation/i
 
 /**
- * The words §3.15 and §6 keep out of the copy: "encrypted", "private" and "no trace", in English and as French and
+ * The words the copy rules keep out of the copy: "encrypted", "private" and "no trace", in English and as French and
  * Portuguese say them, each read in all three files (a PROPOSED string may still be English). French "chiffre" (a
  * digit) is not "chiffré" (encrypted), and the number step says it, so only the second is read.
  */
@@ -2468,7 +2468,7 @@ describe("the release gate's credential conditions (7.23, K23-f)", () => {
       expect(credentialAclSends(tree({ ...inTest, text: 'VTA_TASK.aclGrant03' }))).toEqual([])
     })
 
-    // K23-f-R (backlog 6 part 4): the import forms K23-f listed as unseen, a namespace, a package specifier and a path
+    // K23-f-R: the import forms K23-f listed as unseen, a namespace, a package specifier and a path
     // alias, now fail when they reach the VTA layer or a writer, each naming the file and the form.
     const coreDir = join('/r', 'packages', 'core')
     const index: SourceFile = {

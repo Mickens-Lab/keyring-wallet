@@ -1,10 +1,10 @@
 /**
  * What the phone keeps about each credential it gave an agent (the 7.23 brief, K23-c step 8): one keyed record per
  * agent, memory and credential under `keyring/credential-given`, written once the item's `vta/memory/put/0.3` answered.
- * Frame 46 and the reconcile (K23-d) read these.
+ * A memory's list of credentials and the reconcile (K23-d) read these.
  *
  * A record holds a digest of the value written and no claim value: the claims are the agent's copy, in its memory,
- * and the phone keeps none of them (§3.15).
+ * and the phone keeps none of them.
  *
  * Also here, the give's intent (K23-c step 2): written before the present, removed once the give is settled, so a
  * give the VTA did not answer is offered again (`pendingGives`).

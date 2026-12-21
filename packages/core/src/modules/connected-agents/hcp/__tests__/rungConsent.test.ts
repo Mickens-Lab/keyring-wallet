@@ -1,5 +1,5 @@
 /**
- * The rung's consent request, read by Keyring (backlog Section B, part 2): the `task-consent/request/0.1` payload the
+ * The rung's consent request, read by Keyring: the `task-consent/request/0.1` payload the
  * reference rung builds for an HCP grant (`tsp-reference/ref-25-agent-pairing/hcp/consent.mjs`, recorded in
  * `fixtures/hcp-consent-request.json`) validates against VTI's own schema at `97fda9813`, arrives through
  * `keepManagerMessage` as every consent request does (which keeps the document's `parentThreadId`, the thread VTI

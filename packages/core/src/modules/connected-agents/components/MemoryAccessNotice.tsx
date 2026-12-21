@@ -11,13 +11,13 @@ import { AGENT_COLORS } from './agentStyle'
 export type NoticeMemory = { id: string; name: string }
 
 export interface MemoryAccessNoticeProps {
-  /** Contexts on the agent's entry that the owner did not give it (drift, §3.15 step 5). */
+  /** Contexts on the agent's entry that the owner did not give it (drift). */
   extra: NoticeMemory[]
   /** Memories the owner gave it that the entry no longer names. */
   missing: NoticeMemory[]
   /** "Restore": puts the entry back to what the owner chose. Left out, no button. */
   onRestore?: () => void
-  /** "Revoke". Left out until step 7.10 wires the revoke sheet (plan PR, P-f): no button meanwhile. */
+  /** "Revoke". Left out, no button. */
   onRevoke?: () => void
   /** The list row draws the notice without its buttons; the details draw them. */
   compact?: boolean
@@ -54,8 +54,8 @@ const styles = StyleSheet.create({
 })
 
 /**
- * What Keyring found when it compared the agent's entry with the memories the owner gave it (§3.15 step 5; canvas
- * frame K22): "Its memory access changed." with "Something other than you changed what it can use." when the entry
+ * What Keyring found when it compared the agent's entry with the memories the owner gave it:
+ * "Its memory access changed." with "Something other than you changed what it can use." when the entry
  * names more, and "Lost access to <memory>." when it names fewer. Draws nothing when the two agree.
  */
 const MemoryAccessNotice: React.FC<MemoryAccessNoticeProps> = ({ extra, missing, onRestore, onRevoke, compact }) => {

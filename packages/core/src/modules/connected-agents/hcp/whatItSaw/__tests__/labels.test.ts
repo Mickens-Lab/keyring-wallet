@@ -1,6 +1,6 @@
 /**
  * The labels held to the brief's "Labels" table: one per HCP 4.5 registered category in three languages, `other`
- * for any other category, the two purposes matched on their D44 `<name>` alone, and the list form.
+ * for any other category, the two purposes matched on their IRI `<name>` alone, and the list form.
  */
 import {
   HCP_CATEGORY_LABELS,

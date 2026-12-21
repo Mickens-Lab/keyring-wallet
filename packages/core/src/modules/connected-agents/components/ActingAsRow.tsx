@@ -11,7 +11,7 @@ import { personaCollapsed, personaSpoken, type PersonaDisplay } from '../persona
 import { AGENT_COLORS } from './agentStyle'
 
 /**
- * One of the owner's personas, as the connect shows it (283.9, eb): its display name (data, not a word, §7.7), the
+ * One of the owner's personas, as the connect shows it (283.9, eb): its display name (data, not a word), the
  * community muted under it, and "Since <date>" only where two rows would read the same (`personaNames`).
  */
 export type ActingAsPersona = PersonaDisplay
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
 })
 
 /**
- * "Acting as" (finding 18, §7.7; canvas frame 58): which of the owner's personas the agent acts for. Drawn only while
+ * "Acting as": which of the owner's personas the agent acts for. Drawn only while
  * the connect asks (by default, with more than one persona): a row labelled "Acting as" with the chosen persona's
  * display name (none before a choice), and an inline list of radio rows, one per persona, the chosen one checked.
  * Nothing is pre-selected: the connect asks rather than guesses. While nothing is chosen the list is open, so the

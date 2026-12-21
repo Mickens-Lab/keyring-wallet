@@ -1,6 +1,6 @@
 /**
  * WITNESSED two-wallet VRC exchange on the SIMULATOR + EMULATOR pair,
- * unattended — the Trust Task dialect's witness ceremony (§9 step 5):
+ * unattended — the Trust Task dialect's witness ceremony:
  *
  *   1. a local witness-server starts behind a cloudflared HTTPS tunnel;
  *   2. both wallets onboard and connect to the witness (same paste flow as

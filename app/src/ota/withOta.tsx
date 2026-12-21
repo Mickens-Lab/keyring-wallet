@@ -3,7 +3,7 @@
  * server; otherwise returns the root unchanged and the loader stays idle (the
  * native side then always starts the bundle the store build shipped with).
  *
- * What the wrapper does, per the OTA plan:
+ * What the wrapper does:
  * - checks for an update at start, for this install's ring and native fingerprint;
  * - downloads a newer bundle in the background and stages it for the next cold
  *   start, never mid-session (reloadOnForceUpdate: false, so even a bundle the

@@ -1,7 +1,7 @@
 /**
  * Carriage — the port a Trust Task document moves over, kept independent of
- * any specific transport (openvtc-integration-plan.md §5.2: "The task model
- * depends on a `Carriage` port, not on the TSP wire"). Today the only
+ * any specific transport: the task model
+ * depends on a `Carriage` port, not on the TSP wire. Today the only
  * implementation is DIDComm v1 (`packages/core`'s `DidCommV1Carriage`,
  * binding-0.2); a future TSP carriage implements the same port without this
  * package, or anything built against it, changing.

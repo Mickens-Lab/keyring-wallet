@@ -759,7 +759,7 @@ export const applicant = {
   },
 
   /**
-   * The vetter reopened the session (plan F4): a new session document, so a
+   * The vetter reopened the session: a new session document, so a
    * new match code, and a card for the old session is no longer accepted
    * (openvtc vetter.rs open_session / receive_card at 177a218). The value is
    * the new code; the page must be back on "match", not left on "checking".
@@ -1106,13 +1106,13 @@ export const vetter = {
   },
 };
 
-// ---------------------------------------------------------------- community (F6/F7)
+// ---------------------------------------------------------------- community
 
 export const community = {
   /**
    * Leave the community from the phone (members/self-remove). `keep` is the
    * person's choice on the confirmation. The caller checks the community's
-   * member list, which is what the plan asserts (F7).
+   * member list.
    */
   leave(d, { keep = "purge" } = {}, opts = {}) {
     return runStep(d, "member", "leave", opts, async () => {

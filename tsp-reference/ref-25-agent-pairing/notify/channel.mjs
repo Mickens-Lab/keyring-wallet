@@ -1,4 +1,4 @@
-// Throwaway channel for agent-connect step 0.3. Pushes each POST body to the session
+// Throwaway channel for agent connect's notification checks. Pushes each POST body to the session
 // as notifications/claude/channel, exposes a `reply` tool, and logs everything with
 // timestamps to $PROBE_LOG so a run can be read back.
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'

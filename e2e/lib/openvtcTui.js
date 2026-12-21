@@ -1,6 +1,6 @@
 // Drive the real openvtc TUI binary over a pseudo-terminal, as a maintainer
 // drives it: read the screen, send keys. The openvtc interop harness
-// (docs/plans/openvtc-interop-harness-plan.md §3) asserts on the TUI's own
+// asserts on the TUI's own
 // strings, each cited by file:line in the step that waits for it, and never
 // sleeps to guess: a step waits for a line on the screen, or fails with the
 // screen attached.

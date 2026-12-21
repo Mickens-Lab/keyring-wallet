@@ -1,6 +1,6 @@
 /**
  * `copy.ts` held to the brief's part 5: its one key with the brief's English, PROPOSED; the three languages non-empty
- * and distinct, with no placeholder, no retry and none of the words plan §6's copy rules forbid.
+ * and distinct, with no placeholder, no retry and none of the words the copy rules forbid.
  */
 import { hcpPlaceholders } from '../../copy'
 import { MEMORIES_COPY, memoriesText } from '../copy'

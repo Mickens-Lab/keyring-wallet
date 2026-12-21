@@ -1,6 +1,6 @@
 /**
  * The plain-language labels "What my agent saw" (C4) shows in place of HCP's category names and purpose IRIs. Every
- * label is PROPOSED (backlog brief, section B part 3, "Labels"), the English purposes lower-cased from plan §6, and
+ * label is PROPOSED, the English purposes lower-cased from the agreed copy, and
  * every French and Portuguese label needs a native reader's approval before it moves into the localization files.
  *
  * View models carry the label keys below, never the text, and never a raw category name or purpose IRI.
@@ -37,7 +37,7 @@ export const HCP_CATEGORY_LABELS = {
 export type HcpCategoryLabel = keyof typeof HCP_CATEGORY_LABELS
 
 /**
- * The two purposes plan §6 names, keyed by their Appendix H registered name. A purpose that is neither, or none, has
+ * The two purposes the copy names, keyed by their Appendix H registered name. A purpose that is neither, or none, has
  * no label of its own: its row uses the copy key `WhatItSawReadOther` ("…for another purpose") instead.
  */
 export const HCP_PURPOSE_LABELS = {
@@ -62,11 +62,11 @@ export function hcpCategoryLabel(category: string): HcpCategoryLabel {
   return REGISTERED.has(category) ? (category as HcpCategoryLabel) : 'other'
 }
 
-/** A D44 purpose IRI: `https://registry.trustoverip.org/dtg/purpose/<name>/<n>`, whatever `<n>` is. */
+/** A registered purpose IRI: `https://registry.trustoverip.org/dtg/purpose/<name>/<n>`, whatever `<n>` is. */
 const D44_PURPOSE = /^https:\/\/registry\.trustoverip\.org\/dtg\/purpose\/([^/?#]+)\/[^/?#]+$/
 
 /**
- * The D44 IRI `<name>` of each labelled purpose. The registry writes it in kebab-case (`purpose-list.json` in
+ * The IRI `<name>` of each labelled purpose. The registry writes it in kebab-case (`purpose-list.json` in
  * trustoverip/dtgwg-vsc-registry @ e1be0b9: `personalisation/1`, `task-execution/1`), and the VTA sends exactly that
  * (`vta-hcp` `FALLBACK_PURPOSE`, the consent's `hcpPurpose.detail.purpose`, `context.read.purpose`), so the label
  * key's camelCase spelling is never matched against an IRI.
@@ -77,7 +77,7 @@ const D44_PURPOSE_NAMES: Readonly<Record<string, HcpPurposeLabel>> = {
 }
 
 /**
- * The label of a purpose IRI, matched on its D44 `<name>` alone; undefined for any other IRI or for none, which must
+ * The label of a purpose IRI, matched on its `<name>` alone; undefined for any other IRI or for none, which must
  * then read "for another purpose", never the IRI.
  */
 export function hcpPurposeLabel(purpose: string | null | undefined): HcpPurposeLabel | undefined {

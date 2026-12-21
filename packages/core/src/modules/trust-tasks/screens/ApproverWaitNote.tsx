@@ -1,7 +1,7 @@
 /**
- * Who a held task waits on (trusted-approver plan T3; mock frames 4 and 6a): while this phone's agent holds one of
+ * Who a held task waits on: while this phone's agent holds one of
  * its tasks for consent, and the task is an action this phone's approvers cover, it names them and says they may need
- * to open Keyring to answer (the agent cannot wake a phone it has no ACL entry for, plan §9). Once the agent says
+ * to open Keyring to answer (the agent cannot wake a phone it has no ACL entry for). Once the agent says
  * someone approved (its `task-consent/granted` notice), it says that, for a while.
  *
  * Only what the phone knows. A hold names no approver, so the names are the ones this phone wrote on its agent for
@@ -9,7 +9,7 @@
  *
  * A no, or a request that lapsed, is not told to the asking phone (VTI task-consent.md, "Pending vs denied"): the
  * only sign is that the question changed, so the phone stops asking (VtaClient's consentNotGiven refusal) and this says the
- * approver didn't approve (frame 6b). It never says "said no": a no and a lapse look the same from here.
+ * approver didn't approve. It never says "said no": a no and a lapse look the same from here.
  *
  * Shown only while the trusted-approvers switch is on.
  *
@@ -109,7 +109,7 @@ const ApproverWaitNote: React.FC = () => {
         <ThemedText style={styles.muted} testID={testIdWithKey(ApproverWaitNoteIds.open)}>
           {t('Approver.WaitMayNeedOpen', words)}
         </ThemedText>
-        {/* The code their card shows for this request (mock frame 5b), to read out if they ask. It says which request
+        {/* The code their card shows for this request, to read out if they ask. It says which request
             this is, not who started it. */}
         {heldCode ? (
           <ThemedText testID={testIdWithKey(ApproverWaitNoteIds.code)}>

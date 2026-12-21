@@ -12,7 +12,7 @@ import type { HcpAnswersChange, HcpAnswersConfirm, HcpAnswersView } from '../ans
 import HcpAnswersSheet, { ANSWERS_SHEET_OUTCOMES, answersFailureCase } from './HcpAnswersSheet'
 import { useAnswersCopy } from './useAnswersCopy'
 
-// Canvas frame 14's setting card: the row's name in bold, its value and the switch on the right, the help line under
+// The setting card: the row's name in bold, its value and the switch on the right, the help line under
 // them. The switch is drawn, not React Native's, so a locked one reads as off and disabled on both platforms alike.
 const styles = StyleSheet.create({
   card: {
@@ -52,10 +52,10 @@ export interface HcpAnswersRowProps {
 }
 
 /**
- * "Answers other people" on an HCP agent (plan §6 "HCP lane screens"; step 7.29, C5), as a setting card for the
+ * "Answers other people" on an HCP agent, as a setting card for the
  * agent's details, drawn from `hcpAnswersView` (hcp/answersOn/view.ts).
  *
- * - `off`: "Off", the switch off, and the base path's Off help. A tap asks first, with the turn-on sheet (frame 15).
+ * - `off`: "Off", the switch off, and the base path's Off help. A tap asks first, with the turn-on sheet.
  * - `on`: "On", the switch on, and the On help. A tap asks first too: Off is final for the connection in P1.
  * - `offForGood`: "Off", the switch off and disabled, and "Off for this connection. Connect it again to change this."
  *   A tap does nothing.

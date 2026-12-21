@@ -1,6 +1,6 @@
 /**
  * vtiLinks — the links about agents and communities that the app's one
- * scanner, the paste-URL screen and deep links all hand over (plan §5, U4).
+ * scanner, the paste-URL screen and deep links all hand over.
  *
  * Every QR in these flows has a link twin, so scanning, pasting and opening a
  * deep link are the same act and land in the same place — the hand-over the
@@ -535,7 +535,7 @@ export function myAgentLinkParams(destination: MyAgentDestination): {
 
 /**
  * With agent connect's developer switch on, the route from the main stack to one of the VTA's screens in "My VTA"
- * under the Settings tab, where they moved (agent-connect plan §7.8; IN-1240, `myVtaInSettingsTab`), above that
+ * under the Settings tab, where they moved (IN-1240, `myVtaInSettingsTab`), above that
  * stack's own first screen; undefined with it off, when the caller opens the My Agent tab as it always has.
  */
 export function myVtaRoute(screen: Screens, params?: object): { name: Stacks.TabStack; params: object } | undefined {
@@ -584,8 +584,8 @@ export function openVtaScreen(
 
 /**
  * Where a link's destination is navigated to from the main stack: the My Agent tab, with {@link myAgentLinkParams}.
- * With agent connect's developer switch on, the VTA's screens have moved under Settings as "My VTA" (agent-connect
- * plan §7.8), so the same params go to that stack instead, under the Settings tab (IN-1240, `myVtaInSettingsTab`);
+ * With agent connect's developer switch on, the VTA's screens have moved under Settings as "My VTA",
+ * so the same params go to that stack instead, under the Settings tab (IN-1240, `myVtaInSettingsTab`);
  * with it off this is the My Agent tab, as always. Requests is the exception: it stays in the My Agent tab
  * ({@link requestsRoute}).
  */

@@ -1,5 +1,5 @@
 /**
- * What a badge card says, in words, from its view (docs/plans/member-badges-plan.md, Wallet; Rules, Words):
+ * What a badge card says, in words, from its view:
  *
  * - the badge's name, and the community named as its giver: the name the credential's issuer gives itself, else the
  *   one the community has published to this phone, else the handle that tells it apart;

@@ -1,6 +1,5 @@
 /**
- * Community — S5 and the first half of S7 in `community_vetting_subtask.md`
- * §7.1: what this community asks of an applicant, and applying.
+ * Community: what this community asks of an applicant, and applying.
  *
  * The criteria are the community's own words, fetched from its manifest rather
  * than written into the app, because a community can change what it asks.
@@ -87,7 +86,7 @@ const VtiCommunity: React.FC = () => {
   const vetsHere = mine && vetterGrantKnown(journey)?.state === 'active'
   // Not known yet whether this is a member: neither the criteria nor the way
   // to apply — a member saw the non-member page until the read came back
-  // (UI-smoothness plan, Phase 2b). One that could not be read is said, with
+  // . One that could not be read is said, with
   // a way to read it again.
   const standingUnknown = !heldElsewhere && (join === undefined || !holding.known)
   // Either read can fail: the journey's, or whose identity it is. Both are said, with the way to read again.
@@ -104,7 +103,7 @@ const VtiCommunity: React.FC = () => {
     }
   }, [refresh, retryHolders])
   // Leaving cannot be undone from the phone, so it asks once, in place, with
-  // buttons that say what each does (plan §4.3).
+  // buttons that say what each does.
   const [confirmingLeave, setConfirmingLeave] = useState(false)
   const [leaving, setLeaving] = useState(false)
   // The last leave went unanswered: the way on is to try again.
@@ -354,7 +353,7 @@ const VtiCommunity: React.FC = () => {
             holderVtaDid={heldElsewhere}
           />
         ) : null}
-        {/* The member's badges here: offers to answer, the badges they hold, their kudos (member badges plan). */}
+        {/* The member's badges here: offers to answer, the badges they hold, their kudos. */}
         {membership ? <CommunityBadgesSection communityDid={communityDid} /> : null}
 
         {membership || heldElsewhere || standingUnknown ? null : (

@@ -1,5 +1,5 @@
 /**
- * Developer options open the linked agents preview (plan §11 Q11): the example views, reached only from here.
+ * Developer options open the linked agents preview: the example views, reached only from here.
  */
 import { AuthProvider, MainContainer, ContainerProvider, Screens, StoreProvider, ThemeProvider } from '@bifold/core'
 import { fireEvent, render } from '@testing-library/react-native'

@@ -1,5 +1,5 @@
 /**
- * The shared-connect confirm screen (plan WP3): what is shown, what is not,
+ * The shared-connect confirm screen: what is shown, what is not,
  * and that nothing is sent before Connect — against fake steps.
  */
 import { act, fireEvent, render, within } from '@testing-library/react-native'

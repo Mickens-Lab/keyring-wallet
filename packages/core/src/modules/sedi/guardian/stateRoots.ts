@@ -1,5 +1,5 @@
 /**
- * The State roots this phone trusts for a Guardian card (trusted-approver plan, stage 2, S1), each with the name Who
+ * The State roots this phone trusts for a Guardian card, each with the name Who
  * approves shows. A card is shown as from a state only when its chain ends at one of these, and the name shown is
  * ours, never the sender's.
  *

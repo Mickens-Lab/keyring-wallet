@@ -1,4 +1,4 @@
-// fake-lab.mjs: an in-memory lab for the tests: a VTA that does everything the plan asks of one, a mediator for the
+// fake-lab.mjs: an in-memory lab for the tests: a VTA that does everything the rows ask of one, a mediator for the
 // chat row, and the rung's mediator cases as a recording. Each `faults` flag makes it misbehave in one way, so a test
 // can show that the row meant to catch that does. It is a model for the tests, and says nothing about any real VTA.
 

@@ -1,5 +1,5 @@
 /**
- * The base path's chat row (plan D51, §3.2 step 13): what the pairing has to declare so the agent can take Keyring's
+ * The base path's chat row: what the pairing has to declare so the agent can take Keyring's
  * introduction, and the step that starts the plugin's `serve` to take it.
  *
  * **The granter, a declared lab deviation.** The agent accepts Keyring's introduction only from its ACL entry's granter.

@@ -31,7 +31,7 @@ type Outcome = { kind: 'recordsLeft'; count: number } | { kind: 'held' } | { kin
 /** Names are shown as typed: i18next's escaping would print an apostrophe as &#39; (as the agent list does). */
 const RAW = { interpolation: { escapeValue: false } }
 
-// Canvas frame 23 (docs/plans/agent-connect-plan/canvas/23-delete-memory.png), drawn at 2x like frame 19's Revoke
+// Drawn like the Revoke
 // sheet: 16 pt sides, a 22 pt title, a 17 pt body, and two full-width 52 pt buttons, "Delete" filled in the danger red
 // and "Keep" outlined in Keyring's purple.
 const styles = StyleSheet.create({
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
 })
 
 /**
- * Delete a memory (§3.15 "Deleting a memory", step 7.16; canvas frame 23): "Delete "<memory>"?", what it destroys and
+ * Delete a memory: "Delete "<memory>"?", what it destroys and
  * which agents lose it, the warning over the limit, then "Delete" / "Keep". The contents only: the caller presents it
  * in a bottom sheet. A view: the facts come from the preview, and "Delete" calls `onConfirm`, once while it is open.
  *

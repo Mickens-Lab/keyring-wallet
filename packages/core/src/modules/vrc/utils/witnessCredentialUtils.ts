@@ -4,19 +4,19 @@
  * These functions help identify, filter, and extract information from
  * WitnessCredentials in the credential store.
  *
- * VSC migration (docs/plans/vsc-migration-plan.md §6 V3, §7): every function
+ * VSC migration: every function
  * here that classifies a credential (`hasWitnessCredentialType`,
  * `getWitnessCredentialsForSubject`) reads BOTH shapes through
  * `credentialTypes.ts`'s `isWitnessCredential` — the legacy WD02 type-string
  * form, and the new VSC/`dtg:witnessed` predicate form.
  *
  * TODO(vsc-migration): this dual-read is a DATED deletion, not a permanent
- * tolerance (plan §7) — delete it one release after V4 ships to the last
- * channel. Date not yet known; V4 hasn't shipped. Fill in the actual date
+ * tolerance — delete it one release after the VSC migration ships to the last
+ * channel. Date not yet known; it hasn't shipped. Fill in the actual date
  * here once it does, and remove the legacy-shape handling in
  * `extractWitnessInfo` below (the nested `witnessContext.localityVerification`
- * / flat `locality*`-inside-`witnessContext` reads — V4 moves these to be
- * siblings of `witnessContext` instead, per plan §3.5).
+ * / flat `locality*`-inside-`witnessContext` reads — the VSC migration moves these to be
+ * siblings of `witnessContext` instead).
  */
 
 import { W3cCredentialRecord } from '@credo-ts/core'
@@ -52,7 +52,7 @@ export function isVerifiedWitnessRecord(credential: W3cCredentialRecord): boolea
 /**
  * Locality verification information from witnessContext
  *
- * @deprecated the pre-locality-plan nested shape (`witnessContext.localityVerification`).
+ * @deprecated the older nested shape (`witnessContext.localityVerification`).
  * Kept for VWCs issued before the flat `locality*` members landed — see `LocalityStatus`.
  */
 export interface LocalityVerification {
@@ -65,7 +65,7 @@ export interface LocalityVerification {
 }
 
 /**
- * The three states locality-plan.md §7.1 rule 5 requires to stay
+ * The three states that must stay
  * distinguishable — never collapsed into a boolean:
  *   - 'confirmed'    — a real observation, with method/venue/time to show
  *   - 'declined'     — attempted and not confirmed, WITH a reason (a choice
@@ -83,7 +83,7 @@ export interface LocalityStatus {
   method?: string
   /** Present when outcome is 'declined' — e.g. "declinedByHolder" | "windowLost" */
   reason?: string
-  /** Present when outcome is 'confirmed' — the witness's (unverified, §11-Q4) claim about itself */
+  /** Present when outcome is 'confirmed' — the witness's (unverified) claim about itself */
   venue?: string
   observedAt?: string
 }
@@ -106,9 +106,9 @@ export interface WitnessRecord {
   issuanceDate?: string
   /** Credential ID for navigation */
   credentialId: string
-  /** @deprecated — the pre-locality-plan nested shape. Populated only when a VWC has no flat `locality*` members at all but does have this old nested one (an older-issued credential). */
+  /** @deprecated — the older nested shape. Populated only when a VWC has no flat `locality*` members at all but does have this old nested one (an older-issued credential). */
   localityVerification?: LocalityVerification
-  /** The three-state locality read (locality-plan.md §7.1) — always populated, one of 'confirmed' | 'declined' | 'not-offered'. */
+  /** The three-state locality read — always populated, one of 'confirmed' | 'declined' | 'not-offered'. */
   locality?: LocalityStatus
   /** Whether hardware attestation was included in the exchange */
   hardwareAttestationIncluded?: boolean
@@ -346,8 +346,8 @@ export function extractWitnessInfo(vwc: W3cCredentialRecord): WitnessRecord | nu
           hardwareAttestationIncluded = credentialSubject.hardwareAttestationIncluded === true
         }
 
-        // VSC migration (plan §6 V4): locality* and localityVerification are
-        // siblings of witnessContext in credentialSubject (plan §3.5), not
+        // VSC migration: locality* and localityVerification are
+        // siblings of witnessContext in credentialSubject, not
         // nested inside it — check there FIRST, same pattern as
         // hardwareAttestationIncluded above. The witnessContext-nested checks
         // below remain as the legacy (wd02) fallback.
@@ -402,11 +402,11 @@ export function extractWitnessInfo(vwc: W3cCredentialRecord): WitnessRecord | nu
             hardwareAttestationIncluded = witnessContext.hardwareAttestationIncluded === true
           }
 
-          // Locality (locality-plan.md §7.1) — three states, read in this
+          // Locality — three states, read in this
           // order so the check for "not offered" is never inferred from a
           // false/empty value, only from total absence:
           //   1. the flat `locality*` members as credentialSubject siblings
-          //      (vsc shape, plan §3.5 — checked above, before witnessContext
+          //      (vsc shape — checked above, before witnessContext
           //      was even located)
           //   2. the flat `locality*` members nested in witnessContext
           //      (wd02 shape, current)

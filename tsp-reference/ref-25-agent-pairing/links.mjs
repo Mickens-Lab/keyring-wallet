@@ -1,7 +1,7 @@
 // links.mjs: the two links a pairing can show, their size, and their QR code.
 //
 // The pairing link is VTI's `auth/oob` trigger link with the owner's VTA in
-// `_from` (agent-connect-plan.md section 3.2). `oobLink` builds the text the
+// `_from`. `oobLink` builds the text the
 // way the pinned producer does (`vti-oob-server/src/util.rs`, `trigger_link`
 // and `encode_from`, VTI f7b78e29d): the same order, the same four members,
 // the same four characters percent-encoded and no others.
@@ -20,7 +20,7 @@ import jsQR from "jsqr";
 
 export const LINK_HOST = "link.trustoverip.org";
 export const SIGN_IN_FLOW = "/vti/flow/sign-in/0.1";
-/** Keyring's proposal, not registered (the plan's asks ledger, AC-16). */
+/** Keyring's proposal, not registered. */
 export const AGENT_CONNECT_FLOW = "/vti/flow/agent-connect/0.1";
 
 export const MAX_LINK_BYTES_LEVEL_M = 251;
@@ -91,11 +91,11 @@ export function agentConnectLink({ linkHost = LINK_HOST, agentDid, requestId, de
   return asked ? `${base}&_scope=${asked}` : base;
 }
 
-/** The purposes an agent may be granted (the plan's section 3.3); the names Keyring's `AGENT_PURPOSES` holds. */
+/** The purposes an agent may be granted; the names Keyring's `AGENT_PURPOSES` holds. */
 export const AGENT_PURPOSES = ["personalisation", "taskExecution"];
 
 /**
- * The scopes the plan's contract names, each as the link an agent would show: for one `did:key`, request id and
+ * The scope combinations measured, each as the link an agent would show: for one `did:key`, request id and
  * deadline. Deterministic for fixed inputs, so a recorded copy can be held to the code.
  */
 export function scopeRows({ agentDid, requestId, deadline }) {
@@ -149,7 +149,7 @@ export function qrAtLevelM(text, { scale = 4, quiet = 4 } = {}) {
   return { version: code.version, modules: size, decodes: read?.data === text };
 }
 
-/** Everything step 0.1(h) records about one link. */
+/** Everything the link measurement records about one link. */
 export function measureLink(text) {
   const bytes = byteLength(text);
   const qr = qrAtLevelM(text);

@@ -1,5 +1,5 @@
 /**
- * The summary read of "What my agent saw" (C4; backlog brief, section B part 3, "The reads"): Keyring, as Management
+ * The summary read of "What my agent saw": Keyring, as Management
  * Client, sends `hcp/disclosures/summary/0.1` `{ client }` through the HCP port and takes the `clients[]` entry
  * whose `client.id` is the client's VID.
  *

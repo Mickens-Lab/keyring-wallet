@@ -8,7 +8,7 @@ import { myVtaInSettingsTab } from '../../navigators/myVtaInSettingsTab'
 import { RootStackParams, Screens } from '../../types/navigators'
 
 /**
- * Settings' "My VTA" (§7.8, R2): where the VTA is linked, and where a community is joined or its identities brought
+ * Settings' "My VTA": where the VTA is linked, and where a community is joined or its identities brought
  * back. The agent screens send a person there when agent connect lacks either: under the Settings tab, with Settings
  * under it, so the tab bar shows and Back reaches Settings (IN-1240, `myVtaInSettingsTab`). Typed against the root
  * stack, where the tabs are mounted; an agent screen's own navigation hands the call up to it.

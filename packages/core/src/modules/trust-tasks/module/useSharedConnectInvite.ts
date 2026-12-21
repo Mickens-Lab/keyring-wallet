@@ -1,5 +1,5 @@
 /**
- * useSharedConnectInvite — what the "Show a code" screen calls (relationship-over-tsp plan WP9): one live code per
+ * useSharedConnectInvite — what the "Show a code" screen calls: one live code per
  * mounted screen, made on mount, followed through its states, and ended when the screen goes.
  *
  * The contract agreed with the screen (SharedConnectInvite in sharedConnectInviteTypes.ts):

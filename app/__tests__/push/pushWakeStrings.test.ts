@@ -1,5 +1,5 @@
 /**
- * The one line a push wake shows (push notifications plan §3, step 1.6): the
+ * The one line a push wake shows: the
  * gateway sends only the key `KEYRING_WAKE`, and the phone shows its own string
  * for it. It must exist, non-empty, in every language the app ships, on both
  * platforms, and the iOS strings must be in the app bundle. A tap opens the

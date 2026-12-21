@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stop, agent-connect step 0.3(f): the turn is over; clear the marker so held owner events go out.
+# Stop: the turn is over; clear the marker so held owner events go out.
 ST="${PROBE_STATE:-$(dirname "$0")/state}"
 mkdir -p "$ST"
 cat > /dev/null

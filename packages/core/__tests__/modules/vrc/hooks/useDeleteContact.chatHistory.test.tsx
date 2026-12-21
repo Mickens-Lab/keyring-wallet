@@ -1,5 +1,5 @@
 /**
- * Removing a contact removes its chat history (rich-messaging-plan.md §4.6), through the real hook. A merged contact
+ * Removing a contact removes its chat history, through the real hook. A merged contact
  * is removed one relationship at a time (ContactDetails calls deleteContact once per connection), so each
  * connection's history goes with its own call.
  */

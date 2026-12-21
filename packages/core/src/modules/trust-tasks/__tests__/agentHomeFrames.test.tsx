@@ -1,5 +1,5 @@
 /**
- * The agent home never paints a frame from a state it is not in (UI-smoothness plan, Phase 1b). The holdings for
+ * The agent home never paints a frame from a state it is not in. The holdings for
  * the agent now current are worked out in render; an effect used to swap them in after paint, so the first frame
  * after a switch showed the agent before's communities, and a member's page drew the non-member's "ways in" until
  * the first read came back.
@@ -395,7 +395,7 @@ describe("the agent's holdings, read more than once", () => {
   })
 })
 
-// UI-smoothness plan, Phase 3: a vetter's desk waited for the grant's status list — about a second — on every visit
+// A vetter's desk waited for the grant's status list — about a second — on every visit
 // with nothing kept (after a launch, or a switch to an agent not read yet). What the phone holds shows it at once.
 describe("a vetter's desk on the agent home", () => {
   const active = { state: 'active', statusChecked: false }

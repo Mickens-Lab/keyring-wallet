@@ -1,26 +1,26 @@
 /**
- * Step 7.11's walk of agent connect on one emulator or simulator (docs/plans/agent-connect-plan.md §7.11; backlog 2,
- * Part R5): every catalogue state a running app can reach without a connected agent, each screenshotted beside its
- * canvas frame, and every other state listed as not reached with its reason. lib/agentConnectWalk.mjs is the plan.
+ * The walk of agent connect on one emulator or simulator: every catalogue state a running app can reach without a
+ * connected agent, each screenshotted beside its
+ * frame, and every other state listed as not reached with its reason. lib/agentConnectWalk.mjs is the plan.
  *
  * Needs:
  * - a build of the app (agent connect and its rooms are on in every build since 2026-12-02; no Developer switch);
  * - the lab stack up, with the phone linked to a lab VTA it administers (scripts/openvtc/local-vti-stack/up.sh):
  *   without it, the connect form ends at "not an administrator" and the walk says so at the first connect state.
  *
- * Output: the screenshots, and agent-connect-walk-<platform>.md, the pairs file the dated 7.11 companion is written
+ * Output: the screenshots, and agent-connect-walk-<platform>.md, the pairs file the dated companion is written
  * from, in the run directory (lib/runDir.js), with agent-connect-walk-<platform>.json, the same rows as data for the lab
  * leg's run companion (e2e/lab-agent-connect, WALK_LAB=1: see its README, "The walk and its run companion"). A state that fails to reach its marker is recorded with the reason and the
  * walk goes on, so one broken route never hides the rest.
  *
  * WRITTEN, NOT YET RUN (2026-11-28): no device has walked these routes yet.
  *
- * P1 (step 7.17, the P1 lab sheet's row L19; backlog 4 part 12): with WALK_P1=1 the walk also turns on the developer
+ * P1: with WALK_P1=1 the walk also turns on the developer
  * switch "Agents in rooms (P1)" (#1177) and walks the P1 states' routes (lib/agentConnectWalk.mjs, REACH's `p1`
- * entries). They need the P1 lab, which the lab lane sets up and this script does not check (P1_GIVEN there): the
+ * entries). They need the P1 lab, which is set up beforehand and this script does not check (P1_GIVEN there): the
  * owner's agent "Notes helper" connected, the rooms of scripts/openvtc/local-vti-stack/rooms-setup.sh in Messages, the
  * agent in "P1 lab: open-allowed", and the owner a member of it and of "P1 lab: open-not-stated". Without WALK_P1 every
- * P1 state is listed as not reached, and the walk is the 7.11 walk as before. The P1 routes are WRITTEN, NOT YET RUN
+ * P1 state is listed as not reached, and the walk is the P0 walk as before. The P1 routes are WRITTEN, NOT YET RUN
  * (2026-11-30); no route types into a room and sends, or turns a setting on: each ends on its screen.
  *
  * Usage: PLATFORM=android node run-agent-connect-walk.js   (or PLATFORM=ios; E2E_KEEP_STATE=1 to reuse an install;
@@ -130,7 +130,7 @@ let fatal = null;
 // WALK_PERSONA=0 when the phone holds no persona; WALK_COMMUNITY=1 once the local lab community is online. A state
 // that needs the community is then planned as "waits on the local lab community" and is never walked.
 const lab = process.env.WALK_LAB === "1";
-// The P1 routes are the P1 lab's (row L19), not the lab leg's: there every P1 state waits on the local lab community.
+// The P1 routes are the P1 lab's, not the lab leg's: there every P1 state waits on the local lab community.
 if (lab && walkP1)
   throw new Error(
     "WALK_P1=1 is not for the lab leg's walk (WALK_LAB=1): its P1 states wait on the local lab community",

@@ -1,6 +1,6 @@
 /**
- * The developer switches for the shared-connect flow (relationship over TSP,
- * docs/plans/relationship-over-tsp-plan.md). The flow is a draft proposed in
+ * The developer switches for the shared-connect flow (relationship over TSP).
+ * The flow is a draft proposed in
  * dtgwg-vti-spec#86 and is not in the VTI links specification yet, so it is
  * off unless a developer turns it on: with it off, a shared-connect link is
  * answered exactly as any flow this build does not know ("This code needs a
@@ -35,8 +35,8 @@ export function isSharedConnectEnabled(): boolean {
 
 /**
  * Read `_label` from a shared-connect link. A separate switch because `_label`
- * is a proposed fifth reserved name that VTI-LNK-011 does not list yet (plan
- * D6): reading it before the specification adopts it is a deliberate choice.
+ * is a proposed fifth reserved name that VTI-LNK-011 does not list yet:
+ * reading it before the specification adopts it is a deliberate choice.
  * Only meaningful while the flow itself is on.
  */
 export function setSharedConnectLabelEnabled(enabled: boolean): void {
@@ -48,7 +48,7 @@ export function isSharedConnectLabelEnabled(): boolean {
 }
 
 /**
- * Keyring as the inviter: showing a code another wallet scans (plan WP9). Its own switch, off by default, turned
+ * Keyring as the inviter: showing a code another wallet scans. Its own switch, off by default, turned
  * on in an update once the live run against an independent scanner passes (Alberto, 2026-11-07).
  */
 export function setSharedConnectInviteEnabled(enabled: boolean): void {

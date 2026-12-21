@@ -16,9 +16,9 @@ type PendingKey = 'RevokeTelling' | 'RevokeWaitingForAgent'
 type SettledKey = Exclude<NoticeKey, PendingKey>
 type Tone = { bg: string; border: string; text: string }
 
-// Canvas frame 55: telling in Keyring's purple with a spinner, told in green with a tick, not told in amber with a
+// The design: telling in Keyring's purple with a spinner, told in green with a tick, not told in amber with a
 // warning sign. The colour and the mark only repeat the words. "Revoked." alone (nothing was disclosed, so no one is
-// left to tell) is not in the frame and is not a notice: it is bare text in the muted colour, with no box, no border
+// left to tell) is not in the design and is not a notice: it is bare text in the muted colour, with no box, no border
 // and no mark, so that it does not read as one of the three notices.
 // TONES is typed over every key and HCP_NOTICE_ICONS over every key but RevokeTelling, so a new notice variant is a type
 // error here, never an inherited tick; only "Revoked." alone may go without a tone.
@@ -104,7 +104,7 @@ function useTellingLater(telling: boolean, revokedAt: string | undefined, now: (
 }
 
 /**
- * The line that follows an HCP revoke (canvas frame 55; companion finding 6): "Revoked. Telling "<name>"…" while the
+ * The line that follows an HCP revoke: "Revoked. Telling "<name>"…" while the
  * client is told, "… was told at <time>." once it has heard, or "… stops being usable at <time>." if telling it was
  * abandoned ("… stopped being usable at <time>." once that time has passed), "… had already ended" or "… had already
  * disconnected, so there was nothing to tell", or "Revoked." alone when nothing was disclosed to it. A status line, so it is announced as text, not as an alert.

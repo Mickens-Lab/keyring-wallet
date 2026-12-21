@@ -19,7 +19,7 @@ import ConnectFailureView from './ConnectFailureView'
 /** The agent's name: 1 to 64 characters (the pairing machine's `choiceProblem` checks it again). */
 export const AGENT_NAME_MAX = 64
 
-/** The connect guard, run before the picker shows (§1.5, §2.6, §3.15). */
+/** The connect guard, run before the picker shows. */
 export type ConnectGuard =
   | 'checking'
   | 'ok'
@@ -31,7 +31,7 @@ export type ConnectGuard =
 
 /**
  * What the name step hands on. The logic fills the persona and the empty context (seam, point 4); with more than one
- * persona the person picks it here ("Acting as", finding 18), and it comes as `ownerPersonaDid`. It is defined whenever
+ * persona the person picks it here ("Acting as"), and it comes as `ownerPersonaDid`. It is defined whenever
  * the form asked and undefined only when it never did; the logic fills the only persona only when it is undefined.
  */
 export type ConnectFormChoice = {
@@ -97,7 +97,7 @@ export interface ConnectAgentFormProps {
   onCheckAgain?: () => void
   /**
    * Opened for a persona (a room's "Connect an agent for <persona>", 283.7): it starts chosen in "Acting as", once it is
-   * in the list. The person can still choose another. Left out, nothing is pre-selected (§7.7).
+   * in the list. The person can still choose another. Left out, nothing is pre-selected.
    */
   initialPersonaDid?: string
   /**
@@ -109,16 +109,16 @@ export interface ConnectAgentFormProps {
 }
 
 /**
- * Connect, the first step (§6 "Connect, name step"; canvas frames 1 and 1b): "Name this agent"; once named, "<name>
+ * Connect, the first step: "Name this agent"; once named, "<name>
  * gets its own memory. You can let it use others later." (no memory is chosen here: each new agent gets its own, made
- * at pairing; Alberto, 12-05); "What it can use them for", the two purposes shown, not picked (D44); "For 4 hours"
- * with its helper, with no expiry choice (D42); the terminal helper; and "Continue". With more than one persona,
- * "Acting as" sits under the name (finding 18, §7.7; canvas frame 58), nothing is pre-selected, and
+ * at pairing); "What it can use them for", the two purposes shown, not picked; "For 4 hours"
+ * with its helper, with no expiry choice; the terminal helper; and "Continue". With more than one persona,
+ * "Acting as" sits under the name, nothing is pre-selected, and
  * "Continue" waits for a choice that is in the current list, which it hands on as `ownerPersonaDid`. Once asked, the
  * row stays for the rest of the connect: a list that shrinks, even to one, does not end the question.
  *
  * Before any of that the connect guard runs: a phone that is not a full administrator, a VTA too old for agents, or a
- * VTA it cannot reach, ends the connect here, with no name field (canvas frame K23).
+ * VTA it cannot reach, ends the connect here, with no name field.
  */
 const ConnectAgentForm: React.FC<ConnectAgentFormProps> = ({
   guard,
@@ -135,7 +135,7 @@ const ConnectAgentForm: React.FC<ConnectAgentFormProps> = ({
   const [name, setName] = useState('')
   const [personaDid, setPersonaDid] = useState<string | undefined>()
   // Once this connect has asked "Acting as" (more than one persona at any point), it keeps asking until it ends; a
-  // chosen persona that leaves the list clears the choice, so a shrinking list never drops a choice silently (§7.7).
+  // chosen persona that leaves the list clears the choice, so a shrinking list never drops a choice silently.
   const [asksPersona, setAsksPersona] = useState(personas.length > 1)
   if (!asksPersona && personas.length > 1) setAsksPersona(true)
   if (personaDid !== undefined && !personas.some((p) => p.did === personaDid)) setPersonaDid(undefined)
@@ -162,8 +162,8 @@ const ConnectAgentForm: React.FC<ConnectAgentFormProps> = ({
       </View>
     )
   }
-  // No persona, read to the end: the agent acts for one (§3.4), so the connect cannot start. Says so and where to get one,
-  // in place of a "checking" spinner that never ended (the 7.11 walk, companion 2026-11-28-al-2, finding 8).
+  // No persona, read to the end: the agent acts for one, so the connect cannot start. Says so and where to get one,
+  // in place of a "checking" spinner that never ended (found on the emulator walk).
   if (guard === 'noPersona') {
     return <AgentPrerequisiteView kind="noPersona" onOpenMyVta={onOpenMyVta} onJoinCommunity={onJoinCommunity} />
   }
@@ -177,10 +177,10 @@ const ConnectAgentForm: React.FC<ConnectAgentFormProps> = ({
   }
 
   const trimmed = name.trim()
-  // Once the connect has asked, "Continue" waits for a choice that is in the current list (§7.7).
+  // Once the connect has asked, "Continue" waits for a choice that is in the current list.
   const ownerPersonaDid = asksPersona ? personas.find((p) => p.did === personaDid)?.did : undefined
   const ready = trimmed.length > 0 && (!asksPersona || ownerPersonaDid !== undefined)
-  // No memory is chosen here (Alberto, 12-05): every new agent gets its own, made at pairing (`pairing.ts`). Others can
+  // No memory is chosen here: every new agent gets its own, made at pairing (`pairing.ts`). Others can
   // be added later, from the agent's details.
   const choice = (): ConnectFormChoice => ({
     name: trimmed,

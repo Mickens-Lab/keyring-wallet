@@ -1,5 +1,5 @@
 /**
- * "Connect an agent" (agent-connect plan §3.2, §3.15, §6; backlog 2 R1): drives `useAgentPairing()` and draws one view
+ * "Connect an agent": drives `useAgentPairing()` and draws one view
  * per pairing phase. A container only: it reads hooks and passes props.
  *
  * | phase | view |
@@ -88,7 +88,7 @@ export const AgentScanCamera: React.FC<{ onLink: (link: string) => void }> = ({ 
   return allowed ? <ScanCamera handleCodeScan={handleCodeScan} /> : null
 }
 
-/** "Keep it connected" on the Connected screen: offered only when `useKeepConnectedOffered` says so (step 7.28). */
+/** "Keep it connected" on the Connected screen: offered only when `useKeepConnectedOffered` says so. */
 const Connected: React.FC<{
   agentId: string
   name: string
@@ -139,7 +139,7 @@ const RUNNING: ReadonlySet<string> = new Set([
 ])
 
 const ConnectAgentScreen: React.FC<ConnectAgentScreenProps> = ({ navigation, route }) => {
-  // The pairing command on the form and the paste step, a stopgap until D63. TODO(D63): remove.
+  // The pairing command on the form and the paste step, a stopgap until sign-in style pairing. TODO(D63): remove.
   const pairCommand = usePairCommand()
   const { t } = useTranslation()
   const pairing = useAgentPairing()
@@ -169,7 +169,7 @@ const ConnectAgentScreen: React.FC<ConnectAgentScreenProps> = ({ navigation, rou
     const link = pairingLinkFromTrigger(trigger)
     return link ? { link } : { refused: 'not-a-pairing-code' }
   }, [given])
-  // A scanned code the pairing cannot take, and the digits typed (kept under a wrong number, §6).
+  // A scanned code the pairing cannot take, and the digits typed (kept under a wrong number).
   const [refused, setRefused] = useState<ConnectEnd | undefined>(
     givenCode && 'refused' in givenCode ? givenCode.refused : undefined
   )
@@ -311,8 +311,8 @@ const ConnectAgentScreen: React.FC<ConnectAgentScreenProps> = ({ navigation, rou
       return (
         <ConnectAgentForm
           // Held at "checking" while the personas are read; read to the end with none, the connect cannot start (an agent
-          // acts for a persona), so the form says so and where to get one instead of "checking" for good (the 7.11 walk,
-          // companion 2026-11-28-al-2, finding 8).
+          // acts for a persona), so the form says so and where to get one instead of "checking" for good (found on the
+          // emulator walk).
           guard={formGuard}
           onContinue={onContinue}
           onClose={back}

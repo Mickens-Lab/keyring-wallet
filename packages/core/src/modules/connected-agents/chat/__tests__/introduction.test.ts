@@ -1,5 +1,5 @@
 /**
- * The introduction (§11 Q7, option 3): Keyring's first document to an agent, signed by the entry's granter. These
+ * The introduction: Keyring's first document to an agent, signed by the entry's granter. These
  * cases sign with a real Ed25519 did:key and verify with Keyring's own proof check, and are cross-checked against the
  * independently generated vectors (`vectors/introduction.json`, version 1): every valid case accepted, every refusal
  * refused for the reason the file names, its two-defect cases pinning the order.

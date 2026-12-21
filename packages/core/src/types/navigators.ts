@@ -100,7 +100,7 @@ export enum Screens {
   StateOfficeCodes = 'Your codes for a state office',
   SharedConnectInvite = 'Show a code',
   BadgeDetail = 'Badge detail',
-  // Agent connect (docs/plans/agent-connect-plan.md §6), registered only with its developer switch on.
+  // Agent connect, registered only with its developer switch on.
   AiAgents = 'AI agents',
   AgentDetails = 'Agent details',
   ConnectAgent = 'Connect an agent',
@@ -111,13 +111,13 @@ export enum Screens {
   // What is on the person's profile (their HCP notes) and who can read it: every HCP reader, never an AI agent row.
   YourProfile = 'Your profile',
   AgentMemories = 'Your memories',
-  // One memory's items, read only (step 7.31 part 2), opened from a row of "Your memories".
+  // One memory's items, read only, opened from a row of "Your memories".
   MemoryItems = 'Memory items',
-  // An agent's chat (§7.9), in Messages and in My Agent.
+  // An agent's chat, in Messages and in My Agent.
   AgentChat = 'Agent chat',
-  // The VTA's own screens, under Settings once agent connect is on (§7.8).
+  // The VTA's own screens, under Settings once agent connect is on.
   MyVta = 'My VTA',
-  // The linked agent views over example data (plan §11 Q11), opened only from Developer options.
+  // The linked agent views over example data, opened only from Developer options.
   LinkedAgentsPreview = 'Linked agents preview',
 }
 
@@ -346,7 +346,7 @@ export type SettingStackParams = {
   // profileId given: edit that profile. Omitted: create a new one.
   [Screens.EditRCard]: { profileId: string } | undefined
   [Screens.MyProfiles]: undefined
-  // "My VTA" (agent connect on only): the VTA's screens, moved here from the My Agent tab (§7.8).
+  // "My VTA" (agent connect on only): the VTA's screens, moved here from the My Agent tab.
   [Screens.MyVta]: NavigatorScreenParams<MyAgentStackParams> | undefined
   // The linked agent views over example data (Developer options only).
   [Screens.LinkedAgentsPreview]: undefined

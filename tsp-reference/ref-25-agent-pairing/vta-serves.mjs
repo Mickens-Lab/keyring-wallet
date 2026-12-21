@@ -7,8 +7,8 @@
 //
 // A VTA that is asked for a version it does not serve answers `unsupportedVersion` and lists the versions it
 // does serve. So the rung asks for version 0.0 of each task family agent connect uses and records the answer.
-// It also records who the seeded administrator is (`auth/whoami`): the plan's assumption is that the phone's
-// session is an administrator with no contexts (step 0.1(p), item 1).
+// It also records who the seeded administrator is (`auth/whoami`): the design's assumption is that the phone's
+// session is an administrator with no contexts.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

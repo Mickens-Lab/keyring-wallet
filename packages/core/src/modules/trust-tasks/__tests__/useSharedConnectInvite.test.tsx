@@ -1,5 +1,5 @@
 /**
- * The "Show a code" hook (relationship-over-tsp plan WP9): one live code per mounted screen, followed through its
+ * The "Show a code" hook: one live code per mounted screen, followed through its
  * states, and never outliving the screen. The core is a stand-in here (its own suites cover it); what is under test
  * is the hook's half of the contract agreed with the screen.
  */

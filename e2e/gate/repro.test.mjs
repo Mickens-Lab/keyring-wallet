@@ -83,7 +83,7 @@ test('plan: logic owning no testID -> a unit test, every unmapped file listed; a
 
 /**
  * A wallet repo across the fold and the move: gl1, gl2 carry bifold as a gitlink (pins 1 and 2 of a stand-in clone),
- * fold has the framework as a tree under bifold/ (x.ts, testids.json), move renames it to packages/ (Phase 2), after
+ * fold has the framework as a tree under bifold/ (x.ts, testids.json), move renames it to packages/, after
  * changes packages/core/src/x.ts.
  */
 function movedRepo() {

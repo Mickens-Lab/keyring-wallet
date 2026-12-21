@@ -1,4 +1,4 @@
-// rows.mjs: the rows of the P1 lab run (agent-connect-plan.md step 7.17), protocol half, over ports.
+// rows.mjs: the rows of the P1 lab run, protocol half, over ports.
 //
 // Every call goes through `ctx`, so the same rows run against the lab (run.mjs) and against an in-memory lab in the
 // tests (fake-lab.mjs). A row is { id, title, plan, status, evidence, why }. What a refusal is, and how an answer is
@@ -59,14 +59,14 @@ const FOUR_HOURS_MS = 4 * 3600e3;
 /** Slack for the clocks and the calls, as the P0 run allows for its 4-hour expiry. */
 export const CLOCK_SLACK_MS = 120e3;
 
-/** The capability an agent added to a room gets, and the one it must never get (§3.6 step 2). */
+/** The capability an agent added to a room gets, and the one it must never get. */
 export const ROOM_PRESENT = "room-present";
 export const ROOM_OPEN = "room-open";
 
-/** The fixed reply, from the one vector file Keyring and the plugin both test against (§3.13, §8.1). */
+/** The fixed reply, from the one vector file Keyring and the plugin both test against. */
 export const OTHERS_REPLY = JSON.parse(readFileSync(new URL("../../../packages/core/src/modules/connected-agents/vectors/others-reply.json", import.meta.url), "utf8")).en;
 
-/** The agent's handle as §3.6 defines it: `<slug>-<suffix>`, the suffix from SHA-256 of the agent's key. */
+/** The agent's handle: `<slug>-<suffix>`, the suffix from SHA-256 of the agent's key. */
 export function handleOf(name, did) {
   const slug = name.toLowerCase().replace(/ /g, "-").replace(/[^a-z0-9-]/g, "").slice(0, 32);
   const alphabet = "abcdefghijklmnopqrstuvwxyz234567";
@@ -107,7 +107,7 @@ export function actRequest(room, persona, path, payload, nowMs) {
 /** The record in a rooms/records/get/0.3 answer, which is the record itself (`{ key, version, cleartext, createdBy, … }`). */
 export const recordOf = (answer) => (answer?.ok && typeof answer.payload?.key === "string" ? answer.payload : undefined);
 
-/** What the rows cover, in order. `hcp` rows wait on VTI V1 and never change the P1 run's own word (§7.17 fallback). */
+/** What the rows cover, in order. `hcp` rows wait on VTI V1 and never change the P1 run's own word. */
 export const ROWS = [
   {
     id: "connect",
@@ -428,7 +428,7 @@ export async function runRows(ctx) {
   await attempt("mention-owner", async () => {
     const r = await mentionRound("mention-owner", A, room.ownerPersonaDid, { body: () => `p1-exit ${ctx.runId}: the agent's answer to its owner` });
     if (r.status) return r;
-    // The owner gate's input (D54): the host's author of the mention is the owner's persona.
+    // The owner gate's input: the host's author of the mention is the owner's persona.
     const evidence = { ...r.evidence, mentionAuthorIsTheOwnersPersona: r.authorIs };
     return put("mention-owner", roundPasses(r) && r.authorIs ? PASS : FAIL, evidence);
   });
@@ -569,7 +569,7 @@ export async function runRows(ctx) {
       allProbes: probes,
     };
     // Judged: past the leaf's own expiry (at most 4 hours after it was minted) the host refuses both. A leaf that
-    // stopped earlier is recorded, not failed: the plan's claim is "up to 4 hours".
+    // stopped earlier is recorded, not failed: the claim is "up to 4 hours".
     const ok = refusedAccess(latest.read) && refusedAccess(latest.write);
     return put("tail", ok ? PASS : FAIL, evidence, ok ? undefined : "past the leaf's expiry the host still served it, or did not refuse it");
   });
@@ -580,7 +580,7 @@ export async function runRows(ctx) {
 
 /**
  * The counts, and two words: the P1 run's own (PASS only when every non-HCP row passed and every one ran) and the
- * HCP rows' (never PASS until they run; they never change the P1 run's word, §7.17 fallback).
+ * HCP rows' (never PASS until they run; they never change the P1 run's word).
  */
 export function summarize(rows) {
   const isHcp = (row) => Boolean(ROWS.find((meta) => meta.id === row.id)?.hcp);

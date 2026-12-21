@@ -13,7 +13,7 @@ import {
 } from '../module/vtaLinkMachine'
 
 // One state machine owns "is this phone linked, and is its agent reachable"
-// (plan §4.2); every transition names its cause and has a test here.
+// ; every transition names its cause and has a test here.
 
 const agent = { vtaDid: 'did:webvh:Qm:host', label: 'Lab agent' }
 const offerScanned: VtaLinkEvent = { type: 'offerScanned', ...agent, offerUrl: 'http://page/api/offers/n', exp: 99 }

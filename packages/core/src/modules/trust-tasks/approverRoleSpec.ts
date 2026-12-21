@@ -1,11 +1,11 @@
 /**
  * `approver/role-offer/0.1`: one person asks a contact to be their trusted
- * approver (docs/plans/trusted-approver-plan.md §4), over the VRC
+ * approver, over the VRC
  * relationship they already have.
  *
  * Minted under a private authority we control (`keyring.appliedtechnologylab.org`,
  * as the Approver demo's `approver/access-request/0.1` and the continuity
- * check are), per trust_tasks_subtask.md §1 point 5: not the `trusttasks.org`
+ * check are): not the `trusttasks.org`
  * authority, not a `trust-task*` slug. TYPE_URI / RESPONSE_TYPE_URI / SPEC /
  * RESPONSE_SPEC, the schema inlined as data.
  *
@@ -92,8 +92,8 @@ export const RESPONSE_SPEC = {
 } as const
 
 /**
- * `approver/role-step-down/0.1`: the approver tells the person they no longer approve for them (trusted-approver
- * plan T3, §4.4), over the same relationship. One way: nothing answers it. Signed under the approver's relationship
+ * `approver/role-step-down/0.1`: the approver tells the person they no longer approve for them,
+ * over the same relationship. One way: nothing answers it. Signed under the approver's relationship
  * DID and verified under the one the relationship established, as the offer is.
  *
  * It only tells: the person's agent keeps the approver in its set until the person's phone writes the change, which
@@ -171,7 +171,7 @@ export const REMOVED_SPEC = {
 } as const
 
 /**
- * An approver's phone sends the person's phone its state Guardian card (trusted-approver plan, stage 2, S1), after it
+ * An approver's phone sends the person's phone its state Guardian card, after it
  * said yes: the KERI/ACDC chain from a State root to the Guardian credential naming the person as ward, as inert text.
  * One way and only told, like the step-down: the person's phone checks it on its own (sedi/guardian, verifyGuardian)
  * and nothing answers it. A separate type rather than a field on the role-offer response, so the response's 0.1 shape

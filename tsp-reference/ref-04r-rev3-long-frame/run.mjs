@@ -9,7 +9,7 @@
 // 12,285 bytes on the wire: measured 12,327 B short, 13,167 B long)
 // every Rev 2 frame and every small Rev 3 frame begins 0xF8 / "-E". An ingress
 // classifier that knows only "-E" drops the large ones; upstream says so in
-// `wire.ts`, and the tsp_rev3_subtask §3.3 measurement shows where the line
+// `wire.ts`, and the measurement above shows where the line
 // falls. The threshold is inside our range: a witnessed exchange carrying both
 // parties' attestation chains crosses it.
 //

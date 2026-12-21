@@ -1,5 +1,5 @@
 /**
- * An HCP agent's details (agent-connect plan §6 "HCP lane screens", §7.27; backlog 5 part 5, HCP-DET):
+ * An HCP agent's details:
  * `HcpAgentDetailsView` over `useHcpConnections()`, `useHcpActions()` and `useHcpAnswers()`. A container only: it
  * reads hooks and passes props.
  *
@@ -7,7 +7,7 @@
  * - Revoke opens `HcpRevokeSheet` over `useHcpActions().revoke`, as the list's Revoke does; after it the listing is
  *   read again, so the details show the revoke's status line. While the details are open, a revoked connection's
  *   notice is polled (`HcpNoticePoll`, as on the list), so its line moves from "Telling…" to "was told at <time>".
- * - "What it saw" opens `HcpWhatItSaw` (frame 53), as the same action on the list row does (frame 52).
+ * - "What it saw" opens `HcpWhatItSaw`, as the same action on the list row does.
  * - "Answers other people" is `HcpAnswersRow` over `useHcpAnswers()`: drawn only for a connection whose grant names a
  *   Client Operator id, since the directive applies to the operator, and only when the VTA lists the task it sends,
  *   `hcp/directives/set/0.1` (`useHcpTaskServed`). While that list is read, or when it cannot be read, the row is hidden.

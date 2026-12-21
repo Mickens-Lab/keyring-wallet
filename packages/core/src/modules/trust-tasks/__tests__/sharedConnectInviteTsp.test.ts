@@ -3,7 +3,7 @@
  * a scanner written with upstream's codec sends `XRFI` to a code's encounter VID; the inviter's frame opener
  * (openInviterFrame) reads it, its accept (answerInviteOverTsp) is one upstream ADOPTS against its pending invite,
  * and the scanner's propose that follows opens as a document from that scanner. This is the exchange an
- * affinidi-based scanner holds its propose for (relationship-over-tsp plan WP9, §3.3).
+ * affinidi-based scanner holds its propose for.
  */
 import {
   admitsApplicationMessage,

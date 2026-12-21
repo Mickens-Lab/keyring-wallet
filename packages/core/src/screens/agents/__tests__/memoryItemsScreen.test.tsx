@@ -1,5 +1,5 @@
 /**
- * A memory's screen and "Add to my profile" wired (plan §3.19, step 7.31 part 2): `MemoryItemsScreen` over the real
+ * A memory's screen and "Add to my profile" wired: `MemoryItemsScreen` over the real
  * hooks (`useMemoryItems`, `useMemoryBoundToAgent`) and fake services, with the HCP lane and the HCP actions faked
  * (`useHcpLane`'s discovery and `useHcpActions`' save have their own suites).
  *
@@ -8,7 +8,7 @@
  * - The sheet's "Add" calls only "Add a note"'s save (`useHcpActions().newMemory`) with the words as changed and the
  *   app's language; nothing is sent before it, and "Don't add" sends nothing.
  * - "Your memories": a row opens this screen for that memory, titled by its name (an unnamed one has none).
- * - Step 7.31 part 3: "Add a memory" puts under a fresh `user/note-` key with `expectedVersion` 0 (the same key on a
+ * - "Add a memory" puts under a fresh `user/note-` key with `expectedVersion` 0 (the same key on a
  *   retry), Edit sends the version listed, Delete asks first; each re-reads the memory, and no row says who saved it.
  * - "On your profile" from the profile's notes (the management port's `list()`, faked): a fact whose words are a note's
  *   is marked after a lock (CONTROL: one that is not offers the button); spaces count once, the case counts (CONTROL);

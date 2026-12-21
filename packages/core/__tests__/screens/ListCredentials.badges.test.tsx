@@ -1,5 +1,5 @@
 /**
- * The Wallet's badge cards (docs/plans/member-badges-plan.md, Wallet): a community's badge credential is a badge card
+ * The Wallet's badge cards: a community's badge credential is a badge card
  * after the community's passes, not an ordinary card and not a pass; with badges off (the kill) it is listed as the
  * ordinary credential it is. While the Wallet does not show badges (BADGES_IN_WALLET, the release's choice), a community's
  * badge is not listed at all, and nothing else changes. The badge is the credential lane's fixture, built to upstream's

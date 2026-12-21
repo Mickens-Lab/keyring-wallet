@@ -9,7 +9,7 @@
 // speaking the binding) and witness-server/src/trustTasks/
 // WitnessTaskSessions.ts's registerMessageHandler shape — both already
 // proven; this file itself has NOT been run against a real device (see
-// e2e/README.md and docs/plans/openvtc-integration-plan/2026-09-04-bam.md).
+// e2e/README.md).
 //
 // A full vta-service binary is unnecessary here: credential-exchange/query
 // is just a Trust Task document over an authenticated DIDComm connection,

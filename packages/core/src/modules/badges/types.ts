@@ -1,6 +1,6 @@
 /**
  * Member badges: the contract between the badges client (this module), the screens, the Wallet card and the room-post
- * chip (docs/plans/member-badges-plan.md, Interfaces). Only the client lane edits this file; a change is asked for.
+ * chip. Only the client lane edits this file; a change is asked for.
  *
  * A community gives badges (`vtc/badges/*` 0.1, VTC v0.27.0 on). Keyring is the holder only: it reads what the member
  * holds and is offered, accepts or declines an offer, and reads another member's wall as the community shows it to this

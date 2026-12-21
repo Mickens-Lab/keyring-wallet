@@ -1,6 +1,6 @@
 /**
- * RFC 0734 set-device-info to the mediator (peer message notifications plan
- * §3, step 5): the wire shape didcomm-mediator-credo reads, and where it goes.
+ * RFC 0734 set-device-info to the mediator:
+ * the wire shape didcomm-mediator-credo reads, and where it goes.
  */
 import { DidCommMessageSender, DidCommOutboundMessageContext } from '@credo-ts/didcomm'
 

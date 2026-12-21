@@ -1,4 +1,4 @@
-// Offline checks of the step 0.3(f) hooks: the PreToolUse gate and the Stop hook, run as Claude Code
+// Offline checks of the notification hooks: the PreToolUse gate and the Stop hook, run as Claude Code
 // runs them (JSON on stdin, a decision on stdout). The live runs are in README.md.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

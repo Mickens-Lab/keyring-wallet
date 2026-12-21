@@ -1,9 +1,9 @@
 import { IOverlayBundleData } from '@bifold/oca'
 
 /**
- * OCA bundles shipped inside the app — R3, and it needs no new resolver.
+ * OCA bundles shipped inside the app, and it needs no new resolver.
  *
- * The walkthrough in the packaging plan assumed skinning a credential meant
+ * The usual assumption is that skinning a credential means
  * standing up OCA hosting: fork `bcgov/aries-oca-bundles`, or publish your own
  * raw-JSON tree on GitHub, and point `OCA_URL` at it. That is what
  * `RemoteOCABundleResolver` does and it is the right thing in production. For

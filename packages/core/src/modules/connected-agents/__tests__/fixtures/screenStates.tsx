@@ -1,7 +1,7 @@
 /**
  * Agent connect: how each P0 screen state in e2e/lib/agent-connect-screens.json is drawn from props, for the
- * catalogue test (screenCatalogue.test.tsx). Test support, not a test: the manifest names each state, its canvas
- * frame and the words it shows; this file says which view and props draw it. The emulator walk of step 7.11 reaches
+ * catalogue test (screenCatalogue.test.tsx). Test support, not a test: the manifest names each state, its
+ * frame and the words it shows; this file says which view and props draw it. The emulator walk reaches
  * the same states through the app instead, by the manifest's markers and steps.
  */
 import React from 'react'
@@ -24,7 +24,7 @@ import RevokeAgentSheet from '../../screens/RevokeAgentSheet'
 const none = () => undefined
 const never = () => new Promise<never>(() => undefined)
 
-// Sample data, as the canvas draws it: made-up names only.
+// Sample data: made-up names only.
 export const MEMORIES: PickerMemory[] = [
   { id: 'keyring-memory-aaaa', name: 'Education', containsOthers: false },
   { id: 'keyring-memory-bbbb', name: 'Healthcare', containsOthers: false },

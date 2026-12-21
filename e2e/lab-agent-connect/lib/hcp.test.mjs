@@ -440,7 +440,7 @@ test("run.mjs: without LAB_HCP no HCP step prints; with it the HCP plan does", (
   assert.doesNotMatch(withHcp.stdout, /\bref25|vta-up|mediator-up/);
 });
 
-// D5: the rooms part of the HCP stack (LAB_HCP_ROOMS=1), the VTC that hosts the lab's rooms.
+// The rooms part of the HCP stack (LAB_HCP_ROOMS=1), the VTC that hosts the lab's rooms.
 const hr = resolveHcp(config, { LAB_HCP: "1", LAB_HCP_ROOMS: "1", LAB_APK: "/apk/keyring-dev.apk" }, HOME, s.labHome);
 const VTC_DID = "did:webvh:Qm3:vtc.example.trycloudflare.com";
 

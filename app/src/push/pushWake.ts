@@ -1,6 +1,5 @@
 /**
- * Making this phone wakeable by its agent (docs/plans/push-notifications-plan.md
- * §4.4, step 1.5): after the phone is registered as a device of its agent,
+ * Making this phone wakeable by its agent: after the phone is registered as a device of its agent,
  *
  * 1. read this phone's platform push token;
  * 2. register it with the push gateway (`push/register`), which returns an
@@ -8,12 +7,11 @@
  * 3. give the handle to the agent (`device/set-wake`), which provisions the
  *    gateway itself, asking it to allow the gateway too as a trigger;
  * 4. give the same handle to the mediator (RFC 0734 `set-device-info`), whose
- *    push webhook is the gateway: a message queued for this phone rings it
- *    (docs/plans/peer-message-notifications-plan.md §3).
+ *    push webhook is the gateway: a message queued for this phone rings it.
  *
  * Off unless a build names a gateway (`PUSH_GATEWAY_URL`): nothing about push is
  * baked into a shipped build. The agent never sees the token, and a locked or
- * closed app shows only generic text when woken (plan §2); this module does
+ * closed app shows only generic text when woken; this module does
  * not handle wakes.
  */
 import { registerWithGateway, type GatewayWakeHandle, type PushRegistration } from './pushGateway'

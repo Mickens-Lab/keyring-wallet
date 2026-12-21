@@ -1,5 +1,5 @@
 /**
- * Rotating a persona's keys after a lost phone (#10, plan part D).
+ * Rotating a persona's keys after a lost phone (#10).
  *
  * A phone that held copies of a persona's keys keeps them after its access is
  * removed; only rotating the keys on the agent cancels them. The agent's

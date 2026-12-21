@@ -37,21 +37,21 @@ export interface Developer {
   /** Connecting from a code someone shared (shared-connect, keyring-wallet #853): bifold's setSharedConnectEnabled. */
   enableSharedConnect: boolean
   /**
-   * Showing a shared-connect code for someone else to scan ("Show a code", plan WP9): bifold's
+   * Showing a shared-connect code for someone else to scan ("Show a code"): bifold's
    * setSharedConnectInviteEnabled. Only takes effect while enableSharedConnect is on too.
    */
   enableSharedConnectInvite: boolean
-  /** D63 pairing, sign-in style with a number check: bifold's setD63PairingEnabled. Off by default. */
+  /** Sign-in style pairing, with a number check: bifold's setD63PairingEnabled. Off by default. */
   enableD63Pairing: boolean
   /** OpenID offers and presentation requests (OID4VCI, OID4VP): bifold's setOpenIdLinksEnabled. Off by default. */
   enableOpenIdLinks: boolean
   /**
-   * Trusted approvers (docs/plans/trusted-approver-plan.md): naming someone to approve sensitive actions on this
+   * Trusted approvers: naming someone to approve sensitive actions on this
    * person's agent, and approving for someone else's. bifold's setTrustedApproversEnabled.
    */
   enableTrustedApprovers: boolean
   /**
-   * State-verified approvers (trusted-approver plan, stage 2, S1): an approver's state Guardian card, checked on the
+   * State-verified approvers: an approver's state Guardian card, checked on the
    * phone of the person they approve for. bifold's setStateVerifiedApproversEnabled; holds only with trusted approvers.
    */
   enableStateVerifiedApprovers: boolean
@@ -173,7 +173,7 @@ const developerState: Developer = {
   enableLivePickup: Config.LIVE_MESSAGE_PICKUP === 'true',
   // On for everyone. A saved choice, off included, wins on load (container-imp.ts).
   enableSharedConnect: true,
-  // On for everyone from 278.6 (WP9's live run passed on 2026-11-07). This default is the one place it is turned on.
+  // On for everyone from 278.6. This default is the one place it is turned on.
   // A saved choice wins on load, so someone who switched it off keeps it off. To turn it off for everyone, use
   // bifold's SHARED_CONNECT_REMOTE_OFF.invite, which beats a saved "on"; changing this default cannot.
   enableSharedConnectInvite: true,

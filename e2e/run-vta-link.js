@@ -1,6 +1,6 @@
 /**
  * Single-device: link the phone to its agent by QR, through the lab
- * enrolment page — the flow a person sees (UI/UX plan §5.1, U6/U8).
+ * enrolment page — the flow a person sees.
  *
  *   page: Add a phone → offer link (the QR's text twin)
  *   phone: My Agent → Link your agent → Scan → paste link → "Link this phone?"
@@ -103,7 +103,7 @@ const JOURNEY = process.env.JOURNEY === "1";
 const EXPECT_REFUSAL = process.env.EXPECT_REFUSAL || "";
 // The slugs whose phone keys the gate leg's own cleanup removes (gate.sh run_leg, lib.sh leg_cleaned_slugs: its
 // keys_since lines). On one of them this run leaves its keys to that one list-and-delete pass at the leg's end rather
-// than listing the ACL again here (IN-560, W3 of docs/plans/farm-test-footprint-plan.md). Outside a gate leg it is
+// than listing the ACL again here. Outside a gate leg it is
 // empty, and the run cleans after itself as before.
 const LEG_CLEANS = (process.env.E2E_ACL_LEG_SLUGS || "").split(/\s+/).includes(VTA_SLUG);
 const SWAP_FAILED = {

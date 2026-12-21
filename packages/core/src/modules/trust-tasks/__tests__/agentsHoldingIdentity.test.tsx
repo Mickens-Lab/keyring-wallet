@@ -1,5 +1,5 @@
 /**
- * Which agents hold an identity in a community, as known for that community only (UI-smoothness plan, Phase 5).
+ * Which agents hold an identity in a community, as known for that community only.
  */
 import { act, renderHook } from '@testing-library/react-native'
 

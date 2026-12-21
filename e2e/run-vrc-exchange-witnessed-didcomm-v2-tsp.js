@@ -1,6 +1,6 @@
 /**
  * Witnessed VRC exchange with the TSP envelope over DIDComm v2, Android
- * emulator + iOS simulator (didcomm_v2_subtask.md V2T, step T6) — the
+ * emulator + iOS simulator — the
  * run-vrc-exchange-witnessed-didcomm-v2.js flow with "Enable TSP envelope
  * carriage" also on, on both wallets, so every Trust Task document, to the
  * peer AND to the witness, is a TSP envelope delivered on a v2 connection.

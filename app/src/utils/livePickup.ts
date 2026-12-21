@@ -9,8 +9,7 @@
  * none. The mediator's Postgres pickup queue holds every pushed message as
  * 'sending' until the phone acks it, and puts it back when the live session
  * ends, so a push into a socket that dies is delivered again on reconnect.
- * Measured on a local mediator built like production:
- * docs/plans/mediator-migration-plan/2026-10-25-al.md part 7.
+ * Measured on a local mediator built like production.
  *
  * Why the backstop: a socket can die without a close event (NAT or proxy
  * reaping, a suspended app), and React Native gives JavaScript no pong to

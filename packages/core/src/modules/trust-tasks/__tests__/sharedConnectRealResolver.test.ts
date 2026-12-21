@@ -1,4 +1,4 @@
-/** Credo's real numalgo-2 expansion of the service spellings the shared-connect flow reads (plan WP2 risk). */
+/** Credo's real numalgo-2 expansion of the service spellings the shared-connect flow reads. */
 import { didToNumAlgo2DidDocument } from '@credo-ts/core'
 
 import { chooseInviterService } from '../module/sharedConnectInviter'

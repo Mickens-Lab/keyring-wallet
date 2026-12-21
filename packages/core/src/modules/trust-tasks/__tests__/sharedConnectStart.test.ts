@@ -1,6 +1,6 @@
 /**
- * The steps behind the shared-connect confirm screen (plan WP3, WP4, WP10's
- * expiry check, WP12): reading sends nothing; Connect re-checks the expiry,
+ * The steps behind the shared-connect confirm screen:
+ * reading sends nothing; Connect re-checks the expiry,
  * mints the encounter DID on the inviter's mediator and keeps the record.
  */
 import type { Agent } from '@credo-ts/core'

@@ -1,10 +1,10 @@
 /**
- * The dual-accept gate (trust_tasks_subtask.md §7.3): a sub-v4 peer's legacy
+ * The dual-accept gate: a sub-v4 peer's legacy
  * `vrc:relationshipDid:… vrc:rceVersion:N` announcement must both drive the
  * untouched legacy dance (parseLegacyRelationshipAnnouncement always returns
  * a version, however old) and suppress the Trust Task dialect
  * (maybeOpenRelationshipExchange no-ops below TRUST_TASKS_MIN_RCE_VERSION).
- * §9 step 6 recorded this as "true by construction... not yet evidenced" —
+ * That was true by construction and not yet evidenced —
  * these tests run the real parsing regex against real wire-format strings for
  * every RCE generation, and chain the result into the real gate, rather than
  * hand-constructing a version number.

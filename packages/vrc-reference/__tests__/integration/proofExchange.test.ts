@@ -39,9 +39,8 @@ describe('Proof Exchange Integration', () => {
     // CREDENTIALS_CONTEXT_V1_URL, and credo's own DifPresentationExchangeService
     // never supplied a v2 alternative — so wrapping this VRC's VC2.0 (v2)
     // `@context` in a v1-shaped VP always triggered the "v1 VP around a v2 VC"
-    // conflict that diConformance.test.ts documents and that G14/G22 already
-    // fixed for the hand-rolled witnessed-exchange VP path (see
-    // docs/plans/vsc-migration-plan/2026-09-29-bm.md). Fixed with two
+    // conflict that diConformance.test.ts documents and that was already
+    // fixed for the hand-rolled witnessed-exchange VP path. Fixed with two
     // coordinated patches: `.yarn/patches/@animo-id-pex-npm-6.1.1-*.patch`
     // (only default to v1 when no base context is supplied at all) and an
     // added hunk in `.yarn/patches/@credo-ts-core-npm-0.7.1-pr-2704-*.patch`

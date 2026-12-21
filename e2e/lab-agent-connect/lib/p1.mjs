@@ -15,7 +15,7 @@
  *    (`WALK_COMMUNITY=1`), so the community's rows are walked, or listed with their reason, instead of waiting.
  *
  * It does not start the stack, join the phone to the community or offer members a place in the rooms: those stay the
- * lab's own steps (the stack's README; the P1 lab sheet). Pure here; legRun.mjs runs the effects.
+ * lab's own steps (the stack's README). Pure here; legRun.mjs runs the effects.
  *
  * @module e2e/lab-agent-connect/lib/p1
  */

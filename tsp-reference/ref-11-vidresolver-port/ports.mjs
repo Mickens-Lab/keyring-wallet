@@ -6,9 +6,6 @@
 // returns is public by definition — which is why, unlike the other two
 // ports, a single typedef covers both the raw-key/fixture case and the
 // Credo-backed case with no special-casing.
-//
-// See ../../docs/plans/openvtc-integration-plan/2026-09-02-bam.md for the
-// scope this closes.
 
 /**
  * @typedef {object} ResolvedVidKeys

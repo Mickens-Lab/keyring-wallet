@@ -1,16 +1,16 @@
 /**
- * The pairing carriage (docs/plans/agent-connect-plan.md §3.2, §7.5): what the pairing machine (pairing.ts) sends,
+ * The pairing carriage: what the pairing machine (pairing.ts) sends,
  * and how it reads the VTA back.
  *
  * - The `deviceEnrol` path: Keyring as the approver of `auth/oob` at the owner's VTA. DRAFT: built on
  *   trustoverip/dtgwg-trust-tasks-tf #1386 through one seam (deviceEnrolDraft.ts), proven only against a fake service.
  *   No VTA serves `auth/oob` today.
- * - The P0 fallback: the agent's `did:key` scanned, then `acl/grant` 0.3 as the VTA's administrator (step 7.4).
+ * - The P0 fallback: the agent's `did:key` scanned, then `acl/grant` 0.3 as the VTA's administrator.
  * - Reading the entry back (step 10), from the VTA's own listings, never from the agent.
  * - Finishing a `deviceEnrol` pairing whose grant could carry one memory: the rest are added with one `acl/update`
  *   0.3, computed from the entry as read back ({@link completeEnrolment}).
  *
- * Every effect goes through a port. Step 7.7 wires the real ones: the VTA's `TrustTaskHTTPS` endpoint for `auth/oob`
+ * Every effect goes through a port. services.ts wires the real ones: the VTA's `TrustTaskHTTPS` endpoint for `auth/oob`
  * (as sign-in reaches a community's), `VtaClient` for the access list, the agent's KMS for the administrator's
  * signature, and `verifyDocumentProof` for the VTA's answers.
  *
@@ -47,7 +47,7 @@ import { entryLive } from './entryRead'
 /** What sending one `auth/oob` document to the owner's VTA came to. */
 export type OobSendResult = { answer: Record<string, unknown> } | { refused: string } | { unreachable: string }
 
-/** The owner's VTA as an `auth/oob` service. Production: its `TrustTaskHTTPS` endpoint, as sign-in posts (step 7.7). */
+/** The owner's VTA as an `auth/oob` service. Production: its `TrustTaskHTTPS` endpoint, as sign-in posts. */
 export interface OobServicePort {
   send(vtaDid: string, document: Record<string, unknown>): Promise<OobSendResult>
 }
@@ -71,7 +71,7 @@ export type AccessEntry = {
   createdBy?: string
 }
 
-/** The access-list calls of step 7.4, as `VtaClient` makes them. */
+/** The access-list calls, as `VtaClient` makes them. */
 export interface AgentAccessPort {
   grantApplication(grant: {
     subject: string
@@ -96,7 +96,7 @@ export interface AgentAccessPort {
     /** The capability set wanted, replacing the entry's (`VtaClient`'s `AgentAccessChange.capabilities`). */
     capabilities?: readonly string[]
     /**
-     * The key scope wanted, replacing the entry's wholesale: the key ids listed (the whole set; a room add, ruling 1,
+     * The key scope wanted, replacing the entry's wholesale: the key ids listed (the whole set; a room add
      * lists the persona's signing key), or `'none'`: `VtaClient`'s `AgentAccessChange.keys` (#1174). A port must write
      * it: `vtaPorts` sends it in the change's `acl/update` 0.3 as `keys: { scope: 'listed', keys }`.
      */
@@ -216,7 +216,7 @@ export class PairingCarriage implements PairingTransport {
     await this.exchange(vtaDid, respondDocument(request.lock, vtaDid, requestId, grant))
   }
 
-  /** The P0 fallback: `acl/grant` 0.3 for the agent's `K_t`, every chosen memory at once (step 7.4). */
+  /** The P0 fallback: `acl/grant` 0.3 for the agent's `K_t`, every chosen memory at once. */
   public async grantFallback(_vtaDid: string, subject: string, scope: AgentAclScope): Promise<GrantOutcome> {
     try {
       const made = (await this.deps.access.grantApplication({
@@ -271,7 +271,7 @@ export function listedEntryFrom(match: { entry: AccessEntry; deviceId?: string; 
     contexts: entry.act?.stated === 'contexts' ? [...(entry.act.contexts ?? [])] : [],
     capabilities,
     // An entry whose key scope the listing did not state reads as unknown, which no limit check accepts. A listed
-    // scope keeps its ids (#1174), which `entryKeptLimits` holds to the room-added key set (fb-P1c).
+    // scope keeps its ids (#1174), which `entryKeptLimits` holds to the room-added key set.
     keys: {
       scope: entry.keys?.scope ?? 'unknown',
       ...(entry.keys?.scope === 'listed' && entry.keys.keys ? { keys: [...entry.keys.keys] } : {}),
@@ -287,7 +287,7 @@ export function listedEntryFrom(match: { entry: AccessEntry; deviceId?: string; 
 /**
  * The machine's view of the VTA's listings (step 10): the entry with the stored `deviceId` if there is one, else the
  * one under the subject. A listing that could not be read to its end, with nothing in it, is "not reachable": an
- * absent entry proves nothing then (§3.9).
+ * absent entry proves nothing then.
  */
 export function accessEntryReader(access: AgentAccessPort): EntryReader {
   return {
@@ -323,11 +323,11 @@ export function accessEntryReader(access: AgentAccessPort): EntryReader {
 export type EnrolmentCompletion = { complete: true } | { complete: false; missing: string[]; expired?: true }
 
 /**
- * Finish a `deviceEnrol` pairing whose grant carried one memory (§7.5): add the agent's `contextsToAdd` with one
+ * Finish a `deviceEnrol` pairing whose grant carried one memory: add the agent's `contextsToAdd` with one
  * `acl/update` 0.3. The write is computed from the entry as read back, never from the set intended, so it is safe to
  * re-send; and it adds only memories still in `currentChoice`, the owner's choice for this agent now, so a memory the
  * owner removed since is never re-added. This finishes the widening the owner approved at Approve for this pairing; it
- * is not a "Change memories" widening (§7.7, D34). A failure leaves the agent connected with what its entry holds, and
+ * is not a "Change memories" widening. A failure leaves the agent connected with what its entry holds, and
  * says which memories are missing.
  *
  * Given `now`, a listed entry whose own expiry has passed is not widened (`entryLive`: at VTA 0.87.2 an expired entry

@@ -25,8 +25,8 @@ export interface ConnectNoticeProps {
 }
 
 /**
- * A boxed line that ends or warns about a connect (canvas frames 4, 18, K23, and the "Only continue if..." box on
- * Approve). It is announced as an alert, so a screen reader hears the words, not a colour (§6, Accessibility).
+ * A boxed line that ends or warns about a connect (for one, the "Only continue if..." box on
+ * Approve). It is announced as an alert, so a screen reader hears the words, not a colour.
  */
 const ConnectNotice: React.FC<ConnectNoticeProps> = ({
   text,

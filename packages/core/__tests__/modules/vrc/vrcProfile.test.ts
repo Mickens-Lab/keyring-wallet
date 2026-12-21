@@ -1,4 +1,4 @@
-/** The explicit credential profile on buildVrcCredential (relationship-over-TSP plan, WP8). */
+/** The explicit credential profile on buildVrcCredential. */
 import { buildVrcCredential } from '../../../src/modules/vrc/vrc-manager'
 import { SHARED_CONNECT_VRC_PROFILE } from '../../../src/modules/trust-tasks/module/sharedConnectDecisions'
 

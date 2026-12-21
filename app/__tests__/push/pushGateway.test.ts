@@ -1,6 +1,6 @@
 /**
  * Registering this phone's push token with a push wake-up gateway
- * (push notifications plan §4.4): the request it sends, and how it reads the
+ * : the request it sends, and how it reads the
  * gateway's answers. The shapes are vti-push-gateway e542a9d7's (src/api.rs,
  * handle_register; src/types.rs, PushRegistration).
  */

@@ -1,6 +1,6 @@
 /**
  * Two-wallet VRC exchange with the TSP envelope carried over DIDComm v2
- * connections (didcomm_v2_subtask.md V2T, step T5):
+ * connections:
  *   fresh install → onboarding on both → the "DIDComm v2", "wallet mailbox"
  *   and "TSP envelope carriage" developer settings confirmed on (all on by
  *   default; a switch found off is tapped and the app restarted) → each

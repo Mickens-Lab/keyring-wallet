@@ -1,9 +1,8 @@
 // ref-06p5 — App Attest / Play Integrity bound to the locality transcript,
 // verified against real platform roots.
 //
-// Design under test: docs/plans/locality-plan.md §5.4 ("integrity attestation,
-// when present, covers the same binding"), §7.1 (localityHardwareAttestation:
-// verified | present-unverified | absent), §7.3 step 7.
+// Design under test: integrity attestation, when present, covers the same
+// binding (localityHardwareAttestation: verified | present-unverified | absent).
 //
 // Split honestly down the middle, because the two platforms are not
 // symmetric: App Attest can be verified fully offline against Apple's own
@@ -170,7 +169,7 @@ check("4 · the wrong App ID — the RP-ID hash in authData doesn't match team.b
 // ========================================= act 3: the Keyring binding, wired
 log("\n— act 3: the transcript binding as the App Attest challenge — the wiring, not a live round trip —");
 
-// Identical to ref-06p's §5.3 binding — the same five values the device
+// Identical to ref-06p's binding — the same five values the device
 // signs with its hardware key, reused here as the App Attest `challenge`.
 // verifyAttestation() computes clientDataHash = SHA256(challenge) itself
 // (see node_modules/node-app-attest/src/verifyAttestation.js step 2), so
@@ -227,7 +226,7 @@ check("feeding OUR binding as the challenge against the REAL fixture correctly f
 // ============================================== act 4: the absent path
 log("\n— act 4: no attestation offered — the exchange completes, the state is recorded, nothing is inferred —");
 
-// §7.1: localityHardwareAttestation is verified | present-unverified |
+// localityHardwareAttestation is verified | present-unverified |
 // absent, and absence must be an explicit, recorded state — never a
 // silent default. This needs no cryptography, only that the assembly
 // code doesn't throw, block, or guess when there is nothing to check.

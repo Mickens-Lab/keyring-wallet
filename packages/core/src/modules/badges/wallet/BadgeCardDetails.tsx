@@ -1,5 +1,5 @@
 /**
- * A badge's details in the Wallet (docs/plans/member-badges-plan.md, Wallet): the picture, the badge's name and what it
+ * A badge's details in the Wallet: the picture, the badge's name and what it
  * is for, who gave it (the community), each time it was earned, and how long it is valid. "All cards" returns to the
  * Wallet.
  *

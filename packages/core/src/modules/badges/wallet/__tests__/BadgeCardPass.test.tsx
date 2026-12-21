@@ -1,5 +1,5 @@
 /**
- * The Wallet's badge card (docs/plans/member-badges-plan.md, Wallet): what its face and details say, where its picture
+ * The Wallet's badge card: what its face and details say, where its picture
  * comes from (the member's own community, by digest, never a URL), and the kill.
  *
  * The view is built by hand in the shape of `badgeCardView` (trust-tasks/module/badgeCredentials, the credential

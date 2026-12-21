@@ -1,5 +1,5 @@
 /**
- * The pieces the linked views share (plan §11 Q11; 2026-12-01-bam-3.md sections 1.2 and 4.2): the one status chip,
+ * The pieces the linked views share: the one status chip,
  * the line for each half of a Revoke that has not ended, and which actions a status allows.
  *
  * @module connected-agents/linked/screens/LinkedParts

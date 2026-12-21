@@ -28,8 +28,7 @@ import { buildAlice, buildBob, buildWitness, cleanupAgents, waitForCondition } f
  * reference implementation's own `Witness.buildWitnessCredential` is a
  * separate, hardcoded legacy builder that never reads `WITNESS_CREDENTIAL_SHAPE`
  * and cannot emit `vsc` shape — so no fresh `vsc`-shaped capture had ever been
- * produced (docs/plans/vsc-migration-plan/2026-09-27-bm.md, item 6;
- * 2026-09-29-bm.md, item 2).
+ * produced.
  *
  * This test closes that gap WITHOUT touching Witness.ts (so
  * captureWitnessedEdge.test.ts's wd02 regression guard is byte-for-byte
@@ -85,8 +84,7 @@ import { buildAlice, buildBob, buildWitness, cleanupAgents, waitForCondition } f
  * (tsp-reference/ref-07-dtg-edge-semantics/fixtures/edge-witnessed-vsc-captured.json)
  * is a one-time freeze of this same output, committed separately.
  *
- * KNOWN GAP, deliberately NOT fixed here (docs/plans/vsc-migration-plan/2026-09-27-bm.md
- * item 10 / 2026-09-29-bm.md item 4): the legacy basicmessage-dialect
+ * KNOWN GAP, deliberately NOT fixed here: the legacy basicmessage-dialect
  * `buildWitnessCredentialJson` — the SAME function this test calls — emits
  * no `taskContext`/`taskDigestMultibase`-at-top-level for `vsc` shape either;
  * only the newer Trust Tasks ceremony path (`WitnessTaskSessions.ts`) does.
@@ -329,7 +327,7 @@ describe('Capture: Witnessed Edge, vsc shape (real production builder)', () => {
     const findByType = (records: any[], type: string) => records.find((r) => jsonOf(r).type?.includes(type))
 
     // vsc shape's type is ['VerifiableCredential', 'DTGCredential', 'StatementCredential']
-    // — no 'WitnessCredential' member (D1: no concrete DTGCredential subtype
+    // — no 'WitnessCredential' member (no concrete DTGCredential subtype
     // other than StatementCredential). Distinguish from the VRCs (also
     // DTGCredential) by looking for StatementCredential specifically.
     const aliceVwcRecord = findByType(aliceCredentials, 'StatementCredential')
@@ -373,10 +371,10 @@ describe('Capture: Witnessed Edge, vsc shape (real production builder)', () => {
     // Each VWC's credentialSubject.id names the VRC issuer it witnesses.
     expect(aliceVwcJson.credentialSubject.id).toBe(bobVrcJson.issuer)
     expect(bobVwcJson.credentialSubject.id).toBe(aliceVrcJson.issuer)
-    // D2: predicate is the real dtg:witnessed IRI.
+    // The predicate is the real dtg:witnessed IRI.
     expect(aliceVwcJson.credentialSubject.predicate).toBe(DTG_PREDICATE_WITNESSED)
     expect(bobVwcJson.credentialSubject.predicate).toBe(DTG_PREDICATE_WITNESSED)
-    // D3: object.digestMultibase, independently recomputed here with the
+    // object.digestMultibase, independently recomputed here with the
     // SAME @bifold/trust-tasks function production uses (not re-derived by
     // hand) — over the witnessed VRC, excluding its own top-level proof.
     // Cross-checked against the OTHER side's VRC deliberately (Alice holds

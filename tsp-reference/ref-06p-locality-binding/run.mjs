@@ -6,7 +6,7 @@
 // bound to the session so tightly that it cannot be moved, copied, replayed, or
 // claimed by a party that did not earn it.
 //
-// Design under test: docs/plans/locality-plan.md §5–§7. Two values with two
+// Two values with two
 // jobs — the advertised rendezvous EID LOCATES a device, the signed GATT
 // transcript BINDS it — which is the same locator/binder split ref-06w3 forced
 // at the document layer, applied one layer down at the radio.
@@ -88,7 +88,7 @@ const verify = (key, bytes, sig) =>
 // ------------------------------------------------------------- the namespace
 
 // Reverse DNS of atl.seas.harvard.edu — the Applied Technology Lab at Harvard
-// SEAS, the party that controls the semantics under it (plan §6).
+// SEAS, the party that controls the semantics under it.
 const NS = "edu.harvard.seas.atl.keyring";
 // The framework's own grammar for an ext immediate key (SPEC.md §4.5.1).
 const EXT_KEY_GRAMMAR = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/;
@@ -112,14 +112,14 @@ const DID = {
   mallory: "did:peer:4mallory",
 };
 const REL = { alice: "did:peer:alice-rel", bob: "did:peer:bob-rel" };
-// The witness is its own sensor in phase 1 (plan §4.2, §5.6) — but the
+// The witness is its own sensor in phase 1 — but the
 // observation names a sensor DID from the first implementation, so a second
 // sensor is a deployment change and not a schema change.
 const SENSOR_DID = DID.wendy;
 const VENUE = "Applied Technology Lab, Cambridge MA — Room 2";
 
 // alice's hardware-attestation key: the SAME Secure Enclave / StrongBox key
-// that signs her VRC evidence today (plan §5.3). Signing the radio challenge
+// that signs her VRC evidence today. Signing the radio challenge
 // with it is what upgrades "a device was in range" to "THIS credential's
 // device was in range".
 const aliceHw = keyFromSeed("11".repeat(32));
@@ -130,7 +130,7 @@ const NOW = "2026-08-18T15:04:05Z";
 const BINDING_URI = "https://trusttasks.org/binding/didcomm-v1/0.2";
 const STUB_PROOF = {
   type: "DataIntegrityProof",
-  cryptosuite: "eddsa-jcs-2022",   // the TASK-layer suite (plan §6.1)
+  cryptosuite: "eddsa-jcs-2022",   // the TASK-layer suite
   verificationMethod: "did:example:stub#key-1",
   created: NOW,
   proofPurpose: "assertionMethod",
@@ -330,7 +330,7 @@ await checkAsync("witness/session carrying the locality offer is accepted by the
       challenge: CHALLENGE.A, domain: DOMAIN,
       // 2 · the sensor directive rides the response.
       ext: { [NS]: { locality: {
-        policy: "offered",                 // off | offered | required (plan §8.2)
+        policy: "offered",                 // off | offered | required
         method: "ble-challenge-response/0.1",
         sensorDid: SENSOR_DID,
         serviceUuidPrefix: UUID_PREFIX,
@@ -405,7 +405,7 @@ check("the namespace satisfies the framework's reverse-DNS grammar for an ext im
 log("\n— act 5: the assertion in the credential — typed, with explicit negatives —");
 
 // The SUMMARY, not the transcript. Three rules, all of them about bbs-2023
-// selective disclosure (plan §7.1):
+// selective disclosure:
 //
 //  1. FLAT. BBS+ discloses at the level of RDF quads; a nested object is a
 //     blank node whose path must be revealed to disclose anything under it.
@@ -419,7 +419,7 @@ log("\n— act 5: the assertion in the credential — typed, with explicit negat
 //  3. PREDICATES, NOT IDENTIFIERS. `localityKeyMatchesCredentialSigner` says
 //     the relation the witness verified in-session; the key id itself stays on
 //     the artifact side, because a stable key id across ceremonies is a
-//     correlation vector (plan §9.1).
+//     correlation vector.
 function assertionFrom(obs, keyMatchesCredentialSigner) {
   return {
     // tier 1 — disclosed in almost every show
@@ -492,7 +492,7 @@ check("failure is EMITTED, not omitted — and absence of the member is a third,
 log("\n— act 6: the credential is a proof set — the bbs-2023 half needs every term defined —");
 
 // Trust Task documents are eddsa-jcs-2022 (RFC 8785 over the JSON), so ext is
-// covered whole. The CREDENTIAL is signed as a PROOF SET (plan §6.1):
+// covered whole. The CREDENTIAL is signed as a PROOF SET:
 // eddsa-jcs-2022 for the offline path, and bbs-2023 as the selective-disclosure
 // base — and bbs-2023 is RDF-canonicalized. So a member whose term is undefined
 // never enters the dataset the SD proof is taken over.
@@ -533,7 +533,7 @@ const LOCALITY_TERMS = {
   terms: LOCALITY_TERMS,
 });
 
-// Flat inside witnessContext — one level, no object under it (plan §7.1).
+// Flat inside witnessContext — one level, no object under it.
 const vwcShape = (ctx) => ({
   "@context": ctx,
   "@id": "urn:uuid:11111111-2222-4333-8444-555555555555",
@@ -572,7 +572,7 @@ await checkAsync("WITH them it canonicalizes in safe mode, the members are in th
 
 await checkAsync("a tier-1-only derivation canonicalizes on its own — every member stands without its siblings", async () => {
   // What a bbs-2023 derived proof yields: some members, not all. If a tier-1
-  // show could not canonicalize alone, the tiering in §7.1 would be fiction.
+  // show could not canonicalize alone, the tiering would be fiction.
   const ctx = { ...BASE_CTX, ...LOCALITY_TERMS };
   const show = { "@context": ctx, "@id": "urn:uuid:11111111-2222-4333-8444-555555555555",
     witnessContext: Object.fromEntries(TIER1.map((k) => [k, assertion[k]])) };

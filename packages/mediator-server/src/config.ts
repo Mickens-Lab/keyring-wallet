@@ -26,7 +26,7 @@ export interface MediatorConfig {
   /** If set (and v2 is served), the out-of-band/2.0 invitation URL is written here on boot. */
   invitationV2Path?: string
   verbose: boolean
-  /** DIDComm versions to serve: ['v1'] (default) or ['v1','v2'] — MEDIATOR_DIDCOMM_VERSIONS=v1,v2 (didcomm_v2_subtask.md §7.1, C13). */
+  /** DIDComm versions to serve: ['v1'] (default) or ['v1','v2'] — MEDIATOR_DIDCOMM_VERSIONS=v1,v2. */
   didcommVersions: Array<'v1' | 'v2'>
 }
 

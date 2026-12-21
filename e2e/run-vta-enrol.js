@@ -1,5 +1,5 @@
 /**
- * Single-device: the phone becomes the manager of ITS OWN VTA (§2.4 B).
+ * Single-device: the phone becomes the manager of ITS OWN VTA.
  *
  *   Developer screen → "show manager identity" → the phone mints a DID and
  *   prints it → this runner enrols that DID on the local `alice` VTA (the

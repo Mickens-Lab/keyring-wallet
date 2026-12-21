@@ -10,10 +10,10 @@ import { AGENT_COLORS } from '../components/agentStyle'
 
 /**
  * What agent connect needs before it can do anything, when the phone lacks it:
- * - `noVta`: no VTA is administered by this phone, so no agent screen has services to draw from (the 7.11 walk,
- *   companion 2026-11-28-al-2, finding 3: the screen was blank);
- * - `noPersona`: a VTA is linked, but the phone holds no persona, and an agent acts for one (§3.4). A phone gets one
- *   by joining a community or by bringing back the identities its VTA holds (finding 8: the form spun on "checking");
+ * - `noVta`: no VTA is administered by this phone, so no agent screen has services to draw from (the emulator walk
+ *   found the screen blank);
+ * - `noPersona`: a VTA is linked, but the phone holds no persona, and an agent acts for one. A phone gets one
+ *   by joining a community or by bringing back the identities its VTA holds (the form spun on "checking");
  * - `personasUnread`: the phone's personas could not be read, so whether it holds one is unknown. It says it could not
  *   check, never that one is missing, and offers to check again.
  */

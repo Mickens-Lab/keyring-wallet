@@ -48,7 +48,7 @@ type Navigate = { navigate: (name: string, params?: object) => void }
  * the My Agent tab was stuck there with no way back (226 candidate 3, a device).
  */
 export const openCommunityFrom = (navigation: unknown, communityDid: string): void => {
-  // With agent connect on, the community is in "My VTA" under Settings (agent-connect plan §7.8).
+  // With agent connect on, the community is in "My VTA" under Settings.
   const moved = myVtaRoute(Screens.VtiCommunity, { communityDid })
   if (moved) return (navigation as Navigate).navigate(moved.name, moved.params)
   ;(navigation as Navigate).navigate(Stacks.TabStack, {

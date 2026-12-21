@@ -1,5 +1,5 @@
 /**
- * One agent, one row (plan §11 Q11; 2026-12-01-bam-3.md sections 1.1 and 4.2): which records join, where a joined pair
+ * One agent, one row: which records join, where a joined pair
  * is drawn, and the one status it shows.
  */
 import type { HcpConnection } from '../../hcp/types'

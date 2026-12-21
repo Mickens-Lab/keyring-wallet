@@ -1,6 +1,6 @@
 /**
  * Your profile (12-05) with its readers' rows (HCP connections, never drawn as AI agents), their notice lines, the
- * HCP Revoke sheet (backlog Section C, U2) and the notes' delete sheet and outcomes, drawn from props for the
+ * HCP Revoke sheet and the notes' delete sheet and outcomes, drawn from props for the
  * screen catalogue (screenCatalogue.test.tsx), one per entry of e2e/lib/agent-connect-screens.hcp-list.json. Test
  * support, not a test.
  */
@@ -24,7 +24,7 @@ export const HCP_LIST_NOW = new Date('2026-11-27T13:00:00.000Z')
 /** The fixtures' time format: the hour and minute of the instant, in UTC. */
 export const formatSampleTime = (iso: string) => iso.slice(11, 16)
 
-// Sample data, as frames 52 and 55 draw it: made-up names only.
+// Sample data: made-up names only.
 export const HCP_CONNECTED: HcpConnection = {
   id: 'did:key:z6MkNotes',
   name: 'Notes helper',
@@ -46,8 +46,8 @@ export const HCP_EXPIRED: HcpConnection = {
 const REVOKED_AT = '2026-11-27T14:01:00.000Z'
 
 /**
- * The connected sample, revoked, with each of the three notices of frame 55, and with nothing disclosed ("Revoked."
- * alone, which no frame draws).
+ * The connected sample, revoked, with each of the three notices, and with nothing disclosed ("Revoked."
+ * alone).
  */
 export const HCP_REVOKED: Record<'telling' | 'told' | 'notTold' | 'nothingDisclosed', HcpConnection> = {
   telling: { ...HCP_CONNECTED, revokedAt: REVOKED_AT, notice: { state: 'telling' } },

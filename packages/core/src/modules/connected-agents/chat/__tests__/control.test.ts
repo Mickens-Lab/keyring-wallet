@@ -53,7 +53,7 @@ import { sendStoredGrant } from '../../grantSend'
 const logger = { info: () => undefined, debug: () => undefined, warn: () => undefined, error: () => undefined }
 const MINUTE = 60 * 1000
 
-/** An agent that resolves any did:key locally and signs with one Ed25519 key (as fb-C2's tests). */
+/** An agent that resolves any did:key locally and signs with one Ed25519 key (as the envelope's tests). */
 function didKeySigner() {
   const secret = ed25519.utils.randomSecretKey()
   const publicKey = ed25519.getPublicKey(secret)
@@ -521,7 +521,7 @@ describe("settings: newest wins at the agent's side", () => {
     const [first, second] = t.sent.map((s) => body(s.plaintext))
     expect(Date.parse(second.issuedAt) - Date.parse(first.issuedAt)).toBe(1000)
 
-    // The agent applies them in order, as fb-C2's receiver does.
+    // The agent applies them in order, as the envelope's receiver does.
     const agentSeen = new MemorySeenIdStore()
     const apply = async (plaintext: AgentChatPlaintext) => {
       const check = await t.agentReads(plaintext, agentSeen)
@@ -1166,7 +1166,7 @@ describe('receiving', () => {
   })
 })
 
-// fb-P1e: the settings go through an intent per agent, which holds the newest payload and is resent until it is sent.
+// The settings go through an intent per agent, which holds the newest payload and is resent until it is sent.
 describe('settings with an intent (fb-P1e)', () => {
   it('an Off sent while the agent is unreachable keeps its intent, and the repair sends it after the On', async () => {
     const t = setup()

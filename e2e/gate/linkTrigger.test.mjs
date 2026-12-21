@@ -1,5 +1,5 @@
 // node --test e2e/gate/linkTrigger.test.mjs
-// W1 of docs/plans/farm-test-footprint-plan.md (IN-560): the link legs leave the nightly's fixed list and run when
+// The link legs leave the nightly's fixed list and run when
 // (a) a link file changed, (b) a runner VTA's or pnm's version moved, (c) always in the store gate; trimmed rows when
 // they run outside the store gate.
 import { test } from 'node:test';
@@ -86,7 +86,7 @@ test('(b) end to end: the fingerprint is recorded, unchanged reads no trigger, a
 
 /**
  * A wallet repo across the fold and the move: gl1, gl2 carry bifold as a gitlink (pins 1 and 2 of a stand-in clone),
- * fold has the framework as a tree under bifold/, move renames it to packages/ (Phase 2), after changes x.ts and
+ * fold has the framework as a tree under bifold/, move renames it to packages/, after changes x.ts and
  * VtaClient.ts (a link path) under packages/, plain changes app/ only.
  */
 function movedRepo() {

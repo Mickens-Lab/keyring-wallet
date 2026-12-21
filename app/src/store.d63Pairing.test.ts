@@ -1,5 +1,5 @@
 /**
- * The D63 pairing switch: off by default in every build, and a Developer toggle that is saved.
+ * The sign-in style pairing switch: off by default in every build, and a Developer toggle that is saved.
  */
 const loadD63Store = () => {
   let store: (typeof import('./store') & { PersistentStorage: any }) | undefined

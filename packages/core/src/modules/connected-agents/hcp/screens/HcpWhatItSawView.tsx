@@ -20,8 +20,8 @@ import {
 
 import { hcpLanguageOf } from './useHcpCopy'
 
-// Canvas frame 53: the title as a heading, the summary in a card, the rows in a second card, each with its icon and a
-// rule between rows. The canvas note, the lane band and the "<title>" stand-in are canvas-only.
+// The design: the title as a heading, the summary in a card, the rows in a second card, each with its icon and a
+// rule between rows.
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   loading: { marginTop: 32 },
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
 })
 
 /**
- * The icon of each kind of row: an eye for a read and a tick for "Connected", as frame 53 draws them. The frame draws
+ * The icon of each kind of row: an eye for a read and a tick for "Connected", as the design draws them. The design has
  * no revoked or told row, so those are this view's (the base list's "Revoked", the notice line's bell, and the bell
  * struck through for a notice the VTA gave up on: `revocation.notified` for this grant with any outcome but
  * `delivered`, as trust-tasks #1408 reads it per grant).
@@ -190,7 +190,7 @@ const NoteLine: React.FC<{
 }
 
 /**
- * "What <name> saw" (canvas frame 53; plan §6 "HCP lane screens"; step 7.29, C4): what one HCP agent read and what
+ * "What <name> saw": what one HCP agent read and what
  * happened to its grant, drawn from `hcpWhatItSawView` (hcp/whatItSaw/view.ts).
  *
  * - The title, then the summary line in a card when the view has one, then the rows newest first, each "Read your
@@ -209,7 +209,7 @@ const NoteLine: React.FC<{
  *   flags off this screen is not reachable.
  *
  * A view: it reads nothing and calls nothing but its props. `HcpWhatItSawScreen` draws it, opened from "What it saw" on
- * the agent's list row (frame 52); the agent's details, the design's other way in, do not exist on the HCP lane yet.
+ * the agent's list row; the agent's details, the design's other way in, do not exist on the HCP lane yet.
  */
 const HcpWhatItSawView: React.FC<HcpWhatItSawViewProps> = ({ view, formatTime, onRetry, notes }) => {
   const { t, i18n } = useTranslation()

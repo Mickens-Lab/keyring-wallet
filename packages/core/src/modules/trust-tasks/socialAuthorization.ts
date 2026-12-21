@@ -1,5 +1,5 @@
 /**
- * The Social Authorization (S2, trusted-approver plan stage 2): the guardian's phone, holding a Guardian card the
+ * The Social Authorization: the guardian's phone, holding a Guardian card the
  * state issued to ITS OWN holder AID (sedi/holder/controller), issues the person it cares for (the card's own ward) an
  * authorization chained to that card, and sends it with the card (guardian-evidence/0.2, its optional `social` naming it). The
  * person's phone checks it (sedi/guardian verifySocialAuthorization) under the Guardian card's own live verdict, so a

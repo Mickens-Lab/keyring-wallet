@@ -15,7 +15,7 @@
  *   - iOS: the peripheral's own [Locality:Peripheral:iOS] NSLog lines via
  *     Appium syslog, including `signingElapsedMs` — the latency App Attest's
  *     generateAssertion spends INSIDE the witness's 400ms RTT bound, which
- *     the iOS design cannot pre-authorize away (locality-plan/2026-09-12-al.md)
+ *     the iOS design cannot pre-authorize away
  *     and which only a device run can measure. This is that peripheral's
  *     first run, full stop.
  *
@@ -49,7 +49,7 @@ import {
 import { runWitnessedExchange, dumpAndroidWitnessLogs } from "./lib/witnessedExchangeFlow.js";
 
 // Offered, not required: the witness attempts the radio leg for each party
-// and issues the VWC regardless (locality-plan.md §8.2). WITNESS_LOCALITY_REQUIRED
+// and issues the VWC regardless. WITNESS_LOCALITY_REQUIRED
 // stays at the harness default ("false") for the same reason.
 process.env.WITNESS_LOCALITY_POLICY = "offered";
 

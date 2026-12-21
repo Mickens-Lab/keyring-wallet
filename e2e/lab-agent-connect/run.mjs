@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The agent connect lab leg, on demand (agent-connect-plan §7.12, §7.17, §8.2): ref-25's lab VTA and mediator from the
+ * The agent connect lab leg, on demand: ref-25's lab VTA and mediator from the
  * pinned prebuilt binaries, the lab's own Android emulator, and the leg's steps on them, under one lock: the machine's
  * busy file where one is configured, else the gate's run lock. No Farm calls, unless lab.config.json's `target` names a
  * Farm runner: then no local VTA or mediator is started, and the walk runs against that runner's VTA and community C
@@ -16,10 +16,10 @@
  * and DRY (lib/config.mjs). LAB_FARM_RUN never picks the target: a run on a farm target needs it set to that runner's
  * name, for that run, once the plan owner has said yes to it, and the `config` check refuses without it.
  *
- * LAB_HCP=1 runs the HCP phase instead (lib/hcp.mjs; README, "The HCP phase"): 7.27's demo script on the same emulator,
+ * LAB_HCP=1 runs the HCP phase instead (lib/hcp.mjs; README, "The HCP phase"): its demo script on the same emulator,
  * against its own stack (hcp/compose.yml, run by hcp/stack.mjs) and the agent's Rust CLI, with lab.config.json's `hcp`
  * pins. It also reads LAB_HCP_CLI_BIN and DOCKER_HOST, and LAB_HCP_ROOMS=1 adds the VTC that hosts the lab's rooms to
- * that stack (D5; README, "Rooms on the HCP stack"). Without LAB_HCP, nothing of the HCP phase runs or prints. A stop
+ * that stack (README, "Rooms on the HCP stack"). Without LAB_HCP, nothing of the HCP phase runs or prints. A stop
  * (INT, TERM, HUP) stops the running command, runs the down steps, then releases the lock
  * (lib/sequence.mjs). Exit 0 when every step that ran passed; 1 when one failed or a check refused; 2 on a usage
  * error; 128 + the signal's number after a stop.

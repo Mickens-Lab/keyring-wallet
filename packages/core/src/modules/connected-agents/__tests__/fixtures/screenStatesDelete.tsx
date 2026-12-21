@@ -1,7 +1,7 @@
 /**
- * Agent connect, step 7.16: how each state of deleting a memory in e2e/lib/agent-connect-screens.delete.json is drawn
+ * Agent connect: how each state of deleting a memory in e2e/lib/agent-connect-screens.delete.json is drawn
  * from props, for the catalogue test (screenCatalogue.test.tsx). Test support, not a test: the manifest names each
- * state, its canvas frame and the words it shows; this file says which view and props draw it.
+ * state, its frame and the words it shows; this file says which view and props draw it.
  */
 import React from 'react'
 
@@ -13,7 +13,7 @@ import MemoriesListView, { ListedMemory } from '../../screens/MemoriesListView'
 const none = () => undefined
 const formatDate = (iso: string) => iso.slice(11, 16)
 
-// Sample data, as the canvas draws it: made-up names only.
+// Sample data: made-up names only.
 export const DELETE_MEMORIES: ListedMemory[] = [
   { id: 'keyring-memory-aaaa', name: 'Education' },
   { id: 'keyring-memory-bbbb', name: 'Healthcare' },
@@ -25,7 +25,7 @@ const counted = (count: number, lastChange?: string): MemoryCount => ({
   complete: true,
   ...(lastChange ? { lastChange } : {}),
 })
-// Frame 57: a count with its last change, one over the limit, and one that failed.
+// A count with its last change, one over the limit, and one that failed.
 const COUNTS: Record<string, MemoryCount> = {
   'keyring-memory-aaaa': counted(214, '2026-11-24T09:12:00.000Z'),
   'keyring-memory-bbbb': counted(1240, '2026-11-26T16:40:00.000Z'),

@@ -187,7 +187,7 @@ test('review cases that need a store build (codegen specs, fonts, CMake, app-roo
 });
 
 /**
- * A wallet repo across the move (Phase 2 of docs/plans/single-codebase-plan.md): `gitlink` carries bifold as a submodule
+ * A wallet repo across the move: `gitlink` carries bifold as a submodule
  * (the pin into a stand-in clone), `fold` has the same files as a tree under bifold/, `move` renames that tree to
  * packages/, and `screen`, `vti` change files under packages/ after it.
  */

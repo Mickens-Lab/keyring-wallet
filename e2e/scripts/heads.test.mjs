@@ -1,6 +1,6 @@
 // node --test e2e/scripts/heads.test.mjs
 // heads.sh in both eras: a wallet that pins bifold as a submodule (release/255 and older), and the one codebase with the
-// framework at packages/ (since the move, Phase 2 of docs/plans/single-codebase-plan.md).
+// framework at packages/ (since the move).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

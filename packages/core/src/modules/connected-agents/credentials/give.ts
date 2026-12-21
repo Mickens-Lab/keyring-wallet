@@ -7,7 +7,7 @@
  *
  * 1. **The checks, nothing sent.** The record is `active` and not past its expiry (else `notActive`); `memoryId` is in
  *    its `memoryContexts`, not in its `pendingContexts` and not a `keyring-agent-` placeholder (else `notBound`):
- *    §3.15 writes only "into a memory already on the entry". The persona contexts a room adds to `act` are in
+ *    it is written only into a memory already on the entry. The persona contexts a room adds to `act` are in
  *    `contexts`, never in `memoryContexts`, so they are never a target.
  * 2. **The intent**, keyed `credential-give|<agentId>|<memoryId>|<credentialId>`, holding the input.
  * 3. **`act` read before**, by `deviceId` (`entryRead.ts`'s reader, called, not changed), and kept. An entry not
@@ -23,7 +23,7 @@
  *    written, or it is a marker for the same credential): overwritten at its version, a re-give. Anything else:
  *    `keyTaken`, and the item is left (ruling 6: the agent can write that key too).
  * 7. **`act` read after**, compared with step 3's. A difference is not repaired here: it is reported through
- *    `onActDrift` and left to the existing drift reconcile (§3.15 item 5). Nothing in this module sends an `acl/` task.
+ *    `onActDrift` and left to the existing drift reconcile. Nothing in this module sends an `acl/` task.
  * 8. **The local record** (`givenStore.ts`): a digest of the value written and no claim value. Then the intent is
  *    removed.
  *

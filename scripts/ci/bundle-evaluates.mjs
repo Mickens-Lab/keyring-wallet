@@ -10,7 +10,7 @@
 // named module is required by id. A module that throws while evaluating fails the run with the message and the
 // bundle's own stack, which carries module paths.
 //
-// Why this exists: the first one-tree Test build (Phase 2 of docs/plans/single-codebase-plan.md) crashed on the device
+// Why this exists: the first one-tree Test build crashed on the device
 // at onboarding, "Cannot read property 'prototype' of undefined", at the first lazy require of @bifold/trust-tasks:
 // Metro had resolved trust-tasks' `ajv/dist/2020` to the app's ajv 8.12 (no `Ajv2020` named export) instead of the
 // 8.20 the package declares. Every jest suite was green (jest resolves from each package's own node_modules), the

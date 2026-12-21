@@ -8,7 +8,7 @@ import { testIdWithKey } from '../../../utils/testable'
 import { AGENT_COLORS } from './agentStyle'
 
 /**
- * The statuses an agent's row can show (§6, "Agent list rows"), in the plan's order, with "accessEnded" (12-05) after
+ * The statuses an agent's row can show, in the screens' order, with "accessEnded" after
  * "expired". "connectedUntil" is a temporary agent and needs its end time; "unreachable" reads "Not connected right
  * now"; "accessEnded" reads "Access ended".
  */
@@ -26,7 +26,7 @@ export type AgentStatus = (typeof AGENT_STATUSES)[number]
 
 type Tone = 'ok' | 'warn' | 'quiet'
 
-/** Green for connected, amber for the two that need the owner's eye, grey for the ended ones (canvas note o1, 7). */
+/** Green for connected, amber for the two that need the owner's eye, grey for the ended ones. */
 export const STATUS_TONE: Record<AgentStatus, Tone> = {
   connected: 'ok',
   connectedUntil: 'ok',
@@ -60,14 +60,14 @@ const styles = StyleSheet.create({
 
 /**
  * A status, and for a temporary agent the end of its grant, already formatted for this phone ("14:30"). The time is
- * required by the type: "Connected" alone is a persistent agent's status (§6), so a temporary one is never shown
+ * required by the type: "Connected" alone is a persistent agent's status, so a temporary one is never shown
  * without its end.
  */
 export type AgentStatusChipProps =
   | { status: Exclude<AgentStatus, 'connectedUntil'>; until?: undefined }
   | { status: 'connectedUntil'; until: string }
 
-/** One status as a word on a coloured chip. The colour only repeats the word: the word alone carries it (§6). */
+/** One status as a word on a coloured chip. The colour only repeats the word: the word alone carries it. */
 export const AgentStatusChip: React.FC<AgentStatusChipProps> = (props) => {
   const { t } = useTranslation()
   const label = statusLabel(t, props)

@@ -1,5 +1,5 @@
 /**
- * The pairing number as the person types it (bam-5 R8): spaces and hyphens are removed as they type, and the number
+ * The pairing number as the person types it: spaces and hyphens are removed as they type, and the number
  * is sent only when it is exactly six digits, leading zeros kept. The terminal prints it as `004 217`, which pastes in.
  *
  * @module connected-agents/pairClaim/numberEntry

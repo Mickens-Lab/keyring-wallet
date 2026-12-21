@@ -1,5 +1,5 @@
 /**
- * The credential-removed lines held to their words (backlog 6, part K23-d-W). The agent reads these lines, so they are
+ * The credential-removed lines held to their words. The agent reads these lines, so they are
  * not locale strings and `components.test.tsx`'s copy checks do not see them.
  *
  * - The revoked line is the settled one ("Telling the agent a credential was revoked"), written out here:

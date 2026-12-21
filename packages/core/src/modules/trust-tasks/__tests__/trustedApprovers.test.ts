@@ -138,7 +138,7 @@ describe('trusted approvers', () => {
     expect(withTrustedApproverReplaced(row, RILEY, 'did:peer:2.x').changed).toBe(false)
   })
 
-  // Guardian research §4, option (b): with one approver, a rule on changing who approves (policy/upsert) would let
+  // With one approver, a rule on changing who approves (policy/upsert) would let
   // that approver refuse their own removal. So it is written only for two or more; everything else is as it was.
   describe('changing who approves needs two approvers', () => {
     const UPSERT = [`${SPEC}policy/upsert/0.3`, `${SPEC}policy/upsert/0.2`]

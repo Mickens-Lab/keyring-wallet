@@ -1,5 +1,5 @@
 /**
- * "Also open as you" (new-phone-new-device-plan.md §F): another device of
+ * "Also open as you": another device of
  * this agent was seen recently, and two devices acting as one identity share
  * one mediator connection per persona, so messages may reach only one of
  * them. Said once per newly live device, as openvtc does

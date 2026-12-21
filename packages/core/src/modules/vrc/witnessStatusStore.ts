@@ -71,7 +71,7 @@ export interface VrcFlowError {
  * - 'biometric-fallback': Biometric failed/cancelled, issuing without hardware attestation
  * - 'preparing-offer': Witness complete, preparing credential offer
  * - 'sharing-witness-record': (trust-task dialect) sending the counterparty our
- *   witness-record bundle for verification (subtask step 7)
+ *   witness-record bundle for verification
  * - 'offer-sent': Credential offer sent by Issuer (overlay should clear on Inviter side)
  * - 'offer-received': Credential offer received by Holder (overlay should clear on Receiver side)
  * - 'idle': No active flow

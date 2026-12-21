@@ -1,5 +1,5 @@
 // node --test e2e/gate/aclLeg.test.mjs
-// W3 of docs/plans/farm-test-footprint-plan.md (IN-560): a link run inside a gate leg leaves its keys to the leg's own
+// A link run inside a gate leg leaves its keys to the leg's own
 // cleanup (keys_since), which lists and removes every phone key the leg made once at its end, instead of listing the
 // ACL again per link. Outside a gate leg, and for a refused link, a JOURNEY or `never`, nothing changes.
 import { test } from 'node:test';
@@ -16,7 +16,7 @@ const gate = readFileSync(path.join(here, 'gate.sh'), 'utf8');
 const driver = readFileSync(path.join(here, '..', 'run-vta-link.js'), 'utf8');
 const legCleaned = lib.match(/^leg_cleaned_slugs\(\) \{[\s\S]*?^\}$/m)?.[0];
 
-/** The rule the driver used before W3, verbatim: anything here removes now, else the keys are kept for the next step. */
+/** The driver's rule before `legCleans`, verbatim: anything here removes now, else the keys stay for the next step. */
 const before = ({ journey, expectRefusal, mode, failed }) =>
   failed || journey || expectRefusal || mode === 'always' || mode === 'never' ? 'remove' : 'keep';
 

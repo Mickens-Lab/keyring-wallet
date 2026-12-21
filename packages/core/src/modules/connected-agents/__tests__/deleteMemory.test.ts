@@ -1,5 +1,5 @@
 /**
- * Step 7.16, Delete memory, the logic (docs/plans/agent-connect-plan.md §3.15 "Deleting a memory"). Its acceptance
+ * Delete memory, the logic. Its acceptance
  * line, one describe each: a memory holding only items is never deleted without the confirmation (`force` is sent only
  * by `deleteMemory`, only when confirmed); the agents named are those whose `act` names the id; the count warning shows
  * above the configured count. And the record contract: after a confirmed delete, every record that lists the id (found
@@ -294,7 +294,7 @@ describe('after a confirmed delete, the records that list the memory', () => {
       memoryContexts: [OTHER_MEMORY],
       contexts: [OTHER_MEMORY, 'keyring'],
     })
-    // B's only memory: the record stays (7.10's reconcile decides what follows), with no memory.
+    // B's only memory: the record stays (Revoke's reconcile decides what follows), with no memory.
     expect(w.store.get(K_B)).toEqual({ ...before.get(K_B), memoryContexts: [], contexts: ['keyring'] })
     expect(w.store.get(K_C)).toEqual(before.get(K_C))
     expect(w.store.size).toBe(3)

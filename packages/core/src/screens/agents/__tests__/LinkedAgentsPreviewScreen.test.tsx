@@ -1,5 +1,5 @@
 /**
- * The Developer-only preview of the linked agent views (plan §11 Q11; 2026-12-01-bam-3.md section 5, T27): the example
+ * The Developer-only preview of the linked agent views: the example
  * banner, the example list as the AI agents list would draw it, and each example's details and Revoke sheet.
  */
 import { fireEvent, render, waitFor, within } from '@testing-library/react-native'

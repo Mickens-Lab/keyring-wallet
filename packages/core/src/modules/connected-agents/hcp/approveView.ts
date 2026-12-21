@@ -1,5 +1,5 @@
 /**
- * What the HCP approve screen shows (step 7.27 track C, part 2): copy keys and parameters, never formatted text.
+ * What the HCP approve screen shows: copy keys and parameters, never formatted text.
  *
  * The checklist rows are the effects' `summary` strings, in the order sent, a kind Keyring does not know included
  * (VTI hcp.md §5.1), each with what its effect's `detail` says (`details`). The screen words a row from its detail,

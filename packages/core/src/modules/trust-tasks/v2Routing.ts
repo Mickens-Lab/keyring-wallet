@@ -2,7 +2,7 @@
  * How the wallet routes DIDComm v2 invitations it accepts (acceptConfigForInvitation), and what is left of its
  * Coordinate Mediation 2.0 client.
  *
- * Wallet-to-wallet v2 goes through the wallet mailbox (module/walletMailbox.ts, didcomm_v2_subtask.md §7.2): the
+ * Wallet-to-wallet v2 goes through the wallet mailbox (module/walletMailbox.ts): the
  * Affinidi mediator has no Coordinate Mediation 2.0 by design, so the second-mediation-record design that used to
  * live here (a v2 record beside the v1 one, its own Pickup 4.0 loop) has nothing to talk to there. Its entry points
  * are retired in three steps, each green on its own: this one keeps provisionV2Mediation, startV2MessagePickup and

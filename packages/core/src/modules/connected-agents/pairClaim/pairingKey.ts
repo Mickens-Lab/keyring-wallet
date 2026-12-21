@@ -1,5 +1,5 @@
 /**
- * The phone's pairing key `K_p` (bam-4 finding 6): a fresh `did:key` made for one pairing, never the chat identity, so
+ * The phone's pairing key `K_p`: a fresh `did:key` made for one pairing, never the chat identity, so
  * nothing ties this pairing to any other. One is made per scan; a new scan makes a new one.
  *
  * @module connected-agents/pairClaim/pairingKey

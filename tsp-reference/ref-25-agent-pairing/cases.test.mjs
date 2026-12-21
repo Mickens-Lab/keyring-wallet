@@ -1,4 +1,4 @@
-// The recorded case `pairing-readback` (step 7.5), read with no VTA running: what the README says of it is
+// The recorded case `pairing-readback`, read with no VTA running: what the README says of it is
 // asserted here on the recorded values. Values that differ on every run are recorded under names, and the same
 // value always has the same name, so two recorded entries are equal exactly when the VTA's two answers were.
 
@@ -68,7 +68,7 @@ for (const recording of ran) {
   });
 }
 
-// The recorded case `own-entry` (Brendan's Q7): what the README's "can an agent read its own entry?" table says,
+// The recorded case `own-entry`: what the README's "can an agent read its own entry?" table says,
 // asserted on the recorded values, the control with it. A broken probe also records permissionDenied everywhere;
 // the administrator's answer naming the creator in `createdBy` is what says the VTA refused this caller.
 const ownEntryRan = recordings.filter((recording) => !recording.cases["own-entry"]?.notRunnable);

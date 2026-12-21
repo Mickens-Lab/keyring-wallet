@@ -1,5 +1,5 @@
 /**
- * One agent, one row (plan §11 Q11; docs/plans/agent-connect-plan/2026-12-01-bam-3.md sections 1.1 and 4.2).
+ * One agent, one row.
  *
  * An agent connected both ways has two records: an `AgentConnection` (its memory key `K_a`, the entry on the VTA's
  * access list) and an `HcpConnection` (a separate `did:key` with a grant). A verified link writes a field on each,

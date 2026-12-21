@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Over-the-air updates on a store build (the OTA plan's ring-0 smoke and rollback rows), against a throwaway update
+ * Over-the-air updates on a store build (the ring-0 smoke and rollback rows), against a throwaway update
  * server. Android first. In order, each row needing the one before:
  *   ota-embedded        a fresh install runs its embedded bundle: Developer → OtaBundleId reads "embedded (…)"
  *   ota-join-ring0      "Join ring 0" moves the install to ring0 (OtaRing)
@@ -152,7 +152,7 @@ try {
       await d.terminateApp(BID).catch(() => undefined);
       await d.activateApp(BID).catch(() => undefined);
       await sleep(20000);
-      // The loader may relaunch the app on the previous bundle at once (seen on a device); the plan's criterion is
+      // The loader may relaunch the app on the previous bundle at once (seen on a device); the criterion is
       // "rolled back on the next cold start", so the leg reopens it like a user would and records which happened.
       const front = await d.getCurrentPackage().catch(() => "?");
       const relaunched = front === BID;

@@ -1,5 +1,5 @@
 /**
- * The shapes the connected-agents logic and its screens share (docs/plans/agent-connect-plan.md §3.11, §6, §7.7).
+ * The shapes the connected-agents logic and its screens share.
  *
  * The screens import these names rather than declaring their own, so a status or a memory option has one
  * definition. Nothing here carries copy: every user-visible string is a `ConnectedAgents.*` key in the screens.
@@ -11,9 +11,9 @@ import type { AgentPurpose } from './pairing'
 import type { HostClaim } from './hostClaim'
 
 /**
- * A row's status, in §6's order: "Connected" (a persistent agent), "Connected until <time>" (a temporary one),
+ * A row's status, in the screens' order: "Connected" (a persistent agent), "Connected until <time>" (a temporary one),
  * "Not connected right now", "Expired", "Not finished", "Revoke not confirmed", "Revoked". "Access ended"
- * (`accessEnded`, 12-05) follows "Expired": an active record whose entry a full listing no longer shows
+ * (`accessEnded`) follows "Expired": an active record whose entry a full listing no longer shows
  * (`entryGoneAt`).
  */
 export type AgentStatus =
@@ -26,7 +26,7 @@ export type AgentStatus =
   | 'revokeNotConfirmed'
   | 'revoked'
 
-/** §6's order, for a reference list and for tests that must cover every status. */
+/** The screens' order, for a reference list and for tests that must cover every status. */
 export const AGENT_STATUSES: readonly AgentStatus[] = [
   'connected',
   'connectedUntil',
@@ -38,13 +38,13 @@ export const AGENT_STATUSES: readonly AgentStatus[] = [
   'revoked',
 ]
 
-/** A memory by its context id and the name the owner gave it (§3.15). A context id is never shown as a label. */
+/** A memory by its context id and the name the owner gave it. A context id is never shown as a label. */
 export type MemoryRef = { id: string; name: string }
 
-/** A memory as the picker offers it: one that contains other memories cannot be picked (§3.15, §6). */
+/** A memory as the picker offers it: one that contains other memories cannot be picked. */
 export type PickerMemory = MemoryRef & { containsOthers: boolean }
 
-/** The answer to "New memory" (§3.15, §6). */
+/** The answer to "New memory". */
 export type CreateMemoryResult =
   | { ok: true; memory: MemoryRef }
   /**
@@ -53,11 +53,11 @@ export type CreateMemoryResult =
    */
   | { ok: false; code: 'duplicateName' | 'failed' | 'heldForApproval' }
 
-/** A connection's stored state (§3.11). */
+/** A connection's stored state. */
 export type AgentConnectionState = 'pairing' | 'active' | 'expired' | 'revoking' | 'revoked' | 'notFinished'
 
 /**
- * What Keyring keeps per agent (§3.11), as a Credo generic record. Members of §3.11 that later steps own (the chat's
+ * What Keyring keeps per agent, as a Credo generic record. Members that other modules own (the chat's
  * `chatDid` and `chatConnectionId`, the VDC pair, `rooms`, `answersOthers`) are optional here and filled by them.
  * No private key of the agent is ever held.
  */
@@ -72,16 +72,16 @@ export type AgentConnection = {
   vtaDid: string
   /** Every context in the entry's `act`. */
   contexts: string[]
-  /** The agent's bound memory set: exact context ids (§3.15). */
+  /** The agent's bound memory set: exact context ids. */
   memoryContexts: string[]
   /**
-   * Chosen memories the entry does not hold yet: a one-context grant's remainder (§7.5), shown with "Try again" (§7.7).
-   * Not in §3.11's list; it is the record's side of #1048 finding 7.
+   * Chosen memories the entry does not hold yet: a one-context grant's remainder, shown with "Try again".
+   * It is the record's side of #1048 finding 7.
    */
   pendingContexts: string[]
   capabilities: string[]
   purposes: AgentPurpose[]
-  /** ISO 8601; absent once the owner keeps it connected (D42). */
+  /** ISO 8601; absent once the owner keeps it connected. */
   expiresAt?: string
   grantType: 'temporary' | 'persistent'
   persistentElectedAt?: string
@@ -103,7 +103,7 @@ export type AgentConnection = {
   chatConnectionId?: string
   vdcGrant?: Record<string, unknown>
   vdcAcceptance?: Record<string, unknown>
-  /** The rooms the agent was added to (P1, step 7.13). Absent means none, so records stored before P1 still read. */
+  /** The rooms the agent was added to (P1). Absent means none, so records stored before P1 still read. */
   rooms?: AgentRoom[]
   /**
    * On a "Not finished" row only: the pairing as it stood when its grant landed (`pairing.ts`'s `EnrolmentSnapshot`),
@@ -138,13 +138,13 @@ export type AgentConnection = {
    */
   clearOwnContext?: true
   /**
-   * The HCP connection this agent is linked to, once a verified link joined them (plan §11 Q11;
-   * `linked/rows.ts`). `hcpId` is that connection's handle (`hcpHandle`); `boundAt` is when the link was written.
+   * The HCP connection this agent is linked to, once a verified link joined them
+   * (`linked/rows.ts`). `hcpId` is that connection's handle (`hcpHandle`); `boundAt` is when the link was written.
    * Absent on every record that is not linked, so older records read as before.
    */
   hcpLink?: { hcpId: string; boundAt: string }
   /**
-   * The agent's own HCP identity, as its signed `keyring/agent/hcp-binding/1.0` named it (plan §11 Q11; plugin #98;
+   * The agent's own HCP identity, as its signed `keyring/agent/hcp-binding/1.0` named it (plugin #98;
    * `chat/control.ts`): `hcpDid` is that HCP client's `did:key`, `boundAt` when the binding was made (never later than
    * its receipt). A newer binding replaces it. The AI agents list joins the HCP connection of that client to this
    * agent at read time (`linked/rows.ts`); nothing is written on the HCP side. Absent until the agent sends one.
@@ -167,7 +167,7 @@ export type AgentConnection = {
 }
 
 /**
- * One room an agent was added to (P1, step 7.13; backlog 3 fb-P1c). The access is persona-wide (ruling 1): the add put
+ * One room an agent was added to (P1). The access is persona-wide: the add put
  * the persona's context in the entry's `act`, so the agent can use every room the owner is in as that persona. The row
  * is the room the agent was offered, which tells it to watch that room.
  */
@@ -184,7 +184,7 @@ export type AgentRoom = {
   personaDid: string
   /** The context the add put in `act`. */
   personaContext: string
-  /** The agent's chat refused this room's offer: it is spent, never sent again (fb-P1b). */
+  /** The agent's chat refused this room's offer: it is spent, never sent again. */
   offerRefused?: true
 }
 
@@ -199,9 +199,9 @@ export type AgentView = {
   grantType: 'temporary' | 'persistent'
   purposes: AgentPurpose[]
   keyChanged: boolean
-  /** The entry holds memories the owner did not bind (`extra`), or lost some (`missing`) (§3.15 step 5). */
+  /** The entry holds memories the owner did not bind (`extra`), or lost some (`missing`). */
   drift?: { extra: MemoryRef[]; missing: MemoryRef[] }
-  /** Chosen memories a one-context grant has not reached yet (§7.5), with "Try again". Not drift. */
+  /** Chosen memories a one-context grant has not reached yet, with "Try again". Not drift. */
   pending: MemoryRef[]
   memories: MemoryRef[]
   /** The persona's display name, for "Belongs to <owner>". */

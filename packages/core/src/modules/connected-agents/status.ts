@@ -1,6 +1,5 @@
 /**
- * What a stored connection shows, as pure functions of the record, the clock and the last reconcile
- * (docs/plans/agent-connect-plan.md §3.11, §3.15, §6, §7.7).
+ * What a stored connection shows, as pure functions of the record, the clock and the last reconcile.
  *
  * @module connected-agents/status
  */
@@ -17,9 +16,9 @@ export type Reachability = { reachable: boolean } | undefined
  * The status a record shows at `now`, or undefined for a pairing still in progress (it is not a row).
  *
  * An active temporary entry past its `expiresAt` is "Expired" even before Keyring has written that state, and that
- * wins over "Not connected right now". That is the plan's own rule, not a ranking chosen here: §7 item 24 ("a temporary
- * agent past its expiry is "Expired""), and §3.10's row "ACL entry expires | … The list says "Expired"". "Not connected
- * right now" is about the session not running (§3.12), a separate condition, so where both hold the row says "Expired".
+ * wins over "Not connected right now". That is the agreed rule, not a ranking chosen here: a temporary
+ * agent past its expiry is "Expired", and once its ACL entry expires the list says "Expired". "Not connected
+ * right now" is about the session not running, a separate condition, so where both hold the row says "Expired".
  */
 export function statusOf(record: AgentConnection, now: number, reach?: Reachability): AgentStatus | undefined {
   switch (record.state) {
@@ -62,9 +61,9 @@ export function isContactStatus(status: AgentStatus | undefined): boolean {
 }
 
 /**
- * The entry's memory access set against the record (§3.15 step 5): contexts on the entry the owner did not bind
+ * The entry's memory access set against the record: contexts on the entry the owner did not bind
  * (`extra`), and bound memories the entry no longer holds (`missing`). A memory still pending from a one-context grant
- * (§7.5) is not missing: it never arrived. `allowed` adds contexts the entry may hold besides the memories (the
+ * is not missing: it never arrived. `allowed` adds contexts the entry may hold besides the memories (the
  * agent's own empty context; the rooms' persona contexts, P1).
  */
 export function memoryDrift(
@@ -80,12 +79,12 @@ export function memoryDrift(
   return extra.length || missing.length ? { extra, missing } : undefined
 }
 
-/** The persona contexts of the rooms the agent was added to (P1, fb-P1c), which its entry may hold. */
+/** The persona contexts of the rooms the agent was added to (P1), which its entry may hold. */
 export function roomContextsOf(record: Pick<AgentConnection, 'rooms'>): string[] {
   return [...new Set((record.rooms ?? []).map((r) => r.personaContext))]
 }
 
-/** The context's name, or a fixed placeholder: a context id is never shown as a label (§6, copy rules for memory). */
+/** The context's name, or a fixed placeholder: a context id is never shown as a label. */
 export type MemoryNames = (contextId: string) => string | undefined
 
 const named =
@@ -138,7 +137,7 @@ const withHostClaim = (raw: unknown): { hostClaim?: HostClaim } => {
   return hostClaim ? { hostClaim } : {}
 }
 
-/** The contacts source for `ListContacts` (§3.14, #1060 finding 10): agents with access, sorted by name. */
+/** The contacts source for `ListContacts` (#1060 finding 10): agents with access, sorted by name. */
 export function agentContacts(
   records: readonly AgentConnection[],
   now: number,

@@ -1,6 +1,6 @@
 /**
  * The witness answers a TSP request in the version the request was framed
- * with (TSP 1.0 cutover plan §6.1, B5). A phone on a TSP 1.0 build gets a 1.0
+ * with. A phone on a TSP 1.0 build gets a 1.0
  * reply; a phone still on Rev 3 gets Rev 3, as before. Reading both versions
  * comes from `tsp.unpack`, which dispatches on the version marker.
  *

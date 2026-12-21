@@ -2,8 +2,8 @@ import type { PairingFailure } from './pairing'
 
 /**
  * Why a connect ended, as the screens say it: every pairing failure the logic reports (`PairingFailure`), the
- * connect guard's refusals, and the three §6 failures that reach the phone from elsewhere (a closed mediator, the
- * terminal refusing, a lockout). The logic gives codes only; the words are the screens' (plan §6, "Failure, ...").
+ * connect guard's refusals, and the three failures that reach the phone from elsewhere (a closed mediator, the
+ * terminal refusing, a lockout). The logic gives codes only; the words are the screens'.
  *
  * @module connected-agents/failureCopy
  */
@@ -38,6 +38,6 @@ export const CONNECT_END_KEY: Record<ConnectEnd, string> = {
   locked: 'ConnectedAgents.FailLocked',
 }
 
-/** The clock for a code that ran out; the warning sign for everything else (canvas frames 18 and K23). */
+/** The clock for a code that ran out; the warning sign for everything else. */
 export const connectEndIcon = (end: ConnectEnd): string =>
   end === 'expired' || end === 'spent' ? 'clock-outline' : 'alert-outline'

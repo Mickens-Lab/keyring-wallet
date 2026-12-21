@@ -1,5 +1,5 @@
 /**
- * The phone telling its agent it is still here (#10, plan part F).
+ * The phone telling its agent it is still here (#10).
  *
  * While the phone is linked, each tick registers it once (with the default
  * name, so a name the person chose on the link screen is never overwritten),

@@ -21,7 +21,6 @@
 // this needs) for the HPKE-Auth step, a `SigningKey` port for the outer
 // signature, and a `VidResolver` to look up the COUNTERPARTY's public keys
 // (never local — local key material always comes from a port, never raw).
-// See ../../docs/plans/openvtc-integration-plan/2026-09-02-bam.md.
 
 import { cesr, encodeEnvelope, decodeEnvelope } from "@openvtc/vti-tsp-js";
 import { sha256 } from "@noble/hashes/sha2.js";

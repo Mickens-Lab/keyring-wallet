@@ -1,5 +1,5 @@
 #!/bin/sh
-# asyncRewake probe, agent-connect step 0.3(d): wait while the session idles, then wake it with exit 2.
+# asyncRewake probe: wait while the session idles, then wake it with exit 2.
 LOG=${1:-/dev/null}
 echo "$(date -u +%FT%TZ) start" >> "$LOG"
 sleep 45

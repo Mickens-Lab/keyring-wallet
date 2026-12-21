@@ -1,5 +1,5 @@
 /**
- * "Keep it connected" (backlog fb-4, plan §7.28): built to the source reading of VTI `97fda9813` and shipped unoffered.
+ * "Keep it connected": built to the source reading of VTI `97fda9813` and shipped unoffered.
  * The act reads the entry, sends `acl/update/0.3` with exactly `{ subject, expiresAt: null }`, reads it back, makes the
  * record persistent and re-issues its grant for 7 days. `keepConnectedOffered` follows the record now that the lab measured the act (0.87.2).
  * An intent is written before the send and settled after it; `settleKeepConnected` finishes one left behind.

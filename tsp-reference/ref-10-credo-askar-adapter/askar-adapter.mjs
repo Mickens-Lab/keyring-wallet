@@ -1,6 +1,6 @@
 // A real Askar-backed implementation of ref-09's SigningKey/KeyAgreement
 // ports (../ref-09-tsp-core-ports/ports.mjs), against a live @credo-ts/node
-// agent. This is "the reference adapter" the parent plan's §4.4 names as
+// agent. This is the reference adapter that was
 // still open after ref-09: ref-09 proved the port *shape* is right using a
 // raw in-memory key and a simulated opaque/async identity; this rung proves
 // a real Askar wallet satisfies it.
@@ -27,8 +27,8 @@
 // `agentContext.dependencyManager.resolve(AskarStoreManager).withSession(...)`
 // (verified against `@credo-ts/askar`'s built source). This adapter calls
 // the identical public method from outside the module instead of from
-// inside it — the "public extension point" the parent plan's §4.3 called
-// for, not a bypass.
+// inside it — a public extension point,
+// not a bypass.
 
 import { Kms, TypedArrayEncoder } from "@credo-ts/core";
 import { AskarStoreManager } from "@credo-ts/askar";

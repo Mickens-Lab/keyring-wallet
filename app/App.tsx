@@ -49,7 +49,7 @@ import { registerDemoProfiles, selectDemoProfiles } from './src/demo-profiles'
 
 initLanguages(localization)
 
-// A push is a contentless wake-up (docs/plans/push-notifications-plan.md §2):
+// A push is a contentless wake-up:
 // log it, never open the agent from here. None arrive unless the build names a
 // push gateway and the person turned notifications on. Registering these
 // handlers contacts nobody: Firebase's automatic start is off (firebase.json),

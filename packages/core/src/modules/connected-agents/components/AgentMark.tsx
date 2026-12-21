@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
 })
 
 /**
- * The robot in its avatar circle, where a person has a photo (§6, "The agent icon"). Decorative: whatever draws it
+ * The robot in its avatar circle, where a person has a photo. Decorative: whatever draws it
  * also says "AI agent" in words ({@link AgentTag}), so a screen reader never meets the glyph alone.
  */
 export const AgentAvatar: React.FC<{ size?: number }> = ({ size = 36 }) => (

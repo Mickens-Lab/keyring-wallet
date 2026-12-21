@@ -1,12 +1,12 @@
 /**
- * The root that makes the agent-connect screens' hooks work (backlog 2, fb-W1): it builds the production services for
+ * The root that makes the agent-connect screens' hooks work: it builds the production services for
  * the VTA this phone administers and mounts them, so the routes the UI/UX lane registers inside it (`MyAgentStack`)
  * reach real logic. Behind the developer switch: with `isAgentConnectEnabled()` false it renders nothing, and the
  * release gate keeps that switch off in every release.
  *
  * - `connectedAgentsServices(agent, vtaDid, vtaAgent, personas)`: the app's Credo agent, the VTA the phone is linked
  *   to (its administrator), `vtaAgent` for the signed-in session, and the phone's personas. Also the rooms service
- *   registered on the container, asked at each read, for the rooms port's delegation read (§3.16; backlog 6, DLG-P).
+ *   registered on the container, asked at each read, for the rooms port's delegation read.
  * - With `isHcpEnabled()`, also the HCP ports (`hcpVtaPort`, `HcpConnectionStore`, `vtaAgent`'s approvals), given to
  *   the services (their reconcile runs `reconcileHcpApprovals`) and mounted for the HCP hooks. With HCP off none is
  *   built.
@@ -25,7 +25,7 @@
  *   at a later mount if that start failed. The build is made at the first mount and torn down a microtask after the
  *   last unmount, so a root that mounts in the same commit (a replace, a remount) keeps it. What the services do is
  *   unchanged; only how many copies exist.
- * - **The agent chat (fb-C5):** built once next to the services, only when `isAgentConnectEnabled()` holds, and
+ * - **The agent chat:** built once next to the services, only when `isAgentConnectEnabled()` holds, and
  *   mounted with `AgentChatProvider`, so `useAgentChat` works and Message and Open chat can be offered. Started in an
  *   effect (the control, then the chat, whose start sends what was left) and stopped on unmount. With
  *   the switch off nothing is built and `useAgentChatService()` is undefined.
@@ -132,7 +132,7 @@ function buildFor(agent: Agent, vtaDid: string): SharedBuild {
  * One more root holds `build`; the returned release lets go. Every hold asks the services to reconcile (an agent screen
  * opened; one asked while one runs joins it). The chat is started (the control, then the chat, whose start sends
  * what was left) unless it is started already, so a start that failed is tried again at the next hold.
- * The first hold binds P1's room add to the chat's control (fb-P1c). A release that leaves no holder tears it down a
+ * The first hold binds P1's room add to the chat's control. A release that leaves no holder tears it down a
  * microtask later, unless a root took it again meanwhile: the chat stops, then the control is unbound.
  */
 function holdBuild(agent: Agent, vtaDid: string, build: SharedBuild): () => void {
@@ -197,12 +197,12 @@ const Mounted: React.FC<{ children: React.ReactNode; noVta?: React.ReactNode }> 
     if (agent && vtaDid) removalsOf(agent, vtaDid)
   }, [agent, vtaDid])
 
-  // fb-P1e: an app-language change sends the settings again in that locale (behind the P1 switch); once per build.
+  // An app-language change sends the settings again in that locale (behind the P1 switch); once per build.
   const { i18n } = useTranslation()
   useSettingsLocale(built?.localeOnce, i18n?.language)
   const chat = built?.chat
 
-  // No services without an administered VTA. A screen that asked for `noVta` says so (the 7.11 walk found the agent
+  // No services without an administered VTA. A screen that asked for `noVta` says so (the emulator walk found the agent
   // screens blank); the rest (the Contacts rows) draw nothing, as before. Not while the app's agent is still starting:
   // that is a wait, not a missing VTA.
   if (!built) return agent && !vtaDid ? <>{noVta ?? null}</> : null

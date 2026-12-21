@@ -1,5 +1,5 @@
 /**
- * Keyring as the inviter of a shared-connect code (relationship-over-tsp plan WP9, §2.8): the one choke point, the
+ * Keyring as the inviter of a shared-connect code: the one choke point, the
  * standing rule, the per-code bound, the relationship accept, and the teardown. Every effect is a stand-in here;
  * the codec half (a real upstream scanner's XRFI answered) is sharedConnectInviteTsp.test.ts.
  */

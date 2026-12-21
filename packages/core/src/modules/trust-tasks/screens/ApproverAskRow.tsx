@@ -1,5 +1,5 @@
 /**
- * "Ask {{name}} to be my approver", on a contact's page (trusted-approver plan §4 steps 1–2; mock frames 1a–1c):
+ * "Ask {{name}} to be my approver", on a contact's page:
  * the person first chooses what needs the contact's yes, then the role offer goes over the relationship this phone
  * already has with the contact (approverRole.ts), and the row says where it stands.
  *
@@ -210,7 +210,7 @@ const ApproverAskRow: React.FC<Props> = ({ connectionId, name }) => {
 
   let body: React.ReactNode
   if (picking) {
-    // Mock frame 1b: what needs the contact's yes.
+    // Picking: what needs the contact's yes.
     body = (
       <View style={styles.card}>
         <ThemedText variant="bold">{t('Approver.PickTitle', words)}</ThemedText>
@@ -263,7 +263,7 @@ const ApproverAskRow: React.FC<Props> = ({ connectionId, name }) => {
       </View>
     )
   } else if (state === 'open' && ask) {
-    // Mock frame 1c: sent, waiting. A re-offer ("Add to what … approves") also says what is still in force meanwhile.
+    // Sent, waiting. A re-offer ("Add to what … approves") also says what is still in force meanwhile.
     // It can only ADD: the agent's rules name one shared set, so narrowing what one approver covers is not something
     // a per-approver offer can do (a set-level action, not built).
     const inForce = writtenAsOf(ask) ? writtenActionsOf(ask) : []
@@ -343,7 +343,6 @@ const ApproverAskRow: React.FC<Props> = ({ connectionId, name }) => {
         </>
       )
   } else {
-    // Mock frame 1a.
     body = (
       <View style={styles.card}>
         {steppedDown}

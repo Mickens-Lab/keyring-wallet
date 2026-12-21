@@ -1,5 +1,5 @@
 /**
- * The Developer setting "Trust the test state (K0)" (trusted-approver plan, stage 2, S1): a tester build trusts the
+ * The Developer setting "Trust the test state (K0)": a tester build trusts the
  * K0 test State root, so a K0 test Guardian card can be checked outside a Developer build. Off unless the app turns it
  * on from its developer settings at start-up, like setStateVerifiedApproversEnabled (stateVerifiedApproversFlag.ts).
  *

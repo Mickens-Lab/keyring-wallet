@@ -19,7 +19,7 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const readJson = (f) => JSON.parse(readFileSync(join(here, f), "utf8"));
-// The P1 frames of backlog 4 part 12 (the P1 lab sheet's row L19) the app still draws: 12 to 16, 23, 36, 39, 40 and
+// The P1 frames the app still draws: 12 to 16, 23, 36, 39, 40 and
 // 57. Frames 31 to 35, 37 and 38 drew a room's composer, add flow, agents section and members tab, removed with the
 // rooms.
 const P1_FRAMES = [12, 13, 14, 15, 16, 23, 36, 39, 40, 57];
@@ -53,7 +53,7 @@ test("a manifest state the table does not name is listed as 'no route written', 
 });
 
 test("the memories list and the delete sheet (7.16) are not marked as having no route: the app opens them now", () => {
-  // Backlog 4 part 1 gave AgentMemories its two entrances, so the "noRoute" need went with its entries (removed, not
+  // AgentMemories has its two entrances now, so the "noRoute" need went with its entries (removed, not
   // pointed at another need). Until their routes are written they are listed as "no route written".
   assert.equal(NEEDS.noRoute, undefined);
   const deleteStates = readManifests(here)
@@ -130,7 +130,7 @@ test("the pairs file names each state's kit mockup, and a walked P1 state's lab 
   ]);
 });
 
-// ---- P1 (backlog 4 part 12; the P1 lab sheet's row L19)
+// ---- P1
 
 test("every P1 frame the app still draws (12 to 16, 23, 36, 39, 40, 57) is drawn by a catalogue state", () => {
   const frames = new Set(readManifests(here).flatMap((m) => m.states.map((s) => frameNumber(s.frame))));
@@ -152,7 +152,7 @@ test("every P1 state with a frame names its kit mockup, or says why there is non
 });
 
 test("every P1 state has a route or a reason in the table, never 'no route written'", () => {
-  // Except the 7.16 delete states: the app opens them since #1214, and until their routes are written they are listed
+  // Except the delete states: the app opens them since #1214, and until their routes are written they are listed
   // as "no route written" (the test above, from feat/agent-connect).
   const p1 = readManifests(here).flatMap((m) =>
     m.file === "agent-connect-screens.delete.json" ? [] : m.states.filter((s) => P1_STEPS.has(s.step)).map((s) => s.id)

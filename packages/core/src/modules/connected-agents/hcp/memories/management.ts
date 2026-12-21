@@ -1,11 +1,11 @@
 /**
- * The seam for memories on HCP (step 7.29, C10), and only the seam: no list, delete or edit flow calls it yet.
+ * The seam for memories on HCP, and only the seam: no list, delete or edit flow calls it yet.
  *
  * C10 is the memories list by `hcp/entries/get`, Delete memory by `hcp/entries/withdraw` and edit by
  * `hcp/entries/revise`. At the suite pin (4e2dd42fa) all three require `accessToken`, even from a Management Client.
  * Keyring, as the person's Management Client, has none: it authenticates as the administrator DID with a document
- * proof (plan D2, companion finding 12). Giving it one is a VTI decision, and plan §11 Q9 (whether HCP memories and
- * `vta/memory/*` merge) is open too. So {@link hcpManagementCall} sends one of these three tasks only with a token,
+ * proof. Giving it one is a VTI decision, and whether HCP memories and
+ * `vta/memory/*` merge is open too. So {@link hcpManagementCall} sends one of these three tasks only with a token,
  * and without one answers `needsToken` having sent nothing: once the token question is answered, C10 is a call site
  * and a token, not a change here.
  *

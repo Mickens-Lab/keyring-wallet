@@ -1,5 +1,5 @@
 /**
- * The trusted-approver screens (trusted-approver plan §4), each behind the switch: the contact's "Ask {{name}} to be
+ * The trusted-approver screens, each behind the switch: the contact's "Ask {{name}} to be
  * my approver" row, the offer sheet on the asked phone, and Who approves on My agent. The protocol itself is tested
  * in approverRole.test.ts; here, what each screen calls, with what, and what it says.
  */
@@ -1178,7 +1178,7 @@ describe('Who approves', () => {
     expect(tree.getByTestId(id(TrustedApproversIds.none))).toBeTruthy()
   })
 
-  // Guardian research §4, option (b): changing who approves only with two approvers, and the screen says what removing
+  // Changing who approves only with two approvers, and the screen says what removing
   // one takes, truly, in each case.
   test.each([
     [[JORDAN], ['shareCredential'], 'Approver.Removal.withoutTheirYes'],

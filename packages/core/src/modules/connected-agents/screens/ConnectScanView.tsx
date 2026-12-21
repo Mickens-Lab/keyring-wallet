@@ -75,8 +75,8 @@ export interface ConnectScanViewProps {
 }
 
 /**
- * "Scan the code in your terminal" (§6 "Scan step"; canvas frame 2), with "Paste the link instead", the path that
- * needs no camera (§6, Accessibility). A pasted link goes where a scanned one goes.
+ * "Scan the code in your terminal", with "Paste the link instead", the path that
+ * needs no camera (accessibility). A pasted link goes where a scanned one goes.
  *
  * Drawn in Keyring's standard scanner frame (components/misc/QRScanner.tsx): the camera fills the screen, behind the
  * same viewfinder mask, with the title as its one line at the top (with the scan icon) and "Paste the link instead"
@@ -93,7 +93,7 @@ const ConnectScanView: React.FC<ConnectScanViewProps> = ({ camera, onLink, pairC
   const [link, setLink] = useState('')
   const pasted = link.trim()
   // How to get a code, before any scanner (eb, 283.x): at the top in both steps, never inside the paste panel, which is
-  // for pasting only. TODO(D63): the row goes with `pairCommand.ts`.
+  // for pasting only. TODO: the row goes with `pairCommand.ts`.
   const top = (
     <View style={styles.top} testID={testIdWithKey('ConnectScanTop')}>
       {notice}

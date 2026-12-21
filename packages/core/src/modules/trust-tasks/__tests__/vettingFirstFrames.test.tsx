@@ -1,5 +1,5 @@
 /**
- * Vetting says nothing about the seat until it knows it (UI-smoothness plan, Phase 5). An identity not read yet
+ * Vetting says nothing about the seat until it knows it. An identity not read yet
  * was the same undefined as none, so every open showed "Create identity", with a working button, to someone who
  * had one. The seat was marked read before what it holds, so a vetter mid-request saw Step 1 ("new ticket") and
  * then jumped to their step, and an applicant's apply step said "0 of N" before its checklist was read.

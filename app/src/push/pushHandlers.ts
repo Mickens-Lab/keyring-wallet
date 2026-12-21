@@ -1,6 +1,6 @@
 /**
- * What the app does when a push wake-up arrives (push notifications plan §2,
- * step 1.6). A wake carries no content, only hints (`v`, `mediator`, `count`,
+ * What the app does when a push wake-up arrives.
+ * A wake carries no content, only hints (`v`, `mediator`, `count`,
  * `urgency`), and the handler never opens the agent, starts message pickup or
  * reads the wallet: the approval itself is fetched when the person opens the
  * app. The wake is logged; the visible notification itself is shown by the

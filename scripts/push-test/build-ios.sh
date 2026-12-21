@@ -2,8 +2,7 @@
 # Build the push-test variant of the iOS app for a real device: bundle ID
 # asml.bkc.harvard.wallet.pushtest, the push-only entitlements
 # (AriesBifold-PushTest.entitlements) and the "Keyring Push Test Dev"
-# development profile. It installs beside the release app. See README.md here
-# and docs/plans/push-notifications-plan.md §6.
+# development profile. It installs beside the release app. See README.md here.
 #
 #   scripts/push-test/build-ios.sh          # → the .app path, then devicectl install it
 #

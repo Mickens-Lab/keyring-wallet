@@ -1,5 +1,5 @@
 /**
- * Create my agent (own_agent_subtask.md §1, §7), from the person's side: the
+ * Create my agent, from the person's side: the
  * address first, then the owner code behind Face ID, then connect, then a
  * backup phone. What the person sees at each step, and the words when a step
  * does not happen.

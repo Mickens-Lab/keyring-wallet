@@ -1,6 +1,6 @@
 /**
  * sharedConnectCredential — the VRC as the shared-connect path issues and
- * verifies it (plan WP8): the explicit credential profile, signed
+ * verifies it: the explicit credential profile, signed
  * `eddsa-jcs-2022` through the document-proof signer (or `eddsa-rdfc-2022`
  * through Credo when the profile says so), and verified by the suite the
  * proof names rather than always through Credo's JSON-LD verifier, which has

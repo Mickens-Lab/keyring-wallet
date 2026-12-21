@@ -3,7 +3,7 @@
  * mediator" → the phone logs into the mediator a VTI agent advertises, holds a
  * Pickup 3.0 socket, and asks a community for its join manifest.
  *
- * This is P4's first gate in `community_vetting_subtask.md`: the wire ref-20
+ * This is the wire ref-20
  * proved from Node, performed by the app. The stack it talks to is the local
  * VTI stack (three VTAs, a VTC, a mediator, DID hosting), whose DIDs are baked
  * into `app/.env` as VTI_MEDIATOR_DID / VTI_COMMUNITY_DID — the app reads them

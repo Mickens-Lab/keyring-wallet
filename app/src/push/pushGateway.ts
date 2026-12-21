@@ -1,8 +1,7 @@
 /**
  * The phone's side of a push wake-up gateway (OpenVTC vti-push-gateway): it
  * registers this phone's platform push token and gets back an opaque wake
- * handle, which the phone then gives its agent (`device/set-wake`). See
- * docs/plans/push-notifications-plan.md §4.4.
+ * handle, which the phone then gives its agent (`device/set-wake`).
  *
  * Registration goes over HTTPS: it is the gateway's one anonymous task, it
  * needs no proof, and HTTPS is the only transport the gateway rate-limits per

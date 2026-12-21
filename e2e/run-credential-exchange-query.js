@@ -1,6 +1,6 @@
 /**
  * `credential-exchange/query` → consent prompt → `credential-exchange/present`,
- * end to end against a live (if minimal) verifier — subtask §9 step 4's
+ * end to end against a live (if minimal) verifier — the
  * happy path, wired into the actual app for the first time (previously only
  * proven by tsp-reference/ref-08-credential-exchange's standalone Node
  * scripts against a real vta-service).

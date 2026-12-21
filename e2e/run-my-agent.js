@@ -5,7 +5,7 @@
  *   My Agent → Connect my agent → agent host + the identity you present
  *            → a community → what it asks → Apply to join → their answer
  *
- * This is S1/S3/S4/S5 of `community_vetting_subtask.md` §7.1. The stack's DIDs
+ * The stack's DIDs
  * are baked into `app/.env` as VTI_MEDIATOR_DID / VTI_COMMUNITY_DID.
  *
  * Usage: PLATFORM=android node run-my-agent.js   (or PLATFORM=ios)

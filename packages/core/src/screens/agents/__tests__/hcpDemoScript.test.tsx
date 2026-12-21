@@ -1,6 +1,6 @@
 /**
- * The HCP V0 demo script, driven through Keyring's own screens (step 7.27; the lab-run doc's "The script", steps 3,
- * 4, 6 and 8): scan the agent's link on "AI agents", name it, type the number, approve the six §5.1 effects behind the
+ * The HCP V0 demo script, driven through Keyring's own screens:
+ * scan the agent's link on "AI agents", name it, type the number, approve the six §5.1 effects behind the
  * phone's face or fingerprint check, see its details, turn "Answers on" on there, add the memory "I'm vegetarian"
  * from its details, see the agent among the readers on Your profile (never in the AI agents list), revoke it, see "Telling…" become "was told at <time>", open its details
  * again from its card, and open "What <name> saw" from there: the read, for its purpose, and the told notice.
@@ -110,7 +110,7 @@ const MANAGER = 'did:key:z6MkManagerOfThePhone'
 /** The person as the VTA names them to the Management Client: its pairwise subject.id, not the manager DID. */
 const SUBJECT = 'urn:vti:hcp:subject:9a8b7c6d5e4f30211203f4e5d6c7b8a99a8b7c6d5e4f30211203f4e5d6c7b8a9'
 const PROVIDER = 'did:web:vta.example'
-/** The D44 purpose the golden's reads carry, as the VTA sends it. */
+/** The purpose the golden's reads carry, as the VTA sends it. */
 const TASK_EXECUTION = 'https://registry.trustoverip.org/dtg/purpose/task-execution/1'
 const NAME = 'Notes helper'
 const LINK = hcpConnectLink({ clientVid: CLIENT_VID, uuid: UUID })
@@ -464,7 +464,7 @@ describe('the HCP V0 demo script, on Keyring', () => {
     await waitFor(() => expect(list3.getByText(told)).toBeTruthy())
     expect(list3.queryByText(en('RevokeTelling', { name: NAME }))).toBeNull()
 
-    // The card's "What it saw" carries frame 52's short label; a tap on the card opens its details.
+    // The card's "What it saw" carries the short label; a tap on the card opens its details.
     expect(list3.getByTestId(id('HcpAgentRowWhatItSaw')).props.accessibilityLabel).toBe(`What "${NAME}" read`)
     expect(list3.getByText('What it read')).toBeTruthy()
     fireEvent.press(list3.getByLabelText(`${NAME}, ConnectedAgents.ReaderEnded`))

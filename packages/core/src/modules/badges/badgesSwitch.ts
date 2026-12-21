@@ -1,8 +1,8 @@
 /**
- * Whether member badges show and are asked for (docs/plans/member-badges-plan.md, The kill). Two values a release (an
+ * Whether member badges show and are asked for. Two values a release (an
  * OTA included) sets, and nothing else:
  *
- * - `on`: the release's choice. On from the first release that carries badges, on Alberto's word (11-17).
+ * - `on`: the release's choice. On from the first release that carries badges.
  * - `remoteOff`: the release's kill. Set it to `true` and every badge surface is hidden and no badge task is sent at the
  *   next start, whatever `on` says, until a release sets it back. A badge credential already kept stays in the Wallet as
  *   an ordinary credential.

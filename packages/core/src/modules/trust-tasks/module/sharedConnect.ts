@@ -1,6 +1,6 @@
 /**
  * sharedConnect — the scanner's side of the shared-connect ceremony, keyed by
- * encounter instead of Credo connection (plan WP6/WP7/WP10). A parallel
+ * encounter instead of Credo connection. A parallel
  * module: the connection ceremony in `ceremony.ts` is untouched.
  *
  * The scanner proposes first, from a fresh per-encounter DID:
@@ -211,7 +211,7 @@ export class SharedConnectSession {
   }
 
   private log(message: string) {
-    // Identifier prefixes and outcome codes only; never a label, reason or link text (WP12).
+    // Identifier prefixes and outcome codes only; never a label, reason or link text.
     this.agent.config.logger.info(`${ENCOUNTER_LOG_PREFIX} ${message} (${didPrefix(this.encounter.theirVid)})`)
   }
 

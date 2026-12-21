@@ -35,7 +35,7 @@ export type AgentRowData = {
   keyChanged: boolean
   drift?: { extra: NoticeMemory[]; missing: NoticeMemory[] }
   /**
-   * P1 (step 7.14; canvas frame 12): the record's `answersOthers`, given by the caller only when
+   * P1: the record's `answersOthers`, given by the caller only when
    * `isAgentRoomsEnabled()`. Drawn as "Answers other people: Off" or "On" under the status; left out, no line.
    */
   answersOthers?: boolean
@@ -48,7 +48,7 @@ export type AgentRowData = {
   createdAt?: string
 }
 
-/** Which actions a row offers (§6 "Agent list rows"; #1060 findings 12 and 13 for Expired and Not finished). */
+/** Which actions a row offers (#1060 findings 12 and 13 for Expired and Not finished). */
 export function rowActions(agent: AgentRowData): Array<'extend' | 'revoke' | 'remove' | 'connectAgain'> {
   // No `default`, on purpose: with every status a case and a declared return type, a new status fails the type check
   // here instead of silently offering nothing (or everything) on a state nobody decided.
@@ -56,7 +56,7 @@ export function rowActions(agent: AgentRowData): Array<'extend' | 'revoke' | 're
     case 'connected':
     case 'connectedUntil':
     case 'unreachable':
-      // Extend only for a temporary agent; a changed key is Revoke only (canvas frame 6b).
+      // Extend only for a temporary agent; a changed key is Revoke only.
       return agent.temporary && !agent.keyChanged ? ['extend', 'revoke'] : ['revoke']
     case 'expired':
     case 'accessEnded':
@@ -233,7 +233,7 @@ export interface AgentListViewProps {
    */
   removing?: ReadonlySet<string>
   onConnectAgain: (id: string) => void
-  /** Left out until step 7.10 wires the revoke sheet (#1060 P-f): no Revoke action meanwhile. */
+  /** Optional (#1060 P-f): left out, no Revoke action. */
   onRevoke?: (id: string) => void
   /** Read with no agent: the first-time content ({@link FirstTimeAgents}). Left out, the one line, as before. */
   firstTime?: FirstTimeAgents
@@ -247,10 +247,10 @@ export interface AgentListViewProps {
 }
 
 /**
- * "AI agents" (§6 "Agent list rows"; canvas frames 6 and 6b): one dashed card per agent with the robot, its name and
+ * "AI agents": one dashed card per agent with the robot, its name and
  * its status in words; "changed its key" as a warning line; a changed memory set as the notice, without its buttons
  * (they are on the details); and the actions the status allows. "Connect an agent" at the bottom. A tap on a card
- * opens the agent's details. The "Answers other people" line is P1 (step 7.14; frame 12): drawn under the status only
+ * opens the agent's details. The "Answers other people" line is P1: drawn under the status only
  * for a row whose `answersOthers` is given. Only agents the person paired: the readers of the person's profile (HCP) are
  * on Your profile, never here (12-05).
  */
@@ -327,7 +327,7 @@ const AgentListView: React.FC<AgentListViewProps> = ({
         <ActivityIndicator style={{ marginTop: 32 }} testID={testIdWithKey('AgentListLoading')} />
       ) : (
         <ScrollView contentContainerStyle={styles.body} refreshControl={pullControl}>
-          {/* Read and empty: one line, so the list never reads as broken (§6, approved 2026-11-30). Never for a
+          {/* Read and empty: one line, so the list never reads as broken. Never for a
               list not read yet, and never beside a row. */}
           {read && rowsShown === 0 ? (
             firstTime?.kind === 'noPersona' ? (
@@ -353,7 +353,7 @@ const AgentListView: React.FC<AgentListViewProps> = ({
                   </ThemedText>
                   <View style={styles.stepText}>
                     <ThemedText style={styles.stepLine}>{t('ConnectedAgents.SetupStepCommand')}</ThemedText>
-                    {/* TODO(D63): the row goes with `pairCommand.ts`. */}
+                    {/* TODO: the row goes with `pairCommand.ts`. */}
                     <PairCommandRow command={firstTime.pairCommand} />
                   </View>
                 </View>

@@ -11,7 +11,7 @@ import { AgentAvatar, AgentTag } from './AgentMark'
 import { AGENT_COLORS } from './agentStyle'
 
 /**
- * The default drawing of one connected agent among the contacts (§3.14, §6 "Contacts"; canvas frame 9): the robot in
+ * The default drawing of one connected agent among the contacts: the robot in
  * place of a photo, the name with the mark "AI agent", the line "Your AI agent", a dashed edge where a person's card
  * has a solid one, and no verification badge. It keeps the person card's height and margins so the two sort together.
  *
@@ -88,7 +88,7 @@ const AgentContactCard: React.FC<AgentContactCardProps> = ({
       testID={testID}
       accessible
       accessibilityRole="button"
-      // "AI agent" is in the spoken label, so a screen reader hears what the dashed edge shows (§6, Accessibility).
+      // "AI agent" is in the spoken label, so a screen reader hears what the dashed edge shows.
       accessibilityLabel={spoken}
     >
       <AgentAvatar />

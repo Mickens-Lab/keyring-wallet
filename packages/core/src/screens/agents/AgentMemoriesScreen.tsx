@@ -1,15 +1,15 @@
 /**
- * "Your memories" (agent-connect plan §3.15, step 7.16; backlog 2 R1): `MemoriesListView` over `useListedMemories()`
- * and the counts, and step 7.16's delete through `DeleteMemorySheet`. A container only: it reads hooks and passes props.
- * Every memory is listed, an unnamed one too (§3.19, step 7.31 part 1), and the sheet names that one "Unnamed memory",
+ * "Your memories": `MemoriesListView` over `useListedMemories()`
+ * and the counts, and the memory delete through `DeleteMemorySheet`. A container only: it reads hooks and passes props.
+ * Every memory is listed, an unnamed one too, and the sheet names that one "Unnamed memory",
  * never its id. The connect picker keeps `useMemories()`, named memories only.
  *
- * A tap on a row opens that memory's items (`MemoryItemsScreen`, step 7.31 part 2).
+ * A tap on a row opens that memory's items (`MemoryItemsScreen`).
  *
  * "Delete" on a row previews the delete (`useDeleteMemory().preview`) and opens the sheet on that answer; the sheet's
  * own "Delete" is the only caller of `useDeleteMemory().remove(id, true)`. Once a memory is gone the list is read again.
  *
- * Reached from the plan's two entrances (§7.16; backlog 4 part 1): the "Your memories" row at the end of the agent
+ * Reached from two entrances: the "Your memories" row at the end of the agent
  * details' memories group (`MyAgentStack`), and the same row on the VTA's home under Settings' "My VTA" (`VtaStack`).
  * Both stacks register it only with the agent connect switch on.
  */
@@ -71,7 +71,7 @@ const MemoriesList: React.FC<{
       formatDate={formatAgentDate}
       onDelete={(id) => {
         const memory = memories.find((m) => m.id === id)
-        // The sheet's words for the memory are the row's: its name, or "Unnamed memory" (§3.19), never its id.
+        // The sheet's words for the memory are the row's: its name, or "Unnamed memory", never its id.
         if (memory) onDelete({ id: memory.id, name: memory.name ?? t('ConnectedAgents.UnnamedMemory') })
       }}
       onOpen={(id) => {
@@ -107,7 +107,7 @@ const AgentMemoriesScreen: React.FC<AgentMemoriesScreenProps> = ({ navigation })
       <MemoriesList
         key={generation}
         onDelete={onDelete}
-        // The memory's own screen (§3.19, step 7.31 part 2), titled with its name or "Unnamed memory".
+        // The memory's own screen, titled with its name or "Unnamed memory".
         onOpen={(memory) => navigation.navigate(Screens.MemoryItems, { memoryId: memory.id, name: memory.name })}
       />
       {deleting ? (

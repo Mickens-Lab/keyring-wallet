@@ -1,6 +1,6 @@
 /**
  * The default contact card's hardware badge: the badge once verified; while the contact's evidence is still checked,
- * an outline holding its place, so the badge fills in rather than popping in (UI-smoothness plan, Phase 4); nothing
+ * an outline holding its place, so the badge fills in rather than popping in; nothing
  * otherwise. The `hardwareChecking` prop is optional: a renderer that ignores it shows the badge once verified.
  */
 import { render } from '@testing-library/react-native'

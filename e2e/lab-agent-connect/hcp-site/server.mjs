@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The HCP test site (W9 of docs/plans/agent-connect-plan/2026-12-03-bam-2.md): a small web site with made-up data
+ * The HCP test site: a small web site with made-up data
  * that asks a person's VTA for an HCP grant through the agent's CLI, shows the QR code and the 4-digit number, shows
  * what it read once the person approves in Keyring, and shows that access ended after Revoke. Lab only.
  *

@@ -5,7 +5,7 @@ import { enrolmentCode, signCompactJws, type EnrolmentOffer } from '@bifold/trus
 
 import { EnrolmentError, submitEnrolment, waitForGrant } from '../module/vtaEnrolment'
 
-// The phone's half of linking by QR (plan §5.1): mint a temporary manager key,
+// The phone's half of linking by QR: mint a temporary manager key,
 // prove it holds it to the admin's page, show the same code the page shows,
 // then wait for the admin's decision.
 

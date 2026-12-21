@@ -1,5 +1,5 @@
 /**
- * The witness ceremony on Trust Tasks — §9 step 5, wallet side.
+ * The witness ceremony on Trust Tasks, wallet side.
  *
  * A witnessed relationship exchange nests one witness session PER PARTY as
  * its own thread inside the relationship exchange (parentThreadId → the
@@ -54,7 +54,7 @@ import { taskCitationOf } from './taskCitation'
 
 const LOG_PREFIX = '[TrustTasks:Witness]'
 
-// VSC migration (docs/plans/vsc-migration-plan.md §6 V3): D6 and D8, run
+// VSC migration: subject binding and predicate acceptance, run
 // here because this is where a VWC is received and either stored or
 // refused, on both shapes (legacy WD02 `WitnessCredential`, and the new
 // VSC/`dtg:witnessed` predicate form).
@@ -68,7 +68,7 @@ function getAcceptListConfig(): PredicateHandlingConfig {
 }
 
 /**
- * D6 (plan §3 D6, §3.2): whether this VWC's `credentialSubject.id` is the
+ * Subject binding: whether this VWC's `credentialSubject.id` is the
  * referenced VRC's issuer, and whether the digest it carries matches that
  * VRC. Distinguishes three states, never collapsed into a boolean — cred-spec
  * C5: "a digest without the referenced credential to hand is an opaque hash,
@@ -86,7 +86,7 @@ function subjectOf(vwc: Record<string, unknown>): Record<string, unknown> | unde
   return (Array.isArray(cs) ? cs[0] : cs) as Record<string, unknown> | undefined
 }
 
-/** Legacy WD02 digest: sha256(JCS(the referenced VRC, PROOF INCLUDED)) — a different document than taskDigestMultibase covers (plan §3.1). Verification-only; the witness-server's own issuance-side equivalent is being deleted in V4, not ported here. */
+/** Legacy WD02 digest: sha256(JCS(the referenced VRC, PROOF INCLUDED)) — a different document than taskDigestMultibase covers. Verification-only; the witness-server's own issuance-side equivalent is being deleted in V4, not ported here. */
 function legacyVrcDigest(vrc: Record<string, unknown>): string {
   return (
     'sha256:' +
@@ -121,7 +121,7 @@ export function checkSubjectBinding(
 
   const object = subject.object as { digestMultibase?: string } | undefined
   if (object?.digestMultibase) {
-    // New VSC shape (D3): digest excludes the referenced VRC's top-level proof.
+    // New VSC shape: digest excludes the referenced VRC's top-level proof.
     const ok = digestBytesEqual(object.digestMultibase, taskDigestMultibase(referencedVrc))
     return ok
       ? { checked: true, ok: true }
@@ -130,7 +130,7 @@ export function checkSubjectBinding(
 
   const legacyDigest = subject.digest
   if (typeof legacyDigest === 'string') {
-    // Legacy WD02 shape (D3): digest over the PROOFED VRC, sha256:hex — not
+    // Legacy WD02 shape: digest over the PROOFED VRC, sha256:hex — not
     // the same coverage as taskDigestMultibase, so compared with its own
     // encoding, not digestBytesEqual (which decodes a multibase multihash).
     const ok = legacyDigest === legacyVrcDigest(referencedVrc)
@@ -143,7 +143,7 @@ export function checkSubjectBinding(
 }
 
 /**
- * D8 (plan §3 D8): for a VSC-shaped VWC (carries `credentialSubject.predicate`),
+ * Predicate acceptance: for a VSC-shaped VWC (carries `credentialSubject.predicate`),
  * rejection is the only conforming outcome for a predicate this wallet's
  * accept-list does not recognize. A legacy WD02 VWC has no predicate at all —
  * this check does not apply to it (`applicable: false`), not a pass.
@@ -205,7 +205,7 @@ export interface WitnessSessionOutcome {
   sessionId: string
   /** The issued Verifiable Witness Credential, as delivered. */
   vwc: Record<string, unknown>
-  /** D6: whether the VWC is bound to a specific, identified edge (not just an opaque digest). */
+  /** Subject binding: whether the VWC is bound to a specific, identified edge (not just an opaque digest). */
   subjectBinding: SubjectBinding
   /** issuerScope (cred-spec #68): whether the VWC's issuerScope is present, valid, and at least the profile's stated minimum. */
   issuerScope: IssuerScopeCheck
@@ -266,7 +266,7 @@ export interface RunWitnessSessionOptions {
   buildPresentation: (challenge: string, domain: string) => Promise<Record<string, unknown>>
   /**
    * The VRC this session is witnessing, signed — the same value the caller
-   * already built before calling this (VSC migration plan §6 V3, D6). Its
+   * already built before calling this (for the subject-binding check). Its
    * absence is conforming (a witness ceremony can run before the VRC exists
    * yet in some flows); the resulting VWC is then only checkable as "an
    * opaque hash, not an identified edge" (cred-spec C5) — see
@@ -280,7 +280,7 @@ export interface RunWitnessSessionOptions {
   timeoutMs?: number
   /**
    * Whether this party offers locality this session — the
-   * `useLocalityConfirmation` preference (locality-plan.md §8.1). Omit
+   * `useLocalityConfirmation` preference. Omit
    * entirely to not participate in the `ext` protocol at all (distinct from
    * `false`, which explicitly declines and is recorded as such).
    */
@@ -308,7 +308,7 @@ export async function runWitnessSession(
   // ---- open the session (its own thread, nested in the exchange) ----------
   const sessionId = utils.uuid()
   const sessionPayload: Record<string, unknown> = { parties: options.parties }
-  // Plan §6 table row 1: the party's locality capability and consent.
+  // The party's locality capability and consent.
   // Omitted entirely (not `offered: false`) when `localityOffered` wasn't
   // passed at all — that's "this party isn't participating in the ext
   // protocol", distinct from an explicit decline.
@@ -347,11 +347,11 @@ export async function runWitnessSession(
   }
   logger.info(`${LOG_PREFIX} challenge received (session ${sessionId})`)
 
-  // ---- the radio phase, concurrent with VP assembly (plan §5.1) -----------
-  // The sensor directive rides the SAME #response's ext (plan §6 table row
-  // 2). If it's there and a real provider is configured, run the whole
+  // ---- the radio phase, concurrent with VP assembly -----------
+  // The sensor directive rides the SAME #response's ext.
+  // If it's there and a real provider is configured, run the whole
   // advertise/GATT exchange now — the result is what gets attached to the
-  // submit request below, and what item 10's cross-check verifies against
+  // submit request below, and what the locality cross-check verifies against
   // whatever the witness later claims to have observed.
   const directive = (challengeDoc as { payload?: { ext?: Record<string, { locality?: LocalitySensorDirective }> } })
     .payload?.ext?.[LOCALITY_EXT_NAMESPACE]?.locality
@@ -370,7 +370,7 @@ export async function runWitnessSession(
   // ---- submit the presentation bound to {challenge, domain} ---------------
   const vp = await options.buildPresentation(challengePayload.challenge, challengePayload.domain)
   const submitPayload: Record<string, unknown> = { vp }
-  // Plan §6 table row 3: the device's half of the transcript.
+  // The device's half of the transcript.
   if (transcript) {
     submitPayload.ext = { [LOCALITY_EXT_NAMESPACE]: { locality: { transcript } } }
   }
@@ -404,15 +404,14 @@ export async function runWitnessSession(
   // The citation sits at the top level in a witnessed/1 VWC (DTG Credentials
   // v1) and in the subject before it: either binds the session the same way.
   //
-  // This is the wallet side of both plan §6 V4/D4 (taskContext) and this
-  // segment's taskDigestMultibase fix: cred-spec (pin 94af2d8, §Base
+  // This is the wallet side of the VSC migration's taskContext and
+  // taskDigestMultibase placement: cred-spec (pin 94af2d8, §Base
   // Structure) places taskDigestMultibase at the top level, sibling of
   // credentialSubject, wherever taskContext is REQUIRED — vsc shape emits it
   // there (WitnessTaskSessions.placeTaskDigestMultibase), wd02 keeps the
   // legacy nested placement. taskCitationOf already dual-reads BOTH members
-  // in that order, so the segment's inline version is dropped in favour of it
-  // rather than keeping two implementations of one rule. The emission half of
-  // this segment (witness-server) is unaffected and applied as written.
+  // in that order, so it is used here
+  // rather than keeping two implementations of one rule.
   const { taskContext, taskDigestMultibase: taskDigest } = taskCitationOf(vwc)
   if (taskContext !== sessionId) {
     throw new Error(`VWC taskContext ${taskContext ?? 'absent'} does not name this session (${sessionId})`)
@@ -423,7 +422,7 @@ export async function runWitnessSession(
     throw new Error('VWC taskDigestMultibase does not bind this session document')
   }
 
-  // ---- D8: predicate acceptance (plan §3 D8, §6 V3) ------------------------
+  // ---- Predicate acceptance -----------------------------------------------
   // Rejection is the only conforming outcome for a VSC-shaped VWC whose
   // predicate this wallet's accept-list does not recognize. A legacy WD02
   // VWC has no predicate at all, so this check does not apply to it.
@@ -432,7 +431,7 @@ export async function runWitnessSession(
     throw new Error(`VWC predicate rejected: ${predicateAcceptance.reason}`)
   }
 
-  // ---- issuerScope (cred-spec #68, §6 V3 follow-up) ------------------------
+  // ---- issuerScope (cred-spec #68) ------------------------------------------
   // REQUIRED on every DTG credential as of 2026-09-28; the dtg:witnessed
   // profile's own stated minimum is `directed`. Does not apply to a legacy
   // WD02 VWC, which predates this property.
@@ -441,7 +440,7 @@ export async function runWitnessSession(
     throw new Error(`VWC issuerScope rejected: ${issuerScopeCheck.reason}`)
   }
 
-  // ---- D6: subject binding (plan §3 D6, §3.2, §6 V3) -----------------------
+  // ---- Subject binding -----------------------------------------------------
   // Checked whenever the referenced VRC is in hand. Having none is
   // conforming — an opaque hash, not an identified edge (cred-spec C5) — but
   // a determinable violation (wrong subject, or a digest that does not
@@ -451,12 +450,12 @@ export async function runWitnessSession(
     throw new Error(`VWC subject binding failed: ${subjectBinding.reason}`)
   }
 
-  // ---- locality cross-check (plan §10.3 item 10) --------------------------
-  // The witness's observation rides the SAME #response's ext (plan §6 table
-  // row 4). A witness claiming a CONFIRMED observation this device did not
+  // ---- locality cross-check --------------------------
+  // The witness's observation rides the SAME #response's ext.
+  // A witness claiming a CONFIRMED observation this device did not
   // earn — no transcript at all, or one that doesn't match what was actually
   // sent — is refused here rather than silently trusted; this is exactly
-  // the "task → physical" binding direction §5.4 describes, checked from the
+  // the "task → physical" binding direction, checked from the
   // holder's side of the exchange.
   const observation = (
     vwcDoc as {

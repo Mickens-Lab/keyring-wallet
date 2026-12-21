@@ -1,7 +1,7 @@
 /**
  * The HCP views' words, as a word source for the screen catalogue (see `./wordSource.ts`): the HCP views draw
  * finished text from `hcp/copy.ts` (through `useHcpCopy`), never a `t()` key, so the catalogue reads a rendered
- * string back to its `Hcp.<key>` id here. The step 7.29 views do the same from their own tables: "What my agent saw"
+ * string back to its `Hcp.<key>` id here. Two more views do the same from their own tables: "What my agent saw"
  * (`hcp/whatItSaw/copy.ts`, ids `HcpWhatItSaw.<key>`) and "Answers on" (`hcp/answersOn/copy.ts`, ids
  * `HcpAnswers.<key>`), one source each.
  *
@@ -73,12 +73,12 @@ export function buildHcpWordSource(table: Table, prefix: string = HCP_PREFIX, wi
 export const HCP_WORD_SOURCE: WordSource = buildHcpWordSource(HCP_COPY)
 
 /**
- * "What my agent saw" (hcp/whatItSaw/copy.ts), step 7.29, C4: ids `HcpWhatItSaw.<key>`. Values stop at a full stop:
+ * "What my agent saw" (hcp/whatItSaw/copy.ts): ids `HcpWhatItSaw.<key>`. Values stop at a full stop:
  * `WhatItSawSummaryNoUntil` is `WhatItSawSummary`'s first sentence (and the same for the singular pair).
  */
 export const HCP_WHAT_IT_SAW_WORD_SOURCE: WordSource = buildHcpWordSource(WHAT_IT_SAW_COPY, 'HcpWhatItSaw.', '[^.]+')
 
-/** "Answers on" (hcp/answersOn/copy.ts), step 7.29, C5: ids `HcpAnswers.<key>`. */
+/** "Answers on" (hcp/answersOn/copy.ts): ids `HcpAnswers.<key>`. */
 export const HCP_ANSWERS_WORD_SOURCE: WordSource = buildHcpWordSource(ANSWERS_COPY, 'HcpAnswers.')
 
 /**

@@ -12,7 +12,7 @@
  *     Waiting for your approval on the phone. The link works for 300 s.
  *     Approved. This agent now signs in as did:key:…
  *
- * The plugin's default `pair` (from d78a398) prints these lines again; the D63 flow, with the number below, is
+ * The plugin's default `pair` (from d78a398) prints these lines again; the sign-in flow, with the number below, is
  * selected with `--d63` or VTA_AGENT_MEMORY_PAIR_D63=1. After a `--force` or a new `--name` it may print "The old
  * agent <name> (paired <day>), did:… was removed from your VTA." (#112); the lab never passes either.
  *
@@ -25,9 +25,9 @@
  *
  * with a six-digit number in two groups of three (typed on the phone with spaces and hyphens allowed); the number
  * line goes to the controlling terminal or the notice file, not standard output. The reader returns it as six
- * digits, "004217", leading zeros kept. The older description follows. At the commit before that the plugin pairs by the plan's P0 fallback (§3.2): no VTA serves `auth/oob` (vta 0.87.2
+ * digits, "004217", leading zeros kept. The older description follows. At the commit before that the plugin pairs by the P0 fallback: no VTA serves `auth/oob` (vta 0.87.2
  * included), so there is no number, and the phone asks for none. The `deviceEnrol` path has the terminal show the
- * number it got from `redeem` (§3.2 step 5: two digits by the specification, four as the plan asks). `number` is read
+ * number it got from `redeem` (two digits by the specification, four in Keyring's design). `number` is read
  * from any line that names a number and gives two, four or six digits ("number 42", "Number: 4271", "match number  42",
  * "Type this number on your phone: 004 217"); a line naming a number with any other count of digits is refused rather
  * than guessed at.
@@ -40,7 +40,7 @@ const OOB_LINK = /https:\/\/[^\s]+\/t#[^\s]*_type=[^\s]*\/vti\/flow\/sign-in\/[^
 const FIELD = (name) => new RegExp(`^\\s*${name}\\s{2,}(did:\\S+)\\s*$`, "m");
 // Digits, in one run or in groups split by a space or hyphen ("004 217"), as the phone's entry allows.
 const NUMBER_LINE = /\bnumber\b[^0-9\n]{0,24}(\d+(?:[ -]\d+)*)\b/i;
-/** The digit counts a number may have: two (the specification), four (the plan), six (the pinned plugin's `004 217`). */
+/** The digit counts a number may have: two (the specification), four, six (the pinned plugin's `004 217`). */
 const NUMBER_DIGITS = [2, 4, 6];
 
 /** The pairing as printed so far: `{ link, flow, vtaDid, tempDid, number, approved, agentDid, refusal }`. */

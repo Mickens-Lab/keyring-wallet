@@ -1,6 +1,6 @@
 /**
- * "Also open as you", heard from the presence loop (new-phone-new-device-plan.md
- * §F): each device that starts acting as this agent is named once a session,
+ * "Also open as you", heard from the presence loop:
+ * each device that starts acting as this agent is named once a session,
  * as openvtc does; a device seen again later in the session says nothing.
  *
  * It shows as a slim strip under the open screen's header (276.10: the card

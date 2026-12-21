@@ -1,5 +1,5 @@
 // Shared WITNESSED two-wallet VRC exchange flow (attended, hardware-attested),
-// on the Trust Task dialect (§9 step 5):
+// on the Trust Task dialect:
 //
 //   start witness (HTTPS tunnel) → fresh installs → onboarding → both wallets
 //   connect to the witness → invitation → v4 exchange (discovery → propose →
@@ -116,7 +116,7 @@ async function warmMetroBundle(platform) {
  * iOS: there is no adb; the peripheral's own NSLog lines
  * (`[Locality:Peripheral:iOS]`) come back through Appium's syslog. Every line
  * is saved, and `signingElapsedMs` — the one number the iOS design cannot
- * settle for itself (locality-plan/2026-09-12-al.md) — is pulled out and
+ * settle for itself — is pulled out and
  * printed on its own. A first live run of that peripheral is exactly what
  * this exists to capture.
  */
@@ -274,7 +274,7 @@ async function assertHardwareEvidenceMarker(driver, timeout = 120000) {
  *   iOS udid isn't reachable via `adb logcat`).
  * @param {string} opts.name - banner name, matching the npm script that invoked this
  *   (e.g. "vrc-exchange:witnessed:devices" or "vrc-exchange:witnessed:android-only").
- * @param {boolean} [opts.assertLocality] - locality-plan.md §10.3 item 12:
+ * @param {boolean} [opts.assertLocality] - when set,
  *   additionally require BOTH sides' co-presence to be confirmed
  *   (`assertLocalityConfirmedMarker`), not merely attempted. The CALLER is
  *   responsible for setting `WITNESS_LOCALITY_REQUIRED=true` before this
@@ -298,7 +298,7 @@ export async function runWitnessedExchange({
   assertLocality = false,
   reportLocality = false,
   useTspCarriage = false,
-  // DIDComm v2 on both wallets (didcomm_v2_subtask.md C14/T6 on devices):
+  // DIDComm v2 on both wallets:
   // the "DIDComm v2" and "wallet mailbox" settings are confirmed on (the
   // defaults), each wallet's mailbox open is asserted, and the peer exchange
   // routes through the mailboxes; the witness leg follows WITNESS_LEG
@@ -397,7 +397,7 @@ export async function runWitnessedExchange({
     // completed via the witness's own log (no "connected" banner exists in the
     // app — witness participation only surfaces as a VWC after the exchange).
     if (assertLocality || reportLocality) {
-      // The witness-connect locality pre-flight sheet (locality-plan.md §8.4)
+      // The witness-connect locality pre-flight sheet
       // fires on EACH phone right after ITS OWN connectToWitness resolves —
       // no automation taps it, and while it's up it blocks the rest of the
       // UI, so an operator who misses it stalls the whole run downstream
@@ -482,7 +482,7 @@ export async function runWitnessedExchange({
       assertWitnessShareMarkers(sessionB),
     ]);
 
-    // locality-plan.md §10.3 item 12: both wallets' co-presence must be
+    // With assertLocality, both wallets' co-presence must be
     // CONFIRMED, not merely attempted — WITNESS_LOCALITY_REQUIRED=true is
     // the caller's job to have set before startWitness() ran above.
     if (assertLocality) {

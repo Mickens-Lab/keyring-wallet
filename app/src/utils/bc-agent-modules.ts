@@ -48,7 +48,7 @@ interface GetBCAgentModulesOptions {
   indyNetworks: IndyVdrPoolConfig[]
   mediatorInvitationUrl?: string
   txnCache?: { capacity: number; expiryOffsetMs: number; path?: string }
-  /** Accept DIDComm v2 beside v1 (didcomm_v2_subtask.md C12): on as shipped. */
+  /** Accept DIDComm v2 beside v1: on as shipped. */
   enableDidCommV2?: boolean
   /** The wallet mailbox, needed to mint v2 invitations: on as shipped (281.2), and only with v2 on. */
   enableV2Mailbox?: boolean
@@ -163,7 +163,7 @@ export function getBCAgentModules({
         // Coordinate Mediation 2.0 handlers exist only when v2 is listed here
         // (Credo's default is ['v1']): without it the v2 mediator's
         // mediate-grant is answered with "message type is not supported" and
-        // provisionV2Mediation times out (didcomm_v2_subtask.md V2 step 4).
+        // provisionV2Mediation times out.
         // Only with the v2 mailbox: without it no phone provisions Coordinate Mediation 2.0.
         mediationProtocolVersions: mintsV2 ? ['v1', 'v2'] : ['v1'],
         // PickUpV2, matching the runtime start in configureMessagePickup. This
@@ -217,7 +217,7 @@ export function getBCAgentModules({
         // WebSocket through credo's monitor, whose backoff doubles from 100 ms
         // with NO ceiling by default: a mediator down for a few minutes would
         // leave the phone waiting hours to try again. 30 s caps it. Unused while
-        // pickup polls. Study: docs/plans/mediator-migration-plan/2026-10-25-al.md part 7.
+        // pickup polls.
         maximumMediatorReconnectionIntervalMs: 30_000,
       },
     }),

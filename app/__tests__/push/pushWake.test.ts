@@ -1,6 +1,6 @@
 /**
- * Making this phone wakeable by its agent (push notifications plan §4.4, step
- * 1.5): off unless a gateway is configured, then token → push/register →
+ * Making this phone wakeable by its agent:
+ * off unless a gateway is configured, then token → push/register →
  * device/set-wake.
  */
 import { PushGatewayRefusal, isHandleLimitRefusal, type PushRegistration } from '@/push/pushGateway'

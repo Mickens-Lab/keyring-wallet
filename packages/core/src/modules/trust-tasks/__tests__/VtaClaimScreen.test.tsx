@@ -184,7 +184,7 @@ describe('the words', () => {
   })
 })
 
-// The code is read offline, so the first frame is Confirm (UI-smoothness plan, Phase 5). It started on a
+// The code is read offline, so the first frame is Confirm. It started on a
 // "Claiming…" frame that an effect then replaced, before anything had been claimed.
 describe('a scanned setup code, in the first frame', () => {
   /** Which of Confirm, Claiming or the end each committed frame showed. */

@@ -21,7 +21,7 @@ export interface WhatItRemembersSheetProps {
   roomContext?: string
   /** "Done": closes the sheet. */
   onDone: () => void
-  /** "Connect another agent": the caller opens the connect (R1's ConnectAgent route, through the My Agent stack). */
+  /** "Connect another agent": the caller opens the connect (the ConnectAgent route, through the My Agent stack). */
   onConnectAnother: () => void
 }
 
@@ -36,7 +36,7 @@ const nameKey = (name: string) => name.normalize('NFC').trim().replace(/\s+/g, '
  */
 const contextIsPersona = (context: string, persona: string) => nameKey(context) === nameKey(persona)
 
-// Canvas frame 36, drawn at 2x like the other agent sheets: 16 pt sides, a 22 pt title, a 17 pt body, the memories in
+// The design, like the other agent sheets: 16 pt sides, a 22 pt title, a 17 pt body, the memories in
 // a bordered card, a grey note, and two full-width 52 pt buttons, "Done" filled in Keyring's purple and "Connect
 // another agent" outlined.
 const styles = StyleSheet.create({
@@ -58,15 +58,16 @@ const styles = StyleSheet.create({
 })
 
 /**
- * "What <name> remembers" (step 7.13; canvas frame 36): the memories the agent can use when the owner chats with it,
- * never when it answers in a room (D55/D56, Alberto 12-05), that it can use every open room the owner is in as the
- * persona (backlog 3, ruling 6), and the persona's context its VTA access also holds because it is in those rooms. Shown after an agent is added
- * to a room (PLAN:596) and from a row of room info's "Agents in this room"; not from the agent's details in this
- * backlog, whose memory group already shows the same set.
+ * "What <name> remembers": the memories the agent can use when the owner chats with it,
+ * never when it answers in a room, that it can use every open room the owner is in as the
+ * persona, and the persona's context its VTA access also holds because it is in those rooms. Shown after an agent is
+ * added
+ * to a room and from a row of room info's "Agents in this room"; not from the agent's details,
+ * whose memory group already shows the same set.
  *
- * A view, and not reachable yet: the add flow that mounts it comes once fb's room hooks merge (backlog 3, Section B,
- * Part T1). The memory rows are not tappable: frame 36 draws chevrons, but "What a memory holds" (PLAN:1017) is P1's
- * credentials, not 7.13 (decided in Part T1).
+ * A view, and not reachable yet: the add flow that mounts it comes once the room hooks merge.
+ * The memory rows are not tappable: "What a memory holds" is P1's
+ * credentials, not this sheet's.
  */
 const WhatItRemembersSheet: React.FC<WhatItRemembersSheetProps> = ({
   name,

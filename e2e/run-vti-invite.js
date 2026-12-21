@@ -1,6 +1,6 @@
 /**
- * Single-device: "I was invited" — the wireframe's second door, as a persona
- * the phone's VTA holds (§2.4 B).
+ * Single-device: "I was invited" — the second door, as a persona
+ * the phone's VTA holds.
  *
  *   My Agent → "Create my identity" (the VTA mints a persona; its DID is shown
  *   to share with an admin) → this runner plays the admin: issues an
@@ -526,7 +526,7 @@ try {
   // E2E_KEEP_MEMBERSHIP=1: joining a SECOND community on the same phone (bifold
   // #265), where the first membership is the point and must not be left.
   if ((process.env.E2E_FRESH_COMMUNITY === "1" || keepState) && process.env.E2E_KEEP_MEMBERSHIP !== "1") {
-    // The person's own Leave community (UI/UX plan U1), not the Developer screen.
+    // The person's own Leave community, not the Developer screen.
     await leaveCommunityInApp(driver);
   }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Phase 1 of the openvtc interop harness (docs/plans/openvtc-interop-harness-plan.md):
+// Phase 1 of the openvtc interop harness:
 // the real openvtc TUI as vetter, a Keyring build as applicant, every step
 // asserted on both sides and at the community.
 //

@@ -1,5 +1,5 @@
 /**
- * The mention report (backlog 3 B2 = (a); plan §3.6, PLAN:761, §6), against the shared vector
+ * The mention report, against the shared vector
  * (`vectors/mention-report.json`): every valid payload reads as its report and every refused one for its reason, the
  * envelope check refuses the missing members first, the control hands a report on only when it reads `ok`, the chat
  * service keeps it apart from the chat's events, and Keyring draws it in the owner's language, never as the member's.

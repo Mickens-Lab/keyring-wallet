@@ -84,7 +84,7 @@ export function agentRecord(overrides: Partial<AgentConnection> = {}): AgentConn
   }
 }
 
-/** One record per status, in §6's order, with the reachability that produces it. */
+/** One record per status, in the screens' order, with the reachability that produces it. */
 /**
  * The fields of a record whose introduction was kept for its chat identity and answered (`introductionAnswered`):
  * the chat identity, and the kept document for it with `answeredAt`. The document is shaped as `readKeptIntroduction`

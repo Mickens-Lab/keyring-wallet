@@ -1,5 +1,5 @@
 /**
- * Becoming someone's trusted approver (docs/plans/trusted-approver-plan.md §4),
+ * Becoming someone's trusted approver,
  * both phones: Sam asks Jordan over their VRC relationship, Jordan's phone
  * shows the offer, Jordan's answer goes back, and Sam's phone keeps a yes until
  * Sam writes the rule on Sam's agent (`VtaAgentController.setTrustedApprovers`,

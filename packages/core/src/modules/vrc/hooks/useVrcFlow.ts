@@ -177,8 +177,7 @@ export function flowOverlayShown(connectionId: string): boolean {
 /**
  * What the overlay shows for a connection the moment a screen opens on it: the
  * flow already under way is there in the first frame. Read in render; an
- * effect used to set it after the screen had painted without it (UI-smoothness
- * plan, Phase 4).
+ * effect used to set it after the screen had painted without it.
  */
 function overlayAtOpen(connectionId: string): { shown: boolean; statusKey: string; fraction: number } {
   if (!connectionId || !flowOverlayShown(connectionId)) return { shown: false, statusKey: '', fraction: 0 }
@@ -373,7 +372,7 @@ export const useVrcFlowInProgress = (connectionId: string): VrcFlowOverlayState 
         // A flow stood down without completing — declined by either person,
         // cancelled, or an error (clearFlow's `ended`) — is never a success,
         // however far the bar had got: a decline read as "Relationship
-        // confirmed", and stayed (UI-smoothness plan, Phase 0).
+        // confirmed", and stayed.
         const ended = vrcFlowStore.flowEndedWith(connectionId)
         if (ended === 'error') {
           // The flow failed on this phone: a send the mailbox or the network refused, a delivery that could not

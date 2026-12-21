@@ -54,10 +54,10 @@ describe('R-card template helpers', () => {
   })
 
   test('buildRCardTemplate mints templateId from id by default, not the old shared constant', () => {
-    // The whole multi-profile storage design (§4.1 of the editable-multi-profile
-    // plan) depends on every NEW profile getting a unique templateId equal to
+    // The whole multi-profile storage design
+    // depends on every NEW profile getting a unique templateId equal to
     // its own id — a per-profile Credo query key — rather than every profile
-    // colliding on the pre-Phase-2 shared constant. Regressing this silently
+    // colliding on the old shared constant. Regressing this silently
     // breaks disambiguation between profiles without any type error.
     const first = buildRCardTemplate({ firstName: 'A', lastName: 'B', email: '', organization: '' })
     const second = buildRCardTemplate({ firstName: 'C', lastName: 'D', email: '', organization: '' })

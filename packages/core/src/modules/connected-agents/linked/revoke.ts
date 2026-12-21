@@ -1,6 +1,5 @@
 /**
- * The combined Revoke for an agent linked both ways (plan §11 Q11; docs/plans/agent-connect-plan/2026-12-01-bam-3.md
- * section 1.2), over the two revokes that already exist:
+ * The combined Revoke for an agent linked both ways, over the two revokes that already exist:
  *
  * 1. The grant first: `revokeHcpGrant` (`../hcp/revoke.ts`), so the agent loses what it can read about the person
  *    before its memories and rooms.

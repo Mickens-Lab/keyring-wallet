@@ -1,5 +1,5 @@
 /**
- * What agent connect needs before it can do anything (the 7.11 walk, companion 2026-11-28-al-2, findings 3 and 8): a
+ * What agent connect needs before it can do anything: a
  * VTA, and a persona. Each case says what is missing and offers "Open My VTA", never a spinner and never a blank screen.
  */
 import { fireEvent, render } from '@testing-library/react-native'

@@ -1,7 +1,7 @@
 /**
  * The agent's status, in words a person reads: one line with a dot on the
  * agent screen, and a banner across the app when the agent has been away long
- * enough to matter (plan §4.1–§4.2). Both render the link state machine; a
+ * enough to matter. Both render the link state machine; a
  * clock ticks only while the agent is not online, so a quiet app stays quiet.
  *
  * @module trust-tasks/screens/VtaStatus

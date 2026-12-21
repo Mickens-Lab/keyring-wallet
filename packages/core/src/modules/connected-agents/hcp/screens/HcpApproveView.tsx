@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
 /**
  * The rows are the VTA's effects (VTI hcp.md §5.1: six kinds today, and a kind Keyring does not know is still a row),
  * each worded from its detail (`rowWords`), else its summary as sent. Every effect row takes the same mark; only
- * Keyring's own "not signing in" line takes the key (frame 50).
+ * Keyring's own "not signing in" line takes the key.
  */
 const ROW_ICON = 'check-circle-outline'
 /** The site's description on the main screen: at most this many lines, as well as `WANTS_LINE_MAX` characters. */
@@ -104,7 +104,7 @@ export interface HcpApproveViewProps {
 }
 
 /**
- * HCP Approve (canvas frame 50; plan §6 "HCP lane screens"), made simpler (12-05: "too dense on the eyes"): "Let
+ * HCP Approve, made simpler (12-05: "too dense on the eyes"): "Let
  * "<name>" read your profile?", then three lines made from the effects' details: the purpose description the request
  * gives, as the site's own claim ("“<name>” says it wants: …", cut when long), "Reads:" and "For:" (how long, never a
  * clock time: the grant does not exist yet, and the screens after Approve show its own end). Any row Keyring

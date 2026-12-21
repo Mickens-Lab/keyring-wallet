@@ -44,7 +44,7 @@ console.log(JSON.stringify(slurp ? [out] : out))
 /**
  * A repository at <base> plus one commit touching `file`; returns how to run the publisher in it. tier: a stand-in
  * tier.mjs that prints this verdict and exits with this code, for the outcomes a real change can't be made to give.
- * The framework is packages/ of the repository (since Phase 2 of the fold): the fixture carries one source file there.
+ * The framework is packages/ of the repository (since the move): the fixture carries one source file there.
  */
 const repoWith = (file, { tier } = {}) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'ota-deploy-strict-'))

@@ -189,8 +189,7 @@ export function grantAfter(before, after, did, label = "keyring-admin") {
  * What a link run does with its keys at the end, from what it knows then:
  *  - "remove": list the ACL and remove this run's chain now (removeRunKeys);
  *  - "leg" (a successful `always` run only): leave them to the gate leg's own cleanup, which lists and removes every phone key it made once at its end
- *    (keys_since; `legCleans` = the slug is in E2E_ACL_LEG_SLUGS). No pnm call here (IN-560, W3 of
- *    docs/plans/farm-test-footprint-plan.md);
+ *    (keys_since; `legCleans` = the slug is in E2E_ACL_LEG_SLUGS). No pnm call here;
  *  - "keep": hand them on in last-link.json for the next step of the chain (keepForNextStep).
  * A refused link's grant (another agent's, which the leg may not clean), a JOURNEY (the whole test) and `never` (keep
  * them, say how to remove them) keep their own handling.

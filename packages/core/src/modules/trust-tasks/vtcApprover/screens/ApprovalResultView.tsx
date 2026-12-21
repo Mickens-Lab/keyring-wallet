@@ -1,5 +1,5 @@
 /**
- * The result after an approve or a decline (eb's drawing, results A to E, approved by Alberto). It only draws the
+ * The result after an approve or a decline. It only draws the
  * result it is given (resultOf).
  *
  * - "May have gone through" offers no way to approve again, on purpose.

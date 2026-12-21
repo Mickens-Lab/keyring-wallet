@@ -1,5 +1,5 @@
 /**
- * The agent's HCP binding, `keyring/agent/hcp-binding/1.0` (plan §11 Q11; plugin PR #98): the plugin's own vector
+ * The agent's HCP binding, `keyring/agent/hcp-binding/1.0` (plugin PR #98): the plugin's own vector
  * (`vectors/hcp-binding.json`) read as written. Its valid message is stored on the agent's record as `hcpBinding`;
  * each of its fourteen refusals is refused for its own reason, in the vector's order, and stores nothing; each of its two
  * envelope refusals (`refuseEnvelope`) fails the agent's signature and stores nothing. The envelope's signer and the

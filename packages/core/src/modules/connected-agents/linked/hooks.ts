@@ -1,5 +1,5 @@
 /**
- * The hooks for one agent, one row (plan §11 Q11; docs/plans/agent-connect-plan/2026-12-01-bam-3.md section 4.2):
+ * The hooks for one agent, one row:
  * the AI agents list with a linked pair as one row, and one agent's two halves for its details.
  *
  * Both read the agent-connect side through `useAgentConnections()` and the HCP side through `useHcpConnections()`, so

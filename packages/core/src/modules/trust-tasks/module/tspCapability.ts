@@ -5,9 +5,9 @@ import { didPrefix } from './didPrefix'
 import { releaseWarn } from './releaseLog'
 
 /**
- * §4.2 — choose the envelope format from the peer's DID document.
+ * Choose the envelope format from the peer's DID document.
  *
- * The plan's rule, and the reason for each half:
+ * The rule, and the reason for each half:
  *
  *   - **Prefer by DID-document capability.** A peer that can speak TSP says so
  *     with a service of type `TSPTransport` — the exact string, as vta-service
@@ -35,7 +35,7 @@ export const DEFAULT_TTL_MS = 5 * 60 * 1000
  * `'1.0'` for TSP 1.0, `'other'` for any version this build does not send to an
  * upstream service. Absent when the service names none, which is every
  * document today: whether upstream will publish a version, and in which
- * property, is open (TSP 1.0 cutover plan §5, question 2), so a `version` or
+ * property, is open, so a `version` or
  * `tspVersion` property is read, and anything unrecognised there is `'other'`.
  */
 export type AdvertisedTspVersion = '1.0' | 'other'
@@ -157,7 +157,7 @@ export function setPreferDidcommForUpstream(prefer: boolean): void {
  * legible: "it offers TSP and we cannot" is a different sentence from "it does
  * not offer TSP", and only the first is a gap on our side.
  *
- * TSP here means TSP 1.0 (cutover plan §6.2). For a peer that advertises
+ * TSP here means TSP 1.0. For a peer that advertises
  * `TSPTransport`, with the stopgap's switch off and a TSP identity at hand:
  *  - the document names TSP 1.0: TSP; it names another version: DIDComm;
  *  - it names none, and `freshV1` says the peer wrote TSP 1.0 to us within the

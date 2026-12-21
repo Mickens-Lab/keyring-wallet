@@ -1,5 +1,5 @@
 /**
- * "Your memories" on the VTA home (agent-connect plan §7.16; backlog 4 part 1). 7.16 is P1 (§7.0): with the rooms
+ * "Your memories" on the VTA home. It is P1: with the rooms
  * tier's switch on (which needs agent connect's, so the home is "My VTA" under Settings) the home offers the memories
  * list (VtaStack registers it). With agent connect on but the P1 switch off, or with both off, the home
  * is as before: no row (the control, beside the Devices card that shows the home did draw).

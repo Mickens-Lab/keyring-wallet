@@ -1,8 +1,7 @@
 /**
  * Trust Task Display Registry Interface
  *
- * The UI-side half of R5 (docs/plans/reference-app-sdk-packaging.md, Idea 1
- * "The Approver"): mapping a Trust Task `typeUri` to display data for a
+ * The UI-side half of the open Trust Task registry: mapping a Trust Task `typeUri` to display data for a
  * generic approve/deny screen, exactly mirroring
  * `types/credential-display.ts`'s `ICredentialDisplayRegistry` — a registry
  * that extracts structured `Field[]` data from a document, rather than a

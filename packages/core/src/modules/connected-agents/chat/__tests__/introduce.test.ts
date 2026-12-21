@@ -1,5 +1,5 @@
 /**
- * Sending the introduction (plan §3.2 step 13, D51). The document is built and signed for real (an Ed25519 did:key
+ * Sending the introduction. The document is built and signed for real (an Ed25519 did:key
  * stands for the phone's administrator DID) and checked by the receiver's rules as the shared vectors state them
  * (`checkIntroduction`, which `introduction.test.ts` holds to every case of `vectors/introduction.json`). The carrier
  * is a fake that records what it was handed, which is what would go on the wire as the DIDComm message. Every

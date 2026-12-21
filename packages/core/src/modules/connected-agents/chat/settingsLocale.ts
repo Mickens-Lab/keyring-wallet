@@ -1,5 +1,5 @@
 /**
- * The settings document's `locale` (`control-messages.json`, fb-P1e): a leaf, so the hooks can name the app's language
+ * The settings document's `locale` (`control-messages.json`): a leaf, so the hooks can name the app's language
  * without importing the control.
  *
  * @module connected-agents/chat/settingsLocale

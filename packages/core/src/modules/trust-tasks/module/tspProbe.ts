@@ -1,8 +1,7 @@
 /**
  * The TSP 1.0 probe: how a phone learns that an upstream service (a VTA or a
  * community) answers TSP 1.0 when its DID document does not say which TSP
- * version it speaks. TSP 1.0 cutover plan §6.2, row 4, with the changes made
- * on its approval (2026-10-23).
+ * version it speaks.
  *
  * - **What.** One `XRFI` invite and one read-only task, both in TSP 1.0. The
  *   leg supplies the sending and the waiting; this module owns when a probe may

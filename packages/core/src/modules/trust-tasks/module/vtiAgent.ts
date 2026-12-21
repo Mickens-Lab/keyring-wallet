@@ -257,7 +257,7 @@ export class VtiSessionHeld extends Error {
  * After an identity's sign-in fails, how long a background sign-in (a poll, the persona inbox) leaves that identity
  * alone: this long after the first failure, doubling with each failure after it, up to `VTI_SIGNIN_REST_MAX_MS`. An
  * identity whose mediator is down, or whose agent is gone, took 10-26 s per try and blocked every other sign-in behind
- * it, retried every 30 s from launch (rooms-slow, 11-05). The person's own steps always try; a success ends the rest.
+ * it, retried every 30 s from launch. The person's own steps always try; a success ends the rest.
  */
 export const VTI_SIGNIN_REST_FIRST_MS = 30_000
 export const VTI_SIGNIN_REST_MAX_MS = 6 * 60 * 60 * 1000
@@ -606,7 +606,7 @@ type Listener = () => void
  * holds every id either can carry: the document's `threadId` and `id`, and
  * each DIDComm message id it was sent under.
  */
-/** What an ask goes out on: the shared session, or an identity's own (sessions phase B, `askAs`). */
+/** What an ask goes out on: the shared session, or an identity's own (`askAs`). */
 interface AskVia {
   /** TSP may carry it only on a carrier that sends frames: the shared session, whose TSP session this controller holds. */
   carrier: OwnSession & { sendTspFrame?: (bytes: Uint8Array) => Promise<void> }
@@ -740,9 +740,9 @@ class VtiAgentController {
   /** The persona this session speaks as, when it is one: its borrowed signing key signs what a spec requires. */
   private persona?: VtiPersona
   /**
-   * §4.2: the envelope chosen for each peer, decided once per session and kept.
+   * The envelope chosen for each peer, decided once per session and kept.
    * Deciding per message would let one unreachable peer flap a session between
-   * two envelope formats; the plan asks for a session-scoped choice, logged.
+   * two envelope formats, so the choice is session-scoped, and logged.
    */
   private readonly carriageByPeer = new Map<string, Carriage>()
   /** When each community was last probed, and how it went (`tspProbe.ts`). */
@@ -1754,7 +1754,7 @@ class VtiAgentController {
       this.mediatorDid = mediatorDid
       this.set({ status: 'authenticating', host: hostOf(mediator.wsEndpoint) })
 
-      // Under §2.4 B the identity a community sees is a persona the VTA minted
+      // The identity a community sees is a persona the VTA minted
       // and whose key the phone borrowed; the phone-minted did:peer is what the
       // proof-of-transport used, and stays as the fallback when no persona is given.
       let identity = options.identity
@@ -1997,7 +1997,7 @@ class VtiAgentController {
     // Two ways to end up on TSP for a peer leg, and they are not the same
     // thing. `peerLeg` is OUR setting — the wallet-to-wallet carriage toggle,
     // used where the peer is another wallet whose did:peer document advertises
-    // no transports at all, so there is nothing to read. §4.2's rule applies to
+    // no transports at all, so there is nothing to read. The capability rule (tspCapability.ts) applies to
     // a peer that publishes a document: if it advertises TSPTransport and we
     // hold a TSP identity, we speak TSP whether or not the toggle is on.
     //
@@ -2005,7 +2005,7 @@ class VtiAgentController {
     // written to us is answered the way it wrote (`inboundCarriage`).
     const inbound = this.inboundCarriage.get(toDid)
     // A peer that publishes a document is decided by the per-peer rule, where
-    // TSP means TSP 1.0 (cutover plan §6.2); the wallet-to-wallet toggle keeps
+    // TSP means TSP 1.0; the wallet-to-wallet toggle keeps
     // the codec's version.
     const byRule =
       inbound === undefined && this.peerLeg !== 'tsp' && this.agent
@@ -2248,7 +2248,7 @@ class VtiAgentController {
     if (prepared && typeof prepared.threadId === 'string') entry.correlation.add(prepared.threadId)
     entry.sentAt = entry.lastSentAt = Date.now()
 
-    // §4.2 on the ecosystem leg. Unlike `send()` there is no toggle here on
+    // The carriage choice on the ecosystem leg. Unlike `send()` there is no toggle here on
     // purpose: a community publishes a resolvable document, so its own
     // advertisement is the whole answer and a local flag could only contradict
     // it. The reply arrives through `deliver()` either way — `receiveTspFrame`
@@ -2262,7 +2262,7 @@ class VtiAgentController {
         onProbeWanted: (peer, serviceId) => this.startCommunityProbe(peer, serviceId),
       })
       if (carriage === 'tsp') {
-        // To an upstream service TSP means TSP 1.0 (cutover plan §6.2).
+        // To an upstream service TSP means TSP 1.0.
         await this.ensureGreeted(communityDid, 'v1')
         const packed = await packTrustTaskForPeer(this.tsp, did, communityDid, document, 'v1')
         await carrier.sendTspFrame(packed.bytes)
@@ -2275,7 +2275,7 @@ class VtiAgentController {
         // on the VTA Farm's first-vtc (VTI-Q15): its mediator stores the frame
         // and nothing comes back. Keep DIDComm for this community for the rest
         // of the session, and mark its TSP 1.0 record stale so the next
-        // session decides afresh (cutover plan §6.2, change 2).
+        // session decides afresh.
         this.carriageByPeer.set(communityDid, 'didcomm')
         await this.peerRevisionStore?.markStale(communityDid).catch(() => undefined)
         // A write is not sent again: silence is not proof the community did not
@@ -2368,7 +2368,7 @@ class VtiAgentController {
     return this.probing.get(communityDid)
   }
 
-  /** Start the background TSP 1.0 probe of a community (cutover plan §6.2), unless one is running. */
+  /** Start the background TSP 1.0 probe of a community, unless one is running. */
   private startCommunityProbe(communityDid: string, serviceId?: string): void {
     if (this.probing.has(communityDid) || !this.probeStore) return
     const run = this.probeCommunity(communityDid, serviceId, this.probeStore).finally(() => {

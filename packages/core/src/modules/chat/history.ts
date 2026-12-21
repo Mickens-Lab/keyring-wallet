@@ -1,5 +1,5 @@
 /**
- * Chat history deleted on this phone (rich-messaging-plan.md §4.6): Delete for me, Clear chat, and removing a
+ * Chat history deleted on this phone: Delete for me, Clear chat, and removing a
  * contact. Nothing here sends anything.
  *
  * A message goes together with what hangs off it: the reactions folded into it, the redactions of those reactions,
@@ -18,7 +18,7 @@ import { getChatEventRepository } from './ChatModule'
 import type { ChatEventRecord, ChatEventRole } from './records/ChatEventRecord'
 
 /**
- * The folder that holds one chat's media files (rich-messaging-plan.md §5): app-private, out of backups and device
+ * The folder that holds one chat's media files: app-private, out of backups and device
  * transfers. Each file is named by its message's eventId.
  */
 export function chatMediaFolder(connectionId: string): string {

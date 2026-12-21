@@ -4,7 +4,6 @@
 # own public HTTPS hostname.
 #
 # Every step here was run by hand on 2026-09-15 (see
-# docs/plans/keyring-on-the-vta-farm/community_vetting_subtask.md and
 # tsp-reference/ref-20-local-vetting/README.md); this script is that sequence,
 # with the parts that bit recorded as code rather than as prose.
 #

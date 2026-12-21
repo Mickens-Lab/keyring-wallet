@@ -1,6 +1,6 @@
 // ref-06p4 — a staged relay, for real, sweeping injected delay.
 //
-// §5.5 makes a specific, narrow claim: the timing bound in the locality
+// The claim is specific and narrow: the timing bound in the locality
 // design is a LONG-DISTANCE DISCRIMINATOR, not a distance bound — it does
 // not exclude a relay from the parking lot, because sub-10ms local relays
 // are achievable and no bound compatible with real BLE connection intervals
@@ -9,10 +9,8 @@
 // injected latency swept from near-zero up through continental-hop
 // magnitudes, against the honest baseline ref-06p2 already measured.
 //
-// Design under test: docs/plans/locality-plan.md §5.5.
-//
-// Two OS processes, a real socket between them, exactly as the plan's
-// ladder table describes — device-leg.mjs is the only one that touches
+// Two OS processes, a real socket between them
+// — device-leg.mjs is the only one that touches
 // BLE (reusing ref-06p2's target EID, so an already-configured phone needs
 // no changes); sensor-leg.mjs is the relay's other end, and it is the one
 // that injects the delay. See README for what this setup can and cannot

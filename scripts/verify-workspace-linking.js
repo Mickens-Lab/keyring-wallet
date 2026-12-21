@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- a plain Node script, CommonJS like its siblings */
 
 /**
- * Verifies the one-tree install the builds start from (docs/plans/single-codebase-plan.md, Phase 2): every
+ * Verifies the one-tree install the builds start from: every
  * @bifold/* workspace the app depends on is linked into app/node_modules as a symlink to its folder under packages/,
  * each one's entry file exists (src/index.ts for the packages Metro bundles from source, the build output for the
  * Node-consumed ones), @bifold/core resolves from the app, and nothing is left of the earlier layouts (a bifold/

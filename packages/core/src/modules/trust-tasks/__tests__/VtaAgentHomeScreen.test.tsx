@@ -1045,7 +1045,7 @@ describe('Your agent — several agents', () => {
     controller.set({ addingAgent: false, link: before })
   })
 
-  // UI-smoothness plan, Phase 1: a switch passes through "not linked" for the whole sign-in to the next agent, and
+  // A switch passes through "not linked" for the whole sign-in to the next agent, and
   // this page drew "Link your agent" for all of it.
   it('a switch under way shows where it is going, never "Link your agent"; a plain unlinked phone still does', async () => {
     const before = vtaAgent.getState().link

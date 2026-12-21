@@ -1,5 +1,5 @@
 /**
- * The words of the HCP "Answers on" views (step 7.29, C5): `hcp/answersOn/copy.ts`'s `answersText`, in the language
+ * The words of the HCP "Answers on" views: `hcp/answersOn/copy.ts`'s `answersText`, in the language
  * the app is showing, as `useHcpCopy` does for `hcp/copy.ts`.
  *
  * @module connected-agents/hcp/screens/useAnswersCopy

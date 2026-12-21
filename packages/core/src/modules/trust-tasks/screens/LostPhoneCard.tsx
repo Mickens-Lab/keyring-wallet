@@ -1,5 +1,5 @@
 /**
- * A lost phone (new-phone-new-device-plan.md §D): remove it first, then
+ * A lost phone: remove it first, then
  * change the agent's keys so any copy it kept stops working. The change is
  * offered only when the agent keeps its key ids through it (VTI 83492acf
  * onwards); an older agent would break existing relationships, so it gets

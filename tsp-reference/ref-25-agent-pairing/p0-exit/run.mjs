@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// p0-exit/run.mjs: the P0 lab run of agent-connect-plan.md step 7.12, at protocol level, against a ref-25 lab that
+// p0-exit/run.mjs: the P0 lab run, at protocol level, against a ref-25 lab that
 // is already up (lab/vta.sh, lab/mediator.sh). It starts and stops nothing.
 //
 //   P0_LAB_DIR=<the lab's directory> node p0-exit/run.mjs              run every row, then remove what it made

@@ -1,6 +1,6 @@
 /**
- * A relationship exchange that ends without completing never says "Relationship confirmed" (UI-smoothness plan,
- * Phase 0). The overlay took any return to idle after its bar had started as the success beat — and a decline (by
+ * A relationship exchange that ends without completing never says "Relationship confirmed".
+ * The overlay took any return to idle after its bar had started as the success beat — and a decline (by
  * either person), a withdrawn request, a cancelled error dialog and a failed issuance all return to idle through
  * clearFlow. Every committed render is recorded, so "never confirmed" covers the frames between, not only the end.
  */

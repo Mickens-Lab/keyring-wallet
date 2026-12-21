@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /* eslint-disable no-console */
 /**
- * Publish an over-the-air bundle to ring 0, with the checks the OTA plan
- * requires (docs/plans/release-cadence-and-testing-strategy/ota_updates_subtask.md).
+ * Publish an over-the-air bundle to ring 0, with the checks a publish requires.
  *
  *   node scripts/ota-deploy.mjs --build <N> [--release <N>.<n>] [--platform ios|android|both]
  *        [--channel <name>] [--scope fix|within-purpose] [--message <text>]

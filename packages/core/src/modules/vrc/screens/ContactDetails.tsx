@@ -493,7 +493,7 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ route, navigation }) =>
           </View>
         </View>
 
-        {/* Safety (mock GVGac4je… frame 1): confirming a call or message is really this contact, then asking them to
+        {/* Safety: confirming a call or message is really this contact, then asking them to
             approve for me. Each row is shown only with its own switch on; the heading only when one of them is. */}
         {isConfirmItsYouEnabled() || isTrustedApproversEnabled() ? (
           <View style={styles.section} testID={testIdWithKey('ContactSafety')}>

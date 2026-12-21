@@ -47,8 +47,8 @@ type Options = {
   /**
    * Only what this phone holds: the grant's window, and its revocation as last
    * read and recorded (vtiCardStanding), never a status-list fetch — so a
-   * vetter's desk shows at once, not after the list answers (UI-smoothness
-   * plan, Phase 3). An active grant read this way is `statusChecked: false`.
+   * vetter's desk shows at once, not after the list answers.
+   * An active grant read this way is `statusChecked: false`.
    */
   local?: boolean
 }

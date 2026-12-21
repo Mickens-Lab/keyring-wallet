@@ -1,6 +1,6 @@
 /**
  * Folding one chat's stored events into what the timeline shows
- * (rich-messaging-plan.md §4.2). Pure: it reads records and returns a view;
+ * . Pure: it reads records and returns a view;
  * it never writes.
  *
  * Rules:

@@ -7,7 +7,7 @@
  *   agent's channel again, from the next start, whatever `on` says, until a release sets it back.
  *
  * Why: a phone holds its identities' keys in memory only, so each session fetches them again
- * (EphemeralKeyManagementService, "#10, plan part C"). `keys/export-secret/0.1` releases one key per task, the sweep
+ * (EphemeralKeyManagementService). `keys/export-secret/0.1` releases one key per task, the sweep
  * asked for them one identity after another, and the agent's channel ran each alone: 8 copies took 3.3 to 4.2 s on a
  * phone with four identities, about 0.35 to 0.5 s each (reports DDTB-QVVX and GH5F-WDE3, 11-17).
  *

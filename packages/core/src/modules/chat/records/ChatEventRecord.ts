@@ -1,6 +1,6 @@
 /**
  * ChatEventRecord — one stored chat event, sent or received
- * (rich-messaging-plan.md §5). Reactions and redactions are stored as their
+ * . Reactions and redactions are stored as their
  * own records and folded into their targets when the timeline is built.
  *
  * @module chat/records/ChatEventRecord

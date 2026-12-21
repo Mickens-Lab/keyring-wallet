@@ -226,7 +226,7 @@ describe('witnessCredentialUtils', () => {
         credentialId: 'credential-123',
         // No locality* members and no legacy localityVerification on this
         // fixture's witnessContext — the honest read is 'not-offered', not
-        // an inferred false (locality-plan.md §7.1 rule 5).
+        // an inferred false.
         locality: { outcome: 'not-offered' },
       })
     })

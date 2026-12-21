@@ -1,5 +1,5 @@
 /**
- * The envelope ids a receiver has seen, and the last applied `issuedAt` of each state type (plan §7.9; the vectors'
+ * The envelope ids a receiver has seen, and the last applied `issuedAt` of each state type (the vectors'
  * `rules.seenIds` and `rules.state`, `connected-agents/vectors/control-messages.json`).
  *
  * Kept as keyed records (`trust-tasks/module/keyedRecords`), one per (receiver, id), so a restart does not forget

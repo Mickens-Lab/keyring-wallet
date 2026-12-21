@@ -12,20 +12,20 @@
  * Matching is substring-based per element, mirroring the long-standing
  * behavior of the display registry's original helpers.
  *
- * VSC migration (docs/plans/vsc-migration-plan.md §1, §6 V3): WD 0.4.0
+ * VSC migration: WD 0.4.0
  * collapses `WitnessCredential`/`EndorsementCredential` into one
  * `StatementCredential` type whose meaning lives in `credentialSubject.predicate`,
  * not the type array. "Is this a witness credential?" therefore stops being
  * answerable from a type array alone — it needs the full credential JSON, so
  * `credentialSubject.predicate` can be checked against `@bifold/dtg-vocab`'s
  * accept-list. `isWitnessCredential`/`isPeerVrcCredential` below read both
- * shapes (dual-read, plan §7 — deleted one release after V4 ships to the
+ * shapes (dual-read — deleted one release after the VSC migration ships to the
  * last channel; TODO once that date is known).
  *
  * Known limitation: a predicate is only checked when the input is a full
  * credential-shaped object. Two call sites in `vrc-manager.ts` used to pass a
  * bare `type` array where a full credential was already in scope — fixed to
- * pass the credential object instead (AL's review, finding A14), so as of
+ * pass the credential object instead, so as of
  * this migration there are no known call sites still passing a bare type
  * array where predicate-aware detection would matter. If one is added later,
  * it silently falls back to type-string-only detection — document it here.
@@ -169,7 +169,7 @@ function subjectPredicateOf(input: CredentialTypeInput): string | undefined {
 /**
  * True if `input` is a `StatementCredential` whose `credentialSubject.predicate`
  * is `dtg:witnessed` in `@bifold/dtg-vocab`'s configured accept-list — the new
- * VSC shape of a VWC (plan §1, §3 D1/D2). Requires a full credential object;
+ * VSC shape of a VWC. Requires a full credential object;
  * see the file header's "known limitation" note.
  *
  * Reads the predicate with `subjectPredicateOf`, so a Credo credential
@@ -212,7 +212,7 @@ export function isStatementCredential(input: CredentialTypeInput): boolean {
 
 /**
  * WitnessCredential — a VWC issued by a witness for a witnessed exchange.
- * Dual-read (plan §7): the legacy WD02 type-string form, OR the new VSC
+ * Dual-read: the legacy WD02 type-string form, OR the new VSC
  * `dtg:witnessed` predicate form. See `isWitnessStatement` for the latter.
  */
 export function isWitnessCredential(input: CredentialTypeInput): boolean {
@@ -237,10 +237,10 @@ export function isWitnessCredential(input: CredentialTypeInput): boolean {
  * unnamed contact (measured on a simulator with the real shapes, 2026-09-26).
  *
  * This also already excludes every StatementCredential (witness, endorsement,
- * or any future predicate) without a separate check: D1 forbids a
+ * or any future predicate) without a separate check: the spec forbids a
  * StatementCredential from carrying any other concrete DTGCredential subtype
  * in its type array, so `isRelationshipCredential` alone is false for one —
- * `isStatementCredential` above was AL's review finding A11's original fix
+ * `isStatementCredential` above was the original fix
  * (an explicit `!isStatementCredential` exclusion on an `isDTGCredential`
  * base); reconciled here against an independent, broader upstream fix for
  * the same over-matching class of bug (community cards, 2026-09-26) that

@@ -1,5 +1,5 @@
 /**
- * Chat media on this phone (rich-messaging-plan.md §5, "Media files on disk").
+ * Chat media on this phone.
  *
  * A photo is one file in its chat's folder, `chatMediaFolder(connectionId)`
  * from history.ts, named `<eventId>.<ext>`: never by the sender's filename.

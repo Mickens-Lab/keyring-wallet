@@ -1,6 +1,6 @@
 /**
  * The QR Code Exchange sheet's third button, "Show a code for any wallet app"
- * (plan WP9): there only while the inviter switch is on, and it opens the Show a
+ * : there only while the inviter switch is on, and it opens the Show a
  * code screen in the Connect stack.
  */
 import { act, fireEvent, render } from '@testing-library/react-native'

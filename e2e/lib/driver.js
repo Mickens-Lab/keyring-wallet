@@ -40,8 +40,7 @@ function portInUse(port) {
  * code with no error at all — the app boots fine, just against the wrong
  * JS. That surfaces much later as a confusing "element not found" deep
  * into a run, not as an obvious "wrong bundle" error (this cost a full
- * debug session to track down once — see
- * docs/plans/openvtc-integration-plan/2026-09-02-bam.md). Catch it here,
+ * debug session to track down once). Catch it here,
  * before wasting a full install+onboarding cycle on it.
  */
 async function checkMetroIsThisWorktree() {

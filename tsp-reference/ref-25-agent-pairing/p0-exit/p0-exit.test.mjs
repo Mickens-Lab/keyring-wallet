@@ -1,6 +1,6 @@
 // The P0 lab run, offline: the guard, the rows against an in-memory lab, and the command line with no lab at all.
 //
-// The in-memory lab (fake-lab.mjs) does everything the plan asks of a VTA and says nothing about any real one. The
+// The in-memory lab (fake-lab.mjs) does everything the rows ask of a VTA and says nothing about any real one. The
 // rows are tested the way a row is trusted: that lab passes every judged row, and each way a lab could misbehave fails
 // the row meant to catch it, and no other VTA row by accident.
 
@@ -314,7 +314,7 @@ test("a lab that does all the plan asks passes every judged row, and the run is 
   for (const id of JUDGED) assert.equal(status[id], PASS, `${id}: ${JSON.stringify(row(id))}`);
   for (const id of RECORDED) assert.equal(status[id], MEASURED, id);
   assert.deepEqual(summarize(rows), { summary: { rows: 12, pass: 10, fail: 0, notRun: 0, notCounted: 0, measured: 2 }, exit: PASS });
-  // The evidence a companion would cite.
+  // The evidence a run companion would cite.
   assert.equal(row("revoke").evidence.revokingTheStaleKey, "acl/revoke:subjectNotPresent");
   assert.deepEqual(row("revoke").evidence.theAgentsNextReads, { memoryGet: "vta/memory/get:purposeNotGranted", memoryListWithValues: "vta/memory/list:purposeNotGranted" });
   assert.equal(row("revoke").evidence.aNewEnrolment, "taskFailed (device/register:noPendingEnrolment)");
@@ -378,7 +378,7 @@ test("a recorded row is never judged: what it records, and its failing to finish
     assert.equal(signIn.status["expiry-sign-in"], MEASURED);
     assert.equal(signIn.row("expiry-sign-in").evidence.signInAfterExpiry, faults.expiryNotEnforcedAtSignIn ? "ok" : "no answer: fetch failed");
     assert.match(signIn.row("expiry-sign-in").why, /step 7\.28's words are about the agent's next memory call/);
-    // Step 7.28 asks for the memory call, and that is refused here: the row and the run pass.
+    // The row is about the memory call, and that is refused here: the row and the run pass.
     assert.equal(signIn.status.expiry, PASS);
     assert.equal(summarize(signIn.rows).exit, PASS);
   }
@@ -422,7 +422,7 @@ const FAULTS = [
   [{ enrolmentFailsForAnotherReason: true }, ["revoke"]],
   [{ signInAfterRevokeAccepted: true }, ["revoke"]],
   [{ signInWithASwappedOutKeyAccepted: true }, ["revoke"]],
-  // Errors where the plan asks for refusals: a 500 on each call, and a sign-in that gets no answer.
+  // Errors where the row needs refusals: a 500 on each call, and a sign-in that gets no answer.
   [{ errorsAfterRevoke: true }, ["revoke"]],
   [{ signInAfterRevokeGetsNoAnswer: true }, ["revoke"]],
   // A list that does not answer is not an empty list.
@@ -453,7 +453,7 @@ const FAULTS = [
   [{ openSessionReadServedAfterExpiry: true }, ["expiry"]],
   [{ openSessionWriteServedAfterExpiry: true }, ["expiry"]],
   [{ errorsAfterExpiry: true }, ["expiry"]],
-  // A 4xx with a code that is not about access, or not a Trust Task error at all, where the plan asks for a refusal.
+  // A 4xx with a code that is not about access, or not a Trust Task error at all, where the row needs a refusal.
   [{ readsAfterRevokeAnswer: { status: 429, code: "rateLimited" } }, ["revoke"]],
   [{ readsAfterRevokeAnswer: { status: 404, code: "notFound" } }, ["revoke"]],
   [{ readsAfterRevokeAnswer: { status: 404, code: "NOT_FOUND", typed: false } }, ["revoke"]],
@@ -497,7 +497,7 @@ test("an error where a refusal is asked for is told apart in the evidence, and w
   assert.equal(errors.row("revoke").evidence.aNewEnrolment, "error: http 500");
   assert.equal(errors.row("revoke").evidence.signInAgain, "no answer: fetch failed");
   assert.equal(errors.row("revoke").evidence.signInWithTheStaleKey, "no answer: fetch failed");
-  // The same for expiry: a 500 after the wait is not the refusal the plan asks for.
+  // The same for expiry: a 500 after the wait is not the refusal the row needs.
   const afterExpiry = await run({ errorsAfterExpiry: true });
   assert.equal(afterExpiry.status.expiry, FAIL);
   assert.deepEqual(afterExpiry.row("expiry").evidence.memoryAfterExpiry, { get: "error: http 500", put: "error: http 500" });

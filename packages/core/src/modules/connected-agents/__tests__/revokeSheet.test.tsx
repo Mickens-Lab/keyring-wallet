@@ -1,5 +1,5 @@
 /**
- * Step 7.10's sheet and words (docs/plans/agent-connect-plan.md §6, §3.9; canvas frame 19): the Revoke sheet as a view
+ * Revoke's sheet and words: the Revoke sheet as a view
  * whose "Revoke" calls `onRevoke` and shows what it came to; the Revoke incomplete and Revoke not confirmed lines with
  * "Try again"; the "up to 4 hours" body; and no locale file says "instant".
  *
@@ -174,7 +174,7 @@ describe('RevokeAgentSheet', () => {
       fireEvent.press(view.getByTestId(id('RevokeAgentConfirm')))
     })
     await waitFor(() => expect(view.getByText('ConnectedAgents.RevokeUnreachable')).toBeTruthy())
-    // Only the line, as §6 writes "Revoke incomplete": no "Revoke not confirmed" title over "still connected".
+    // Only the line, as the copy writes "Revoke incomplete": no "Revoke not confirmed" title over "still connected".
     expect(view.queryByText('ConnectedAgents.StatusRevokeNotConfirmed')).toBeNull()
     await act(async () => {
       fireEvent.press(view.getByTestId(id('RevokeTryAgain')))
@@ -312,7 +312,7 @@ describe("the five keys' English (§6)", () => {
 })
 
 describe('no locale file says "instant" (§6, step 7.10)', () => {
-  // "Instant" in the sense the plan bans: immediate. In English any form of the word. French and Portuguese use the
+  // "Instant" in the banned sense: immediate. In English any form of the word. French and Portuguese use the
   // same letters for "a moment" in strings unrelated to agents ("Réessayez dans un instant", 36 lines; "Tente de novo
   // em instantes", 10), which say nothing about revoking; there the banned word is the adjective and adverb,
   // "instantané(ment)" and "instantâneo"/"instantaneamente".

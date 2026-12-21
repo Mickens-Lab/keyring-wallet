@@ -158,12 +158,11 @@ export class AppContainer implements Container {
         },
       },
     ])
-    // The peer leg's carriage is baked into the build (tsp_rev3_subtask.md
-    // §2.3): `VTI_PEER_LEG=tsp` sends TSP Rev 3 frames between personas over
+    // The peer leg's carriage is baked into the build: `VTI_PEER_LEG=tsp` sends TSP Rev 3 frames between personas over
     // the mediator socket; anything else keeps DIDComm v2. Read here, once.
     const vtiPeerLeg = Config.VTI_PEER_LEG === 'tsp' ? 'tsp' : 'didcomm'
     setPeerLegCarriage(vtiPeerLeg)
-    // Owning an agent from this phone (own_agent_subtask.md §3): owner acts ask
+    // Owning an agent from this phone: owner acts ask
     // for Face ID, a fingerprint or the passcode at that moment. Unwired, the
     // controller refuses every owner act, so a build that forgot this fails loudly.
     vtaAgent.setOwnerChecks(ownerChecks)
@@ -260,7 +259,7 @@ export class AppContainer implements Container {
       showDetailsInfo: true,
       contactHideList: ['BCAttestationService'],
       proofTemplateBaseUrl: Config.PROOF_TEMPLATE_URL,
-      // Push wake-ups (docs/plans/push-notifications-plan.md): undefined unless
+      // Push wake-ups: undefined unless
       // the build names a push gateway, so a tester's build has no prompt, no
       // Settings switch and no registration.
       enablePushNotifications: appPushNotificationsConfig(),
@@ -463,7 +462,7 @@ export class AppContainer implements Container {
         loadSwitch(BCLocalStorageKeys.EnableTrustTestState, (val) => (enableTrustTestState = val)),
         // As above: isStateCardEnabled() (with STATE_CARD_REMOTE_OFF and SEDI_KERI_REMOTE_OFF) is the only kill path.
         loadSwitch(BCLocalStorageKeys.EnableStateCard, (val) => (enableStateCard = val)),
-        // D63 pairing: saved by its Developer toggle, so read back here like the switches above.
+        // Sign-in style pairing: saved by its Developer toggle, so read back here like the switches above.
         loadSwitch(BCLocalStorageKeys.EnableD63Pairing, (val) => (enableD63Pairing = val)),
         // OpenID links: saved by their Developer toggle, read back the same way.
         loadSwitch(BCLocalStorageKeys.EnableOpenIdLinks, (val) => (enableOpenIdLinks = val)),
@@ -534,7 +533,7 @@ export class AppContainer implements Container {
       setTrustTestStateEnabled(state.developer.enableTrustTestState)
       // Before Credentials first draws: the state card reads it at each render.
       setStateCardEnabled(state.developer.enableStateCard)
-      // Before a scanned agent link is routed: triggerLink picks the D63 flow while this is on.
+      // Before a scanned agent link is routed: triggerLink picks the sign-in style pairing flow while this is on.
       setD63PairingEnabled(state.developer.enableD63Pairing)
       // Before an OpenID link is opened: the OpenID screen stops before Credo while this is off.
       setOpenIdLinksEnabled(state.developer.enableOpenIdLinks)

@@ -1,5 +1,5 @@
 /**
- * The switch for trusted approvers (docs/plans/trusted-approver-plan.md):
+ * The switch for trusted approvers:
  * another person's phone approving sensitive actions on this person's agent.
  * Off unless the app turns it on from its developer settings at start-up, like
  * `setSharedConnectEnabled` (sharedConnectFlag.ts). With it off, no offer is

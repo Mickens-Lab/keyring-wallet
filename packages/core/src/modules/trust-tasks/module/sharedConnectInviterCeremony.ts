@@ -1,10 +1,10 @@
 /**
- * sharedConnectInviterCeremony — the shared-connect ceremony from the INVITER's side (relationship-over-tsp plan
- * WP9): what happens after the inviter's choke point (sharedConnectInvite) accepted a scanner's `propose`.
+ * sharedConnectInviterCeremony — the shared-connect ceremony from the INVITER's side:
+ * what happens after the inviter's choke point (sharedConnectInvite) accepted a scanner's `propose`.
  *
  * The same six documents as the scanner side (sharedConnect.ts), with the roles inverted:
  *
- *   1 propose            scanner -> inviter   (accepted by the choke point under §2.8; the person is asked)
+ *   1 propose            scanner -> inviter   (accepted by the choke point's standing rule; the person is asked)
  *   2 propose#response   inviter -> scanner   (on Accept; a signed `declined` error on Decline)
  *   3 issue              inviter -> scanner   (this phone's VRC about the scanner's relationship DID)
  *   4 issue#response     scanner -> inviter   (receipt: the digest of document 3's VRC)

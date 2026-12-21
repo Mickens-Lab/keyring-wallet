@@ -112,8 +112,8 @@ test('ancestry that cannot be told is "possibly regressed", which does not chang
 
 /**
  * A wallet repo across the fold and the move: gl1, gl2 carry bifold as a gitlink (pins 1 and 2 of a stand-in clone),
- * fold has the framework as a tree under bifold/, after changes a file under it, move renames the tree to packages/
- * (Phase 2), moved changes a file under packages/.
+ * fold has the framework as a tree under bifold/, after changes a file under it, move renames the tree to packages/,
+ * moved changes a file under packages/.
  */
 function foldRepo() {
   const top = mkdtempSync(path.join(tmpdir(), 'fold-w-')), clone = mkdtempSync(path.join(tmpdir(), 'fold-b-'));

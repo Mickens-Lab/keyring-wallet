@@ -146,7 +146,7 @@ test("the scopes of the plan's contract as recorded: each fits, and the record i
   assert.equal(recorded.didBytes, byteLength(agent.did));
   assert.deepEqual(recorded.rows, scopeRows({ agentDid: agent.did, requestId: REQUEST_ID, deadline: DEADLINE }));
 
-  // The numbers the plan quotes, as literals: a change to the encoding has to change them here by hand.
+  // The recorded numbers, as literals: a change to the encoding has to change them here by hand.
   assert.deepEqual(
     recorded.rows.map((row) => [row.scope, row.bytes]),
     [

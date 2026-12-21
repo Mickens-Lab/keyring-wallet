@@ -1,7 +1,7 @@
 // ref-06w — the witnessed relationship exchange as DRAFT Trust Task documents.
 //
-// This is the appendix's raw material: the two-thread design from
-// trust_tasks_subtask.md §5, run for real between three Credo agents —
+// This is the appendix's raw material: the two-thread design,
+// run for real between three Credo agents —
 // alice and bob (the relationship parties) and wendy (the witness) — using
 // draft vrc/* and witness/* payloads we author here, the official
 // @openvtc/trust-tasks §7.2 pipeline on every receive, and the dedicated
@@ -62,7 +62,7 @@ function check(name, fn) {
 // Hand-authored spec policies for the documents the joint appendix will
 // specify. URIs live under a placeholder authority on purpose: the appendix's
 // namespace/slug placement is an open question (#173); nothing here squats
-// trusttasks.org. Proof posture per the subtask: relationship-layer documents
+// trusttasks.org. Proof posture: relationship-layer documents
 // rely on authcrypt (SPEC §4.7.1 — proof OPTIONAL); the witness legs that a
 // VWC's taskContext depends on declare proof REQUIRED on their responses —
 // the qualifying profile.

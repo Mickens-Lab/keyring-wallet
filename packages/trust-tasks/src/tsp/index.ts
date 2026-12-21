@@ -1,6 +1,5 @@
 /**
- * The TSP envelope layer — Phase D of the OpenVTC integration plan, on
- * TSP Rev 3 since `tsp_rev3_subtask.md`. Exported as a namespace
+ * The TSP envelope layer, on TSP Rev 3. Exported as a namespace
  * (`import { tsp } from '@bifold/trust-tasks'`) rather than flattened into
  * the package's top-level exports: `pack`/`unpack`/`seal`/`open`/`sign` are
  * common, collision-prone names, unlike `carriage`/`documentProof`'s more

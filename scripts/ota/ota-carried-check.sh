@@ -1,8 +1,8 @@
 #!/bin/bash
 # Before a store cut: everything an OTA shipped since the last store build must reach the new one, or testers who
 # had it lose it. For each commit an OTA branch carries beyond main, it looks for a commit with the same patch-id on
-# the wallet target. The framework is part of this repository, at packages/ since its move (Phase 2 of
-# docs/plans/single-codebase-plan.md): a framework change is a wallet commit touching packages/… paths, checked like
+# the wallet target. The framework is part of this repository, at packages/ since its move:
+# a framework change is a wallet commit touching packages/… paths, checked like
 # any other. A commit from before the move (it touches bifold/…: the folded tree, or the submodule's gitlink) cannot
 # be followed onto a target where the framework lives at packages/ (its patch names the old paths, so neither patch-id
 # nor content can find it): such a row says so and the run exits 2, for a person to check by hand, as a pin bump did

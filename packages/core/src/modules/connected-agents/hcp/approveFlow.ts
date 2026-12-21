@@ -1,5 +1,5 @@
 /**
- * The HCP approval, as a small state machine (step 7.27 track C, part 2, "The flow, decided"):
+ * The HCP approval, as a small state machine:
  *
  * 1. The person names the agent (the name is Keyring's, never the request's) and scans the link: {@link start}. A link
  *    whose grant was already approved (`threadApproved`) says so: `alreadyApproved`. One whose thread Keyring holds
@@ -296,7 +296,7 @@ export function createHcpApproveFlow(deps: HcpApproveFlowDeps): HcpApproveFlow {
       refresh()
       if (current.state !== 'numberEntry') return current
       if (hcpNumberMatches(digits, link.threadId, link.clientVid)) return set({ state: 'approve', view: found.view })
-      // One try (plan §6): a mismatch ends the flow, denies the request and counts toward the lockout.
+      // One try: a mismatch ends the flow, denies the request and counts toward the lockout.
       const id = found.id
       set({ state: 'wrongNumber', message: { key: 'WrongNumberWhereStarted' } })
       await deny(id, HCP_WRONG_NUMBER_REASON)

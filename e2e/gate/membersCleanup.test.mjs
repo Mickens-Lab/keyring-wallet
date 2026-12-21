@@ -1,5 +1,5 @@
 // node --test e2e/gate/membersCleanup.test.mjs
-// W5 of docs/plans/farm-test-footprint-plan.md (IN-560): p1 and kk take their applicant off the lab community at
+// p1 and kk take their applicant off the lab community at
 // cleanup, as the other joining legs do, from the drivers' `JOIN_MEMBER <did>` lines. Side by side (a gate's iOS and
 // Android groups) the removal waits for the run's end, so p1 (which knows its applicant only by join time) can never
 // take kk's member while kk still runs.

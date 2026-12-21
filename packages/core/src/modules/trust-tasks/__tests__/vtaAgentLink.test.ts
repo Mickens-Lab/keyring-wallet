@@ -21,7 +21,7 @@ import { VTA_UNLINKING_EVENT } from '../module/unlinkEvent'
 
 // The controller runs the whole link — submit, wait for the admin, sign in as
 // the temporary key, rotate onto a long-lived one, remember the agent — and
-// every step moves the one state the screens read (plan §4.2).
+// every step moves the one state the screens read.
 
 const mockClient = {
   connect: jest.fn(async () => undefined),
@@ -1445,7 +1445,7 @@ describe('several agents', () => {
     expect(seen).not.toContain(HOME.vtaDid)
   })
 
-  // UI-smoothness plan, Phase 1: every state the store publishes is one a screen paints. A switch, an unlink and an
+  // Every state the store publishes is one a screen paints. A switch, an unlink and an
   // add each pass through "not linked"; while they do, the store must say which, or the screen paints "Link your
   // agent" — for a whole sign-in, on a switch.
   it('a switch, an unlink and an add never publish a bare "not linked": each says the change under way', async () => {

@@ -3,7 +3,7 @@ import { getEmojiSet } from './data'
 /**
  * Longest emoji string checked against the set, in UTF-16 code units. The
  * longest fully-qualified emoji (a family with skin tones) is well under it.
- * Matches the chat event parser's cap (plan §5).
+ * Matches the chat event parser's cap.
  */
 export const MAX_EMOJI_LENGTH = 32
 

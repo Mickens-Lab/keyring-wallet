@@ -1,5 +1,5 @@
 /**
- * The connect driver (plan ยง7.7): the real pairing machine over the real carriage, with fakes for the owner's VTA.
+ * The connect driver: the real pairing machine over the real carriage, with fakes for the owner's VTA.
  * P0 pairs by the fallback; a confirmed pairing is stored, and is `active` only once its VDC grant is issued and stored
  * (#1060 finding 19).
  */
@@ -423,7 +423,7 @@ describe('what an ended pairing leaves at the VTA is recorded as Not finished (ย
     expect(isContactStatus(statusOf(record as AgentConnection, T0))).toBe(false)
   })
 
-  // al-8, finding 4: a grant with no answer may have been written, and its entry would then sit at the VTA with no row
+  // A grant with no answer may have been written, and its entry would then sit at the VTA with no row
   // here. The row is Not finished under K_t, with the expiry the grant asked for, so Remove and the sweep reach it.
   it('a grant that gets no answer leaves a Not finished row under K_t', async () => {
     const t = await setup()

@@ -1,5 +1,5 @@
 /**
- * Approving for someone else's agent (trusted-approver plan §9, T2): this phone said yes to being a person's approver
+ * Approving for someone else's agent: this phone said yes to being a person's approver
  * (approverRole.ts), and that person's agent now asks it about a task.
  *
  * The request reaches this phone on its own session (the asking phone forwards its agent's signed consent requests to
@@ -138,7 +138,7 @@ async function readReply(agent: Agent, reply: DidCommV2PlaintextMessage, from: s
     const p = body.payload as { code?: string; message?: string; details?: unknown } | undefined
     throw new VtiRefusal(p?.code ?? 'unknown', p?.message ?? `the agent refused ${type}`, p?.details, refusalRetryOf(p))
   }
-  // A reply not proven to be the asking agent's is not its answer (plan §9 change 2).
+  // A reply not proven to be the asking agent's is not its answer.
   const verdict = await checkVtaReply(agent, body, from)
   if (verdict.kind !== 'verified')
     throw new Error(`${LOG_PREFIX}: the reply is not the asking agent's (${verdict.kind})`)

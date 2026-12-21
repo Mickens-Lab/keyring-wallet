@@ -1,5 +1,5 @@
 /**
- * Signed chat and control envelopes (plan §7.9; backlog 2, fb-C2), against the shared vectors
+ * Signed chat and control envelopes, against the shared vectors
  * (`vectors/control-messages.json`, #1074, generated independently of both implementations): every `valid` vector
  * verifies, and every `refuse` vector is refused for its stated reason. Then Keyring's own signing, the version rule,
  * the freshness edges, and the order of the record and the act.

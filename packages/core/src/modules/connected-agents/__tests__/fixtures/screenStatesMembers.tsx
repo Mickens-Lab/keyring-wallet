@@ -1,9 +1,8 @@
 /**
- * An agent's identity sheet (step 7.14; canvas frames 14, 39 and 40), drawn from props for the screen catalogue:
+ * An agent's identity sheet, drawn from props for the screen catalogue:
  * e2e/lib/agent-connect-screens.members.json lists them. Views only: the props are shaped as the seam gave
- * `useAgentIdentity` (backlog 3 Section B), and nothing here is reachable from the app: the room screens that opened
- * the sheet are removed, with the members tab's Agents section this file also drew. Made-up names only, as the canvas
- * draws them.
+ * `useAgentIdentity`, and nothing here is reachable from the app: the room screens that opened
+ * the sheet are removed, with the members tab's Agents section this file also drew. Made-up names only.
  */
 import React from 'react'
 

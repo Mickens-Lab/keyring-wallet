@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The own-agent twin's VTA: a dedicated lab agent standing in for a person's new
-# agent on the VTA Farm (own_agent_subtask.md §8, "Offline twin").
+# agent on the VTA Farm.
 #
 #   ./twin-vta.sh up        provision once, then (re)start; idempotent
 #   ./twin-vta.sh status    what is running, its DID, its ACL

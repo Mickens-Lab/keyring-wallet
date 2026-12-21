@@ -1,10 +1,9 @@
 /**
  * Generic approve/deny scaffolding for a registered Trust Task type whose
  * request leg needs a PERSON'S decision rather than an automatic protocol
- * reply — the piece 2026-09-01-al.md §1 and the plan's Idea 1 ("The
- * Approver") both call out as missing: "there is no UI anywhere... that
- * renders an arbitrary incoming Trust Task's payload and lets a person
- * approve/deny it with a signed response."
+ * reply: what an app needs to
+ * render an arbitrary incoming Trust Task's payload and let a person
+ * approve/deny it with a signed response.
  *
  * A registration wanting this shape builds its `handleRequest` from
  * {@link createApprovalRequestHandler} instead of writing
@@ -14,7 +13,7 @@
  * pattern, generalized). The Approver demo profile
  * (`app/src/demo-profiles/approver/`) is the first, but not the only,
  * consumer: any future Approver-shaped registration (More Factors, Human
- * Factor Authentication — see the plan's Idea 3 and 9) rides the same
+ * Factor Authentication) rides the same
  * scaffold.
  *
  * Deliberately imports `sendTrustTaskDocument` / `getTrustTasksService` from

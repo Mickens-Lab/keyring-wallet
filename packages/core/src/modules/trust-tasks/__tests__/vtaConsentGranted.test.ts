@@ -1,5 +1,5 @@
 /**
- * The agent's `task-consent/granted` notice, as Sam's phone keeps it (trusted-approver plan T3, mock frame 6a): the
+ * The agent's `task-consent/granted` notice, as Sam's phone keeps it: the
  * hold that was waiting is released, and which task it was is remembered, with when, so the screen can say who
  * approved it. A notice with nothing waiting remembers nothing.
  */

@@ -1,5 +1,5 @@
 /**
- * The VDC re-issue policy (docs/plans/agent-connect-plan.md §3.4): a grant with 48 hours or less left is replaced, for
+ * The VDC re-issue policy: a grant with 48 hours or less left is replaced, for
  * an `active` connection whose entry one read (`entryRead.ts`) proved listed, when the new grant would end later than
  * the one held, or the held one has lapsed, or its scope moved.
  *
@@ -9,7 +9,7 @@
  * agent's acceptance of the grant it had then named one already replaced and was refused (`accepts-other-grant`), and
  * the pair never settled. A temporary grant is now re-issued only once Extend or Keep it connected moves its end.
  *
- * When to ask (app start, opening the agent list or the details, Extend) is the services' (backlog fb-5). This module
+ * When to ask (app start, opening the agent list or the details, Extend) is the services'. This module
  * decides which records are due, builds, signs and stores their new grant, and reports what it did as ids.
  *
  * @module connected-agents/vdcReissue
@@ -83,7 +83,7 @@ export async function reissueDueGrants(
     // Listed is not live (`entryLive`): an entry whose own expiry has passed is no entry to grant for.
     const entryConfirmedPresent = liveRead(reads.get(record.id), now)
     const due = shouldReissueVdc({ state: record.state, entryConfirmedPresent, grantValidUntil: validUntil, now })
-    // A grant whose scope is not the record's (a room added whose new grant could not be issued, fb-P1c's `vdc`) is
+    // A grant whose scope is not the record's (a room added whose new grant could not be issued, `vdc`) is
     // re-issued too: this is that failure's repair, and its caller is the services' reconcile.
     const scopeMoved =
       record.state === 'active' &&

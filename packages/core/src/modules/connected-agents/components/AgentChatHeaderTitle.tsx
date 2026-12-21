@@ -1,5 +1,5 @@
 /**
- * The agent chat's title in the stack header (run 1 on 283, F3; canvas frame 10b), drawn as a contact chat's is
+ * The agent chat's title in the stack header, drawn as a contact chat's is
  * (`modules/vrc/components/ChatHeaderTitle.tsx`): the robot where a contact's photo is, the name on one line, the "AI
  * agent" tag, and "Belongs to {owner}" under them only when an owner's name is known. A tap opens the agent's details,
  * as a contact chat's title opens the contact's.

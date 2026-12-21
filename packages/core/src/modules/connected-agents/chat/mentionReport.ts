@@ -1,18 +1,18 @@
 /**
- * The mention report (backlog 3 open question B2, ruled (a) by Brendan, 2026-11-29; plan §3.6, PLAN:761, §6): how the
+ * The mention report: how the
  * owner hears that someone else mentioned their agent in a room.
  *
- * The plugin (Section C, RM4) sends one `keyring/agent/mention-report/1.0` per author per room per hour, in place of
+ * The plugin sends one `keyring/agent/mention-report/1.0` per author per room per hour, in place of
  * text: `{ version, member, room, count, replied }`. It is a control document in the signed envelope (`./envelope.ts`),
  * checked by `AgentControl` (`./control.ts`) like every other, and its payload is read here, by the rule of the shared
- * vector (`connected-agents/vectors/mention-report.json`, which the plugin's RM4 test reads too):
+ * vector (`connected-agents/vectors/mention-report.json`, which the plugin's test reads too):
  *
  * - `member` and `room`: the names to draw, as the room shows them. Each is 1 to {@link MENTION_REPORT_NAME_MAX}
  *   characters, with no white space at either end ({@link NAME_WHITE_SPACE}: the plugin's Rust `str::trim` set, not
  *   JavaScript's `trim()`) and no character that could start a second line or reorder the line
  *   ({@link isDrawableName}). They are inert text: never resolved, never a link, never a sender.
  * - `count`: a whole number from 1 to 2^53 - 1, the mentions the report covers, answered or not.
- * - `replied`: whether the fixed reply (§3.13) was sent for them.
+ * - `replied`: whether the fixed reply was sent for them.
  * - At 1.0 any other member is refused (`extraMember`): a report carries no words of the plugin's. At a higher minor
  *   of major 1, members this reader does not know are ignored.
  *

@@ -1,6 +1,6 @@
 // node --test scripts/ci/js-only.test.mjs
-// (The known-history cases from the submodule era, judged through the pin walk, went with it in Phase 2 of the
-// single-codebase plan: this tool reads the framework at packages/ and calls any range reaching back past the move a
+// (The known-history cases from the submodule era, judged through the pin walk, went with it in the framework's move
+// to packages/: this tool reads the framework at packages/ and calls any range reaching back past the move a
 // full build. They are in this file's history.)
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -140,7 +140,7 @@ const env = { base: "e".repeat(64), head: "e".repeat(64) };
 
 /**
  * A wallet across the fold and the move: it pins a stand-in bifold clone (`pinned`), drops the gitlink (`dropped`),
- * carries the same files as a tree under bifold/ (`folded`), renames that tree to packages/ (`moved`, Phase 2), then
+ * carries the same files as a tree under bifold/ (`folded`), renames that tree to packages/ (`moved`), then
  * changes a core screen (`screen`) and a native file (`native`) under packages/.
  */
 function movedRepos() {

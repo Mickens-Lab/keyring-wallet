@@ -1,6 +1,6 @@
 /**
- * "{{asker}} asks you to confirm": the asked phone's half of Confirm it's you (confirmItsYou.ts; mocks
- * GVGac4je… frames 3a–3c, 5). Shown when a contact's request arrives, verified under the relationship this phone has
+ * "{{asker}} asks you to confirm": the asked phone's half of Confirm it's you (confirmItsYou.ts).
+ * Shown when a contact's request arrives, verified under the relationship this phone has
  * with them, and never one that failed that check or is past its time.
  *
  * The sheet says who asks, in this phone's own words: a request carries nothing the asker wrote, and nothing typed by

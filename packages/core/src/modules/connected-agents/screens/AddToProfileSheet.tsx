@@ -45,7 +45,7 @@ const OUTCOME_WORDS: Record<AddToProfileOutcome, string> = {
   noAnswer: 'ConnectedAgents.AddToProfileNoAnswer',
 }
 
-// As the delete sheet (canvas frame 23): 16 pt sides, a 22 pt title, a 17 pt body, the new note's field (frame 51),
+// As the delete sheet: 16 pt sides, a 22 pt title, a 17 pt body, the new note's field,
 // and two full-width 52 pt buttons, "Add" filled in Keyring's purple and "Don't add" outlined.
 const styles = StyleSheet.create({
   screen: { flex: 1 },
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
 })
 
 /**
- * "Add to my profile?" (§3.19, the bridge; §6): the item's words in a field the person may change, who will be able to
+ * "Add to my profile?": the item's words in a field the person may change, who will be able to
  * read it, that the words can be changed, then "Add" and "Don't add". Nothing is sent until "Add"; "Don't add"
  * closes and sends nothing, so the item stays in the agent's memory only. The contents only: the caller presents it.
  *

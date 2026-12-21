@@ -33,7 +33,7 @@ jest.mock('@credo-ts/core', () => ({
   getPublicJwkFromVerificationMethod: (vm: { id: string }) => ({ fromVm: vm.id }),
 }))
 
-// fb-C1 (§3.5, §2.4, §2.5): the chat carrier. A fake session plays the mediator for the results; the real
+// The chat carrier. A fake session plays the mediator for the results; the real
 // VtiMediatorSession, with its socket and Credo's envelope service stood in, shows what goes on the wire.
 
 const MEDIATOR = 'did:peer:2.owners-mediator'
@@ -402,7 +402,7 @@ describe('the closed mediator (§2.4, §2.5)', () => {
     fake.session.sendToSettled.mockRejectedValueOnce(error)
 
     const result = await carrier.send(record, text('x'))
-    // fb-P1a: closedMediator's words ("Your mediator doesn't allow this phone") would be false for an unknown refusal.
+    // closedMediator's words ("Your mediator doesn't allow this phone") would be false for an unknown refusal.
     expect(result).toEqual({ result: 'refused', code })
     expect(sendOfferedAgain(result)).toBe(false)
   })
@@ -658,7 +658,7 @@ describe('the identity', () => {
     const record = await connected(store)
     await carrier.send(record, text('x'))
     expect(kms.createDidKey).toHaveBeenCalledTimes(1)
-    // §11 Q7 is open: no message names chatDid or the mediator to the agent.
+    // No message names chatDid or the mediator to the agent.
     expect(fake.sent).toHaveLength(1)
     expect(fake.sent[0].plaintext.type).toBe(CHAT)
   })

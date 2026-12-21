@@ -2,7 +2,7 @@
 # Build the push-test variant of the Android app: application ID
 # asml.bkc.harvard.wallet.pushtest, the Keyring Firebase project, and a push
 # gateway named in app/.env.pushtest. It installs beside the release app.
-# See README.md here and docs/plans/push-notifications-plan.md §6.
+# See README.md here.
 #
 #   scripts/push-test/build-android.sh      # → the APK path, then adb install -r it
 #

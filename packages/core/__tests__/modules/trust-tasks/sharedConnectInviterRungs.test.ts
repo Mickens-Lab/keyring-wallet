@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  *
- * The shared-connect INVITER rungs (relationship-over-tsp plan WP9): Keyring as it ships when it shows a code
+ * The shared-connect INVITER rungs: Keyring as it ships when it shows a code
  * (createSharedConnectInvite, the encounter DID, the choke point, the inverse ceremony, the consent answer through
  * respondToRelationshipProposal, on a real Askar agent) against an independent SCANNER written from trust-tasks
  * #1034 and dtgwg-vti-spec#86, which imports nothing from Keyring: its own did:peer, eddsa-jcs-2022, the registry's

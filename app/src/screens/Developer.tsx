@@ -151,7 +151,7 @@ const Developer: React.FC = () => {
   // logcat and React Native's console output never reaches the unified log, so
   // a run on iOS can only assert what the screen shows.
   const [vtaProbeLog, setVtaProbeLog] = useState<string[]>([])
-  // The manager probe: the phone as the manager of ITS OWN VTA (§2.4 B). Two
+  // The manager probe: the phone as the manager of ITS OWN VTA. Two
   // halves, because enrolment sits between them — the phone shows the identity
   // it minted, the VTA's operator admits it, then the phone connects.
   const [isProbingManager, setIsProbingManager] = useState(false)
@@ -1297,7 +1297,7 @@ const Developer: React.FC = () => {
             value={enableOpenIdLinks}
           />
         </SectionRow>
-        {/* The linked agent views (plan §11 Q11) over example data, before any real link exists. */}
+        {/* The linked agent views over example data, before any real link exists. */}
         <SectionRow
           title={t('Developer.LinkedAgentsPreview')}
           accessibilityLabel={t('Developer.LinkedAgentsPreview')}

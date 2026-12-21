@@ -1,5 +1,5 @@
 /**
- * A held task whose question changed (trusted-approver plan T3, mock frame 6b). The agent answers a re-submit with the
+ * A held task whose question changed. The agent answers a re-submit with the
  * same challenge while the question is pending; once it was answered no or lapsed, the pending record is deleted and
  * the next re-submit raises a new question, with a new challenge (VTI task-consent.md, "Pending vs denied"). So the
  * phone stops there with ConsentNotGiven instead of asking again until its wait runs out, as upstream's own client
@@ -140,7 +140,7 @@ describe("what Sam's phone keeps", () => {
   })
 
   it("keeps the held request's code, derived as an approver's card derives it, and drops it when the hold ends", () => {
-    // Sam reads it to Jordan (mock frame 5b); one function makes both screens' codes, so they cannot differ.
+    // Sam reads it to Jordan; one function makes both screens' codes, so they cannot differ.
     const digest = 'zQmf5rfwvL4jQpuZwstydtxnz83Be8ZjvVCpVRavEnd1aCJ'
     const vta = new VtaAgentController()
     const o = options(vta)

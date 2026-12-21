@@ -1,10 +1,10 @@
 /**
- * The HCP demo's strings (step 7.27 track C, "Copy"). Here, not in the localization files, which are not this
+ * The HCP demo's strings. Here, not in the localization files, which are not this
  * work's: view models return these keys and parameters, never text. `hcpText` is for tests and for whoever moves
  * these into the localization files later.
  *
  * `source` is where the English comes from. Every French and Portuguese string is PROPOSED: each needs a native
- * reader's approval before it moves into the localization files. Plan §6's copy rules hold for all of them.
+ * reader's approval before it moves into the localization files. The copy rules hold for all of them.
  *
  * @module connected-agents/hcp/copy
  */
@@ -238,7 +238,7 @@ export const HCP_COPY: Record<HcpCopyKey, { en: string; fr: string; ptBr: string
     ptBr: 'Revogado. Não conseguimos avisar "{{name}}". O que ele leu deixa de poder ser usado às {{time}}.',
     source: 'companion finding 6',
   },
-  // Added for the notice read by grant (backlog 2, track 5): nothing was disclosed to the client under the grant, so
+  // Added for the notice read by grant: nothing was disclosed to the client under the grant, so
   // there is no one to tell. The English is the "Revoked." the three lines above open with; no new words.
   RevokeNothingDisclosed: {
     en: 'Revoked.',
@@ -449,7 +449,7 @@ export const HCP_COPY: Record<HcpCopyKey, { en: string; fr: string; ptBr: string
     ptBr: 'Não conseguimos falar com seu VTA, então "{{name}}" continua conectado.',
     source: 'plan §6',
   },
-  // Plan §6 has no words for a refused revoke; this follows its "Your VTA refused this connection. Nothing was
+  // No agreed words for a refused revoke; this follows "Your VTA refused this connection. Nothing was
   // connected." A refusal (for example `notFound`, a grant the VTA no longer holds) repeats, so no "try again".
   RevokeRefused: {
     en: 'Your VTA refused to revoke "{{name}}", so nothing changed here.',
@@ -516,7 +516,7 @@ export const HCP_COPY: Record<HcpCopyKey, { en: string; fr: string; ptBr: string
     ptBr: 'Seu VTA não respondeu, então não sabemos se esta nota foi salva. Se você salvar de novo, ela pode ficar duplicada.',
     source: 'PROPOSED',
   },
-  // Plan §6 has no words for a refused memory; as `RevokeRefused`, it follows "Your VTA refused this connection." and
+  // No agreed words for a refused memory; as `RevokeRefused`, it follows "Your VTA refused this connection." and
   // offers no retry, since the same memory would be refused again.
   MemoryRefused: {
     en: "Your VTA refused this note, so it wasn't saved.",
@@ -525,15 +525,15 @@ export const HCP_COPY: Record<HcpCopyKey, { en: string; fr: string; ptBr: string
     source: 'PROPOSED',
   },
   // Added at review: a phone with no manager DID is not signed in to a VTA, which is not an unreachable one, and
-  // nothing was sent. Plan §6 has no sign-in words to reuse.
+  // nothing was sent. The agreed copy has no sign-in words to reuse.
   MemoryNoVta: {
     en: "This phone isn't signed in to your VTA, so this note wasn't saved.",
     fr: "Ce téléphone n'est pas identifié auprès de votre VTA, donc cette note n'a pas été enregistrée.",
     ptBr: 'Este telefone não está conectado ao seu VTA, então esta nota não foi salva.',
     source: 'PROPOSED',
   },
-  // Added at review, the approve flow's `failed` and `cancelled`, one key per case, never the error text. Plan §6 has
-  // words for none of them.
+  // Added at review, the approve flow's `failed` and `cancelled`, one key per case, never the error text.
+  // The agreed copy has words for none of them.
   // Nothing was approved (the record before `decide` failed, or no name was given): another attempt is safe.
   ApproveNotApproved: {
     en: 'Nothing was approved, so nothing was connected. Run the command again.',

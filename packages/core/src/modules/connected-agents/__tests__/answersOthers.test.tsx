@@ -1,6 +1,6 @@
 /**
- * Agent connect, "Answers other people" and the P1 lines in the details and the list (§3.13, §6; step 7.14; canvas
- * frames 12 to 16; backlog 3 Section B, part T3). Views only: the props are shaped as the seam gives
+ * Agent connect, "Answers other people" and the P1 lines in the details and the list.
+ * Views only: the props are shaped as the seam gives
  * `useAnswersOthers(agentId)` and the record's `handle`, `persona` and `actNames`, and nothing here is reachable from
  * the app. The containers that call the hooks come once fb's logic part merges.
  *
@@ -207,8 +207,8 @@ describe('AnswersOthersRow and its confirmation', () => {
   })
 })
 
-// The details and the list, with the props a container gives only when isAgentRoomsEnabled() (backlog 3 Section B, T3
-// "The containers"): the rule is restated here as the switches-off control's subject, not built in a shared file.
+// The details and the list, with the props a container gives only when isAgentRoomsEnabled():
+// the rule is restated here as the switches-off control's subject, not built in a shared file.
 const detailsProps = (over: Partial<AgentDetailsViewProps> = {}): AgentDetailsViewProps => ({
   agent: detailsAgent(),
   counts: {},
@@ -317,7 +317,7 @@ describe('ChangeMemoriesView, the widening body', () => {
       .find((r) => r.props.accessibilityLabel === 'Housing')!
     fireEvent.press(housing)
     expect(tree.getByText('ConnectedAgents.WidenBody')).toBeTruthy()
-    // The rooms form would list only the rooms the agent was added to, which ruling 6 makes false; its key is gone.
+    // The rooms form would list only the rooms the agent was added to, which is false; its key is gone.
     expect('WidenBodyRooms' in (en as unknown as { ConnectedAgents: object }).ConnectedAgents).toBe(false)
     // control: the key reader sees a key that is there.
     expect('WidenBody' in (en as unknown as { ConnectedAgents: object }).ConnectedAgents).toBe(true)

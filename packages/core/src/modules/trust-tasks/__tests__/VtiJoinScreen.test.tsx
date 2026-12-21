@@ -362,7 +362,7 @@ describe('I want to join a community', () => {
     }
     afterEach(() => mockReadJoinState.mockResolvedValue({ kind: 'none' }))
 
-    // Phase 2b: the asks card showed, filled with defaults, until where the
+    // The asks card showed, filled with defaults, until where the
     // person stands came back — a member saw "Ask to join" first.
     it('while where the person stands is not known: no way in shown, only that it is being read', async () => {
       let answer: (state: unknown) => void = () => undefined
@@ -474,7 +474,7 @@ describe('I want to join a community', () => {
     })
 
     // Whose identity it is is read from this phone after the standing: until it was, another agent's membership
-    // showed as this agent's ("You're a member"), then went (UI-smoothness plan, Phase 5).
+    // showed as this agent's ("You're a member"), then went.
     describe("another agent's membership, while whose it is is read", () => {
       const A = 'did:webvh:join-screen:agent-a'
       const B = 'did:webvh:join-screen:agent-b'

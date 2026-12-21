@@ -1,6 +1,6 @@
 /**
- * A Developer-only preview of the linked agent views (plan §11 Q11; docs/plans/agent-connect-plan/2026-12-01-bam-3.md
- * section 4.2), drawn from made-up example records (`linked/examples.ts`), so the owner can see them on a phone before
+ * A Developer-only preview of the linked agent views, drawn from made-up example records (`linked/examples.ts`), so
+ * the owner can see them on a phone before
  * any real link exists. A banner at the top says the data is an example. Nothing here reads a store, writes a link or
  * revokes anything: each example's Revoke answers what the example says.
  *

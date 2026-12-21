@@ -660,7 +660,7 @@ try {
   // a ceremony: an applicant that finished a previous run holds "1 of 1
   // statements · meets the published requirements", so "Request vetting" has
   // nothing to ask for and the run reads as a delivery failure (three runs on
-  // 2026-09-20). The reset is the person's own Leave community (UI/UX plan U1),
+  // 2026-09-20). The reset is the person's own Leave community,
   // so the harness no longer opens the Developer screen; it costs a persona
   // re-mint, which is cheap and reliable. Determinism is worth more than the minute.
   await leaveCommunityInApp(applicant);
@@ -953,7 +953,7 @@ try {
   console.log(`[e2e] match code vetter=${vetterCode} applicant=${applicantCode.trim()}`);
   if (vetterCode !== applicantCode.trim()) throw new Error(`match codes differ: ${vetterCode} vs ${applicantCode}`);
   await screenshot(applicant, "vetting-04-match-code");
-  // Both people say the codes match before anything is signed (UI/UX plan §5.3–5.4).
+  // Both people say the codes match before anything is signed.
   // Tap-and-verify: a coordinate tap on a control that moved or is disabled
   // reports success and does nothing, and would surface later as "card never
   // sent". Each tap must bring the next step.

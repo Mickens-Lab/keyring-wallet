@@ -1,6 +1,6 @@
 /**
- * "Connect an agent" on the HCP lane (agent-connect plan §7.27; backlog 2 R1's `HcpConnectScreen`; backlog 4 part 5,
- * HCP-R): `HcpConnectFlowView` over `useHcpApproveFlow()`, started with `route.params.link` (the link "AI agents"'
+ * "Connect an agent" on the HCP lane:
+ * `HcpConnectFlowView` over `useHcpApproveFlow()`, started with `route.params.link` (the link "AI agents"'
  * scanner read) and the name the person gives. A container only: it reads hooks and passes props.
  *
  * - A link that is not an HCP connect link (`readHcpConnectLink`) is handed to the base connect (`ConnectAgent`, 283.9),
@@ -18,7 +18,7 @@
  *     with the scan and its number, never an `unchecked` or `listed` one), else "Unnamed reader" (`ConnectedAgents.UnnamedReader`:
  *     nothing scanned, so not even "site"). A kept name is still only what was typed, so Approve and Done say it is
  *     not checked, as for the code's own. Renaming stays where it was.
- *   - Otherwise the person names it (the name is Keyring's, never the request's; companion finding 6, step 2). What was
+ *   - Otherwise the person names it (the name is Keyring's, never the request's). What was
  *     scanned may be a site, so nothing on this path says "agent": the step reads "Name this site", and the header is
  *     "Connect" (MyAgentStack).
  * - A website: the scanned code said `_c=site`, either this link's own (`readHcpConnectLinkClaims`, a site's code scanned

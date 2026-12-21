@@ -1,5 +1,5 @@
 /**
- * The agent chat (plan §3.5, §6, §7.9; canvas frames 10b and 10c): a view from props, over fb-C4's
+ * The agent chat: a view from props, over
  * `useAgentChat(agentId)` (the route's container, `screens/agents/AgentChatScreen.tsx`, maps the hook to these props).
  *
  * **The shared chat parts (run 1 on 283, F3).** The list, the day markers, the bubbles and the composer are the ones
@@ -9,7 +9,7 @@
  * the name, "AI agent", "Belongs to {owner}"). Left out, as an agent chat has none of them in P0: photos, reactions
  * and replies.
  *
- * - **The mention reports** (backlog 3 B2 = (a), Part T5): each is Keyring's own line, centred among the messages by its
+ * - **The mention reports**: each is Keyring's own line, centred among the messages by its
  *   time, drawn as a system line (`ChatMessage`, `kind: 'system'`), in Keyring's words
  *   (`mentionReportLines`). Never a bubble, never on either side, with no sender.
  * - **The suggested notes** (plugin #110, `chat/suggestNote.ts`): each is a card among the messages, right after the
@@ -25,7 +25,7 @@
  *   is a link beside "Not sent" for `notSent` only, and one press is one retry.
  * - **A changed key**: when the agent's record says its key changed, a strip above the messages says so, in the words
  *   of the list row and the details (`ConnectedAgents.KeyChanged`), and the "not answered" strip is not drawn.
- * - **The states** (frame 10c, with #1332's and #1368's words):
+ * - **The states** (with #1332's and #1368's words):
  *   - `notConnected`: a strip above the messages saying the agent has not answered, "yet" or "in a while", and where it
  *     answers. Never that it "isn't running" nor "Not connected right now". The composer stays. Not drawn while
  *     `quietGrace` (a new pairing's agent, never heard from yet: the hook's own);
@@ -90,7 +90,7 @@ export interface AgentChatViewMessage {
   byKeyring?: boolean
 }
 
-/** One mention report as the view draws it (T5): the parsed report, its envelope id, and when it came (ISO). */
+/** One mention report as the view draws it: the parsed report, its envelope id, and when it came (ISO). */
 export interface AgentChatViewReport extends MentionReport {
   id: string
   at: string
@@ -191,7 +191,7 @@ export interface AgentChatViewProps {
   name: string
   /** Oldest first. */
   messages: AgentChatViewMessage[]
-  /** The agent's mention reports, oldest first (T5). Absent or empty: none is drawn. */
+  /** The agent's mention reports, oldest first. Absent or empty: none is drawn. */
   reports?: AgentChatViewReport[]
   /** The agent's suggested notes, oldest first. Absent or empty: none is drawn. */
   suggestions?: AgentChatViewSuggestion[]
@@ -597,7 +597,7 @@ const AgentChatView: React.FC<AgentChatViewProps> = ({
         )
       }
       if (item.kind === 'report') {
-        // Keyring's own line (T5): the contact chat's system line, one for each of its sentences, read as one thing.
+        // Keyring's own line: the contact chat's system line, one for each of its sentences, read as one thing.
         return (
           <View accessible testID={testIdWithKey('AgentChatMentionReport')}>
             {mentionReportLines(item.report, t).map((line) => (

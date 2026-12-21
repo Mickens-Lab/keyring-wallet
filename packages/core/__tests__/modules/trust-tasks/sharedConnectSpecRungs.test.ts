@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  *
- * The shared-connect rungs (keyring-wallet #853, WP13's in-process half): Keyring's real scanner path —
+ * The shared-connect rungs (keyring-wallet #853, the in-process half): Keyring's real scanner path —
  * startSharedConnect, the encounter DID, SharedConnectSession and the TSP carriage, on a real Askar agent —
  * against an independent INVITER written from trust-tasks #1034 and dtgwg-vti-spec#86, which imports nothing
  * from Keyring: its own did:peer, its own eddsa-jcs-2022, the registry's schemas, and upstream's TSP 1.0

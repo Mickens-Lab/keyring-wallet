@@ -1,8 +1,8 @@
 /**
  * Tests the JS-side glue only — param marshaling, EID/UUID derivation, and
  * transcript reassembly — against a mocked native bridge injected directly
- * into the class's constructor. The real native module (Android Kotlin,
- * locality-plan.md §10.3 item 9) compiles and autolinks (verified
+ * into the class's constructor. The real native module (Android Kotlin)
+ * compiles and autolinks (verified
  * 2026-08-21), but this suite proves none of that — no real BLE, no real
  * signing, no real biometric authorization, no live device. It also can't
  * even import `@bifold/react-native-locality-peripheral` for real under

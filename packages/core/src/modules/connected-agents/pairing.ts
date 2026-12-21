@@ -1,18 +1,18 @@
 /**
  * The pairing machine: Keyring's side of connecting a person's own AI agent, as the approver of VTI's `auth/oob`
- * ceremony with the purpose `deviceEnrol` (docs/plans/agent-connect-plan.md §3.2, D48), and of the P0 fallback
+ * ceremony with the purpose `deviceEnrol`, and of the P0 fallback
  * (scan the agent's `did:key`, then `acl/grant`) until a VTA serves `deviceEnrol`.
  *
  * It is a state machine and nothing else. Every effect goes through what it is given: the clock, the resolver
  * (which VTAs this Keyring administers), the transport (the `auth/oob` tasks and the fallback grant, built in
- * step 7.5), the entry reader (the VTA's own listing, never the agent's word), the spent-request store and the
- * lockout. It holds no key, logs nothing and never renders the match number: Keyring never learns it (§3.2 step 5).
+ * carriage.ts), the entry reader (the VTA's own listing, never the agent's word), the spent-request store and the
+ * lockout. It holds no key, logs nothing and never renders the match number: Keyring never learns it.
  *
- * What it leaves to its driver (the connect screens, step 7.7): writing the `AgentConnection` record, the
+ * What it leaves to its driver (the connect screens): writing the `AgentConnection` record, the
  * phone's biometric approval before {@link PairingMachine.approve}, when to call {@link PairingMachine.checkEnrolment}
- * again, and the cleanup a failed or unfinished pairing names (`cleanup`, carried out by revoke, step 7.10).
+ * again, and the cleanup a failed or unfinished pairing names (`cleanup`, carried out by revoke).
  *
- * The phases, in order (§3.2 step numbers):
+ * The phases, in order, with their step numbers:
  *
  *     idle ─start→ awaitingScan ─scan(auth/oob link)→ [claim, step 3] → awaitingNumber ─enterNumber→ [prove, step 5]
  *          ↘ locked                ─scan(fallback link)────────────────────────────────┐            ↓
@@ -30,22 +30,22 @@ import { deriveHandle } from './handle'
 import { LockoutState, PairingLockout } from './lockout'
 
 /**
- * The digits of the `auth/oob` match number. The specification's `MatchNumber` is two (`^[0-9]{2}$`); the plan
- * asks for four for `deviceEnrol` (§11 Q8, ledger AC-36). One constant, so the change is one edit when VTI answers.
+ * The digits of the `auth/oob` match number. The specification's `MatchNumber` is two (`^[0-9]{2}$`); four are
+ * asked of VTI for `deviceEnrol`. One constant, so the change is one edit when VTI answers.
  */
 export const MATCH_NUMBER_DIGITS = 2
 
-/** How long a temporary agent is granted for (D42): 4 hours from the approval. */
+/** How long a temporary agent is granted for: 4 hours from the approval. */
 export const TEMPORARY_GRANT_MS = 4 * 60 * 60 * 1000
 
-/** An entry still under its first key this long after the grant is "Not finished" and is removed (§3.10). */
+/** An entry still under its first key this long after the grant is "Not finished" and is removed. */
 export const NOT_FINISHED_AFTER_MS = 10 * 60 * 1000
 
-/** The purposes an agent may be granted (§3.3). `modelTraining` is never granted. */
+/** The purposes an agent may be granted. `modelTraining` is never granted. */
 export const AGENT_PURPOSES = ['personalisation', 'taskExecution'] as const
 export type AgentPurpose = (typeof AGENT_PURPOSES)[number]
 
-/** The memory capabilities granted at connect (§3.3). Room capabilities are added only at the first room add. */
+/** The memory capabilities granted at connect. Room capabilities are added only at the first room add. */
 export const MEMORY_CAPABILITIES = ['memory-read', 'memory-write'] as const
 
 /**
@@ -69,20 +69,20 @@ export const expiryIso = (ms: number): string => new Date(Math.floor(ms / 1000) 
 /** What such an agent lacks to change a memory: added with its first memory, and taken back with its last. */
 export const MEMORY_WRITE = 'memory-write'
 
-/** The internal spelling of the consumer kind that makes an entry a delegate (§3.3; `aiAgent` on the wire). */
+/** The internal spelling of the consumer kind that makes an entry a delegate (`aiAgent` on the wire). */
 export const AI_AGENT_KIND = 'ai-agent'
 
 /** What the owner chose at step 1. */
 export type AgentConnectChoice = {
   /** 1 to 64 characters after sanitising (`sanitizeLabel`). */
   name: string
-  /** The persona the owner acts as: the VDC's issuer (§3.4). */
+  /** The persona the owner acts as: the VDC's issuer. */
   ownerPersonaDid: string
-  /** The memories the agent is bound to (exact context ids, §3.15). May be empty. */
+  /** The memories the agent is bound to (exact context ids). May be empty. */
   memoryContexts: string[]
   /**
-   * The new context Keyring created for the agent (§3.3, `act`). Since 12-05 (Alberto: each newly paired agent gets its
-   * own memory) it is also the agent's one memory, in {@link memoryContexts}, so the agent reads and changes it. An
+   * The new context Keyring created for the agent (`act`). Each newly paired agent now gets its
+   * own memory: it is also the agent's one memory, in {@link memoryContexts}, so the agent reads and changes it. An
    * agent paired before that holds it as a context only, read-only (`NO_MEMORY_CAPABILITIES`).
    */
   agentContext?: string
@@ -96,8 +96,8 @@ export type AgentConnectChoice = {
 }
 
 /**
- * The entry Keyring asks the VTA to create (§3.3): carried as the `auth/oob` grant's `aclScope`, or, in the
- * fallback, as `acl/grant` 0.3 (the wire spelling is the transport's, step 7.5, and `VtaClient`'s, step 7.4).
+ * The entry Keyring asks the VTA to create: carried as the `auth/oob` grant's `aclScope`, or, in the
+ * fallback, as `acl/grant` 0.3 (the wire spelling is the transport's and `VtaClient`'s).
  */
 export type AgentAclScope = {
   role: 'application'
@@ -122,7 +122,7 @@ export type ClaimOutcome =
   | { ok: true; vtaDid: string; purpose: string; decisionDeadline: number }
   | { ok: false; refused: 'expired' | 'spent' | 'unsupported' | 'unreachable' }
 
-/** Step 2 of the disclosure ladder (§3.2 step 5): shown on Approve. Never the match number. */
+/** Step 2 of the disclosure ladder: shown on Approve. Never the match number. */
 export type PairingDisclosure = {
   requester?: string
   requestedScope?: unknown
@@ -143,7 +143,7 @@ export type GrantOutcome =
       ok: true
       subject?: string
       /**
-       * The contexts the grant wrote, when fewer than chosen: draft #1386's `aclScope` carries one (§7.5). The rest are
+       * The contexts the grant wrote, when fewer than chosen: draft #1386's `aclScope` carries one. The rest are
        * the confirmed agent's `contextsToAdd`. Absent: all of them.
        */
       grantedContexts?: string[]
@@ -160,8 +160,8 @@ export type GrantOutcome =
   | { ok: false; refused: 'outsideScope' | 'notAdministrator' | 'refused' | 'expired' | 'unreachable' }
 
 /**
- * The `auth/oob` tasks Keyring sends as the approver, and the fallback's `acl/grant`. Built in step 7.5 (against
- * the VTA's `vti-oob-server`, and a fake in jest until VTI serves `deviceEnrol`, ledger AC-36). Times in ms.
+ * The `auth/oob` tasks Keyring sends as the approver, and the fallback's `acl/grant`. Built in carriage.ts (against
+ * the VTA's `vti-oob-server`, and a fake in jest until VTI serves `deviceEnrol`). Times in ms.
  */
 export interface PairingTransport {
   /** `auth/oob/claim` under the specification's throwaway lock key (step 3). */
@@ -216,7 +216,7 @@ export interface EntryReader {
 }
 
 /**
- * Request ids Keyring has used: claimed, cancelled, refused or seen expire (§7.2: a request is spent on cancel,
+ * Request ids Keyring has used: claimed, cancelled, refused or seen expire (a request is spent on cancel,
  * wrong number, expiry and first claim). Keyring never claims one twice.
  */
 export interface SpentRequestStore {
@@ -240,8 +240,8 @@ export type PairingFailure =
   | 'memory-held-for-approval'
 
 /**
- * The owner-facing words for each failure, as the plan gives them (§3.2, §3.10). Where the plan gives none yet,
- * the screen's own copy decides (step 7.7); those are undefined here.
+ * The owner-facing words for each failure, as agreed. Where none is agreed yet,
+ * the screen's own copy decides; those are undefined here.
  */
 export const PAIRING_FAILURE_COPY: Record<PairingFailure, string | undefined> = {
   expired: 'This code has expired. Run the command again.',
@@ -262,7 +262,7 @@ export const PAIRING_FAILURE_COPY: Record<PairingFailure, string | undefined> = 
 export const lockedCopy = (minutesLeft: number): string =>
   `Too many wrong numbers. Try again in ${minutesLeft} minutes.`
 
-/** What a failed or unfinished pairing leaves at the VTA, for the driver to remove (by `deviceId` first, §3.9). */
+/** What a failed or unfinished pairing leaves at the VTA, for the driver to remove (by `deviceId` first). */
 export type PairingCleanup = {
   vtaDid: string
   subject: string
@@ -294,7 +294,7 @@ export type ConfirmedAgent = {
   expiresAt: string
   grantType: 'temporary'
   /**
-   * Chosen memories the grant could not carry (§7.5: draft #1386's `aclScope` holds one context), to be added with one
+   * Chosen memories the grant could not carry (draft #1386's `aclScope` holds one context), to be added with one
    * `acl/update` 0.3 computed from the entry as read back (carriage `completeEnrolment`). Empty on the fallback path.
    */
   contextsToAdd: string[]
@@ -315,7 +315,7 @@ export type PairingState =
       scope: AgentAclScope
       /** The contexts the grant wrote: what the entry is checked against at step 10. */
       grantedContexts: string[]
-      /** The key the entry was made for (`K_t`); undefined until the VTA names it (§11 Q7(c)). */
+      /** The key the entry was made for (`K_t`); undefined until the VTA names it. */
       subject?: string
       deviceId?: string
       grantedAt: number
@@ -345,7 +345,7 @@ export type PairingDeps = {
   /** The handles the owner's other agents hold, asked for the agent's lasting key (`K_a`) as the entry names it. */
   takenHandles: (agentDid: string) => Iterable<string>
   /**
-   * Create the agent's own context, for a choice with no memory (§3.3's `act` row; `memories.ts`'s
+   * Create the agent's own context, for a choice with no memory (`memories.ts`'s
    * `createAgentContext`). Without it such a choice cannot be granted and ends `invalid-choice`.
    */
   /**
@@ -376,9 +376,9 @@ const TERMINAL: PairingState['phase'][] = ['confirmed', 'notFinished', 'cancelle
 /**
  * Classify a link the scanner accepted inside "Connect an agent": the fallback's `agent-connect` flow, or the
  * `auth/oob` sign-in flow whose `_from` is a VTA (the purpose is learned at the claim, and checked there).
- * Undefined for anything else, which the screen answers as any code it cannot use. A D63 code (agent-connect 0.2, read
- * only while its switch is on) is not the fallback's: granting it without the number check is what D63 stops, so it is
- * undefined here until D63's own pairing takes it.
+ * Undefined for anything else, which the screen answers as any code it cannot use. A code for sign-in style pairing
+ * (agent-connect 0.2, read only while its switch is on) is not the fallback's: granting it without the number check
+ * is what that pairing stops, so it is undefined here until the sign-in style pairing takes it.
  */
 export function pairingLinkFromTrigger(trigger: {
   flow: string | null
@@ -407,7 +407,7 @@ export function choiceProblem(choice: AgentConnectChoice): string | undefined {
   return undefined
 }
 
-/** The entry of §3.3 for a choice, expiring {@link TEMPORARY_GRANT_MS} after `approvedAt`. */
+/** The agent's entry for a choice, expiring {@link TEMPORARY_GRANT_MS} after `approvedAt`. */
 export function aclScopeFor(choice: AgentConnectChoice, approvedAt: number): AgentAclScope {
   const memory = choice.memoryContexts.length > 0
   return {
@@ -425,8 +425,8 @@ export function aclScopeFor(choice: AgentConnectChoice, approvedAt: number): Age
 const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x))
 
 /**
- * **The room-added key set rule (fb-P1c, the question #1174 left to it):** the grant writes an agent's keys as
- * `{ scope: none }`, and a room add (`rooms/addToRoom.ts`, ruling 1) replaces them, wholesale, with
+ * **The room-added key set rule (the question #1174 left open):** the grant writes an agent's keys as
+ * `{ scope: none }`, and a room add (`rooms/addToRoom.ts`) replaces them, wholesale, with
  * `{ scope: listed, keys: [<the persona's signing key>] }`. So a rotated entry has kept its keys only as one of those
  * two: `none`, or `listed` with exactly `personaKeyId`, as a set (#1174's `keyScopeListsExactly`: the VTA reads a
  * listed scope back sorted, and a repeated id counts once). Every other key set is refused: `all`, an absent or
@@ -447,12 +447,12 @@ function keysKept(keys: ListedEntry['keys'], personaKeyId: string | undefined): 
 }
 
 /**
- * Whether a rotated entry kept everything the grant set (§3.10: "Rotation lost `expiresAt`, capabilities or kind").
- * Which members `acl/swap-key` actually keeps is measured in step 0.1(c); this check holds whatever it finds. The keys
+ * Whether a rotated entry kept everything the grant set.
+ * Which members `acl/swap-key` actually keeps is a separate measurement; this check holds whatever it finds. The keys
  * are `none` or exactly the room-added key set, `personaKeyId` ({@link keysKept}).
  *
  * Every comparison is exact set equality, and that is load-bearing: on the `deviceEnrol` path the machine checks the
- * entry against the contexts the grant wrote, a narrower set than chosen (§7.5). Loosened to containment ("kept at
+ * entry against the contexts the grant wrote, a narrower set than chosen. Loosened to containment ("kept at
  * least these"), that narrowing would let an entry with extra contexts through.
  */
 export function entryKeptLimits(entry: ListedEntry, scope: AgentAclScope, personaKeyId?: string): boolean {
@@ -488,7 +488,7 @@ export function entryLimitLost(
 }
 
 /**
- * The entries of a whole listing that carry a grant's stamp (step 10's re-list; D62): the `createdBy` of the grant's
+ * The entries of a whole listing that carry a grant's stamp (step 10's re-list): the `createdBy` of the grant's
  * own answer as a whole string, its `createdAt` as the same instant, exactly, and the granted label, never under
  * `K_t`. Answers `stillUnderKt` when the list still shows an entry under `K_t`: the swap has not happened as far as
  * the list says, and nothing else is taken for the agent's.
@@ -791,7 +791,7 @@ export class PairingMachine {
 
   /**
    * Steps 6 and 7: the owner approved, after the phone's user verification (the driver's). The VTA, or in the
-   * fallback Keyring as its administrator, creates the entry of §3.3.
+   * fallback Keyring as its administrator, creates the agent's entry.
    */
   public async approve(): Promise<PairingState> {
     const s = this.current
@@ -807,7 +807,7 @@ export class PairingMachine {
     if (!granted.ok) {
       if (granted.refused === 'expired') return this.set({ phase: 'expired' })
       // Not on `unreachable`: a grant that got no answer may have been written, and its entry would name the context.
-      // For the same reason the entry it may have made is named for removal (al-8, finding 4): the driver keeps a "Not
+      // For the same reason the entry it may have made is named for removal: the driver keeps a "Not
       // finished" row under `K_t`, which the sweep or Remove revokes if the VTA lists it. Without `K_t` there is
       // nothing to name.
       if (granted.refused === 'unreachable') {
@@ -848,7 +848,7 @@ export class PairingMachine {
    * Step 10: read the entry from the VTA. Confirmed once it is under a key other than `K_t`, with every limit the
    * grant set, the consumer kind `ai-agent` and a `deviceId`; the handle is fixed then. Still under `K_t` (or not
    * listed yet) it waits, and after {@link NOT_FINISHED_AFTER_MS} it is "Not finished" with the entry to remove.
-   * How often to call this is the driver's (§11 Q7(c): a re-list).
+   * How often to call this is the driver's (a re-list).
    */
   public async checkEnrolment(): Promise<PairingState> {
     const s = this.current
@@ -860,7 +860,7 @@ export class PairingMachine {
         ? { vtaDid: s.vtaDid, subject: s.subject, ...(deviceId ? { deviceId } : {}), expiresAt: s.scope.expiresAt }
         : undefined
     if (!s.subject) {
-      // TODO(§11 Q7(c), step 7.5): how Keyring learns the subject in the auth/oob path if neither prove nor grant names it.
+      // TODO: how Keyring learns the subject in the auth/oob path if neither prove nor grant names it.
       return overdue ? this.set({ phase: 'notFinished' }) : s
     }
     const read = await this.deps.entries.find({ subject: s.subject, deviceId: s.deviceId })
@@ -876,7 +876,7 @@ export class PairingMachine {
     if (!entry) {
       // Nothing under `K_t`, and no device Keyring knows the id of: the agent swapped its key before a poll saw its
       // device, as step 9 has it (it rotates at once, then registers). The entry is under a key Keyring was never
-      // told, so it is looked for among all of them (step 10's re-list; §11 Q7, decided 2026-11-30).
+      // told, so it is looked for among all of them (step 10's re-list).
       const moved = await this.movedEntry(s, limits, personaKeyId)
       if (moved.is === 'changed') {
         const moveCleanup: PairingCleanup = {

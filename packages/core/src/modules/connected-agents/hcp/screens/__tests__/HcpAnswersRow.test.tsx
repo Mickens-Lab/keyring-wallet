@@ -1,6 +1,6 @@
 /**
- * Agent connect, "Answers other people" on an HCP agent as views (step 7.29, C5; backlog 4 part 11; canvas frames 14
- * and 15 for the base row and sheet). Views only: nothing here sends a directive or reads the store.
+ * Agent connect, "Answers other people" on an HCP agent as views.
+ * Views only: nothing here sends a directive or reads the store.
  */
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import React from 'react'

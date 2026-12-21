@@ -9,7 +9,7 @@ import { testIdWithKey } from '../../../utils/testable'
 import { AGENT_COLORS } from './agentStyle'
 import MemoriesFailed from './MemoriesFailed'
 
-/** One memory as the picker shows it: by its name, never its context id (§6, copy rules for memory). */
+/** One memory as the picker shows it: by its name, never its context id. */
 export type PickerMemory = { id: string; name: string; containsOthers: boolean }
 
 type CreateRefusal = 'duplicateName' | 'failed' | 'heldForApproval'
@@ -23,11 +23,11 @@ export type CreateMemoryResult = { ok: true; memory: PickerMemory } | { ok: fals
 const REFUSAL_KEY: Record<CreateRefusal, string> = {
   duplicateName: 'ConnectedAgents.MemoryNameTaken',
   failed: 'ConnectedAgents.MemoryCreateFailed',
-  // Never "Try again" here (§6, #1060 finding 20): a retry fails the same way. A test holds it in every language.
+  // Never "Try again" here (#1060 finding 20): a retry fails the same way. A test holds it in every language.
   heldForApproval: 'ConnectedAgents.MemoryHeldForApproval',
 }
 
-/** A memory's name: 1 to 64 characters (§6, memory pickers). */
+/** A memory's name: 1 to 64 characters. */
 export const MEMORY_NAME_MAX = 64
 
 export interface MemoryPickerProps {
@@ -43,7 +43,7 @@ export interface MemoryPickerProps {
    */
   failed?: boolean
   onTryAgain?: () => void
-  /** The ids picked. Nothing picked is allowed (§6). */
+  /** The ids picked. Nothing picked is allowed. */
   selected: string[]
   onToggle: (id: string) => void
   /** Creates a top-level memory with this name; the picker picks it when it is made. */
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
 })
 
 /**
- * The memory picker (§6 "Memory pickers", §3.15; canvas frames 1 and 1b): one checkbox row per memory by its name,
+ * The memory picker: one checkbox row per memory by its name,
  * a memory that contains other memories greyed with "Contains other memories" and not pickable (an ancestor in an
  * agent's `act` would bind it to the whole subtree), and a row "New memory" that opens "Name this memory" with
  * "Create". The connect step and "Change memories" use the same control.
@@ -138,7 +138,7 @@ const MemoryPicker: React.FC<MemoryPickerProps> = ({
 
   const create = async () => {
     if (!canCreate) return
-    // The VTA allows two memories of one name; Keyring does not, among the owner's own (§3.15). Say so at once.
+    // The VTA allows two memories of one name; Keyring does not, among the owner's own. Say so at once.
     if (memories.some((m) => m.name === name)) {
       setError('duplicateName')
       return

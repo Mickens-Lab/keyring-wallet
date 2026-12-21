@@ -1,8 +1,8 @@
 /**
- * A memory, read only (agent-connect plan §3.19 "Showing memories", step 7.31 part 2): `MemoryItemsView` over
+ * A memory, read only: `MemoryItemsView` over
  * `useMemoryItems(memoryId)`, opened from a row of "Your memories". A container only: it reads hooks and passes props.
  *
- * "Add to my profile" (§3.19, the bridge until the VTA serves one store) is drawn on an item only where
+ * "Add to my profile" (the bridge until the VTA serves one store) is drawn on an item only where
  * `addToProfileOffered` says so: the memory is bound to one of this phone's agents (`useMemoryBoundToAgent`), the item
  * is a fact about the person (`profileFact`: a `user/` key or a value that is not a record), and the VTA serves HCP
  * (`useHcpLane()` is `'hcp'`, the gate "Notes about you" and "Add a note" are drawn under). Its sheet starts with the
@@ -19,7 +19,7 @@
  * that fails keeps the notes last read. A note deleted on "Your profile" un-marks its item on the next read (the next
  * opening, or the next "Add"), unless it was added this session.
  *
- * "Add a memory", Edit and Delete (step 7.31 part 3) go through `useMemoryItemWrites`: "Add a memory" puts the text
+ * "Add a memory", Edit and Delete go through `useMemoryItemWrites`: "Add a memory" puts the text
  * under a fresh `user/note-<10 base32>` key with `expectedVersion` 0, the key kept for the sheet's life so a retry after
  * no answer never makes a second copy; Edit puts with the version listed; Delete asks first, then sends
  * `vta/memory/delete/0.3`. Each re-reads the memory after. Edit is offered only on an item shaped as one the person
@@ -109,7 +109,7 @@ const ProfileNotesRead: React.FC<{ readAgain: number; onNotes: (notes: ProfileNo
 type Writes = NonNullable<ReturnType<typeof useMemoryItemWrites>>
 
 /**
- * "Add a memory" (§6): one key for the sheet's life, drawn when it opens, so a retry under it never makes a second copy
+ * "Add a memory": one key for the sheet's life, drawn when it opens, so a retry under it never makes a second copy
  * (`expectedVersion` 0). A conflict after a try of this sheet that had no answer is that try's write, so it is saved;
  * one with no such try means the key was taken, and a new key is drawn for the next try.
  */

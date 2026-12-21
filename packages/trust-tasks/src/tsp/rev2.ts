@@ -8,8 +8,7 @@
  *
  * This is the port-based `direct.ts` as it stood before the Rev 3 cutover —
  * proven both directions against `@openvtc/vti-tsp-js` 0.1.0/0.2.0 and end to
- * end over real Askar identities (`tsp-reference/ref-12`,
- * `docs/plans/openvtc-integration-plan/2026-09-02-bam.md`). The vendored
+ * end over real Askar identities (`tsp-reference/ref-12`). The vendored
  * package it now builds on packs Rev 3 and no longer exports a Rev 2
  * envelope encoder or Rev 2 hop codec, so those few dozen bytes of framing are
  * spelled out here from Rev 2's layout (`-E<count>` over the header only,

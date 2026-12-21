@@ -19,9 +19,9 @@ import { hcpLanguageOf, useHcpCopy } from './useHcpCopy'
 /** Names are shown as typed: i18next's escaping would print an apostrophe as &#39; (as the agent list does). */
 const RAW = { interpolation: { escapeValue: false } }
 
-// Drawn like the base details (screens/AgentDetailsView, canvas frame 11): the robot, the name (no "AI agent" mark since
+// Drawn like the base details (screens/AgentDetailsView): the robot, the name (no "AI agent" mark since
 // 12-05) and the status on a chip at the head; then the group "What <name> remembers" with its "New memory" row, the
-// "What it saw" row (frame 52's label); Revoke at the foot.
+// "What it saw" row; Revoke at the foot.
 const styles = StyleSheet.create({
   body: { padding: 16, gap: 14, paddingBottom: 28 },
   head: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
@@ -81,20 +81,19 @@ export interface HcpAgentDetailsViewProps {
 }
 
 /**
- * An HCP agent's details (plan §6 "HCP lane screens", decided by Brendan on 2026-11-25 for Alberto's review; backlog 5
- * part 5, HCP-DET). The header title is the agent's name, set by the navigator.
+ * An HCP agent's details. The header title is the agent's name, set by the navigator.
  *
  * - The status, in words on a chip (`hcpStatusKept`), as on its list row. A revoked connection adds its notice line
- *   (`HcpNoticeLine`, frame 55): the after-revoke line is a status line on the details and on the list row.
+ *   (`HcpNoticeLine`): the after-revoke line is a status line on the details and on the list row.
  * - "What <name> remembers" (`ConnectedAgents.WhatItRemembers`), with "New memory" (`ConnectedAgents.NewMemory`) under
- *   it, which opens the new memory (frame 51). No memories are listed: the HCP lane has no read of them in P0.
+ *   it, which opens the new memory. No memories are listed: the HCP lane has no read of them in P0.
  * - "Revoke" only while connected, as on the list row. "What <name> remembers" also only while connected: a memory
- *   added "for" an agent that was revoked or has expired would never reach it (decided here, backlog 5 part 5).
+ *   added "for" an agent that was revoked or has expired would never reach it (decided here).
  *
  * - No "AI agent" mark and no "Answers other people" row (decided 12-05): a memory-access reader is not an agent that
  *   chats or joins rooms, and the person read both as the base agent's. `answers` and `answersOnOffered` are still
  *   taken, and `HcpAnswersRow` (C5) is kept, for when the row comes back; neither is drawn here.
- * - "What it saw" (C4, frame 52's short label, read aloud as the screen's title) in every state, when `onWhatItSaw`
+ * - "What it saw" (the short label, read aloud as the screen's title) in every state, when `onWhatItSaw`
  *   is given: what the agent read stays worth seeing after a revoke. The design's other way in is the list row.
  *
  * A view: it reads no store, revokes nothing and saves nothing.

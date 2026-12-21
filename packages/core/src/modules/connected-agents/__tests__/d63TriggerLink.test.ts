@@ -1,5 +1,5 @@
 /**
- * D63's code, the agent-connect flow at 0.2 (bam-4 finding 3; bam-5 R10): read only while the D63 switch is on, with
+ * Sign-in style pairing's code, the agent-connect flow at 0.2: read only while its switch is on, with
  * `_m` read to a mediator host and `_n` kept as the agent's own name. With the switch off, 0.2 is refused as before,
  * and 0.1 reads the same either way. The link is built from `vectors/pairing.json`'s, and `_m` is held to
  * `vectors/mediators.json`.

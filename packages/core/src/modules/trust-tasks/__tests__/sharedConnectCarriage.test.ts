@@ -1,4 +1,4 @@
-/** The connectionless carriages against a fake relay session (plan WP5, WP14). */
+/** The connectionless carriages against a fake relay session. */
 const mockGreet = jest.fn()
 const mockPack = jest.fn()
 const mockUnpack = jest.fn()

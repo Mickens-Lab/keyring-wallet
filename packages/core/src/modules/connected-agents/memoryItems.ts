@@ -1,6 +1,6 @@
 /**
- * A memory's items, read only (docs/plans/agent-connect-plan.md §3.19 "Showing memories", step 7.31 part 2), and the
- * rule for "Add to my profile" (§3.19, the bridge until the VTA serves one store).
+ * A memory's items, read only, and the
+ * rule for "Add to my profile" (the bridge until the VTA serves one store).
  *
  * - {@link listMemoryItems}: every page of `vta/memory/list/0.3` with values, deleted items (tombstones), `archive/` and
  *   `credential/` keys left out, newest first.
@@ -11,7 +11,7 @@
  * - {@link addToProfileOffered}: "Add to my profile" is offered on an item only in a memory bound to one of this phone's
  *   agents, only on a fact about the person ({@link profileFact}: a `user/` key, or a value that is not a record), never
  *   on an `archive/`, `credential/`, `feedback/`, `project/` or `reference/` key, and only where the VTA serves HCP.
- * - "Add a memory", Edit and Delete (step 7.31 part 3): {@link newNoteKey}, {@link saveMemoryItem} and
+ * - "Add a memory", Edit and Delete: {@link newNoteKey}, {@link saveMemoryItem} and
  *   {@link deleteMemoryItem}, and which item gets which action ({@link editOffered}, {@link deleteOffered}).
  *
  * Nothing here logs a key, a value or a context id.
@@ -23,8 +23,8 @@ import { MEMORY_LIST_TASK, type MemoryPort, randomContextSuffix } from './memori
 import type { AgentConnection } from './types'
 
 /**
- * Keys never listed and never added to the profile (§3.19): `archive/` holds the plugin's history copies, and
- * `credential/` the presented credentials of §3.15, which are the agent's and never disclosed to a site.
+ * Keys never listed and never added to the profile: `archive/` holds the plugin's history copies, and
+ * `credential/` the presented credentials, which are the agent's and never disclosed to a site.
  */
 export const HIDDEN_KEY_PREFIXES: readonly string[] = ['archive/', 'credential/']
 
@@ -90,7 +90,7 @@ function pluginRecord(value: string): PluginRecord | undefined {
 const GUIDANCE_LINE = /^[\s*#-]*(?:why|how to apply)\s*\**\s*:/i
 
 /**
- * What "Add to my profile" starts with (§3.19, the bridge). For a value in the plugin's record shape: its `body` up to
+ * What "Add to my profile" starts with. For a value in the plugin's record shape: its `body` up to
  * the first guidance line ({@link GUIDANCE_LINE}), every line from it on left out, trimmed; its `name` when that leaves
  * nothing. Never its `description`: that is the agent's recall cue ("would I want this loaded right now?"), not the
  * fact. Any other value: its text, trimmed.
@@ -251,7 +251,7 @@ export function profileFact(item: Pick<MemoryItemView, 'key' | 'record'>): boole
 }
 
 /**
- * "Add to my profile" on one item (§3.19): only in a memory bound to one of this phone's agents, only on a fact about
+ * "Add to my profile" on one item: only in a memory bound to one of this phone's agents, only on a fact about
  * the person ({@link profileFact}), and only where the VTA serves HCP (`useHcpLane()` is `'hcp'`, the gate "Add a
  * note" is drawn under).
  */
@@ -263,8 +263,8 @@ export function addToProfileOffered(
 }
 
 /**
- * The key "Add a memory" writes (§3.19, "Keys Keyring writes"): `user/note-` and 10 random lowercase base32 characters
- * from §3.15's generator ({@link randomContextSuffix}), never derived from the text, since key names are stored in
+ * The key "Add a memory" writes: `user/note-` and 10 random lowercase base32 characters
+ * from the suffix generator ({@link randomContextSuffix}), never derived from the text, since key names are stored in
  * plaintext.
  */
 export const NOTE_KEY_PREFIX = 'user/note-'
@@ -281,7 +281,7 @@ export function newNoteKey(randomBytes: (length: number) => Uint8Array): string 
  * Whether an item has the shape of one the person added here: a {@link NOTE_KEY} key and a value that is plain text,
  * not a plugin record. It decides which actions an item gets, and nothing else: it is not who wrote the item (anyone
  * allowed to write the memory can write such a key), so nothing is labelled from it ("Saved by you" waits on the VTA
- * returning writers, §10 item 28).
+ * returning writers).
  */
 export function personNote(item: Pick<MemoryItemView, 'key' | 'record'>): boolean {
   return NOTE_KEY.test(item.key) && item.record !== true
@@ -297,7 +297,7 @@ export function deleteOffered(item: Pick<MemoryItemView, 'key'>): boolean {
   return isOpenKey(item.key)
 }
 
-/** The most a memory's value may hold: 64 KiB of UTF-8 (§3.19, "at most 64 KiB"). */
+/** The most a memory's value may hold: 64 KiB of UTF-8. */
 export const MEMORY_VALUE_MAX_BYTES = 64 * 1024
 
 /** The UTF-8 length of `text`, a lone surrogate counted as the 3 bytes of the replacement character it is sent as. */
@@ -345,7 +345,7 @@ function failureOf(error: unknown): Exclude<MemoryWriteFailure, 'invalid'> {
 }
 
 /**
- * "Add a memory" and Edit (§3.19, step 7.31 part 3): `vta/memory/put/0.3` of the trimmed text under `key`, with
+ * "Add a memory" and Edit: `vta/memory/put/0.3` of the trimmed text under `key`, with
  * `expectedVersion`: 0 for a new item (it applies only where no live item is, so a retry under the same key never makes
  * a second copy), the version read for an edit (a change made since saves nothing). Only a {@link NOTE_KEY} key is
  * written, so no other item, an `archive/` or `credential/` one among them, is ever changed here; that, empty text and
@@ -373,7 +373,7 @@ export async function saveMemoryItem(
 }
 
 /**
- * Delete (§3.19, step 7.31 part 3): `vta/memory/delete/0.3` of one listed item (the VTA keeps a tombstone). An
+ * Delete: `vta/memory/delete/0.3` of one listed item (the VTA keeps a tombstone). An
  * `archive/` or `credential/` key sends nothing. Never throws.
  */
 export async function deleteMemoryItem(

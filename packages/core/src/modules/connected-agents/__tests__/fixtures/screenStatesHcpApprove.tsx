@@ -1,5 +1,5 @@
 /**
- * The HCP approve flow's states (backlog Section C, U1), drawn from props for the screen catalogue
+ * The HCP approve flow's states, drawn from props for the screen catalogue
  * (screenCatalogue.test.tsx), one per entry of e2e/lib/agent-connect-screens.hcp-approve.json. Test support, not a test.
  *
  * `cancelled` has no drawing: the view draws nothing for it (the caller has closed), so there is no marker to find.

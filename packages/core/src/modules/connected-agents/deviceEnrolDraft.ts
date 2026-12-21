@@ -1,18 +1,18 @@
 /**
  * DRAFT. The one seam between Keyring and the `auth/oob` `deviceEnrol` ceremony as an open upstream pull request
- * defines it: trustoverip/dtgwg-trust-tasks-tf #1386 (Keyring's ask, ledger AC-36), read at
+ * defines it: trustoverip/dtgwg-trust-tasks-tf #1386 (Keyring's ask), read at
  * {@link DEVICE_ENROL_DRAFT_COMMIT}. Nothing here is a specification's, and nothing built on it is proven against a
- * real service: no VTA serves `auth/oob` today (step 7.1: `unsupportedType` on VTA 0.79.0, 0.84.0 and 0.87.0).
+ * real service: no VTA serves `auth/oob` today (measured: `unsupportedType` on VTA 0.79.0, 0.84.0 and 0.87.0).
  *
  * Everything the draft decides lives in this file: the task versions, how each document is built, the `aclScope`
  * Keyring sends, which members of each answer it reads, and the refusal codes. When the draft changes, this file and
  * the fixtures beside its tests change; the carriage (carriage.ts) and the machine (pairing.ts) do not.
  *
- * Keyring is the approver (docs/plans/agent-connect-plan.md §3.2, §7.5). The owner's VTA is the service. Three keys sign:
+ * Keyring is the approver. The owner's VTA is the service. Three keys sign:
  * - the throwaway lock key `K_lock`, Keyring's for one request: it signs the claim (making it the lock) and every
  *   later envelope, for `authentication`, as sign-in's K_a does (oobSignIn.ts);
  * - the phone's administrator DID, the DID on the VTA's ACL as its administrator: `identify` 0.2 for
- *   `authentication` and the grant 0.4 for `assertionMethod`, signed on the phone with its own key (§7.5, proposed);
+ *   `authentication` and the grant 0.4 for `assertionMethod`, signed on the phone with its own key (proposed);
  * - the VTA's own key, on every answer, checked by the carriage.
  *
  * @module connected-agents/deviceEnrolDraft
@@ -53,7 +53,7 @@ export const DEVICE_ENROL_REFUSAL = {
   scopeExceedsRequest: 'auth/oob/respond:scopeExceedsRequest',
 } as const
 
-/** Signs as the phone's administrator DID. Production: `signDocumentProof` through the agent's KMS (step 7.7). */
+/** Signs as the phone's administrator DID. Production: `signDocumentProof` through the agent's KMS. */
 export interface AdministratorSigner {
   did: string
   sign(
@@ -115,7 +115,7 @@ export async function proveDocument(
 
 /**
  * The `aclScope` of draft #1386's grant: exactly one context ("Exactly one in this version"), so the first memory
- * chosen; the rest are added after the entry is confirmed (§7.5). Capabilities and purposes in the `acl` 0.3 shape,
+ * chosen; the rest are added after the entry is confirmed. Capabilities and purposes in the `acl` 0.3 shape,
  * no keys, the expiry, the name, and the consumer kind as the device binding spells it.
  */
 export function draftAclScope(scope: AgentAclScope): { aclScope: Record<string, unknown>; grantedContexts: string[] } {

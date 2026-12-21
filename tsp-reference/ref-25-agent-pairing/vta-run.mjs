@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// vta-run.mjs: the VTA cases of agent-connect-plan.md step 0.1, against the lab VTA `lab/vta.sh` started.
+// vta-run.mjs: the rung's VTA cases, against the lab VTA `lab/vta.sh` started.
 //
 //   node vta-run.mjs              run every case; compare with fixtures/vta-cases-<version>.json; exit 1 on a difference
 //   node vta-run.mjs --record     write that file
@@ -9,7 +9,7 @@
 // grants an `application` entry to. Everything is a signed Trust Task over the VTA's HTTPS binding. Each case
 // reports a small object of codes and facts; a random id never appears in it, so two runs compare equal.
 //
-// The cases need the task versions the plan names (acl/grant 0.3, vta/memory/put 0.3). On a VTA that does not
+// The cases need acl/grant 0.3 and vta/memory/put 0.3. On a VTA that does not
 // serve them, each case reports that and nothing else.
 
 import { execFileSync } from "node:child_process";
@@ -246,7 +246,7 @@ for (const swaps of [1, 2]) {
       revokeByTheDevicesKey: code(revoke),
       deviceStillListed: Boolean(await deviceOf(deviceId)),
       entryStillListed: Boolean(await entryOf(agent.identity.did)),
-      // The reads step 0.1(e) names, on the session the agent opened before the revoke.
+      // The agent's reads, on the session the agent opened before the revoke.
       theAgentsNextRead: {
         whoami: code(await call(agent.session, "auth/whoami/0.1")),
         memoryGet: code(await get(agent.session, memory)),
@@ -402,7 +402,7 @@ async function newPersona() {
 const wireTime = (date = new Date()) => date.toISOString().replace(/\.\d{3}Z$/, "Z");
 const DTG_CONTEXT = ["https://www.w3.org/ns/credentials/v2", "https://registry.trustoverip.org/dtg/context/v1"];
 
-/** The grant of agent-connect-plan.md section 3.4, unsigned: the persona delegates to the agent for 7 days. */
+/** The delegation grant, unsigned: the persona delegates to the agent for 7 days. */
 const delegationGrant = (personaDid, agentDid, from = new Date()) => ({
   "@context": DTG_CONTEXT,
   id: `urn:uuid:${crypto.randomUUID()}`,

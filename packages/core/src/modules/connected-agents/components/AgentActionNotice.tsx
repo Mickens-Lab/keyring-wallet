@@ -9,7 +9,7 @@ import ConnectNotice from './ConnectNotice'
 const RAW = { interpolation: { escapeValue: false } }
 
 /**
- * The agent actions whose failure the screens word (ac's #1122 obligation 1; backlog 3). `retryPending` keeps §6's
+ * The agent actions whose failure the screens word (#1122 obligation 1). `retryPending` keeps the
  * pending line and its "Try again" when unreachable; only its `noRecord` and `notOffered` get a line here.
  */
 export type AgentActionName =
@@ -24,7 +24,7 @@ export type AgentActionName =
 /**
  * The words for one failed (or partly done) action. Each key is its own fact: there is no generic line, so a case a
  * line would contradict gets a line of its own. The map from an action's code to its key is the logic's
- * (`agentActionLine`, fb); the words are these, all PROPOSED until §6 quotes them.
+ * (`agentActionLine`); the words are these, all PROPOSED until they are agreed copy.
  */
 export type AgentActionLineKey =
   | 'ActionGone'

@@ -244,7 +244,7 @@ const TabStack: React.FC = () => {
               // tabs pops whatever sits above them, so the screen a link opens
               // comes to the top. Navigating the tabs alone left it underneath
               // an open modal, where the person could not see it had worked.
-              // The My Agent tab, or "My VTA" under Settings with agent connect on (§7.8).
+              // The My Agent tab, or "My VTA" under Settings with agent connect on.
               (destination) => {
                 const { name, params } = myAgentLinkRoute(destination)
                 ;(navigation as unknown as { navigate: (name: string, params?: object) => void }).navigate(name, params)
@@ -334,7 +334,7 @@ const TabStack: React.FC = () => {
   )
 
   // A linked phone reconnects to its agent from start-up, and again whenever
-  // the app returns to the foreground (plan §4.2) — not only when a screen
+  // the app returns to the foreground — not only when a screen
   // that needs the agent happens to be open.
   // Whether private vetting is in this build, said where an iPhone's report
   // can see it: through the agent's logger, once there is an agent.

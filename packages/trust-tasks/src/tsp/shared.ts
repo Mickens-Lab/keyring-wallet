@@ -40,7 +40,7 @@ export interface UnpackedMessage {
   /** SHA-256 of the decrypted payload frame — the TSP thread digest. */
   threadDigest: Uint8Array
   /** Which revision framed this message. A caller that records what a peer
-   *  speaks (`tsp_rev3_subtask.md` §2.2) reads it here; nothing in this
+   *  speaks reads it here; nothing in this
    *  package selects a packer from it. */
   revision: TspRevision
 }

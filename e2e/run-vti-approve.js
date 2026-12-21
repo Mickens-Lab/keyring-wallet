@@ -1,5 +1,5 @@
 /**
- * Two devices, one VTA: the manager asks, the approver consents (§2.4 B, the
+ * Two devices, one VTA: the manager asks, the approver consents (the
  * approver rung). Android is the manager, iOS the approver — the "nicer demo".
  *
  *   iOS  → Developer → show manager identity   (its DID is enrolled on alice already)

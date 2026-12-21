@@ -10,7 +10,7 @@ import type { HcpRevokeResult } from '../revoke'
 
 import { useHcpCopy } from './useHcpCopy'
 
-// Canvas frame 54, as the base sheet (frame 19): 16 pt sides, a 22 pt title, a 17 pt body, and two full-width 52 pt
+// The design, as the base sheet: 16 pt sides, a 22 pt title, a 17 pt body, and two full-width 52 pt
 // buttons, "Revoke" filled in the danger red and "Keep" outlined in Keyring's purple.
 const styles = StyleSheet.create({
   sheet: { gap: 16, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16 },
@@ -49,7 +49,7 @@ export interface HcpRevokeSheetProps {
 }
 
 /**
- * The HCP Revoke sheet (canvas frame 54; companion finding 6; backlog Section C, U2): "Revoke "<name>"?", "It stops at
+ * The HCP Revoke sheet: "Revoke "<name>"?", "It stops at
  * once. We'll tell it, and show you when it has heard.", "Revoke" and "Keep". The contents only: the caller presents
  * it in a bottom sheet.
  *

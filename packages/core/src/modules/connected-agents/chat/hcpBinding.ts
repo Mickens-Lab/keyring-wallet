@@ -1,5 +1,5 @@
 /**
- * The agent's binding of its chat identity to its separate HCP identity (plan §11 Q11; bam-3 §1.1):
+ * The agent's binding of its chat identity to its separate HCP identity:
  * `keyring/agent/hcp-binding/1.0`, one control message from the agent once it is introduced and has an HCP identity.
  * Its vector is the plugin's (`../vectors/hcp-binding.json`, vta-agent-memory PR #98), read here as written.
  *

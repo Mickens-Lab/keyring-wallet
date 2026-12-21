@@ -1,5 +1,5 @@
 /**
- * The HCP connect link the CLI shows as a QR (step 7.27 track C, "The connect link"):
+ * The HCP connect link the CLI shows as a QR:
  *
  * `https://link.trustoverip.org/t#_from=<clientVid>&_id=<uuid>&_type=/vti/flow/hcp-connect/0.1`
  *

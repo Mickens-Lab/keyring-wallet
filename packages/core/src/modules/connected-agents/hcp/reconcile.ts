@@ -1,11 +1,11 @@
 /**
- * The reconcile of HCP approvals in flight (step 7.27 track C, part 3): for every {@link HcpApprovalInFlight} the
+ * The reconcile of HCP approvals in flight: for every {@link HcpApprovalInFlight} the
  * approve flow left behind (the approval failed, `onApproved` failed, or the app stopped in between), either complete
  * it or revoke its grant by its `grantId`, learnt from the audit log first when the record has none (`./grantId.ts`;
  * VTI hcp.md §5.1 pre-assigns none). Meant to run at app start, beside the base path's reconcile
  * (`../revoke.ts`, `reconcileAgents`), before any HCP approve flow starts; `../services.ts` runs it in
- * `services.reconcile`, as its own step after `reconcileAgents`, whenever the root has built the HCP ports (backlog 2,
- * fb-W1). "Approved but not recorded" relies on this reconcile running at app start, so no approve flow may become
+ * `services.reconcile`, as its own step after `reconcileAgents`, whenever the root has built the HCP ports.
+ * "Approved but not recorded" relies on this reconcile running at app start, so no approve flow may become
  * reachable without it.
  *
  * The approvals in flight are taken newest first (by `startedAt`), and for each, in this order:

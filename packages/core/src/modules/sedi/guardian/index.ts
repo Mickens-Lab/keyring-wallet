@@ -1,5 +1,5 @@
 /**
- * The Guardian check's entry points (trusted-approver plan, stage 2, S1/S2), behind the state-verified approvers switch
+ * The Guardian check's entry points, behind the state-verified approvers switch
  * (isStateVerifiedApproversEnabled, with STATE_VERIFIED_APPROVERS_REMOTE_OFF and SEDI_KERI_REMOTE_OFF). Off, they
  * refuse with `switchedOff` and read nothing.
  *

@@ -1,5 +1,5 @@
 /**
- * The badges on another member's card (docs/plans/member-badges-plan.md, What we build 2): what `wall/show` returns for
+ * The badges on another member's card: what `wall/show` returns for
  * this viewer, pinned ones first, each opening the badge. A wall the community doesn't show this member ('hidden'), a
  * community that doesn't serve badges, an empty wall, or a release that killed badges shows no row at all.
  *

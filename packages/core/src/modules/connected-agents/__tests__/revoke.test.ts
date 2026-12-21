@@ -1,14 +1,14 @@
 /**
- * Step 7.10, Revoke (docs/plans/agent-connect-plan.md §3.9, §3.10). Its acceptance line, one describe each:
+ * Revoke. Its acceptance line, one describe each:
  * order is ACL entry first; the agent is found by `deviceId` after one and two key swaps and its entry under the new
  * key is revoked; an empty `revokeSubject` answer is never success; a partial or failed listing leaves `revoking`,
  * which survives a restart and clears only on a full listing; the app-start reconcile records a changed key (the new
  * subject as `agentDid`, `keyChanged: true`) without moving the record's `id` or the chat; a failed ACL call leaves
- * `revoking` and retries. And Keyring's 7.10 contract for the record: exactly `state` (active or expired -> revoking
+ * `revoking` and retries. And Revoke's contract for the record: exactly `state` (active or expired -> revoking
  * -> revoked), `lastReconciledAt`, `keyChanged` (only ever to `true`) and `agentDid` are written, each through get,
  * change, put.
  *
- * The VTA side is the real `VtaClient` (its `findAgentEntries` and `revokeSubject`, step 7.4) over a fake `task` that
+ * The VTA side is the real `VtaClient` (its `findAgentEntries` and `revokeSubject`) over a fake `task` that
  * keeps an access list and device bindings, and behaves as the lab measured (ref-25 `l-revoke-after-1-swap` and
  * `-2-swaps`): `acl/revoke` 0.3 on a subject with no entry is refused `subjectNotPresent`, a full removal answers
  * `{entry: null}`, and the device goes with its entry.
@@ -115,7 +115,7 @@ type Conn = RevokableConnection & {
   chatDid: string
   chatConnectionId: string
   handle: string
-  /** Written by another step (the driver's VDC grant), never by 7.10. */
+  /** Written by another step (the driver's VDC grant), never by Revoke. */
   vdcGrant?: Record<string, unknown>
 }
 
@@ -202,7 +202,7 @@ async function setup(over: Partial<Conn> = {}) {
   const disk = storage()
   const store = disk.open()
   await store.put(connection(over))
-  // From here on, `store.calls` are 7.10's (and any a test makes itself).
+  // From here on, `store.calls` are Revoke's (and any a test makes itself).
   store.calls.length = 0
   const order: string[] = []
   const tellAgent = jest.fn(async () => {
@@ -397,7 +397,7 @@ describe("Keyring's 7.10 contract for the record", () => {
       )
     })
 
-  /** Never written by 7.10: the record's key and the chat. */
+  /** Never written by Revoke: the record's key and the chat. */
   const KEPT = { id: K_A, chatDid: 'did:peer:2.chat', chatConnectionId: 'chat-conn-1', handle: 'notes-helper' }
 
   it('a changed key, a revoke, its retries and the reconcile write exactly the four members', async () => {
@@ -422,7 +422,7 @@ describe("Keyring's 7.10 contract for the record", () => {
       expect(w).toMatchObject(KEPT)
       for (const k of NEVER) expect(w).not.toHaveProperty(k)
     }
-    // Every one of those writes went through `update`; 7.10 never called `put` or `remove`.
+    // Every one of those writes went through `update`; Revoke never called `put` or `remove`.
     expect(s.store.calls).toContain('update')
     expect(s.store.calls).not.toContain('put')
     expect(s.store.calls).not.toContain('remove')
@@ -671,7 +671,7 @@ describe("7.10 writes through the store's update", () => {
     s.swap('dev-1', K_B)
     const other = s.disk.open()
     let n = 0
-    // Another writer (the driver) changes the grant right after every `get` or `list` through 7.10's store: with a
+    // Another writer (the driver) changes the grant right after every `get` or `list` through Revoke's store: with a
     // get, then put, the put would write the record as read and lose the grant.
     const land = async () => {
       n += 1

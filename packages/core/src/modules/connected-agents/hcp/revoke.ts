@@ -1,6 +1,6 @@
 /**
- * Revoke an HCP grant, and learn whether the client was told (step 7.27 track C, part 3, "Revoke and the notice state
- * (C6)"). Its own file: the base path's `../revoke.ts` is not this.
+ * Revoke an HCP grant, and learn whether the client was told.
+ * Its own file: the base path's `../revoke.ts` is not this.
  *
  * - {@link revokeHcpGrant} sends `hcp/grants/revoke/0.1` `{ grantId }` once (never retried on its own). On success the
  *   record reads revoked, with the notice `telling`; on a refusal or an unreachable VTA it is unchanged. A record
@@ -28,7 +28,7 @@
  *   `hcpUseUntil` effect) there is no bound: the largest `useUntil` read, else `revokedAt`.
  * - Where the audit read is refused or malformed (an older VTA), or the record's stored times can't be read (the audit
  *   read then ends as a failure, never a `RangeError`), the poll falls back to `hcp/disclosures/summary/0.1`
- *   `{ client }`, best-effort and read by our grant (backlog 2, track 5):
+ *   `{ client }`, best-effort and read by our grant:
  *   - an OK answer with no `clients` entry for the client, or an entry whose `grants` does not list our `grantId`,
  *     read once the log's 60 s delay has passed since the revoke: nothing was disclosed under our grant, so
  *     `nothingDisclosed` ("Revoked." alone);

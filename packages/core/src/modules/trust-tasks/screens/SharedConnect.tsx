@@ -1,6 +1,6 @@
 /**
  * Connecting with someone from a scanned or pasted shared-connect link
- * (relationship over TSP, docs/plans/relationship-over-tsp-plan.md WP3):
+ * (relationship over TSP):
  * reached only with the shared-connect developer flag on.
  *
  *  1. Reading — the link and the inviter's DID document, offline. Nothing is sent.

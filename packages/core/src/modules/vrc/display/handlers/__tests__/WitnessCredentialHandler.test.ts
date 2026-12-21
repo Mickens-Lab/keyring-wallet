@@ -1,6 +1,6 @@
 /**
  * WitnessCredentialHandler — the locality field's three visibly different
- * states (locality-plan.md §7.1 rule 5, §10.3 item 11). Never a boolean.
+ * states. Never a boolean.
  */
 import { witnessCredentialHandler } from '../WitnessCredentialHandler'
 import { W3cCredentialJson } from '../../types'

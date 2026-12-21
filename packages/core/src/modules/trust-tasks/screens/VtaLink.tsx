@@ -1,8 +1,8 @@
 /**
  * VtaLink — linking this phone to an agent, after an enrolment offer was
- * scanned or pasted (plan §5.1).
+ * scanned or pasted.
  *
- * The screen renders the link state machine (`vtaAgent`, plan §4.2) and
+ * The screen renders the link state machine (`vtaAgent`) and
  * nothing else: which step is showing, what is in flight and what failed all
  * come from that one state, so leaving and coming back shows the same step
  * rather than a fresh button. One primary action per step, at the bottom.
@@ -198,7 +198,7 @@ const VtaLink: React.FC = () => {
   const [naming, setNaming] = useState(false)
   const onDone = useCallback(async () => {
     clearJustErased()
-    // Name this phone on the agent (new-phone-new-device-plan.md §A): the name
+    // Name this phone on the agent: the name
     // the person's other devices show. A refusal doesn't hold them up; the
     // presence loop registers the default later, and My devices can rename.
     setNaming(true)

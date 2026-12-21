@@ -10,8 +10,6 @@
 // for X25519) gives exactly a raw ECDH shared secret and nothing more — the
 // private key itself never leaves Askar. These two shapes are the minimum
 // port needed to bridge that gap; nothing here is Askar-specific.
-// See ../../docs/plans/openvtc-integration-plan/2026-09-02-bam.md for the
-// full investigation.
 
 /**
  * @typedef {object} SigningKey

@@ -1,5 +1,5 @@
 /**
- * The single call surface 2026-09-01-al.md §2 specifies for R5:
+ * The single call surface for registering a Trust Task type:
  * `registerTrustTask({ spec, orchestration, renderer })`. Registers into the
  * engine-side dispatch registry (`./registry`'s `trustTaskRegistry`) and,
  * when a renderer is supplied, the UI-side display registry

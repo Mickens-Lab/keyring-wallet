@@ -1,5 +1,5 @@
 /**
- * The 7.11 walk's setup step: a fresh install onboarded and linked to a lab VTA, left installed for
+ * The walk's setup step: a fresh install onboarded and linked to a lab VTA, left installed for
  * run-agent-connect-walk.js with E2E_KEEP_STATE=1. The link uses the app's own path (agents.add, then agents.linkTo).
  * The grant is the lab owner's, by hand: the phone's temporary key is written to $GRANT_DIR/temp-did.txt, and the step
  * waits for $GRANT_DIR/granted, which the operator creates once the lab owner has granted that key.
@@ -75,7 +75,7 @@ try {
     await completeOnboarding(driver, { firstName: "Walk", lastName: "Agent" });
   }
   await screenshot(driver, "prep-onboarded");
-  // Agent connect is on in every build (2026-12-02), so the VTA's screens are under Settings, "My VTA" (§7.8), and the
+  // Agent connect is on in every build (2026-12-02), so the VTA's screens are under Settings, "My VTA", and the
   // My Agent tab opens AI agents. With no VTA yet My VTA shows the link panel's doors at once (scan, or "No code? Use
   // your agent's address"); with one, Add is behind the switcher's chip.
   await openMyVta(driver, 30000);

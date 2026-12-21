@@ -1,9 +1,8 @@
 /**
- * "Keep it connected" (docs/plans/agent-connect-plan.md §7.28, D42): a temporary agent's entry is made permanent, the
+ * "Keep it connected": a temporary agent's entry is made permanent, the
  * record becomes persistent, and its VDC grant is re-issued for the full 7 days.
  *
- * Measured as §7.28 asks, on the ref-25 lab at VTA 0.87.2 (VTI `bf35b6787`), by d3 on 2026-11-29
- * (`~/vti-stack/agent-connect-lab/expiry-clear-0.87.2.json`):
+ * Measured on the ref-25 lab at VTA 0.87.2 (VTI `bf35b6787`):
  * - `acl/update/0.3` with exactly `{subject, expiresAt: null}` answers ok, and `acl/show` 0.3 and `acl/list` 0.4 read
  *   the entry back with no `expiresAt`. After its old expiry has passed, the entry still signs in: it is permanent.
  * - The controls hold. An explicit time sets exactly that expiry. A writer whose own entry expires is refused the
@@ -41,7 +40,7 @@ import type { AgentConnection } from './types'
 import { buildVdcGrant, issueVdc, vdcScopeOf, vtaVdcSigner, type VdcSignPort } from './vdc'
 
 /**
- * Whether the lab measured that an explicit null clears an entry's expiry (§7.28): it did, at VTA 0.87.2 (the module's
+ * Whether the lab measured that an explicit null clears an entry's expiry: it did, at VTA 0.87.2 (the module's
  * comment has the evidence). The act is offered wherever the record allows it.
  */
 export const KEEP_CONNECTED_MEASURED = true
@@ -109,7 +108,7 @@ export type KeepConnectedPorts = {
   /** The VTA `access` asks (the one linked now). A record of another VTA is not read or changed. */
   vtaDid?: string
   access: Pick<AgentAccessPort, 'findAgentEntries'>
-  /** A Trust Task on the owner's VTA; the services send it without waiting on an approval (backlog fb-5). */
+  /** A Trust Task on the owner's VTA; the services send it without waiting on an approval. */
   task(type: string, payload: Record<string, unknown>): Promise<unknown>
   /** `keys/sign-document/0.1` on the owner's VTA. */
   vdcSign: VdcSignPort
@@ -274,7 +273,7 @@ export type KeepConnectedSettleResult = { completed: string[]; dropped: string[]
 
 /**
  * Finish every intent {@link keepConnected} left, one at a time, from a fresh read of each entry. When to run it (at the
- * reconcile, before the entries are read for the views) is the services' (backlog fb-5). It sends nothing.
+ * reconcile, before the entries are read for the views) is the services'. It sends nothing.
  *
  * - No record, or a record no longer an `active` temporary one: the intent is dropped. (A temporary record whose old
  *   `expiresAt` has passed is still settled: that is the record this exists to heal.)

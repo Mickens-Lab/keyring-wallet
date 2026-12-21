@@ -5,7 +5,7 @@ const path = require('path')
 
 // Where a dependency is installed, as a <rootDir> path to `file` inside it: this package's own node_modules when
 // the one install nested it there (a version only this package asks for), else the root's, where it hoists.
-// Both trees are one install since the fold (docs/plans/single-codebase-plan.md, Phase 2).
+// Both trees are one install since the fold.
 const installed = (pkg, file) => {
   const own = path.join(__dirname, 'node_modules', pkg)
   return `${fs.existsSync(own) ? '<rootDir>' : '<rootDir>/../..'}/node_modules/${pkg}/${file}`
@@ -27,7 +27,7 @@ module.exports = {
     // this tree carries nested copies under the @credo-ts packages. @bifold/trust-tasks'
     // v2 envelope registers Expose renames that Credo's JsonTransformer must see, so every
     // import of class-transformer has to land on one copy (Metro does the same via its
-    // singleton list; see didcomm_v2_subtask.md C10).
+    // singleton list).
     '^class-transformer$': '<rootDir>/../../node_modules/class-transformer',
     // askar-shared defines AskarError, and @credo-ts/askar decides whether a store must be provisioned with
     // `instanceof AskarError`. This tree nests a copy of @credo-ts/askar under core while askar-nodejs (the Node binding
@@ -70,7 +70,7 @@ module.exports = {
     '^uuid$': require.resolve('uuid'),
     '^@bifold/oca$': '<rootDir>/../oca/src/index.ts',
     // The `build/legacy` spelling the framework kept from the days oca was built: oca's package.json exports serve it
-    // to Metro, and this line to jest, from oca's source (no build/ since Phase 2 of the fold).
+    // to Metro, and this line to jest, from oca's source (no build/ since the framework moved to `packages/`).
     '^@bifold/oca/build/legacy$': '<rootDir>/../oca/src/legacy/index.ts',
     '^@bifold/oca/build/legacy/(.*)$': '<rootDir>/../oca/src/legacy/$1',
     '^@bifold/oca/build/(.*)$': '<rootDir>/../oca/src/$1',

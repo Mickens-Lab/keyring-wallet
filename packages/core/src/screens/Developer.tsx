@@ -384,7 +384,7 @@ const Developer: React.FC = () => {
             />
           </Pressable>
         </View>
-        {/* The clocks in force, in a test build only (gate efficiency item 4). */}
+        {/* The clocks in force, in a test build only. */}
         <E2EClockRows />
       </ScrollView>
     </SafeAreaView>

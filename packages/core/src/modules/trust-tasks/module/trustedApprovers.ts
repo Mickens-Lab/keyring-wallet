@@ -1,6 +1,6 @@
 /**
  * Trusted approvers: the agent's approval rules that make another person's
- * phone approve sensitive actions (docs/plans/trusted-approver-plan.md §4–§5).
+ * phone approve sensitive actions.
  *
  * It uses the same approvals row as "Ask me before…" (approvalRules.ts), with a
  * second kind of rule: consent for a task, from one shared set of the people
@@ -29,7 +29,7 @@ export const TRUSTED_SET = 'keyring-trusted-approvers'
 /**
  * What a trusted approver can be asked to approve, in the order the screen
  * shows them. `conditional` marks one whose holding is not yet proven on an
- * agent (plan §5.1): adding a device rides an access grant, and changing the
+ * agent: adding a device rides an access grant, and changing the
  * rules is a super-admin write that the agent may let through without asking
  * (VTI-22). The screen says so; the rule is still written.
  *
@@ -68,8 +68,8 @@ export type TrustedKey = (typeof TRUSTED_TASKS)[number]['key']
 
 /**
  * The fewest approvers that may hold `changeApprovers` (policy/upsert, the rule change that removes an approver).
- * With one, that approver could refuse their own removal and only the agent's operator could undo it (guardian
- * research, keri-holder-plan/2026-11-16-al.md §4, option (b), Alberto's choice): so with fewer than two the phone
+ * With one, that approver could refuse their own removal and only the agent's operator could undo it:
+ * so with fewer than two the phone
  * leaves that one action out and writes the rest. It leaves it out rather than refusing the write, so going down to
  * one approver, or to none, is never itself refused. A second approver brings it back when it was asked for.
  */

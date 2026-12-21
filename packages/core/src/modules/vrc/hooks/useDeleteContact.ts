@@ -108,7 +108,7 @@ export const useDeleteContact = (): UseDeleteContactReturn => {
             const connection = await agent.modules.didcomm.connections.getById(connectionId)
             const outOfBandId = connection?.outOfBandId
 
-            // The chat with this contact goes too: its messages, chat events and media (rich-messaging-plan.md §4.6).
+            // The chat with this contact goes too: its messages, chat events and media.
             await deleteChatMessages(agent, connectionId)
 
             // Delete the connection first

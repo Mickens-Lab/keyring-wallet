@@ -3,7 +3,7 @@ import { CropRect } from './rcardCropMath'
 /**
  * Resize/compress pipeline for R-Card profile photos.
  *
- * See docs/plans/rcard-profile-picture-plan.md §3.3/§3.4: the photo is
+ * The photo is
  * cropped to a square (the crop rect the user chose in RCardPhotoCropModal),
  * resized to a bounding box, JPEG-compressed at successively lower quality
  * until it fits the byte budget, and returned as a
@@ -13,7 +13,7 @@ import { CropRect } from './rcardCropMath'
  * real implementation.
  *
  * The crop happens here, in-app, rather than via the OS picker's own
- * `allowsEditing` crop UI — see docs/plans/rcard-profile-picture-plan/2026-09-18-bam.md:
+ * `allowsEditing` crop UI:
  * that native crop step was found to sometimes hand back a stale/unrelated
  * previously-cropped image instead of the one just picked, a known
  * expo-image-picker/Android issue. Cropping the picker's own fresh source URI

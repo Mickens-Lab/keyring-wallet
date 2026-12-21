@@ -109,12 +109,12 @@ describe('credentialTypes — VSC dual-read (plan §6 V3)', () => {
       // a witness or endorsement statement, so isWitnessCredential and
       // isStatementCredential both stay false for it — but it is still not a
       // peer VRC, because it carries StatementCredential in its type array,
-      // never RelationshipCredential (D1 forbids a StatementCredential from
+      // never RelationshipCredential (the spec forbids a StatementCredential from
       // carrying any other concrete DTGCredential subtype). Reconciled
       // 2026-09-28 against an independent upstream fix (community cards,
       // 2026-09-26) that changed isPeerVrcCredential's base from
       // isDTGCredential to isRelationshipCredential: that base is a stronger,
-      // fail-closed guarantee than the original A11 fix made on its own —
+      // fail-closed guarantee than the original fix made on its own —
       // this case used to document a known fail-open gap (isDTGCredential
       // still matched), and the gap is closed as a side effect of the merge,
       // not by a change to the VSC dual-read logic itself.

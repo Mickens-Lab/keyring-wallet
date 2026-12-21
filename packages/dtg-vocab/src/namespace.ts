@@ -6,10 +6,8 @@
  * consumer, should hard-code an IRI.
  *
  * This targets the REAL registry namespace recorded in the (open, unmerged)
- * dtgwg-cred-spec#64 — not the plan's still-written `firstperson.network`
- * placeholder. See /srv/dev/scratch/2026-09-27-bm-vsc-migration-handoff.md's
- * "Cleanup" section for why, and what to check if #64 changes before
- * merging.
+ * dtgwg-cred-spec#64 — not the earlier `firstperson.network`
+ * placeholder.
  */
 export const DTG_PREDICATE_NAMESPACE = 'https://registry.trustoverip.org/dtg/vsc/'
 export const DTG_VOCAB_NAMESPACE = 'https://registry.trustoverip.org/dtg/credentials#'

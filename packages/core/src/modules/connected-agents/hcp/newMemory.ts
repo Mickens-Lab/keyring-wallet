@@ -1,5 +1,5 @@
 /**
- * A new memory the person declares (step 7.27 track C, part 3, "A new memory (C3)"): Keyring sends
+ * A new memory the person declares: Keyring sends
  * `hcp/entries/create/0.1` to the person's own VTA as its Management Client, without `accessToken`.
  *
  * Decided by the brief: the category is `general_preferences` for every memory added in the demo (the screen has no

@@ -1,6 +1,6 @@
 /**
  * The OpenID links switch on load: its Developer toggle saves it, and the app's state loader reads the saved choice
- * back and hands it to bifold, as the D63 switch does (d63PairingSwitch.test.ts). These rows use bifold's real switch,
+ * back and hands it to bifold, as for pairing (d63PairingSwitch.test.ts). These rows use bifold's real switch,
  * not a mock, and read it the way the OpenID screen does, through isOpenIdLinksEnabled().
  */
 import { PersistentStorage, TOKENS, isOpenIdLinksEnabled, setOpenIdLinksEnabled } from '@bifold/core'

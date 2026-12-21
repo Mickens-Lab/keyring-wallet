@@ -1,5 +1,5 @@
 /**
- * The in-memory backend for persona key copies (#10, plan part C): its own
+ * The in-memory backend for persona key copies (#10): its own
  * store, in memory, opened only when a key arrives and gone when cleared. The
  * crypto is Credo's own Askar KMS; the TSP adapter's test shows key agreement
  * finding a held key, and the lab run shows the phone signing with one.

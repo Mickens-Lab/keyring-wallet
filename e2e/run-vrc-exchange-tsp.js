@@ -11,9 +11,7 @@
  * This proves the real TSP crypto stack live, on real devices — it is NOT
  * an ecosystem-interop claim (no vta-service/openvtc/pnm-cli counterpart is
  * involved; the envelope is still physically delivered over the existing
- * DIDComm-v1 connection). See
- * docs/plans/openvtc-integration-plan/2026-09-02-bam.md for the scope
- * correction this rests on.
+ * DIDComm-v1 connection).
  *
  * Both devices must be Android: assertTspCarriageMarkers reads adb logcat,
  * which iOS drivers don't have (same constraint assertTrustTaskExchangeMarkers

@@ -1,6 +1,6 @@
 /**
- * Outcome-evidence assembly and verification — the last item of §9 step 5's
- * done-list: a presentation that ships a `taskContext`-bearing credential
+ * Outcome-evidence assembly and verification:
+ * a presentation that ships a `taskContext`-bearing credential
  * TOGETHER with its matching trust task outcome evidence, and the verifier's
  * pairing algorithm (cred-spec, Outcome Interpretability):
  *
@@ -38,16 +38,15 @@ const LOG_PREFIX = '[TrustTasks:Evidence]'
 const ERROR_TYPE_MARKER = '/trust-task-error/'
 
 /*
- * `taskContext` dual-read (docs/plans/vsc-migration-plan.md §6 V4, D4):
+ * `taskContext` dual-read:
  * WD02 already REQUIRES `taskContext` at the credential's top level, sibling
  * of `credentialSubject` — this codebase had been reading it out of
  * `credentialSubject` instead, a standing conformance bug independent of the
- * VSC migration (Alberto's 2026-09-17 review, finding A5). VSC shape emits it
- * at the top level too (D4), so both shapes read the same way.
+ * VSC migration. VSC shape emits it
+ * at the top level too, so both shapes read the same way.
  *
- * This segment added a local `readTaskContext` for that. Main has since landed
- * the same dual-read as `taskCitationOf` in ./taskCitation, which also covers
- * `taskDigestMultibase` — so the local helper is dropped here in favour of it
+ * The dual-read is `taskCitationOf` in ./taskCitation, which also covers
+ * `taskDigestMultibase` — used here
  * rather than keeping two implementations of one rule.
  */
 

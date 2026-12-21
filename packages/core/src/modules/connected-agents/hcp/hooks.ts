@@ -1,5 +1,5 @@
 /**
- * The hooks the HCP screens call (backlog 2, fb-W1), over one set of HCP ports: `ConnectedAgentsRoot` builds them
+ * The hooks the HCP screens call, over one set of HCP ports: `ConnectedAgentsRoot` builds them
  * with {@link hcpPorts} only when `isHcpEnabled()`, mounts them with {@link HcpPortsProvider}, and gives the same
  * ports to the services, whose reconcile runs `reconcileHcpApprovals` over them. A test passes fakes.
  *
@@ -242,7 +242,7 @@ export function useHcpConnections(): {
 const CANCEL_ON_LEAVE = new Set<HcpApproveState['state']>(['waiting', 'numberEntry', 'approve'])
 
 /**
- * The HCP approve flow (step 7.27 track C, part 2), one per mounted screen: `start` with the name the person gave and
+ * The HCP approve flow, one per mounted screen: `start` with the name the person gave and
  * the scanned link (`readHcpConnectLink`), then `typeNumber`, then `approve` (its `decide` runs the phone's owner
  * check). `state` follows the flow.
  *
@@ -360,7 +360,7 @@ export function useHcpActions(): {
  *   draw the secondary button on Done and the row on the details only while this is true.
  * - `keep(id, confirm)`: the act, from the sheet after its text was shown; `confirm` is the owner check, asked first.
  *   `{ ok: true }`: the row reads "Connected" (`hcpStatusKept` in `./status.ts`). `notConfirmed`: nothing was sent,
- *   draw nothing. Any other failure carries a base-path code, worded as step 7.28's `KeepConnected*` lines.
+ *   draw nothing. Any other failure carries a base-path code, worded as the base path's `KeepConnected*` lines.
  */
 export function useHcpKeepConnected(): {
   supported: boolean
@@ -493,7 +493,7 @@ export function hcpAnswersTarget(
 }
 
 /**
- * "Answers other people" for one HCP connection (step 7.29, C5), over this phone's ports: `view` is
+ * "Answers other people" for one HCP connection, over this phone's ports: `view` is
  * `loadHcpAnswersView`'s, read when mounted and again when the target changes, and `change` is `changeHcpAnswers`
  * bound to the target and `language`. `view` stays undefined (no row) while it reads, with no target, without an
  * answers store in the ports, or when the store cannot be read. `reload` reads again (the details screen calls it on

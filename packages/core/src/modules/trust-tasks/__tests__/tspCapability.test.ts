@@ -9,7 +9,7 @@ import {
   setPreferDidcommForUpstream,
 } from '../module/tspCapability'
 
-// §4.2: the envelope format is chosen from the peer's DID document, cached with
+// The envelope format is chosen from the peer's DID document, cached with
 // a bounded TTL, and any fallback is announced. These pin the three halves of
 // that rule — reading the document, expiring the answer, and saying which way
 // it went — because each one fails silently if it is wrong.
@@ -78,7 +78,7 @@ describe('caching', () => {
   it('re-reads once the TTL lapses — upstream edits documents without rotating keys', async () => {
     // `vta services tsp enable` publishes a new version of an existing
     // document. A cache keyed on rotation would never see it; this is why the
-    // plan asks for bounded staleness rather than until-rotation.
+    // cache has bounded staleness rather than until-rotation.
     let resolves = 0
     const agent = agentWith({ service: [{ type: TSP_SERVICE_TYPE }] }, () => (resolves += 1))
     await peerAdvertisesTsp(agent, 'did:example:b', { ttlMs: 0 })
@@ -152,7 +152,7 @@ describe('choosing, and saying so', () => {
 
   it('decides once per peer per session, and does not re-read afterwards', async () => {
     // Per-message selection would let one peer flap a session between two
-    // envelope formats; §4.2 asks for the decision to be session-scoped.
+    // envelope formats, so the decision is session-scoped.
     let resolves = 0
     const decided = new Map<string, 'tsp' | 'didcomm'>()
     const agent = agentWith({ service: [{ type: TSP_SERVICE_TYPE, version: '1.0' }] }, () => (resolves += 1))
@@ -163,7 +163,7 @@ describe('choosing, and saying so', () => {
   })
 })
 
-// TSP 1.0 cutover plan §6.2: the per-peer rule, and the probe it asks for.
+// The per-peer rule, and the probe it asks for.
 describe('the per-peer rule (cutover plan §6.2)', () => {
   beforeEach(() => setPreferDidcommForUpstream(false))
   afterEach(() => setPreferDidcommForUpstream(true))

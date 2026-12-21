@@ -1,7 +1,6 @@
 /**
- * Unit coverage for `placeTaskContext` (docs/plans/vsc-migration-plan.md
- * §6 V4, D4) — extracted from `WitnessTaskSessions.ts` specifically so this
- * one piece of new V4 logic has direct test coverage. `WitnessTaskSessions`
+ * Unit coverage for `placeTaskContext` — extracted from `WitnessTaskSessions.ts` specifically so this
+ * one piece of new logic has direct test coverage. `WitnessTaskSessions`
  * as a whole has no unit tests (it needs a live Credo agent to exercise
  * meaningfully); this is the coverage available at that boundary.
  */

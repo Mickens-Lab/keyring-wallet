@@ -4,8 +4,7 @@
  * Generates packages/core/src/modules/chat/emoji/emoji-data.json: every
  * fully-qualified emoji in the pinned Unicode emoji version, with its group,
  * its English name and search keywords from CLDR, and the emoji version it
- * first appeared in. The chat's emoji picker and reaction validation read it
- * (docs: the rich-messaging plan, §5 "Emoji picker" and "Emoji validation").
+ * first appeared in. The chat's emoji picker and reaction validation read it.
  *
  * Inputs are vendored under scripts/emoji/sources/ with their licences, so
  * the build needs no network and the output is reproducible. They stay out

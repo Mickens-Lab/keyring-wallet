@@ -66,7 +66,7 @@ export interface ListenerSession {
   stop(): Promise<void>
   /** Back in the foreground: ask the mediator for something, and reopen if nothing comes back. */
   checkAlive(): void
-  /** Sends on it, for an ask as this identity (sessions phase B, vtiOwnSessions). A session without it only listens. */
+  /** Sends on it, for an ask as this identity (vtiOwnSessions). A session without it only listens. */
   sendTo?: OwnSession['sendTo']
 }
 

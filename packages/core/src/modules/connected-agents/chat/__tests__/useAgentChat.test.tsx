@@ -1,6 +1,6 @@
 /**
- * The agent chat (backlog 2, fb-C4; plan §3.5, §7.9): the record before the send, the stop at 20 and its reset on a
- * reply, a paced send that waits and resumes, the refusal that spends the action, `versionMismatch` from fb-C2's
+ * The agent chat: the record before the send, the stop at 20 and its reset on a
+ * reply, a paced send that waits and resumes, the refusal that spends the action, `versionMismatch` from the envelope's
  * refusals, and replies and reactions as `keyring.chat/1` events stored under the chat's connection id.
  */
 import { act, renderHook, waitFor } from '@testing-library/react-native'
@@ -113,7 +113,7 @@ function setup() {
   })
   const record = agentRecord({ chatDid: K_C, chatConnectionId: CONNECTION })
 
-  /** The agent sends a `keyring.chat/1` event, as fb-C3 hands it over once checked. */
+  /** The agent sends a `keyring.chat/1` event, as the control hands it over once checked. */
   const fromAgent = async (event: Record<string, unknown>) => {
     const current = ((await store.get(record.id)) ?? record) as LiveAgentConnection
     const envelope = { type: ENVELOPE_TYPE.chat, payload: { version: '1.0', profile: 'keyring.chat/1', ...event } }

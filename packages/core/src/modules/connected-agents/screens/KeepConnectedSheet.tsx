@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
 })
 
 /**
- * Keep it connected (§6; step 7.28, D42; canvas frame 5c): "Keep "<name>" connected until you revoke it?", "It stays
+ * Keep it connected: "Keep "<name>" connected until you revoke it?", "It stays
  * connected after these 4 hours, until you revoke it. Nothing ends it on its own.", "Keep connected" (the phone's face
  * or fingerprint check, then the act) and "Not now". The container opens it only while the agent is temporary
  * (`useKeepConnectedOffered`) and wraps it in its own modal; nothing here is pre-selected. A check that is declined

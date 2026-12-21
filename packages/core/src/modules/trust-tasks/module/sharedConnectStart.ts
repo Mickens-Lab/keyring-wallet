@@ -1,6 +1,5 @@
 /**
- * sharedConnectStart — the two steps behind the shared-connect confirm screen
- * (plan WP3, WP4, WP10's expiry check):
+ * sharedConnectStart — the two steps behind the shared-connect confirm screen:
  *
  *  1. {@link previewSharedConnect}: read the link and the inviter's DID
  *     document, offline, and say what the screen may show. Sends nothing.
@@ -137,7 +136,7 @@ const defaultDeps: SharedConnectStartDeps = {
  * The person tapped Connect. The link is read again, so an expiry that passed
  * while the confirm screen was open is caught here (and an expired code is
  * never used), then the encounter DID is minted on the inviter's own mediator
- * (which avoids the cross-operator TSP failure, plan §3.3) and the encounter
+ * (which avoids the cross-operator TSP failure) and the encounter
  * is kept. Throws nothing the caller must handle: a failure is `failed`.
  */
 export async function startSharedConnect(
@@ -150,7 +149,7 @@ export async function startSharedConnect(
   const previewed = await previewSharedConnect(agent, link, { now })
   if (previewed.kind === 'refused') return previewed
   const { preview, endpoint } = previewed
-  // The relay must be a mediator named by DID: an https endpoint has no session to open yet (WP5).
+  // The relay must be a mediator named by DID: an https endpoint has no session to open yet.
   if (!endpoint.startsWith('did:')) return { kind: 'refused', ui: 'unreachable' }
   // One start per code: a second tap, or a second scan of the same code, while
   // the first is starting or its exchange runs, joins it. Two starts would mint

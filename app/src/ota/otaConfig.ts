@@ -1,5 +1,5 @@
 /**
- * Over-the-air JS updates (docs/plans/release-cadence-and-testing-strategy/ota_updates_subtask.md).
+ * Over-the-air JS updates.
  *
  * Off unless the build names an update server: OTA_UPDATE_URL is read from
  * react-native-config, so it is baked in at build time, like PUSH_GATEWAY_URL.

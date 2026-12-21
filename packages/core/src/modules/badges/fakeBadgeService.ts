@@ -1,6 +1,6 @@
 /**
  * A badge service with fixed answers, for the screens and the room-post chip to build and test against while the real
- * client lands (docs/plans/member-badges-plan.md). Not used by the app.
+ * client lands. Not used by the app.
  *
  * @module badges/fakeBadgeService
  */

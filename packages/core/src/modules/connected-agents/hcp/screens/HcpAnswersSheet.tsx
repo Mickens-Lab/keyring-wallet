@@ -12,9 +12,9 @@ import type { HcpAnswersChange, HcpAnswersConfirm } from '../answersOn/view'
 
 import { useAnswersCopy } from './useAnswersCopy'
 
-// Canvas frame 15 (the base path's turn-on sheet, which plan §6 gives the HCP row too): 16 pt sides, a 22 pt title,
+// The base path's turn-on sheet, which the HCP row takes too: 16 pt sides, a 22 pt title,
 // the risk in the warning box, then two full-width 52 pt buttons, "Keep it off" filled in Keyring's purple and "Turn
-// on" outlined. The turn-off sheet has no frame and takes the same layout.
+// on" outlined. The turn-off sheet takes the same layout.
 const styles = StyleSheet.create({
   sheet: { gap: 16, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16 },
   title: { fontFamily: 'SourceSans3-Bold', fontSize: 22, lineHeight: 28, color: AGENT_COLORS.text },
@@ -80,10 +80,10 @@ export interface HcpAnswersSheetProps {
 }
 
 /**
- * The confirmation before "Answers other people" changes on an HCP agent (plan §6 "HCP lane screens"; step 7.29, C5).
+ * The confirmation before "Answers other people" changes on an HCP agent.
  * The contents only: the caller presents it in a bottom sheet.
  *
- * - Turning on (frame 15): "Let "<name>" answer other people?", the risk in the warning box, the directive's own text,
+ * - Turning on: "Let "<name>" answer other people?", the risk in the warning box, the directive's own text,
  *   "Keep it off" and "Turn on".
  * - Turning off: "Turn off answers for "<name>"? You can't turn them back on for this connection yet.", the directive's
  *   own text, "Keep it on" and "Turn off". Off is final for the connection in P1 (HCP 6.4: `deny` prevails, and

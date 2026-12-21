@@ -1,5 +1,5 @@
 /**
- * The UI-side half of R5 for this one task type: extracts `Field[]` from an
+ * The UI-side half of the registration for this one task type: extracts `Field[]` from an
  * `approver/access-request` document for the generic
  * `TrustTaskApprovalCard` — the Approver demo's registration into
  * `ITrustTaskDisplayRegistry`, mirroring how a credential type registers a

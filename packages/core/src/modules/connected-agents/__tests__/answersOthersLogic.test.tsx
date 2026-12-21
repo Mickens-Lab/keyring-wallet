@@ -1,5 +1,5 @@
 /**
- * fb-P1e: "Answers other people" on the base path (backlog 3, Section A). The record first, then the settings through
+ * "Answers other people" on the base path. The record first, then the settings through
  * the control's intent; the hooks gate on `isAgentRoomsEnabled()`. Each case has its control.
  */
 import { act, renderHook, waitFor } from '@testing-library/react-native'

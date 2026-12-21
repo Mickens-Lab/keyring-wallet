@@ -1,12 +1,12 @@
 /**
  * WITNESSED two-wallet VRC exchange on REAL DEVICES (attended), Android-only,
- * with LOCALITY (BLE co-presence) required — locality-plan.md §10.3 item 12.
+ * with LOCALITY (BLE co-presence) required.
  *
  * Same flow as run-vrc-exchange-witnessed-android-only-devices.js, plus:
  *   - the witness runs with WITNESS_LOCALITY_REQUIRED=true, so it refuses to
  *     issue a VWC unless BOTH phones' co-presence is confirmed over BLE
- *     (locality-plan.md §8.2's `required` policy);
- *   - each phone's native BLE peripheral (item 9) advertises and answers the
+ *     (the `required` policy);
+ *   - each phone's native BLE peripheral advertises and answers the
  *     witness's GATT round trip for real — no emulator/simulator can do
  *     this, which is why this is device-only like hardware attestation;
  *   - the run asserts BOTH phones' co-presence was actually CONFIRMED, not
@@ -25,7 +25,7 @@
  *
  * ATTENDED: satisfy the OS biometric/PIN prompts at the OPERATOR banners on
  * BOTH phones, and grant the Bluetooth permission prompt on each phone when
- * it appears (locality-plan.md §8.4 — primed by the app's own pre-flight
+ * it appears (primed by the app's own pre-flight
  * sheet first). The witness runs behind a cloudflared HTTPS tunnel for the
  * DIDComm task channel, same as the other witnessed variants — only the BLE
  * radio leg needs the phones physically near this machine.

@@ -1,5 +1,5 @@
 /**
- * The filled-in pairing command, a stopgap until D63 (Alberto, 12-02): the command itself, the row that shares it
+ * The filled-in pairing command, a stopgap until sign-in style pairing: the command itself, the row that shares it
  * with Share and links to the getting-started page, where it is drawn (the connect form and the scan view's paste step), and the hook that fills it from
  * the VTA this phone administers and this phone's own key.
  */

@@ -1,5 +1,5 @@
 /**
- * A badge card's picture in the Wallet (docs/plans/member-badges-plan.md, Wallet; Interfaces, Images).
+ * A badge card's picture in the Wallet.
  *
  * The badge's credential names its picture but never carries it: `achievement.image.id` is `urn:sha256:<digest>`, or a
  * public URL for a badge its holders may show outside (VTI vtc-service `badges/credential.rs`, `achievement`). The

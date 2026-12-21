@@ -1,4 +1,4 @@
-/** The scanner's fresh per-encounter peer DID and the encounter record (plan WP4), against a fake agent. */
+/** The scanner's fresh per-encounter peer DID and the encounter record, against a fake agent. */
 import type { Agent } from '@credo-ts/core'
 
 import {
