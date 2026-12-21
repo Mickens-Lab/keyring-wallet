@@ -330,10 +330,10 @@ def main():
 
     doc = {
         "description": "The credential envelope Keyring writes into an agent's memory under credential/<id> "
-                       "(docs/briefs/2026-11-29-agent-connect-7.23.md, part K23-b; plan §3.15 step (4)), and ruling "
+                       "(step 7.23, part K23-b), and ruling "
                        "4's marker, shared by Keyring (connected-agents/credentials/envelope.ts, its test "
                        "credentials/__tests__/envelope.test.ts) and the agent-connect plugin (C23-a). Generated "
-                       "independently of envelope.ts by a script that implements the brief's rules only: "
+                       "independently of envelope.ts by a script that implements the rules below only: "
                        "scripts/agent-connect/credential_envelope_vectors.py.",
         "status": "draft: K23-b, read by Keyring's review lane; the plugin reads it from C23-a",
         "version": 1,

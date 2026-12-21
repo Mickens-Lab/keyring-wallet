@@ -1,5 +1,5 @@
 /**
- * Step 7.23's hooks (docs/briefs/2026-11-29-agent-connect-7.23.md, part K23-e, and its "The seam"): the six the
+ * Step 7.23's hooks (part K23-e): the six the
  * credential views draw from, over the `credentials` port `ConnectedAgentsProvider` exposes (`services.ts` builds it
  * from the owner's VTA session; a test passes fakes). Nothing here holds copy: every state is a code the views word.
  *
