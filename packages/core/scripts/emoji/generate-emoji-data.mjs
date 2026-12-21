@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* eslint-disable no-console */
 /**
- * Generates packages/core/src/modules/chat/emoji/emoji-data.json: every
+ * Generates packages/core/src/modules/agent-chat/emoji/emoji-data.json: every
  * fully-qualified emoji in the pinned Unicode emoji version, with its group,
  * its English name and search keywords from CLDR, and the emoji version it
  * first appeared in. The chat's emoji picker and reaction validation read it.
@@ -24,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const coreDir = path.resolve(here, '..', '..')
 export const SOURCES_DIR = path.join(here, 'sources')
-export const DEFAULT_OUT = path.join(coreDir, 'src', 'modules', 'chat', 'emoji', 'emoji-data.json')
+export const DEFAULT_OUT = path.join(coreDir, 'src', 'modules', 'agent-chat', 'emoji', 'emoji-data.json')
 
 export const UNICODE_EMOJI_VERSION = '18.0'
 export const CLDR_VERSION = '49.0.0'

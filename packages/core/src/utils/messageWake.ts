@@ -43,7 +43,7 @@ import {
 
 import { isConnectionExcludedFromNotifications } from '../hooks/notifications'
 import { isUnreadKeyringChatEvent } from '../hooks/useUnreadMessages'
-import { ChatEventRecord } from '../modules/chat/records/ChatEventRecord'
+import { ChatEventRecord } from '../modules/agent-chat/records/ChatEventRecord'
 import { confirmEvents, confirmPromptStore } from '../modules/trust-tasks/confirmItsYou'
 import { isConfirmItsYouEnabled } from '../modules/trust-tasks/module/confirmItsYouFlag'
 import { continuityPromptStore } from '../modules/vrc/contacts/continuity'

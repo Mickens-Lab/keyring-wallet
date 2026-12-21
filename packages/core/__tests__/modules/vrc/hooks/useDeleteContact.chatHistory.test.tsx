@@ -6,7 +6,7 @@
 import { act, renderHook } from '@testing-library/react-native'
 
 import { useDeleteContact } from '../../../../src/modules/vrc/hooks/useDeleteContact'
-import { deleteChatMessages } from '../../../../src/modules/chat/history'
+import { deleteChatMessages } from '../../../../src/modules/agent-chat/history'
 
 const mockAgent = {
   context: {},
@@ -23,7 +23,7 @@ jest.mock('../../../../src/modules/openid/context/OpenIDCredentialRecordProvider
   useOpenIDCredentials: () => ({ openIdState: { w3cCredentialRecords: [] }, removeCredential: jest.fn() }),
 }))
 jest.mock('react-native-toast-message', () => ({ show: jest.fn() }))
-jest.mock('../../../../src/modules/chat/history', () => ({ deleteChatMessages: jest.fn(async () => undefined) }))
+jest.mock('../../../../src/modules/agent-chat/history', () => ({ deleteChatMessages: jest.fn(async () => undefined) }))
 
 describe('removing a contact removes its chat', () => {
   afterEach(() => jest.clearAllMocks())

@@ -74,7 +74,7 @@ import { confirmNotRead, handleConfirmRequest, handleConfirmResponse } from './c
 import type { VwcPresentationBundle } from './outcomeEvidence'
 import { createDidCommV1Carriage } from './module/DidCommV1Carriage'
 import { withoutBadgeRecords } from '../badges/badgesNotInProofs'
-import { setupNoPersonChat } from '../chat/noPersonChat'
+import { setupNoPersonChat } from '../agent-chat/noPersonChat'
 import { createDidCommV2Carriage } from './module/DidCommV2Carriage'
 import { createTspCarriage } from './module/TspCarriage'
 import { advertiseTspCarriage, peerReadsTsp, recordPeerReadsTsp } from './module/contactTspCapability'

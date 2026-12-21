@@ -9,7 +9,7 @@ import { RelationshipDidRepository } from '../repositories/RelationshipDidReposi
 import { toRawCredential } from '../utils/rcardDisplayUtils'
 import { OpenIDCredentialType } from '../../openid/types'
 import { ToastType } from '../../../components/toast/BaseToast'
-import { deleteChatMessages } from '../../chat/history'
+import { deleteChatMessages } from '../../agent-chat/history'
 
 /**
  * A record that is already gone is what removal wants, so it is not a failure. Anything else (a store that cannot be

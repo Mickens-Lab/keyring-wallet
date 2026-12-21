@@ -32,7 +32,7 @@ test('(a) the link rule: link screens, clients and harness count; tests and othe
   assert.deepEqual(linkFiles(files), files);
   assert.deepEqual(linkFiles([
     'packages/core/src/modules/trust-tasks/__tests__/VtaClient.test.ts', 'e2e/lib/aclCleanup.test.mjs',
-    'packages/core/src/modules/chat/history.ts', 'app/src/screens/Developer.tsx', 'e2e/gate/legs/kk.sh',
+    'packages/core/src/modules/agent-chat/history.ts', 'app/src/screens/Developer.tsx', 'e2e/gate/legs/kk.sh',
   ]), []);
 });
 

@@ -2,7 +2,7 @@
  * The agent chat: `useAgentChat(agentId)` for the agent chat view, over the
  * control (`./control.ts`), which signs, carries and checks every document.
  *
- * **Where the events live.** An agent chat's events are `modules/chat/` events, stored as
+ * **Where the events live.** An agent chat's events are `modules/agent-chat/` events, stored as
  * `ChatEventRecord`s under the record's `chatConnectionId` (`agent-chat:<record id>`) through the chat module's own
  * repository, so its storage, its fold (replies and reactions) and `mergeByTime` run unchanged. Only the send differs:
  * the event goes as the payload of a `keyring/chat/1.0` envelope through {@link AgentControl.sendEnvelope}, not as a
@@ -49,14 +49,14 @@
 import type { Agent } from '@credo-ts/core'
 import React, { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from 'react'
 
-import { CHAT_PROFILE, isUlid, MAX_TEXT_LENGTH, parseChatEvent } from '../../chat/chatEvent'
-import { chatEventsStore } from '../../chat/chatEventsStore'
-import { normalizeEmoji } from '../../chat/emoji/validate'
-import { newEventId } from '../../chat/eventId'
-import { foldChatEvents, type ChatReaction } from '../../chat/fold'
-import { getChatEventRepository } from '../../chat/ChatModule'
-import { ChatEventRecord, type ChatEventRole } from '../../chat/records/ChatEventRecord'
-import { isUnreadChatEvent, setChatEventSeen } from '../../chat/seen'
+import { CHAT_PROFILE, isUlid, MAX_TEXT_LENGTH, parseChatEvent } from '../../agent-chat/chatEvent'
+import { chatEventsStore } from '../../agent-chat/chatEventsStore'
+import { normalizeEmoji } from '../../agent-chat/emoji/validate'
+import { newEventId } from '../../agent-chat/eventId'
+import { foldChatEvents, type ChatReaction } from '../../agent-chat/fold'
+import { getChatEventRepository } from '../../agent-chat/ChatModule'
+import { ChatEventRecord, type ChatEventRole } from '../../agent-chat/records/ChatEventRecord'
+import { isUnreadChatEvent, setChatEventSeen } from '../../agent-chat/seen'
 import { withKeyLock } from '../../trust-tasks/module/keyedRecords'
 import { isAgentRoomsEnabled } from '../agentRoomsFlag'
 import type { AgentConnectionStore } from '../store'

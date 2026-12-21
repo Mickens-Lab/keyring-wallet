@@ -1,5 +1,5 @@
-import type { ChatEventRecord } from '../modules/chat/records/ChatEventRecord'
-import { isUnreadChatEvent } from '../modules/chat/seen'
+import type { ChatEventRecord } from '../modules/agent-chat/records/ChatEventRecord'
+import { isUnreadChatEvent } from '../modules/agent-chat/seen'
 import { isConnectionExcludedFromNotifications } from './notifications'
 
 /**

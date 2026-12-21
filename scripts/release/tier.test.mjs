@@ -350,7 +350,7 @@ test('deletes stored records: the device-store deletes hold; their reads and wri
   for (const l of ['listeners.clear()', 'controllers.clear()', 'seen.clear()', 'map.clear()', 'this.cache.clear()', 'pending.removeItem(i)'])
     assert.equal(held(l), false, l);
   // A shipped file's added delete moves the range to store.
-  const f = 'packages/core/src/modules/chat/useChatDraft.ts';
+  const f = 'packages/core/src/modules/agent-chat/useChatDraft.ts';
   assert.equal(verdict([f], { added: { [f]: ['    await AsyncStorage.removeItem(key)'] } }).tier, 'store');
 });
 

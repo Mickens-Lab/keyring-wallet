@@ -3,7 +3,7 @@
  * a person: a JSON payload with a type, or the plain-text relationship-DID
  * announcement ("This is my relationship DID: vrc:relationshipDid:…
  * vrc:rceVersion:N") and other `vrc:` pings. Protocol traffic is kept; a plain
- * message from a person is deleted as it is stored (modules/chat/noPersonChat.ts),
+ * message from a person is deleted as it is stored (modules/agent-chat/noPersonChat.ts),
  * and this one predicate tells the two apart.
  */
 export function isProtocolMessage(content: string): boolean {

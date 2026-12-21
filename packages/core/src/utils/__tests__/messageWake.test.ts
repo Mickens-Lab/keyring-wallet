@@ -6,7 +6,7 @@
 import { RepositoryEventTypes } from '@credo-ts/core'
 
 import { addExcludedNotificationConnectionId, clearExcludedNotificationConnectionIds } from '../../hooks/notifications'
-import type { ChatEventRecord } from '../../modules/chat/records/ChatEventRecord'
+import type { ChatEventRecord } from '../../modules/agent-chat/records/ChatEventRecord'
 import {
   appMessageWakeDeps,
   messageWakeFetching,

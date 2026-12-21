@@ -12,7 +12,7 @@ import React from 'react'
 import Toast from 'react-native-toast-message'
 
 import InAppMessageNotifier from '../../src/components/InAppMessageNotifier'
-import { ChatEventRecord } from '../../src/modules/chat/records/ChatEventRecord'
+import { ChatEventRecord } from '../../src/modules/agent-chat/records/ChatEventRecord'
 import { setAgentConnectEnabled } from '../../src/modules/connected-agents/agentConnectFlag'
 import { agentChatConnectionId } from '../../src/modules/connected-agents/chat/chatIdentity'
 import { AgentConnectionStore } from '../../src/modules/connected-agents/store'
