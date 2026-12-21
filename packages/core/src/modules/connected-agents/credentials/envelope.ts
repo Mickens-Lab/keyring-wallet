@@ -1,5 +1,5 @@
 /**
- * The credential envelope (docs/briefs/2026-11-29-agent-connect-7.23.md, part K23-b; the plan's §3.15 step (4)): the
+ * The credential envelope (step 7.23, part K23-b): the
  * JSON text Keyring writes with `vta/memory/put/0.3` under `credential/<id>` in an agent's memory when the owner gives
  * the agent a credential, and the marker it overwrites that item with once the credential is revoked or expired
  * (ruling 4's interim (a)).

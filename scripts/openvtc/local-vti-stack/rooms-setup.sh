@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # The P1 lab's rooms: five rooms in the lab community, at named tiers and with the
-# lab's agents setting, for the P1 lab sheet (docs/status/agent-connect-p1-lab-sheet.md,
-# "Lab setup", "Community and rooms"; plan §7.17; backlog 4, part 3 L-ROOMS).
+# lab's agents setting.
 # Run after up.sh and community-setup.sh.
 #
 #   ./rooms-setup.sh              check, then find or create the rooms; write $STACK_DIR/rooms.json

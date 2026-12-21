@@ -201,8 +201,7 @@ and look for `vetting criterion restored` / `criterion.json` in the output.
 
 ## Rooms for the P1 lab
 
-`rooms-setup.sh` makes the rooms that the P1 lab sheet's "Community and rooms" asks for
-([`agent-connect-p1-lab-sheet.md`](../../../docs/status/agent-connect-p1-lab-sheet.md), plan §7.17). Run it after
+`rooms-setup.sh` makes the rooms the P1 lab runs in, listed in the table below. Run it after
 `up.sh` and `community-setup.sh`, at a terminal. `STACK_DIR` is required, and names the lab stack (unset, the
 script refuses: `up.sh`'s default, `~/vti-stack`, is the live shared stack's directory). `PNM_BIN` defaults to
 `$STACK_DIR/bin/pnm`, the lab's own signed `pnm`:

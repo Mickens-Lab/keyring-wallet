@@ -1,7 +1,6 @@
 /**
- * The reconcile of given credentials, and telling the agent (docs/briefs/2026-11-29-agent-connect-7.23.md, part
- * K23-d; the plan's §3.15 "Rules": "Keyring reconciles at app start and when the details open, deletes or marks the
- * item ... and tells the agent in chat; it is not atomic").
+ * The reconcile of given credentials, and telling the agent (step 7.23, part K23-d). The rule: Keyring reconciles at
+ * app start and when the details open, deletes or marks the item, and tells the agent in chat; it is not atomic.
  *
  * `reconcileGivenCredentials(ports)` is one step of `services.reconcile` (after the entries are read, with the P1
  * switch on only). For each local record (`givenStore.ts`) not marked yet:

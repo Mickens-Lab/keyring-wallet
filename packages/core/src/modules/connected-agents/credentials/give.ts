@@ -1,5 +1,5 @@
 /**
- * The give flow (docs/briefs/2026-11-29-agent-connect-7.23.md, part K23-c; the plan's §3.15 "The flow (step 7.23)"):
+ * The give flow (step 7.23, part K23-c):
  * the owner gives an agent a credential, which Keyring presents to the agent's DID and writes as an envelope (K23-b)
  * under `credential/<id>` in one of the agent's memories.
  *

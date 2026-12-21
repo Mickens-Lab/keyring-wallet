@@ -1,7 +1,7 @@
 // hcp/link.mjs: the HCP connect link, a second implementation.
 //
-// Written from the track C brief's "The connect link" (docs/briefs/2026-11-27-hcp-track-c-brief.md, as committed
-// in 1286cc070), not from Keyring's `hcp/connectLink.ts`, so that the two can be held to each other:
+// Written from the link's rules as listed below, not from Keyring's `hcp/connectLink.ts`, so that the two can be held
+// to each other:
 //
 //   https://link.trustoverip.org/t#_from=<clientVid>&_id=<uuid>&_type=/vti/flow/hcp-connect/0.1
 //

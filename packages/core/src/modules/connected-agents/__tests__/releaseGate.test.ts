@@ -1221,7 +1221,7 @@ describe("the release gate's room conditions (backlog 3, fb-P1h)", () => {
   })
 })
 
-// ---- 7.23's credential conditions (docs/briefs/2026-11-29-agent-connect-7.23.md, K23-f) -------------------------
+// ---- 7.23's credential conditions (K23-f) -----------------------------------------------------------------------
 //
 // Additive: the conditions above stay as written. Both apply always, switch or not: 7.23's rule is that no part of it
 // writes the agent's `act`, and §3.15 and §6 keep the words out of its copy whatever builds carry it.

@@ -40,8 +40,8 @@ export const LAB_POLICY_NAME = "rooms (P1 lab: private allowed)";
 const PURPOSE_EXT = "org.openvtc.purpose";
 
 /**
- * The five rooms of the P1 lab sheet's "Community and rooms" (agent-connect-p1-lab-sheet.md). `agents` is the
- * setting the lab records for the room: `allowed`, `notAllowed`, or null for "not stated".
+ * The P1 lab's five rooms. `agents` is the setting the lab records for the room: `allowed`, `notAllowed`, or null
+ * for "not stated".
  *
  * - The private room is `allowed`, so the only reason to refuse an agent there is its tier (as the attributed room).
  * - The `notAllowed` and the not-stated rooms are `open`, so the only reason to refuse is the setting.
