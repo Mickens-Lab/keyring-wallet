@@ -1,5 +1,5 @@
-import type { TurboModule } from 'react-native';
-import { TurboModuleRegistry } from 'react-native';
+import type { TurboModule } from 'react-native'
+import { TurboModuleRegistry } from 'react-native'
 
 /**
  * Everything the native side needs to run the whole peripheral lifecycle —
@@ -26,7 +26,7 @@ import { TurboModuleRegistry } from 'react-native';
  */
 export type NativeRespondToSensorParams = {
   /** From `serviceUuidFromEid(deriveEid(challenge, taskDigestMultibase))` — computed in JS, passed down ready-made. */
-  serviceUuid: string;
+  serviceUuid: string
   /**
    * `LOCALITY_CHARACTERISTIC_UUID` — write-then-read, carries every field
    * except `devicePublicKey`/`signature`. Split from a single characteristic
@@ -37,11 +37,11 @@ export type NativeRespondToSensorParams = {
    * real key and signature, over that ceiling regardless of how the reads
    * are chunked. See `signatureCharacteristicUuid` below.
    */
-  characteristicUuid: string;
+  characteristicUuid: string
   /** `LOCALITY_SIGNATURE_CHARACTERISTIC_UUID` — read-only, carries just `devicePublicKey`/`signature` (see `characteristicUuid`'s comment for why these are split out). */
-  signatureCharacteristicUuid: string;
+  signatureCharacteristicUuid: string
   /** `'keyring-locality-v1'` today; versioned, passed rather than hardcoded natively. */
-  contextString: string;
+  contextString: string
   /**
    * Needed only so native can assemble the FULL `LocalityTranscript` JSON
    * it writes back over the GATT characteristic on read — witness-server's
@@ -51,24 +51,24 @@ export type NativeRespondToSensorParams = {
    * has `directive.method` and re-adds it when assembling its own
    * `LocalityTranscript` from `NativeLocalityTranscriptResult`.
    */
-  method: 'ble-challenge-response/0.1' | 'nfc-kiosk/0.1';
-  taskDigestMultibase: string;
-  challenge: string;
+  method: 'ble-challenge-response/0.1' | 'nfc-kiosk/0.1'
+  taskDigestMultibase: string
+  challenge: string
   /** The witness's own DID, from the directive — known before advertising starts. */
-  sensorDid: string;
+  sensorDid: string
   /**
    * Already known before advertising starts (from the existing attestation
    * flow) — NOT re-derived natively. Carried through so the JS-side
    * `DeviceLocalityProvider` implementation can assemble the full
    * `LocalityTranscript` without a second bridge call.
    */
-  hardwareAttestation: 'verified' | 'present-unverified' | 'absent';
+  hardwareAttestation: 'verified' | 'present-unverified' | 'absent'
   /**
    * The SENSOR's bound, not the device's own patience — how
    * long to advertise before giving up. Anchored on the native side's own
    * clock once advertising actually starts.
    */
-  windowSeconds: number;
+  windowSeconds: number
   /**
    * `'biometric'` or `'passcode'`, resolved by `@bifold/core`'s
    * `resolveHardwareSigningAuthMode()` — the SAME policy (device enrollment
@@ -83,8 +83,8 @@ export type NativeRespondToSensorParams = {
    * `HARDWARE_SIGNING_KEY_ALIAS`'s own comment in
    * `LocalityPeripheralModule.kt`).
    */
-  authMode: 'biometric' | 'passcode';
-};
+  authMode: 'biometric' | 'passcode'
+}
 
 export type NativeLocalityTranscriptResult = {
   /**
@@ -98,7 +98,7 @@ export type NativeLocalityTranscriptResult = {
    * bytes too — witness-server does `JSON.parse(raw.toString('utf8'))`
    * and expects every field.
    */
-  sensorNonceHex: string;
+  sensorNonceHex: string
   /**
    * Base64 — exactly `@bifold/react-native-attestation`'s own
    * `getHardwarePublicKey()` output for this platform (SPKI-wrapped on
@@ -107,14 +107,14 @@ export type NativeLocalityTranscriptResult = {
    * `===` against the VRC evidence's stored key only holds if this matches
    * that encoding byte-for-byte.
    */
-  devicePublicKeyBase64: string;
+  devicePublicKeyBase64: string
   /** Base64url — SHA256withECDSA over the five-value JCS binding, using the already-authorized `CryptoObject` (see below). */
-  signatureBase64Url: string;
-};
+  signatureBase64Url: string
+}
 
 export interface Spec extends TurboModule {
   /** False on any platform/OS-version combination that can't run the peripheral role at all (not a permission or timing question — a capability one). */
-  isSupported(): Promise<boolean>;
+  isSupported(): Promise<boolean>
 
   /**
    * Present the biometric/passcode prompt ONCE, now — per `params.authMode`
@@ -140,7 +140,7 @@ export interface Spec extends TurboModule {
    * caller should treat as a bug or an environment problem, not a normal
    * ceremony outcome.
    */
-  respondToSensor(params: NativeRespondToSensorParams): Promise<NativeLocalityTranscriptResult | null>;
+  respondToSensor(params: NativeRespondToSensorParams): Promise<NativeLocalityTranscriptResult | null>
 
   /**
    * Best-effort teardown: stop advertising, close the GATT server, release
@@ -149,7 +149,7 @@ export interface Spec extends TurboModule {
    * abandoned) calls this unconditionally rather than tracking whether
    * `respondToSensor` is still in flight.
    */
-  stopAdvertising(): Promise<void>;
+  stopAdvertising(): Promise<void>
 }
 
-export default TurboModuleRegistry.get<Spec>('LocalityPeripheral');
+export default TurboModuleRegistry.get<Spec>('LocalityPeripheral')

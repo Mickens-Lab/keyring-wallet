@@ -26,33 +26,33 @@
  * before changing either side.
  */
 
-import { NativeModules, Platform } from 'react-native';
+import { NativeModules, Platform } from 'react-native'
 
 import NativeLocalityPeripheralSpec, {
   type NativeRespondToSensorParams,
   type NativeLocalityTranscriptResult,
-} from './NativeLocalityPeripheral';
+} from './NativeLocalityPeripheral'
 
-export type { NativeRespondToSensorParams, NativeLocalityTranscriptResult };
+export type { NativeRespondToSensorParams, NativeLocalityTranscriptResult }
 
 const LINKING_ERROR =
   `The package '@bifold/react-native-locality-peripheral' is not linked on this platform/build ` +
   `(no native module answered 'LocalityPeripheral') — this call cannot succeed here. ` +
-  `Use NullDeviceLocalityProvider instead.`;
+  `Use NullDeviceLocalityProvider instead.`
 
 // @ts-expect-error TurboModule proxy check, same pattern as react-native-attestation's index.ts
-const isTurboModuleEnabled = global.__turboModuleProxy != null;
+const isTurboModuleEnabled = global.__turboModuleProxy != null
 
-const LocalityPeripheralModule = isTurboModuleEnabled ? NativeLocalityPeripheralSpec : NativeModules.LocalityPeripheral;
+const LocalityPeripheralModule = isTurboModuleEnabled ? NativeLocalityPeripheralSpec : NativeModules.LocalityPeripheral
 
 /** True only once a real native module answers on this platform. */
-export const isNativeModuleLinked = (): boolean => LocalityPeripheralModule != null;
+export const isNativeModuleLinked = (): boolean => LocalityPeripheralModule != null
 
 /** Whether this platform/OS version can run the peripheral role at all. */
 export const isPeripheralSupported = async (): Promise<boolean> => {
-  if (!LocalityPeripheralModule) return false;
-  return LocalityPeripheralModule.isSupported();
-};
+  if (!LocalityPeripheralModule) return false
+  return LocalityPeripheralModule.isSupported()
+}
 
 /**
  * Run the whole advertise → GATT-serve → sign → resolve lifecycle for one
@@ -66,19 +66,19 @@ export const isPeripheralSupported = async (): Promise<boolean> => {
 export const respondToSensor = async (
   params: NativeRespondToSensorParams
 ): Promise<NativeLocalityTranscriptResult | null> => {
-  if (!LocalityPeripheralModule) throw new Error(LINKING_ERROR);
-  return LocalityPeripheralModule.respondToSensor(params);
-};
+  if (!LocalityPeripheralModule) throw new Error(LINKING_ERROR)
+  return LocalityPeripheralModule.respondToSensor(params)
+}
 
 /** Best-effort cleanup; safe to call even if nothing is running. Never throws. */
 export const stopAdvertising = async (): Promise<void> => {
-  if (!LocalityPeripheralModule) return;
+  if (!LocalityPeripheralModule) return
   try {
-    await LocalityPeripheralModule.stopAdvertising();
+    await LocalityPeripheralModule.stopAdvertising()
   } catch {
     // Best-effort by contract (see NativeLocalityPeripheral.ts) — nothing to recover from here.
   }
-};
+}
 
 /**
  * The platforms this package ships a peripheral implementation for. Says
@@ -87,7 +87,7 @@ export const stopAdvertising = async (): Promise<void> => {
  * support on Android; App Attest plus Bluetooth authorization on iOS, where
  * the simulator answers false because it has no App Attest).
  */
-export const isSupportedPlatform = (): boolean => Platform.OS === 'android' || Platform.OS === 'ios';
+export const isSupportedPlatform = (): boolean => Platform.OS === 'android' || Platform.OS === 'ios'
 
 /**
  * The three functions above, bundled as one object matching the shape
@@ -104,4 +104,4 @@ export const isSupportedPlatform = (): boolean => Platform.OS === 'android' || P
  * specific to the name `bridge`. Calling this returns a fresh object each
  * time, sidestepping it.
  */
-export const getBridge = () => ({ isSupported: isPeripheralSupported, respondToSensor, stopAdvertising });
+export const getBridge = () => ({ isSupported: isPeripheralSupported, respondToSensor, stopAdvertising })
