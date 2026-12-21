@@ -75,7 +75,7 @@ On the phone, open the **AI agents** tab and tap **Connect an agent**. Keep Keyr
 
 Keyring has the commands to run, already filled in: on the connect form, and after **"Paste the link instead"**, the
 line "Send the pairing command to your computer and run it. It shows a code to scan." has a **Share** button. Tap it
-and send the text to your computer (AirDrop, or a message to yourself). It has four numbered steps, each with its
+and send the text to your computer (AirDrop, or a message to yourself). It has three numbered steps, each with its
 command on a line of its own:
 
 1. Install the plugin: the lines of steps 1 and 2 above, with the line that removes an older one.
@@ -86,7 +86,6 @@ command on a line of its own:
    ```
 
 3. When that finishes, start your agent in the folder from step 2, then say hi (step 4).
-4. A command for a room session. Keyring has no rooms: skip it.
 
 Run the pairing command before you start Claude Code.
 
