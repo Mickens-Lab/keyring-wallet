@@ -37,6 +37,7 @@ import { useTour } from '../contexts/tour/tour-context'
 import { useOutOfBandByConnectionId } from '../hooks/connections'
 import { useOutOfBandByReceivedInvitationId } from '../hooks/oob'
 import { useAllCredentialsForProof } from '../hooks/proofs'
+import { withoutBadgeRecords } from '../modules/badges/badgesNotInProofs'
 import { AttestationEventTypes } from '../types/attestation'
 import { CredentialProvisioningEventTypes } from '../types/auto-credential'
 import { BifoldError } from '../types/error'
@@ -545,7 +546,10 @@ const ProofRequest: React.FC<ProofRequestProps> = ({ navigation, proofId }) => {
         const selectedCredentials: DifPexInputDescriptorToCredentials = Object.fromEntries(
           Object.entries(descriptorMetadata).map(([descriptorId, meta]) => {
             const activeCredentialIds = activeCreds.map((cred) => cred.credId)
-            const selectedRecord = meta.find((item) => activeCredentialIds.includes(item.record.id))
+            // A community badge is never offered to or sent in a proof: one named in what was chosen is not sent.
+            const selectedRecord = withoutBadgeRecords(meta, (item) => item.record).find((item) =>
+              activeCredentialIds.includes(item.record.id)
+            )
             if (!selectedRecord) {
               throw new Error(t('ProofRequest.CredentialMetadataNotFound'))
             }

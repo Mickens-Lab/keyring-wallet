@@ -73,6 +73,7 @@ import * as confirmItsYouSpec from './confirmItsYouSpec'
 import { confirmNotRead, handleConfirmRequest, handleConfirmResponse } from './confirmItsYou'
 import type { VwcPresentationBundle } from './outcomeEvidence'
 import { createDidCommV1Carriage } from './module/DidCommV1Carriage'
+import { withoutBadgeRecords } from '../badges/badgesNotInProofs'
 import { setupNoPersonChat } from '../chat/noPersonChat'
 import { createDidCommV2Carriage } from './module/DidCommV2Carriage'
 import { createTspCarriage } from './module/TspCarriage'
@@ -2282,7 +2283,8 @@ async function matchDcqlQuery(
     .flatMap((c) => c.meta?.type_values ?? [])
   if (typeValueSets.length === 0) return undefined
 
-  const allCredentials = await agent.w3cCredentials.getAll()
+  // A community badge is never offered to or sent in a proof: a query only a badge matches has no match.
+  const allCredentials = withoutBadgeRecords(await agent.w3cCredentials.getAll())
   for (const record of allCredentials) {
     if (record.firstCredential.claimFormat !== ClaimFormat.LdpVc) continue
     const expandedTypes = (record.getTags() as { expandedTypes?: string[] }).expandedTypes ?? []
