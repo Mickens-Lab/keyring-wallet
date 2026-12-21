@@ -8,7 +8,7 @@ const { isDemoProfilesBarrelImport } = require('./metro/isDemoProfilesImport')
 require('dotenv').config()
 
 // The framework's packages (@bifold/*) are workspaces of this repository at packages/*, installed by the one
-// `yarn install` at the root (docs/plans/single-codebase-plan.md, Phase 2). Each resolves to its TypeScript source
+// `yarn install` at the root. Each resolves to its TypeScript source
 // through Metro's default main fields: the React Native packages name src/index.ts as `main`, the Node-consumed
 // ones (whose `main` is a build/ for Node) name it in their `react-native` field, which Metro reads first. So the
 // bundle is built from source in development and release alike: no built lib/ to fall out of date, and no second
@@ -37,7 +37,7 @@ const watchFolders = [repoRoot]
 // applied through its per-package `extraNodeModules` map), and yes when the copy the requester would otherwise get
 // is the SAME VERSION as the app's (one copy in the bundle instead of two). No when the requester declares the
 // package as its own dependency and its resolution is another version: that version is what its code was written
-// against. Phase 2's first Test build died on exactly this: trust-tasks asks for ajv ^8.17 and imports
+// against. The first one-tree Test build died on exactly this: trust-tasks asks for ajv ^8.17 and imports
 // `{ Ajv2020 } from 'ajv/dist/2020'`, the app carries ajv 8.12 as a transitive dependency of something else, and a
 // rule of "the app's copy wins" handed trust-tasks the older copy, where that named export does not exist
 // (`new undefined`, "Cannot read property 'prototype' of undefined" on the device, at the first lazy require of
@@ -231,7 +231,7 @@ module.exports = (async () => {
           '@hyperledger/indy-vdr-react-native',
           // class-transformer's @Expose metadata store is module-local: @bifold/trust-tasks'
           // DIDComm v2 envelope registers renames Credo's JsonTransformer must see, so the
-          // bundle needs exactly one copy (didcomm_v2_subtask.md C10).
+          // bundle needs exactly one copy.
           'class-transformer',
           // Carries a keyring patch (utf8 always uses its pure-JS codec; the
           // built-in path breaks credo's first agent start in release bundles,

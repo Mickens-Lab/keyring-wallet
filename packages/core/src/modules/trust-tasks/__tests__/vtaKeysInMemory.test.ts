@@ -1,17 +1,11 @@
 /**
  * A persona's key copies go to the in-memory backend, under an id that is the
- * same every session (#10, plan part C); erasing finds them there. The backend
+ * same every session (#10); erasing finds them there. The backend
  * itself is exercised over real Askar in credo-tsp-adapter's inMemoryKeys test.
  */
 import { TypedArrayEncoder } from '@credo-ts/core'
 
-import {
-  EPHEMERAL_KMS_BACKEND,
-  forgetKeyCopy,
-  importVtaKey,
-  inMemoryKeyId,
-  isInMemoryKeyId,
-} from '../module/vtaKeys'
+import { EPHEMERAL_KMS_BACKEND, forgetKeyCopy, importVtaKey, inMemoryKeyId, isInMemoryKeyId } from '../module/vtaKeys'
 
 const bare = (fill: number) => `z${TypedArrayEncoder.toBase58(new Uint8Array(32).fill(fill))}`
 const exported = { keyId: 'k', keyType: 'ed25519', publicKeyMultibase: bare(2), privateKeyMultibase: bare(1) }
@@ -60,6 +54,9 @@ describe("a persona's key copies", () => {
     const { agent, calls } = fakeAgent()
     await forgetKeyCopy(agent, kid)
     await forgetKeyCopy(agent, 'wallet-key')
-    expect(calls.map((c) => c.options)).toEqual([{ keyId: kid, backend: EPHEMERAL_KMS_BACKEND }, { keyId: 'wallet-key' }])
+    expect(calls.map((c) => c.options)).toEqual([
+      { keyId: kid, backend: EPHEMERAL_KMS_BACKEND },
+      { keyId: 'wallet-key' },
+    ])
   })
 })

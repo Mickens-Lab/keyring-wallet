@@ -1,11 +1,17 @@
 /**
- * After a lost phone (#10, plan part D): rotate the persona's keys on the
+ * After a lost phone (#10): rotate the persona's keys on the
  * agent, which cancels any copy the lost phone still holds — offered only on an
  * agent that keeps the keys' method ids when it rotates (VTI 83492acf, first in
  * vta-service 0.43.0), since an older one renumbers them and breaks every
  * relationship that names them.
  */
-import { agentVersion, ROTATE_KEYS_TASK, rotateEachPersona, rotatePersonaKeys, rotationSupport } from '../module/vtaRotation'
+import {
+  agentVersion,
+  ROTATE_KEYS_TASK,
+  rotateEachPersona,
+  rotatePersonaKeys,
+  rotationSupport,
+} from '../module/vtaRotation'
 import type { VtiPersona } from '../module/VtiIdentityStore'
 
 const VTA = 'did:webvh:QmVta:agent.example'
@@ -143,7 +149,11 @@ describe('rotating every identity on this phone', () => {
     const result = await rotateEachPersona(
       {
         task: async () => ({}) as never,
-        borrowKey: async (id: string) => ({ keyId: `kms-${id}`, curve: 'Ed25519' as const, publicKeyMultibase: `z-new-${id}` }),
+        borrowKey: async (id: string) => ({
+          keyId: `kms-${id}`,
+          curve: 'Ed25519' as const,
+          publicKeyMultibase: `z-new-${id}`,
+        }),
       },
       { setPersona: async () => undefined },
       personas.slice(0, 2),

@@ -1,6 +1,6 @@
 /**
  * The owner-code screen names the person's own lock, not always "Face ID"
- * (own_agent_subtask.md §7): Touch ID on older iPhones, a fingerprint or face
+ * : Touch ID on older iPhones, a fingerprint or face
  * unlock on Android, the screen lock when there is no biometry, and a neutral
  * fallback when the phone cannot say.
  */
@@ -27,7 +27,7 @@ describe('what protects the owner code, in the person’s own words', () => {
   })
 
   test('read from the phone: an Android fingerprint, and a phone that cannot say', async () => {
-    (Keychain.getSupportedBiometryType as jest.Mock).mockResolvedValueOnce('Fingerprint')
+    ;(Keychain.getSupportedBiometryType as jest.Mock).mockResolvedValueOnce('Fingerprint')
     expect(await ownerLockKind()).toBe('fingerprint')
     ;(Keychain.getSupportedBiometryType as jest.Mock).mockRejectedValueOnce(new Error('no'))
     expect(await ownerLockKind()).toBe('unknown')

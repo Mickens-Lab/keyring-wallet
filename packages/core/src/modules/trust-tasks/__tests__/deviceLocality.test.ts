@@ -1,8 +1,8 @@
 /**
  * Cross-side parity: this file's `deriveEid`/`serviceUuidFromEid`/`bindingFor`
  * must produce byte-identical output to witness-server's
- * `trustTasks/locality.ts` copy of the same functions (locality-plan.md §5.3,
- * §5.4) — the two run in different processes (Hermes vs. Node) and never
+ * `trustTasks/locality.ts` copy of the same functions
+ * — the two run in different processes (Hermes vs. Node) and never
  * import each other by design (this file's own header comment), so nothing
  * but a shared fixture catches the two copies drifting apart.
  *
@@ -12,7 +12,13 @@
  * copy ever changes these algorithms, this test is the thing that goes red
  * on the wallet side.
  */
-import { deriveEid, serviceUuidFromEid, bindingFor, EID_UUID_PREFIX, transcriptDigestMultibase } from '../deviceLocality'
+import {
+  deriveEid,
+  serviceUuidFromEid,
+  bindingFor,
+  EID_UUID_PREFIX,
+  transcriptDigestMultibase,
+} from '../deviceLocality'
 
 const CHALLENGE = 'test-challenge-fixture-v1-9f2c1d7e4a8b0c5f3e6d1a2b7c8d9e0f'
 const TASK_DIGEST = 'sha256:aabbccddeeff00112233445566778899aabbccddeeff0011223344556677889900'
@@ -37,7 +43,12 @@ describe('deviceLocality — EID/UUID/binding, cross-checked against witness-ser
   })
 
   test('bindingFor matches witness-server exactly, byte for byte', () => {
-    const binding = bindingFor({ taskDigestMultibase: TASK_DIGEST, challenge: CHALLENGE, sensorNonce: SENSOR_NONCE, sensorDid: SENSOR_DID })
+    const binding = bindingFor({
+      taskDigestMultibase: TASK_DIGEST,
+      challenge: CHALLENGE,
+      sensorNonce: SENSOR_NONCE,
+      sensorDid: SENSOR_DID,
+    })
     expect(Buffer.from(binding).toString('hex')).toBe(WITNESS_SERVER_BINDING_HEX)
   })
 

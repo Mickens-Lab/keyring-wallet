@@ -1,5 +1,5 @@
 /**
- * An existing install's persona keys move into memory (#10, plan part E):
+ * An existing install's persona keys move into memory (#10):
  * nothing stored is deleted until the agent has handed the keys over, a move
  * interrupted anywhere finishes next time, and a stored copy is deleted only
  * at a later run than the one that switched away from it.
@@ -78,7 +78,10 @@ describe("moving an existing install's persona keys into memory", () => {
     const outcome = await migratePersonaKeys(w.port, w.store, VTA, new Set())
     expect(outcome.waiting.map((x) => x.did)).toEqual(['did:p:a'])
     expect(w.deleted).toEqual([])
-    expect(w.records.get('did:p:a')!.kmsKeyIds).toEqual({ signing: 'stored-s-did:p:a', keyAgreement: 'stored-ka-did:p:a' })
+    expect(w.records.get('did:p:a')!.kmsKeyIds).toEqual({
+      signing: 'stored-s-did:p:a',
+      keyAgreement: 'stored-ka-did:p:a',
+    })
 
     w.agentUp()
     const later = await migratePersonaKeys(w.port, w.store, VTA, new Set())

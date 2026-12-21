@@ -123,7 +123,7 @@ export const buildRCardTemplateW3cCredentialRecord = (
   })
   // Custom tags (credo 0.6 restricts the typed constructor tags to expandedTypes).
   // `active` marks the one profile `loadRCardTemplate(agent)` (no profileId)
-  // resolves for an exchange — see §4.1/§4.3 of the editable-multi-profile plan.
+  // resolves for an exchange.
   record.setTags({
     type: 'RCardTemplate',
     isSelfIssued: 'true',
@@ -198,15 +198,15 @@ export const extractRCardTemplateFromW3cRecord = (record: W3cCredentialRecord): 
     claims && 'templateId' in claims
       ? (claims as any).templateId
       : subject && 'templateId' in subject
-      ? (subject as any).templateId
-      : 'rcard-basic-1'
+        ? (subject as any).templateId
+        : 'rcard-basic-1'
 
   const label =
     claims && 'label' in claims
       ? (claims as any).label
       : subject && 'label' in subject
-      ? (subject as any).label
-      : DEFAULT_LABEL
+        ? (subject as any).label
+        : DEFAULT_LABEL
 
   if (!jcard || !Array.isArray(jcard) || jcard[0] !== 'vcard') {
     const logger = createVrcLogger(null, { module: 'vrc', component: 'rCardCredential' })
@@ -239,11 +239,7 @@ export const extractRCardTemplateFromW3cRecord = (record: W3cCredentialRecord): 
  * record's Credo id and tags via repository.update() rather than save(), so
  * editing a profile never creates a second, duplicate record.
  */
-export const updateRCardTemplate = async (
-  profileId: string,
-  input: RCardFormInput,
-  agent: Agent
-): Promise<boolean> => {
+export const updateRCardTemplate = async (profileId: string, input: RCardFormInput, agent: Agent): Promise<boolean> => {
   const logger = createVrcLogger(agent, { module: 'vrc', component: 'rCardCredential' })
 
   try {
@@ -493,7 +489,7 @@ export const deleteRCardTemplate = async (agent: Agent, profileId: string): Prom
  * NOTE: Assumes no OTHER record for this same profile (by templateId) already
  * exists — creates a new record unconditionally. Editing an existing profile
  * is updateRCardTemplate's job, not this function's. Multiple *different*
- * profiles (Phase 2) are fine — each gets its own record.
+ * profiles are fine — each gets its own record.
  */
 export const storeRCardTemplate = async (template: RCardTemplate, agent: Agent): Promise<boolean> => {
   const logger = createVrcLogger(agent, { module: 'vrc', component: 'rCardCredential' })
@@ -507,7 +503,7 @@ export const storeRCardTemplate = async (template: RCardTemplate, agent: Agent):
 
     const repository = agent.dependencyManager.resolve(W3cCredentialRepository)
     // The very first profile a wallet ever gets becomes active by default;
-    // a profile added later (Phase 2's "add profile") does not.
+    // a profile added later ("add profile") does not.
     const existing = await repository.findByQuery(agent.context, { type: 'RCardTemplate' })
     w3cRecord = buildRCardTemplateW3cCredentialRecord(template, { active: existing.length === 0 })
     await repository.save(agent.context, w3cRecord)

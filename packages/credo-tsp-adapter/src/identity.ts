@@ -24,7 +24,7 @@
  * `identityFromDid` applies: key agreement uses the private key behind the
  * DID document's `keyAgreement` method — converting it only when that key is
  * Ed25519 — so our public key always equals what a `VidResolver` resolves.
- * `tsp-reference/ref-19` measured the v2 case (didcomm_v2_subtask.md V2T).
+ * `tsp-reference/ref-19` measured the v2 case.
  *
  * @module credo-tsp-adapter/identity
  */
@@ -121,7 +121,8 @@ export function keyAgreementFromAskarKey(agent: Agent, kmsKeyId: string, publicK
     publicKey,
     async agree(peerPublicKey) {
       const sharedSecret = await withRawKey(agent, kmsKeyId, (key) => {
-        const x25519Key = key.algorithm === KeyAlgorithm.X25519 ? key : key.convertkey({ algorithm: KeyAlgorithm.X25519 })
+        const x25519Key =
+          key.algorithm === KeyAlgorithm.X25519 ? key : key.convertkey({ algorithm: KeyAlgorithm.X25519 })
         const peerKey = Key.fromPublicBytes({
           algorithm: KeyAlgorithm.X25519,
           publicKey: Uint8Array.from(peerPublicKey),
@@ -217,7 +218,9 @@ export async function identityFromDid(agent: Agent, did: string): Promise<tsp.Ts
   // DIDs, did:key), which is what those documents publish anyway.
   const keyAgreementVm = firstKeyAgreementVerificationMethod(didDocument)
   if (keyAgreementVm) {
-    const agreementRelativeId = keyAgreementVm.id.startsWith(did) ? keyAgreementVm.id.slice(did.length) : keyAgreementVm.id
+    const agreementRelativeId = keyAgreementVm.id.startsWith(did)
+      ? keyAgreementVm.id.slice(did.length)
+      : keyAgreementVm.id
     const agreementJwk = getPublicJwkFromVerificationMethod(keyAgreementVm)
     // Unlike the signing-key lookup above, there is no legacy fallback here:
     // only did:peer:2 (DIDComm v2) registers a SEPARATE Askar key for its
