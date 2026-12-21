@@ -1,8 +1,8 @@
 /**
  * Cross-side parity: this file's `deriveEid`/`serviceUuidFromEid`/`bindingFor`
  * must produce byte-identical output to witness-server's
- * `trustTasks/locality.ts` copy of the same functions
- * — the two run in different processes (Hermes vs. Node) and never
+ * `trustTasks/locality.ts` copy of the same functions (locality-plan.md §5.3,
+ * §5.4) — the two run in different processes (Hermes vs. Node) and never
  * import each other by design (this file's own header comment), so nothing
  * but a shared fixture catches the two copies drifting apart.
  *

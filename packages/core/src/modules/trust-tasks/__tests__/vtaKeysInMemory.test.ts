@@ -1,6 +1,6 @@
 /**
  * A persona's key copies go to the in-memory backend, under an id that is the
- * same every session (#10); erasing finds them there. The backend
+ * same every session (#10, plan part C); erasing finds them there. The backend
  * itself is exercised over real Askar in credo-tsp-adapter's inMemoryKeys test.
  */
 import { TypedArrayEncoder } from '@credo-ts/core'

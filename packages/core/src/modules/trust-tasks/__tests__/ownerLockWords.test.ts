@@ -1,6 +1,6 @@
 /**
  * The owner-code screen names the person's own lock, not always "Face ID"
- * : Touch ID on older iPhones, a fingerprint or face
+ * (own_agent_subtask.md §7): Touch ID on older iPhones, a fingerprint or face
  * unlock on Android, the screen lock when there is no biometry, and a neutral
  * fallback when the phone cannot say.
  */

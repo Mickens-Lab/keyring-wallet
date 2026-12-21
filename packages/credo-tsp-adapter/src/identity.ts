@@ -24,7 +24,7 @@
  * `identityFromDid` applies: key agreement uses the private key behind the
  * DID document's `keyAgreement` method — converting it only when that key is
  * Ed25519 — so our public key always equals what a `VidResolver` resolves.
- * `tsp-reference/ref-19` measured the v2 case.
+ * `tsp-reference/ref-19` measured the v2 case (didcomm_v2_subtask.md V2T).
  *
  * @module credo-tsp-adapter/identity
  */

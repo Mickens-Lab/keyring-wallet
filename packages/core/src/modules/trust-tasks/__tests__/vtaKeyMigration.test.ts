@@ -1,5 +1,5 @@
 /**
- * An existing install's persona keys move into memory (#10):
+ * An existing install's persona keys move into memory (#10, plan part E):
  * nothing stored is deleted until the agent has handed the keys over, a move
  * interrupted anywhere finishes next time, and a stored copy is deleted only
  * at a later run than the one that switched away from it.

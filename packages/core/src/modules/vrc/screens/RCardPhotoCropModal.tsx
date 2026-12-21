@@ -25,7 +25,8 @@ const VIEWPORT_SIZE = Math.min(Dimensions.get('window').width - 80, 320)
 
 /**
  * Lets the user pinch-zoom and pan a just-picked photo within a square
- * viewport before it's used as a profile photo: this replaces the
+ * viewport before it's used as a profile photo — see
+ * docs/plans/rcard-profile-picture-plan/2026-09-18-bam.md: this replaces the
  * OS picker's own `allowsEditing` crop UI (found to sometimes show a stale,
  * previously-cropped photo), and gives the user back the ability to choose
  * their framing that a silent auto-center-crop took away.

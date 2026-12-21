@@ -1,6 +1,8 @@
 /**
- * The open Trust Task type→handler registry. It wraps orchestration, not
- * types: registration carries
+ * The open Trust Task type→handler registry — R5 of
+ * docs/plans/reference-app-sdk-packaging.md, specified precisely by
+ * docs/plans/reference-app-sdk-packaging/2026-09-01-al.md §2 ("Yes, we wrap
+ * — but we wrap orchestration, not types"): registration carries
  * `{ spec, orchestration, renderer }`, not a bare `typeUri -> callback`
  * dispatch table.
  *
@@ -18,8 +20,8 @@
  * `ICredentialDisplayRegistry`) lives in `./display/trustTaskDisplayRegistry`
  * — this module stays platform-neutral (no React), matching how
  * `TrustTasksService` and `ceremony.ts` itself are structured. The composite
- * `registerTrustTask({ spec, orchestration, renderer })` call surface
- * lives in `./registerTrustTask` and registers into both.
+ * `registerTrustTask({ spec, orchestration, renderer })` call surface the
+ * plan asks for lives in `./registerTrustTask` and registers into both.
  *
  * @module trust-tasks/registry
  */
@@ -45,8 +47,8 @@ export type TrustTaskDocumentHandler = (
 
 /**
  * The orchestration a registration carries beyond the document-level
- * framework — real Keyring behaviour with
- * no upstream equivalent: who proposes, whether the peer can play, version
+ * framework — the part 2026-09-01-al.md §2 calls "real Keyring behaviour with
+ * no upstream equivalent": who proposes, whether the peer can play, version
  * gating, and idempotence. `ceremony.ts`'s existing VRC exchange has bespoke
  * versions of all four (`isDeterministicProposer`, `peerSupportsTaskType`,
  * `TRUST_TASKS_MIN_RCE_VERSION`, documents queried by `{typeUri,

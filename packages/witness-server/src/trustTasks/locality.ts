@@ -1,6 +1,8 @@
 /**
  * Locality — co-presence evidence riding the witness ceremony's Trust Tasks.
  *
+ * Design under test: docs/plans/locality-plan.md §5 (the mechanism), §7.1
+ * (the VWC assertion shape), §7.3 (verification), §9.2 (residuals).
  * Proven with no radios in tsp-reference/ref-06p-locality-binding and over a
  * real BLE pair in ref-06p2/ref-06p3/ref-06p4 — this module is the same
  * algebra, wired to real device keys instead of a fixture registry.
@@ -15,7 +17,7 @@
  * for Ed25519, just the NIST curve export instead of the Edwards one).
  *
  * DELIBERATE DUPLICATE of @bifold/core's forthcoming
- * src/modules/trust-tasks/locality.ts (wallet side),
+ * src/modules/trust-tasks/locality.ts (wallet side, §10.3 item 9/10),
  * following documentProof.ts's existing core⇄witness sharing pattern —
  * importing @bifold/core here would drag React Native into a Node service.
  */
@@ -29,10 +31,10 @@ import { looksLikeAppAttestAssertion, parseAppAttestAssertion, verifyAppAttestAs
 
 // ------------------------------------------------------------- the namespace
 
-/** Reverse-DNS of atl.seas.harvard.edu — the ext namespace root. */
+/** Reverse-DNS of atl.seas.harvard.edu — the ext namespace root (plan §6). */
 export const LOCALITY_EXT_NAMESPACE = 'edu.harvard.seas.atl.keyring'
 
-// --------------------------------------------------------------------- the EID
+// -------------------------------------------------------------- the EID (§5.3)
 
 const EID_SALT = 'keyring-locality-eid-v1'
 const EID_BYTES = 12
@@ -42,7 +44,7 @@ export const EID_UUID_PREFIX = '4b524c31'
 /**
  * The rendezvous EID: HKDF-SHA256(ikm = challenge, salt = EID_SALT,
  * info = taskDigestMultibase(sessionDoc), L = 12 bytes) — locates a device;
- * proves nothing on its own.
+ * proves nothing on its own (plan §5.3).
  */
 export function deriveEid(challenge: string, sessionTaskDigestMultibase: string): string {
   return Buffer.from(
@@ -62,7 +64,7 @@ export function serviceUuidFromEid(eidHex: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
-// ----------------------------------------------------------------- the transcript
+// ------------------------------------------------------ the transcript (§5.3-5.4)
 
 export type LocalityMethod = 'ble-challenge-response/0.1' | 'nfc-kiosk/0.1'
 export type HardwareAttestationState = 'verified' | 'present-unverified' | 'absent'
@@ -97,7 +99,7 @@ export interface LocalityTranscript {
 }
 
 /**
- * The five-value binding both directions commit to: context
+ * The five-value binding both directions commit to (plan §5.4): context
  * string, session task digest, challenge, sensor nonce, sensor DID. JCS'd
  * so signer and verifier agree on the exact bytes.
  */
@@ -161,7 +163,7 @@ function rawPointFromDevicePublicKey(bytes: Uint8Array): Uint8Array {
 }
 
 /**
- * Recompute the binding and verify the device's P-256
+ * §7.3 step 5: recompute the binding and verify the device's P-256
  * signature over it. `expected` is what the WITNESS itself issued/observed
  * (its own challenge, its own sensor nonce, its own sensorDid) — never
  * trust the transcript's own copies of these over the witness's.
@@ -173,7 +175,8 @@ function rawPointFromDevicePublicKey(bytes: Uint8Array): Uint8Array {
  * produces DER-encoded, non-canonical ("high-S") ECDSA signatures —
  * `@noble/curves` defaults to rejecting those (`lowS` strict mode) and to
  * expecting a raw compact signature, not DER. Both must be told explicitly.
- * A naive fix attempt (pre-hashing manually, matching the
+ * See docs/plans/locality-plan/2026-08-21-bam.md for the full trail,
+ * including why a naive fix attempt (pre-hashing manually, matching the
  * verify call this replaced) silently failed rather than throwing.
  */
 export function verifyTranscript(
@@ -230,7 +233,7 @@ export function verifyTranscript(
 }
 
 /**
- * Does the key that answered on the radio
+ * §7.1 rule 3 / §7.3 step 6, tier 3: does the key that answered on the radio
  * match the key that signed the observed VRC's hardware attestation
  * evidence? Base64 raw-point comparison — both are already-verified public
  * keys at this point, so this is a match check, not a second signature
@@ -241,14 +244,14 @@ export function transcriptKeyMatchesVrcSigner(transcript: LocalityTranscript, vr
   return transcript.devicePublicKey === vrcEvidencePublicKeyBase64
 }
 
-// --------------------------------------------------------------------- residuals
+// -------------------------------------------------------------- residuals (§9.2)
 
 const RESIDUALS_BY_METHOD: Record<LocalityMethod, string[]> = {
   'ble-challenge-response/0.1': ['rf-relay'],
   'nfc-kiosk/0.1': [],
 }
 
-/** Derived from the method the verifier reads — never carried as a disclosable member. */
+/** Derived from the method the verifier reads — never carried as a disclosable member (§7.1 rule 6). */
 export function residualsFor(method: LocalityMethod | 'none'): string[] {
   return method === 'none' ? [] : RESIDUALS_BY_METHOD[method] ?? ['unknownMethod']
 }
@@ -265,19 +268,19 @@ export interface LocalityObservation {
   windowSeconds?: number
   confirmed: boolean
   reason?: LocalityDeclineReason
-  /** Present only when confirmed — kept on the artifact side, never the credential. */
+  /** Present only when confirmed — kept on the artifact side, never the credential (§7.1 rule 3). */
   deviceKeyId?: string
   transcriptDigestMultibase?: string
   corroboration?: { rttMs: number; rssiDbm?: number; rttBoundMs: number }
 }
 
-/** The digest over the full transcript (including its own signature), matching ref-06p's convention. */
+/** §5.4: the digest over the full transcript (including its own signature), matching ref-06p's convention. */
 export function transcriptDigestMultibase(transcript: LocalityTranscript): string {
   const canonical = new TextEncoder().encode(jcsCanonicalize(transcript))
   return `sha256:${createHash('sha256').update(canonical).digest('hex')}`
 }
 
-// --------------------------------------------------------------- the VWC assertion
+// -------------------------------------------------------- the VWC assertion (§7.1)
 
 export interface LocalityAssertion {
   localityConfirmed: boolean
@@ -297,13 +300,13 @@ export interface LocalityAssertion {
 }
 
 /**
- * Build the flat locality* members from an observation. Flat —
+ * Build the flat locality* members (plan §7.1) from an observation. Flat —
  * no nested object — because bbs-2023 discloses at the RDF-quad level and a
  * nested object is a blank node whose path must be revealed to disclose
  * anything under it. `localityConfirmed: false` is emitted with a reason,
- * never omitted — omission means "this witness does not do
+ * never omitted (rule 5) — omission means "this witness does not do
  * locality at all", a THIRD, distinct state this function's caller controls
- * by not calling it (absent only when policy is off).
+ * by not calling it (§10.2 item 5's "absent only when policy is off").
  */
 export function assertionFromObservation(
   observation: LocalityObservation,

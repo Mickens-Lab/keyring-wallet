@@ -41,7 +41,8 @@ function makeSignedTranscript(privateKey: Uint8Array, overrides: Partial<Localit
   // java.security.Signature ("SHA256withECDSA") actually produces. Signing
   // the pre-hashed digest directly (not the raw binding, no `prehash`
   // option) mirrors that same API's single-hash behavior. A live on-device
-  // capture found verifyTranscript silently failing against a real transcript
+  // capture (2026-08-21, see docs/plans/locality-plan/2026-08-21-bam.md)
+  // found verifyTranscript silently failing against a real transcript
   // because these tests' own noble-signed fixtures used noble's convenient
   // low-S/compact defaults instead — which never exercised the DER-parsing
   // or high-S path a real device's signature actually needs.

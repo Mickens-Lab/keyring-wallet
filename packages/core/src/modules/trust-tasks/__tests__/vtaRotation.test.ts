@@ -1,5 +1,5 @@
 /**
- * After a lost phone (#10): rotate the persona's keys on the
+ * After a lost phone (#10, plan part D): rotate the persona's keys on the
  * agent, which cancels any copy the lost phone still holds — offered only on an
  * agent that keeps the keys' method ids when it rotates (VTI 83492acf, first in
  * vta-service 0.43.0), since an older one renumbers them and breaks every
