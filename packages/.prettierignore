@@ -26,7 +26,7 @@ core/src/modules/sedi/__tests__/fixtures/**
 # Generated emoji data (one entry per line, by scripts/emoji/generate-emoji-data.mjs)
 # and the vendored Unicode/CLDR inputs it is built from. Reformatting either would
 # break the generator --check and the byte-identical sources.
-core/src/modules/chat/emoji/emoji-data.json
+core/src/modules/agent-chat/emoji/emoji-data.json
 core/scripts/emoji/sources/
 
 # Agent connect control-message vectors, written by scripts/agent-connect/control_message_vectors.py: kept exactly as

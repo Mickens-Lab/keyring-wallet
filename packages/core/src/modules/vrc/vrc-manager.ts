@@ -56,7 +56,7 @@ import {
   noteQueueStatus,
   queueWaitMs,
 } from './lateStep'
-import { watchPersonMessages } from '../chat/noPersonChat'
+import { watchPersonMessages } from '../agent-chat/noPersonChat'
 
 const WITNESS_BACKGROUND_TIMEOUT_MS = 15000 // 15 seconds — if no session-challenge arrives, counterparty is not on the witness
 
@@ -126,7 +126,7 @@ async function logIssuedCredentialSnapshot(
  *       hold a conversation with a person (`keyring/chat/1.0` chat events in
  *       place of plain BasicMessages). This app has no such conversation, so
  *       it announces v5: a v6 contact then sends it plain BasicMessages, as
- *       to any v5 build, and those are not kept (modules/chat/noPersonChat.ts).
+ *       to any v5 build, and those are not kept (modules/agent-chat/noPersonChat.ts).
  *       A contact's own v6 is read as v5: nothing here looks above 5.
  *
  * The version is announced in the relationshipDid handshake message

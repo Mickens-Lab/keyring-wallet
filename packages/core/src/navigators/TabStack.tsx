@@ -25,7 +25,7 @@ import { appMessageWakeDeps, openMessageWake, type WakeNavigation } from '../uti
 import { openContact } from '../modules/vrc/utils/openContact'
 import { isOpenIdCredentialOffer } from '../utils/parsers'
 import { testIdWithKey } from '../utils/testable'
-import { useChatRetentionSweep } from '../modules/chat/retention'
+import { useChatRetentionSweep } from '../modules/agent-chat/retention'
 import { vtaAgent } from '../modules/trust-tasks/module/vtaAgent'
 import { isLinkOnline, useAgentPresence } from '../modules/trust-tasks/module/vtaPresence'
 import { isAgentConnectEnabled } from '../modules/connected-agents/agentConnectFlag'

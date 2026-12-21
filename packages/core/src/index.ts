@@ -260,8 +260,8 @@ export {
   getChatEventRepository,
   isUlid,
   parseChatEvent,
-} from './modules/chat'
-export type { ChatEvent, ChatEventType, ChatEventRole, ChatEventKey, ChatMessageIds } from './modules/chat'
+} from './modules/agent-chat'
+export type { ChatEvent, ChatEventType, ChatEventRole, ChatEventKey, ChatMessageIds } from './modules/agent-chat'
 export { EnforcementCheckCard, EnforcementCheckIds } from './modules/trust-tasks'
 // The agent-connect developer switches, for the app's Developer settings and its start-up apply. In
 // every build, store builds included, and off by default (Alberto, 2026-11-30).

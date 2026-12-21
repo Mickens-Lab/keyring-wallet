@@ -1,6 +1,6 @@
 # Vendored emoji sources
 
-Inputs to `../generate-emoji-data.mjs`. They are byte-identical copies of the upstream files, kept here so the generator runs offline and its output is reproducible. They live under `scripts/`, so they are not part of the app bundle; only the generated `src/modules/chat/emoji/emoji-data.json` ships.
+Inputs to `../generate-emoji-data.mjs`. They are byte-identical copies of the upstream files, kept here so the generator runs offline and its output is reproducible. They live under `scripts/`, so they are not part of the app bundle; only the generated `src/modules/agent-chat/emoji/emoji-data.json` ships.
 
 | File | Upstream | Version | sha256 |
 |---|---|---|---|
@@ -20,4 +20,4 @@ All three files are published by Unicode, Inc. under the Unicode License v3, whi
 1. Download the new files from the URLs above with the new version in the path, replacing these.
 2. Update `UNICODE_EMOJI_VERSION`, `CLDR_VERSION` and the URLs in `SOURCES` in the generator, and the table above.
 3. Run `yarn emoji` in `packages/core`, then `yarn emoji:test`.
-4. Check the OS-version table in `src/modules/chat/emoji/osSupport.ts`: a new emoji version needs a row before any OS draws it, or the picker will (correctly) keep hiding it.
+4. Check the OS-version table in `src/modules/agent-chat/emoji/osSupport.ts`: a new emoji version needs a row before any OS draws it, or the picker will (correctly) keep hiding it.

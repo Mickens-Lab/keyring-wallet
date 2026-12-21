@@ -5,7 +5,7 @@
  * @module components/chat/messageText
  */
 
-import type { ChatEventRecord } from '../../modules/chat/records/ChatEventRecord'
+import type { ChatEventRecord } from '../../modules/agent-chat/records/ChatEventRecord'
 
 /**
  * Its text; else, with no caption, the photo label for a photo this phone kept, or the unsupported label for an

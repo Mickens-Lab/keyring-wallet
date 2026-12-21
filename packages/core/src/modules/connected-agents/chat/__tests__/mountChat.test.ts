@@ -8,7 +8,7 @@ import type { DidCommV2PlaintextMessage } from '@credo-ts/didcomm'
 import { ed25519 } from '@noble/curves/ed25519.js'
 
 import { memoryGenericRecords } from '../../../../../__tests__/modules/vrc/fixtures/memoryGenericRecords'
-import type { ChatEventRecord } from '../../../chat/records/ChatEventRecord'
+import type { ChatEventRecord } from '../../../agent-chat/records/ChatEventRecord'
 import type { SettledSend, VtiMediatorEndpoints } from '../../../trust-tasks/module/VtiMediatorTransport'
 import { MEDIATOR_ACCOUNT_UPDATE } from '../../../trust-tasks/module/walletMailbox'
 import { AgentConnectionStore } from '../../store'

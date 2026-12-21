@@ -83,7 +83,7 @@ describe('no code for a conversation with a person', () => {
   test('the scan read the source: the framework and the app, and the file that turns such messages away', () => {
     expect(files.filter((file) => file.startsWith(CORE_SRC)).length).toBeGreaterThan(800)
     expect(files.filter((file) => file.startsWith(APP)).length).toBeGreaterThan(20)
-    expect(files).toContain(path.join(CORE_SRC, 'modules/chat/noPersonChat.ts'))
+    expect(files).toContain(path.join(CORE_SRC, 'modules/agent-chat/noPersonChat.ts'))
     for (const name of ['App.tsx', 'index.js', 'container-imp.ts']) expect(files).toContain(path.join(APP, name))
     // The patterns match what they are meant to (the same scan over a line that names one of each).
     const control = [

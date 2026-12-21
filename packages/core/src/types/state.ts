@@ -1,5 +1,5 @@
 import { BannerMessage } from '../components/views/Banner'
-import type { KeepMessages } from '../modules/chat/retention'
+import type { KeepMessages } from '../modules/agent-chat/retention'
 import { RCardTemplate } from '../modules/vrc/types/rcard'
 
 export interface Onboarding {

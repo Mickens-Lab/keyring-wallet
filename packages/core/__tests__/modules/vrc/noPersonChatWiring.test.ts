@@ -2,7 +2,7 @@
  * The real connection handler (setupVrcConnectionHandler) on a fake agent: once it is set up, a plain message a
  * person sent is deleted as it is stored, on a v1 and on a v2 connection, and a message the exchange travels as is
  * left for the handler. This is the wiring; what counts as a person's message is held in
- * src/modules/chat/__tests__/noPersonChat.test.ts.
+ * src/modules/agent-chat/__tests__/noPersonChat.test.ts.
  */
 import { DidCommBasicMessageEventTypes, DidCommBasicMessageRole } from '@credo-ts/didcomm'
 

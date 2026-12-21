@@ -3,7 +3,7 @@
  *
  * Keyring talks to an agent `K_a` from its own pairwise key `K_c`, a fresh `did:key` made for that agent alone (its
  * **`chatDid`**), signed in at the mediator the chat uses. Its chat module keeps the conversation's events under
- * `chatConnectionId`, `agent-chat:<record id>`, so `modules/chat/`'s storage and `mergeByTime` run unchanged; only the
+ * `chatConnectionId`, `agent-chat:<record id>`, so `modules/agent-chat/`'s storage and `mergeByTime` run unchanged; only the
  * send is replaced (`./carrier.ts`).
  *
  * **Made once, never moved.** Each member is written only while it is absent, inside the store's own read-modify-write

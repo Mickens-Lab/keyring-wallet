@@ -18,7 +18,7 @@ import Toast from 'react-native-toast-message'
 
 import { memoryGenericRecords } from '../../../__tests__/modules/vrc/fixtures/memoryGenericRecords'
 import InAppMessageNotifier from '../../components/InAppMessageNotifier'
-import { ChatEventRecord } from '../../modules/chat/records/ChatEventRecord'
+import { ChatEventRecord } from '../../modules/agent-chat/records/ChatEventRecord'
 import { setAgentConnectEnabled } from '../../modules/connected-agents/agentConnectFlag'
 import { agentChatConnectionId } from '../../modules/connected-agents/chat/chatIdentity'
 import { AgentConnectionStore } from '../../modules/connected-agents/store'

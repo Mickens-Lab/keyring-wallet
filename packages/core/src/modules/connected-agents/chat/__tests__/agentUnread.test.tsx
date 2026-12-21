@@ -9,8 +9,8 @@ import {
   addExcludedNotificationConnectionId,
   clearExcludedNotificationConnectionIds,
 } from '../../../../hooks/notifications'
-import { ChatEventRecord } from '../../../chat/records/ChatEventRecord'
-import { setChatEventSeen } from '../../../chat/seen'
+import { ChatEventRecord } from '../../../agent-chat/records/ChatEventRecord'
+import { setChatEventSeen } from '../../../agent-chat/seen'
 import { setAgentConnectEnabled } from '../../agentConnectFlag'
 import type { AgentConnection } from '../../types'
 import { agentUnread, contactsTabBadge, useAgentUnread } from '../agentUnread'
@@ -20,7 +20,7 @@ jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 const mockAgent = { id: 'the wallet agent' }
 jest.mock('@bifold/react-hooks', () => ({ useAgent: () => ({ agent: mockAgent }) }))
 let mockEvents: Map<string, ChatEventRecord[]> | undefined
-jest.mock('../../../chat/chatEventsStore', () => ({ useAllChatEvents: () => mockEvents }))
+jest.mock('../../../agent-chat/chatEventsStore', () => ({ useAllChatEvents: () => mockEvents }))
 let mockRecords: AgentConnection[] = []
 const mockList = jest.fn(async () => mockRecords)
 jest.mock('../../store', () => ({
