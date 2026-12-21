@@ -67,7 +67,7 @@ describe('The exchange screen', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     jest.useFakeTimers()
-    // "Asks you to confirm" has its own suites (ContactAsks.details, confirmChatCard); off here, so the screen does not
+    // "Asks you to confirm" has its own suites (ContactAsks.details, confirmRequestCard); off here, so the screen does not
     // read its records in every test.
     setConfirmItsYouEnabled(false)
     vrcFlowStore.clearFlow(CONN)

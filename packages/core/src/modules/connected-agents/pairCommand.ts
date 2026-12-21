@@ -84,18 +84,9 @@ export function pairCommand(vtaDid: string | undefined, granterDid: string | und
 export const START_COMMAND = 'claude --dangerously-load-development-channels plugin:vta-agent-memory@vta-agent-memory'
 
 /**
- * The room session, run once to log in and then closed: from then on the plugin's `serve` (started with the session
- * from {@link START_COMMAND}) answers each room mention in the background, as one headless turn that signs in with the
- * room session folder's own login (or with the owner's own credential after `--share-login`), so no second terminal is
- * kept open (the plugin's README at v0.8.4-fork.15, "Room mentions are answered in the background"). Run by its full
- * path ({@link PLUGIN_BIN}); the getting-started page's step 6 does the same.
- */
-export const ROOM_SESSION_COMMAND = `${PLUGIN_BIN} room-session`
-
-/**
- * What Share sends: four numbered steps, install the plugin, pair, start the agent, then the room session, each command
- * alone on its own line so that copying the line copies only the command. The install step comes first because the
- * rest assumes the plugin is there (Alberto, 12-08). The step lines are in the phone's language; the commands never are.
+ * What Share sends: three numbered steps, install the plugin, pair, then start the agent, each command alone on its own
+ * line so that copying the line copies only the command. The install step comes first because the rest assumes the
+ * plugin is there. The step lines are in the phone's language; the commands never are.
  */
 export function pairShareText(command: string, t: TFunction): string {
   return [
@@ -111,9 +102,6 @@ export function pairShareText(command: string, t: TFunction): string {
     '',
     t('ConnectedAgents.PairShareStep2'),
     START_COMMAND,
-    '',
-    t('ConnectedAgents.PairShareStep3'),
-    ROOM_SESSION_COMMAND,
   ].join('\n')
 }
 

@@ -3341,16 +3341,6 @@ export class VtaAgentController {
   }
 
   /**
-   * A signed-in client for the rooms service (`modules/rooms`) while this
-   * phone is linked; undefined when it is not.
-   */
-  async roomsClient(agent: Agent): Promise<Pick<VtaClient, 'task' | 'supportedTypes'> | undefined> {
-    const vtaDid = this.agentAddress()
-    if (!vtaDid) return undefined
-    return this.signedIn(agent, vtaDid)
-  }
-
-  /**
    * A presence tick that failed. The agent answers a phone another device
    * removed with "DID not in ACL" (a signed permissionDenied, vta-service
    * messaging/auth.rs), which moves the link to removed, as a refused owner
@@ -4164,61 +4154,10 @@ export class VtaAgentController {
     }
   }
 
-  /** Who hears a room's change signal (`rooms/keys/changed/0.1`): the rooms service, while one runs. */
-  private readonly roomSignals = new Set<(payload: Record<string, unknown>) => void>()
-
-  /**
-   * Hear each `rooms/keys/changed/0.1` the linked agent pushes, with its payload as sent. What it may do is the
-   * listener's to decide: the rooms service acts only on one that names a watch it armed, and at most by reading that
-   * room once. Returns the way to stop hearing them.
-   */
-  onRoomSignal(listener: (payload: Record<string, unknown>) => void): () => void {
-    this.roomSignals.add(listener)
-    return () => this.roomSignals.delete(listener)
-  }
-
-  /** Who hears a read marker's move (`rooms/keys/read-marker/moved/0.1`): the rooms service, while one runs. */
-  private readonly roomReadMarkerMoves = new Set<(payload: Record<string, unknown>) => void>()
-
-  /**
-   * Hear each `rooms/keys/read-marker/moved/0.1` the linked agent pushes, with its payload as sent. The rooms service
-   * acts only on one that names a room the agent holds as that member, and at most by changing what this phone counts
-   * as unread. Returns the way to stop hearing them.
-   */
-  onRoomReadMarkerMoved(listener: (payload: Record<string, unknown>) => void): () => void {
-    this.roomReadMarkerMoves.add(listener)
-    return () => this.roomReadMarkerMoves.delete(listener)
-  }
-
   /** `fromVtaDid`: the agent whose client the message came through, where that is known. */
   private inbound(plaintext: DidCommV2PlaintextMessage, fromVtaDid?: string) {
     // The answer to a decision sent to another person's agent is that wait's, never a request.
     if (takeForeignReply(plaintext)) return
-    const body = plaintext.body as { type?: unknown; payload?: unknown } | undefined
-    if (body?.type === VTA_TASK.roomsKeysReadMarkerMoved) {
-      const payload = body.payload
-      if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return
-      for (const listener of [...this.roomReadMarkerMoves]) {
-        try {
-          listener(payload as Record<string, unknown>)
-        } catch {
-          // One listener's failure is its own; the notice still reaches the rest.
-        }
-      }
-      return
-    }
-    if (body?.type === VTA_TASK.roomsKeysChanged) {
-      const payload = body.payload
-      if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return
-      for (const listener of [...this.roomSignals]) {
-        try {
-          listener(payload as Record<string, unknown>)
-        } catch {
-          // One listener's failure is its own; the signal still reaches the rest.
-        }
-      }
-      return
-    }
     const kept = keepManagerMessage(plaintext, Date.now())
     if (kept && 'approval' in kept) {
       const { approval } = kept

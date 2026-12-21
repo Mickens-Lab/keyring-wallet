@@ -115,8 +115,6 @@ import {
   VTA_HEARTBEAT_BESIDE,
   VTA_WATCH_BESIDE,
   isKeyForSignInFirstOn,
-  isPersonActionFirstOn,
-  isRoomInViewFirstOn,
   VTA_READ_LANE_SIZE,
 } from './vtaReadLane'
 import {
@@ -1242,13 +1240,6 @@ const inFlightPriority = new WeakMap<Promise<void>, Priority>()
 export interface Priority {
   first: boolean
   raise?: () => void
-  /** A read the open room's screen asks (vtaReadLane VTA_ROOM_IN_VIEW_FIRST): goes first where that is on. */
-  inView?: boolean
-  /**
-   * A step of an action the person started and is watching, such as accepting a room offer (vtaReadLane
-   * VTA_PERSON_ACTION_FIRST): goes first where that is on.
-   */
-  person?: boolean
 }
 
 /** How many clients this run has made: each is named by its number in the log ("client 3"), never by a DID. */
@@ -2167,12 +2158,7 @@ export class VtaClient {
       // A member's own write goes ahead of what is queued, behind any other part of a write, in the order asked; what
       // is on the wire runs on (vtaReadLane, goesFirst). So does a key a sign-in waits for, where that is on.
       const keyFirst = () => isKeyForSignInFirstOn() && priority?.first === true
-      // So does the open room's own read, where that is on: a read-lane task only, never anything else asked so.
-      const viewFirst = isRoomInViewFirstOn() && priority?.inView === true && inReadLane(type)
-      // So does a step of an action the person started and is watching (joining a room, accepting its offer), where
-      // that is on (VTA_PERSON_ACTION_FIRST): what a background refresh queued waits behind it, not it behind them.
-      const personFirst = isPersonActionFirstOn() && priority?.person === true
-      if (goesFirst(type, payload) || keyFirst() || viewFirst || personFirst) this.placeFirst(queued)
+      if (goesFirst(type, payload) || keyFirst()) this.placeFirst(queued)
       else this.waiting.push(queued)
       if (priority)
         priority.raise = () => {

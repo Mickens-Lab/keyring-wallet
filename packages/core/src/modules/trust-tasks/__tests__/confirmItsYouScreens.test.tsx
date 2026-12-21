@@ -110,13 +110,13 @@ describe("the contact's row", () => {
     expect(tree.getByTestId(id(ConfirmItsYouRowIds.status)).props.children).toBe('ConfirmItsYou.WaitingTitle')
   })
 
-  test.each([['row'], ['button'], ['sheet']] as const)(
+  test.each([['row'], ['button']] as const)(
     'the %s form has no box to type in, and Send goes with one tap',
     async (variant) => {
       jest.spyOn(confirmItsYou, 'confirmAsksOn').mockResolvedValue([])
       const send = jest.spyOn(confirmItsYou, 'sendConfirmRequest').mockResolvedValue('sent')
       const tree = await show(<ConfirmItsYouRow variant={variant} connectionId={CONN} name="Jordan" />)
-      // The row and the button open the form first; the sheet is the form.
+      // Each opens the form first.
       if (variant === 'row') await press(tree, ConfirmItsYouRowIds.open)
       if (variant === 'button') await press(tree, ConfirmItsYouRowIds.button)
       expect(tree.getByTestId(id(ConfirmItsYouRowIds.send))).toBeTruthy()
@@ -136,7 +136,7 @@ describe("the contact's row", () => {
   ])('a request that is %s: no form of the row draws words an earlier version kept with it', async (_name, one) => {
     expect(JSON.stringify(one)).toContain(TYPED)
     jest.spyOn(confirmItsYou, 'confirmAsksOn').mockResolvedValue([one, { ...one, threadId: 't-0' }])
-    for (const variant of ['row', 'button', 'sheet'] as const) {
+    for (const variant of ['row', 'button'] as const) {
       const tree = await show(<ConfirmItsYouRow variant={variant} connectionId={CONN} name="Jordan" />)
       if (variant === 'row') expect(drawn(tree)).toContain('ConfirmItsYou.')
       expect(drawn(tree)).not.toContain(TYPED)

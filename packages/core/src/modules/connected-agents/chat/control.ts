@@ -8,7 +8,7 @@
  * | Type | Direction | What Keyring does |
  * |---|---|---|
  * | `keyring/agent/settings/1.0` | to the agent | {@link AgentControl.sendSettings}, on a change of `answersOthers` or the memories; intent first; newest wins |
- * | `keyring/agent/room-offer/1.2` | to the agent | {@link AgentControl.sendRoomOffer}, from a room add (P1, fb-P1c); 1.1 adds the optional `roomName` (WO-67), 1.2 the optional `recordMembers` |
+ * | `keyring/agent/room-offer/1.2` | to the agent | never sent: this app has no rooms. An intent an earlier version left unsent is dropped by {@link AgentControl.resendPending} |
  * | `keyring/agent/revoked/1.0` | to the agent | {@link AgentControl.tellAgent}, `revokeAgentConnection`'s `tellAgent`; intent first |
  * | `keyring/agent/vdc-grant/1.0` | to the agent | {@link AgentControl.sendVdcGrant}, the stored `vdcGrant`; intent first |
  * | `keyring/agent/vdc-acceptance/1.0` | from the agent | checked with `verifyVdcPair`; on `ok` stored as `vdcAcceptance` |
@@ -27,8 +27,7 @@
  * after the carrier answers `sent`. A crash between the two leaves an intent not marked sent, which
  * {@link AgentControl.resendPending} sends again with the same envelope `id`; a copy the agent already had is
  * `repeated` there and does nothing. A re-issued grant is a new document with a new `id`; a resend of one grant keeps
- * its `id`. The room offer (fb-P1b) and the settings (fb-P1e) have an intent too: an offer for room A is never replaced
- * by one for room B, and an Off may have no next to replace it.
+ * its `id`. The settings have an intent too: an Off may have no next to replace it.
  *
  * **Newest wins.** For the two state types the receiver refuses a document not newer than the last it applied, and an
  * envelope's `issuedAt` is in whole seconds. So two settings sent within one second would make the second
@@ -64,7 +63,8 @@
  *   `did:key` and when it was bound), with `store.update`, only while the record is `active` under that same key and
  *   VTA; a newer binding replaces it, an older one never does. A refused one is an `hcpBindingRefused` receipt and
  *   writes nothing. The AI agents list joins it with the HCP connection of that client (`../linked/rows.ts`).
- * - A type Keyring only sends (settings, room offer, revoked, grant) arriving here is `notForKeyring`, and nothing acts.
+ * - A type that only goes to an agent (settings, room offer, revoked, grant) arriving here is `notForKeyring`, and
+ *   nothing acts.
  *
  * `lastHeartbeatAt` and `lastReplyAt` are written onto the agent's record beside §3.11's members ({@link ChatLiveness});
  * `types.ts` is not this part's to edit, so they are declared here, and every other writer spreads the record and keeps
@@ -79,8 +79,6 @@
  * - `sendSettings(id)` after each change of `answersOthers` (`setAnswersOthers`, fb-P1e) and on an app-language change
  *   (`useSettingsLocale`);
  * - `resendPending()`, the repair: `services.reconcile`, as its own step, after `reconcileAgents` (fb-P1e);
- * - `sendRoomOffer`: no caller since the rooms were removed; an offer's intent left unsent is dropped by
- *   `resendPending`, never resent.
  * - `sendCredentialRemoved`: the credential reconcile (`credentials/reconcile.ts`, 7.23 K23-d), through
  *   `services.reconcile`; its intents are resent by `resendPending` like the others.
  *
@@ -104,7 +102,7 @@ import { readHostClaim } from '../hostClaim'
 import { agentLabel } from './agentLabel'
 import type { AgentChatCarrier, AgentChatInbound, CarrierResult } from './carrier'
 import { agentChatConnectionId, type ChatIdentityKms, ensureChatIdentity } from './chatIdentity'
-import { isDrawableName, type MentionReport, type MentionReportRefusal, parseMentionReport } from './mentionReport'
+import { type MentionReport, type MentionReportRefusal, parseMentionReport } from './mentionReport'
 import { parseSuggestNote, type SuggestedNote, type SuggestNoteRefusal } from './suggestNote'
 import { type HcpBindingRefusal, readHcpBinding } from './hcpBinding'
 import {
@@ -267,26 +265,6 @@ export type ControlSendSkipped =
   | { result: 'notConfirmed' }
   | { result: 'notPairingKey' }
 
-/** A room offer's members (the vectors' `room-offer`, at 1.1): P1 rooms. */
-export type RoomOffer = {
-  roomId: string
-  hostDid: string
-  tier: string
-  handleToMention?: string
-  contexts?: string[]
-  /**
-   * 1.1: the room's name as the room shows it to its members, for the plugin's mention report (RM4b). Absent when
-   * Keyring does not know it; never an empty string (see {@link buildRoomOffer}).
-   */
-  roomName?: string
-  /**
-   * 1.2: the room profile's `recordMembers` as this phone read it (the owner's VTA holds `roomOpen`; the agent, with
-   * `room-present` only, is refused the profile read). The plugin's name record and its writer's member rule use it
-   * instead of reading the profile. Absent when this phone could not read the profile: the agent then reads it itself.
-   */
-  recordMembers?: string[]
-}
-
 /** Why an acceptance was refused: `verifyVdcPair`'s reason, or the record's state. */
 export type AcceptanceRefusalReason =
   | VdcProblem
@@ -344,7 +322,7 @@ interface ControlIntent extends Record<string, unknown> {
   payload: Record<string, unknown>
   /** For the grant: the digest of the grant this intent carries, so a re-issue is a new document. */
   grantDigest?: string
-  /** For a room offer: the room, so each room's offer is its own intent (fb-P1b). */
+  /** For a room offer an earlier version wrote: the room, since each room's offer was its own intent. */
   roomId?: string
   /** For Keyring's credential-removed line: `credential-removed|<memoryId>|<item key>`, one intent per item (K23-d). */
   lineKey?: string
@@ -366,7 +344,7 @@ interface LastSent extends Record<string, unknown> {
 const intentKey = (agentId: string, base: string, roomId?: string) =>
   roomId === undefined ? `${agentId} ${base}` : `${agentId} ${base}|${roomId}`
 
-/** A payload as a stable string: the same offer, whatever the order its members were written in. */
+/** A payload as a stable string: the same members, whatever the order they were written in. */
 const canonicalOf = (value: unknown): string =>
   JSON.stringify(value, (_key, v: unknown) =>
     v && typeof v === 'object' && !Array.isArray(v)
@@ -374,40 +352,6 @@ const canonicalOf = (value: unknown): string =>
       : v
   )
 
-/**
- * The room offer for `record`'s agent and `room` (fb-P1b): the room, its host and tier, the handle to mention, and the
- * agent's memories (informational, §3.6 step 5), and since 1.1 the room's name as the room shows it to its members
- * (`room.name`, the name Keyring holds for the room; WO-67, A1). A room whose name Keyring does not know (absent, empty
- * or only white space) gives no `roomName` key: never an empty string. So does a name the plugin could not name the
- * room by in its mention report: `roomName` is sent only when it is a name by the report's `names` rule
- * ({@link isDrawableName}), and then unchanged, never trimmed or altered.
- */
-export function buildRoomOffer(
-  record: Pick<AgentConnection, 'handle' | 'memoryContexts'>,
-  room: { roomId: string; hostDid: string; tier: string; name?: string; recordMembers?: readonly string[] }
-): RoomOffer {
-  return withKnownRoomName({
-    roomId: room.roomId,
-    hostDid: room.hostDid,
-    tier: room.tier,
-    ...(record.handle ? { handleToMention: record.handle } : {}),
-    contexts: [...record.memoryContexts],
-    ...(room.recordMembers ? { recordMembers: [...room.recordMembers] } : {}),
-    roomName: room.name,
-  })
-}
-
-/**
- * `offer` with its `roomName`, unchanged, only when it is a name by the mention report's `names` rule
- * ({@link isDrawableName}). Any other (absent, empty, only white space, white space at either end, a line or direction
- * control, more than 200 code points) drops the key, the same as an unknown name: the plugin names the room in its
- * mention report by this value, and Keyring would refuse every such report as `room`.
- */
-function withKnownRoomName(offer: RoomOffer): RoomOffer {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { roomName, ...rest } = offer
-  return isDrawableName(roomName) ? { ...rest, roomName } : rest
-}
 const iso = (ms: number) => new Date(ms).toISOString()
 
 /**
@@ -772,31 +716,6 @@ export class AgentControl {
   }
 
   /**
-   * `keyring/agent/room-offer/1.2` (P1 rooms; fb-P1b; 1.1 adds `roomName`, WO-67; 1.2 adds `recordMembers`), one per room. A `roomName` is
-   * sent unchanged when it is a name by the mention report's `names` rule ({@link isDrawableName}), and not at all
-   * otherwise (absent, empty, only white space, or not drawable): the payload then has no `roomName` key. An offer
-   * for room A is never replaced by one for room B: each is its own intent (agent, type and room), written before the
-   * send and kept until the carrier takes it, then sent again by {@link resendPending}. It keeps its first envelope
-   * `id` while it offers the same room the same way, and every send of it, first or again, is stamped by the state
-   * rule (at least one second after the last room offer sent to that agent), so a resent offer is newer than the last
-   * one the agent applied. A refusal settles the intent, as for every type, and is returned: the room row records it
-   * (fb-P1c). Unreachable keeps it.
-   */
-  public async sendRoomOffer(id: string, given: RoomOffer): Promise<ControlSendResult | ControlSendSkipped> {
-    const offer = withKnownRoomName(given)
-    return this.sendWithIntent(
-      id,
-      ENVELOPE_TYPE.roomOffer,
-      (_record, existing) => ({
-        id: existing && canonicalOf(existing.payload) === canonicalOf(offer) ? existing.id : newEnvelopeId(),
-        payload: { ...offer },
-        roomId: offer.roomId,
-      }),
-      { roomId: offer.roomId, stamped: true }
-    )
-  }
-
-  /**
    * A state type to the agent, stamped at least one second after the last of its type sent to it, so the agent's
    * "newest wins" never takes it for older. One at a time per agent and type.
    *
@@ -943,20 +862,19 @@ export class AgentControl {
     plan: (
       record: AgentConnection,
       existing: ControlIntent | undefined
-    ) => Pick<ControlIntent, 'id' | 'payload' | 'grantDigest' | 'roomId' | 'lineKey'> | ControlSendSkipped,
+    ) => Pick<ControlIntent, 'id' | 'payload' | 'grantDigest' | 'lineKey'> | ControlSendSkipped,
     /**
-     * `roomId`: one intent per room (a room offer). `subKey`: one intent per that key (Keyring's line, per item).
-     * `stamped`: each send is stamped by the state rule. `beforeSend`: run after the intent is written and before each
-     * send of it; a throw leaves the intent unsent, for the repair.
+     * `subKey`: one intent per that key (Keyring's line, per item). `stamped`: each send is stamped by the state rule.
+     * `beforeSend`: run after the intent is written and before each send of it; a throw leaves the intent unsent, for
+     * the repair.
      */
     options: {
-      roomId?: string
       subKey?: string
       stamped?: boolean
       beforeSend?: (record: AgentConnection, intent: ControlIntent) => Promise<void>
     } = {}
   ): Promise<ControlSendResult | ControlSendSkipped> {
-    const key = intentKey(id, envelopeBaseType(type), options.roomId ?? options.subKey)
+    const key = intentKey(id, envelopeBaseType(type), options.subKey)
     type Prepared =
       | ControlSendSkipped
       | { refusedBefore: ControlSendResult }
@@ -969,8 +887,8 @@ export class AgentControl {
       if ('result' in planned) return planned
       const kept = existing !== undefined && existing.id === planned.id
       // The same document, already refused: a refusal spends it for every caller, not only for the repair. A retried
-      // revoke's tellAgent or a room row's repeated offer gets the stored refusal back, unsent, and the intent stays
-      // settled. A new document (a re-issued grant, a changed offer) has a new id and is sent.
+      // revoke's tellAgent gets the stored refusal back, unsent, and the intent stays settled. A new document (a
+      // re-issued grant) has a new id and is sent.
       if (kept && existing.refusedAt && existing.refusal)
         return { refusedBefore: { ...existing.refusal, envelopeId: existing.id } }
       const intent: ControlIntent = {
@@ -979,7 +897,6 @@ export class AgentControl {
         id: planned.id,
         payload: planned.payload,
         ...(planned.grantDigest ? { grantDigest: planned.grantDigest } : {}),
-        ...(planned.roomId ? { roomId: planned.roomId } : {}),
         ...(planned.lineKey ? { lineKey: planned.lineKey } : {}),
         writtenAt: kept ? existing.writtenAt : iso(this.now),
         // A new document is not sent yet; the same one already sent stays sent until this send answers.
@@ -1079,7 +996,7 @@ export class AgentControl {
         await deleteKeyed(this.deps.agent, RECORD_TYPE, INTENT, intentKey(intent.agentId, base, sub))
         outcome.dropped.push(label)
       } else if (result.result === 'closedMediator' || result.result === 'refused') {
-        // Refused on this resend: settled, so it leaves the repair (the room row records a refused offer, fb-P1c).
+        // Refused on this resend: settled, so it leaves the repair.
         outcome.dropped.push(label)
       } else if (result.result === 'sent') outcome.sent.push(label)
       else outcome.pending.push(label)

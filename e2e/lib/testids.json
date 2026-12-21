@@ -555,25 +555,6 @@
     "ConfirmActionWithPIN": ["src/screens/PINVerify.tsx"],
     "ConfirmBiometric": ["src/components/modals/BiometricConfirmationModal.tsx"],
     "ConfirmButton": ["src/components/modals/CommonRemoveModal.tsx"],
-    "ConfirmChatAskAgain": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatAskAgainLine": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatCancel": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatCompact": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatEarlier": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatExpiresMine": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatExpiresTheirs": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatFoldOpen": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatHide": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatItsMe": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatMine": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatMineLine": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatNotMe": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatReceived": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatSaid": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatStatus": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatSteps": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatTheirLine": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
-    "ConfirmChatTheirs": ["src/modules/trust-tasks/screens/ConfirmChatCard.tsx"],
     "ConfirmDeclineButton": ["src/components/modals/CommonRemoveModal.tsx"],
     "ConfirmDeleteProfileButton": ["src/components/modals/CommonRemoveModal.tsx"],
     "ConfirmItsYou": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
@@ -593,16 +574,22 @@
     "ConfirmItsYouNotMe": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
     "ConfirmItsYouNotNow": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
     "ConfirmItsYouOpen": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
-    "ConfirmItsYouProof": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
-    "ConfirmItsYouProofToggle": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouSaid": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouSend": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouSent": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
     "ConfirmItsYouSheet": ["src/modules/trust-tasks/components/ConfirmItsYouModal.tsx"],
-    "ConfirmItsYouShort": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouStatus": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmItsYouSteps": ["src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx"],
     "ConfirmRemoveButton": ["src/components/modals/CommonRemoveModal.tsx"],
+    "ConfirmRequestExpiresTheirs": ["src/modules/trust-tasks/screens/ConfirmRequestCard.tsx"],
+    "ConfirmRequestHide": ["src/modules/trust-tasks/screens/ConfirmRequestCard.tsx"],
+    "ConfirmRequestItsMe": ["src/modules/trust-tasks/screens/ConfirmRequestCard.tsx"],
+    "ConfirmRequestNotMe": ["src/modules/trust-tasks/screens/ConfirmRequestCard.tsx"],
+    "ConfirmRequestReceived": ["src/modules/trust-tasks/screens/ConfirmRequestCard.tsx"],
+    "ConfirmRequestSaid": ["src/modules/trust-tasks/screens/ConfirmRequestCard.tsx"],
+    "ConfirmRequestStatus": ["src/modules/trust-tasks/screens/ConfirmRequestCard.tsx"],
+    "ConfirmRequestTheirLine": ["src/modules/trust-tasks/screens/ConfirmRequestCard.tsx"],
+    "ConfirmRequestTheirs": ["src/modules/trust-tasks/screens/ConfirmRequestCard.tsx"],
     "ConnectAgentChecking": ["src/modules/connected-agents/screens/ConnectAgentForm.tsx"],
     "ConnectAgentContinue": ["src/modules/connected-agents/screens/ConnectAgentForm.tsx"],
     "ConnectAgentForm": ["src/modules/connected-agents/screens/ConnectAgentForm.tsx"],
@@ -2251,63 +2238,6 @@
       "src/modules/trust-tasks/screens/CommunityMark.tsx": "VtiCommunityIds.markIcon"
     },
     {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.askAgain"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.askAgainLine"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.cancel"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.compact"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.earlier"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.expiresMine"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.expiresTheirs"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.foldOpen"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.hide"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.itsMe"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.mine"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.mineLine"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.notMe"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.received"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.said"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.status"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.steps"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "ConfirmChatCardIds.theirs"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmChatCard.tsx": "testID"
-    },
-    {
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.alarm"
     },
     {
@@ -2332,12 +2262,6 @@
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.open"
     },
     {
-      "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.proof"
-    },
-    {
-      "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.proofToggle"
-    },
-    {
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.row"
     },
     {
@@ -2347,13 +2271,37 @@
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.send"
     },
     {
-      "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.sheet"
-    },
-    {
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.status"
     },
     {
       "src/modules/trust-tasks/screens/ConfirmItsYouRow.tsx": "ConfirmItsYouRowIds.steps"
+    },
+    {
+      "src/modules/trust-tasks/screens/ConfirmRequestCard.tsx": "ConfirmRequestCardIds.expiresTheirs"
+    },
+    {
+      "src/modules/trust-tasks/screens/ConfirmRequestCard.tsx": "ConfirmRequestCardIds.hide"
+    },
+    {
+      "src/modules/trust-tasks/screens/ConfirmRequestCard.tsx": "ConfirmRequestCardIds.itsMe"
+    },
+    {
+      "src/modules/trust-tasks/screens/ConfirmRequestCard.tsx": "ConfirmRequestCardIds.notMe"
+    },
+    {
+      "src/modules/trust-tasks/screens/ConfirmRequestCard.tsx": "ConfirmRequestCardIds.received"
+    },
+    {
+      "src/modules/trust-tasks/screens/ConfirmRequestCard.tsx": "ConfirmRequestCardIds.said"
+    },
+    {
+      "src/modules/trust-tasks/screens/ConfirmRequestCard.tsx": "ConfirmRequestCardIds.status"
+    },
+    {
+      "src/modules/trust-tasks/screens/ConfirmRequestCard.tsx": "ConfirmRequestCardIds.theirs"
+    },
+    {
+      "src/modules/trust-tasks/screens/ConfirmRequestCard.tsx": "testID"
     },
     {
       "src/modules/trust-tasks/screens/DidDetails.tsx": "`${testIdStem}Copy`"

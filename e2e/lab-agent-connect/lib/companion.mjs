@@ -106,8 +106,7 @@ export function runCompanion(run) {
   const lines = [
     `# ${run.date} — The agent connect lab leg, run ${run.runId}: the walk after pairing`,
     "",
-    "Companion to [`../agent-connect-plan.md`](../agent-connect-plan.md). Not revised afterwards: each run of the lab leg",
-    "(`e2e/lab-agent-connect/run.mjs`) writes its own dated companion.",
+    "Not revised afterwards: each run of the lab leg (`e2e/lab-agent-connect/run.mjs`) writes its own dated companion.",
     "",
     "## Summary",
     "<!-- plan-part: human -->",
@@ -164,17 +163,5 @@ export function runCompanion(run) {
   return lines.join("\n");
 }
 
-/** The next free row number of the plan's review index (section 12): its rows link a companion each. */
-export function nextReviewRow(planText) {
-  const ns = [...String(planText ?? "").matchAll(/^\| (\d+) \| \[`agent-connect-plan\//gm)].map((m) => Number(m[1]));
-  return ns.length ? Math.max(...ns) + 1 : 1;
-}
-
 /** The screenshots' folder beside the companion: `2026-11-30-bam.md` keeps them in `walk-2026-11-30-bam/`. */
 export const shotsFolder = (file) => `walk-${file.replace(/\.md$/, "")}`;
-
-/** The review-index row to add to the plan's section 12 with the companion, in the same commit. */
-export const reviewIndexRow = (rev, file, run) => {
-  const t = tally(run.rows);
-  return `| ${rev} | [\`agent-connect-plan/${file}\`](./agent-connect-plan/${file}): the lab leg's run \`${run.runId}\`: the pairing ${run.pair?.outcome === "paired" ? "paired" : cell(pairingLine(run.pair))}; the walk ${t.reached} reached, ${t.failed} failed, ${t.waits} waiting on the local lab community, ${t.notReached} not reached by this walk, ${t.stopped} not walked |`;
-};

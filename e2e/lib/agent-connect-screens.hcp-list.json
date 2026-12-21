@@ -1,7 +1,5 @@
 {
   "about": "Your profile (12-05: the person's notes and every HCP reader, never listed as AI agents), its readers' after-revoke notice lines and the HCP Revoke sheet (step 7.27, backlog Section C part U2). Read with agent-connect-screens.json by the screen catalogue, with the same fields. HCP words are the Hcp.<key> ids of hcp/copy.ts, read back through __tests__/fixtures/hcpWordSource.ts. Agent names and times are data, not words, so no entry lists them.",
-  "canvas": "docs/plans/agent-connect-plan/canvas/",
-  "kit": "docs/plans/agent-connect-plan/mockups/",
   "states": [
     {
       "id": "hcp-list",

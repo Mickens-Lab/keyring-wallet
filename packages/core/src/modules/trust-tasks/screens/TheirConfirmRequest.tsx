@@ -1,6 +1,6 @@
 /**
  * The contact's "Confirm it's you" request to this phone, on the contact's page: the same card that answers it
- * anywhere (ConfirmChatCard, behind the phone's own lock), read from the record Confirm it's you keeps.
+ * anywhere (ConfirmRequestCard, behind the phone's own lock), read from the record Confirm it's you keeps.
  *
  * The page draws it in two places, and a request shows in exactly one of them:
  *  - `place="top"`: a request that waits for an answer, and for as long as the page stays up after that, so the card
@@ -15,7 +15,7 @@
  */
 import React from 'react'
 
-import ConfirmChatCard, { theirStatusOf } from './ConfirmChatCard'
+import ConfirmRequestCard, { theirStatusOf } from './ConfirmRequestCard'
 import { useConfirmRecords } from './useConfirmRecords'
 
 interface Props {
@@ -37,9 +37,9 @@ const TheirConfirmRequest: React.FC<Props> = ({ connectionId, name, place, seenO
     if (!seenOpen.has(key)) return null
   } else if (open || seenOpen.has(key)) return null
   return (
-    <ConfirmChatCard
+    <ConfirmRequestCard
       key={key}
-      entry={{ side: 'theirs', prompt: theirs.prompt, ...(theirs.answeredAt ? { answeredAt: theirs.answeredAt } : {}) }}
+      entry={{ prompt: theirs.prompt, ...(theirs.answeredAt ? { answeredAt: theirs.answeredAt } : {}) }}
       connectionId={connectionId}
       name={name}
       onChanged={reload}

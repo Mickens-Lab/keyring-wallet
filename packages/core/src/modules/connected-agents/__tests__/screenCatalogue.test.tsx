@@ -42,13 +42,13 @@ type ScreenState = {
   frameOnly?: Array<{ what: string; why: string }>
   appOnly?: Array<{ what: string; why: string }>
 }
-type Manifest = { canvas: string; kit: string; states: ScreenState[] }
+type Manifest = { states: ScreenState[] }
 
 const ROOT = path.resolve(__dirname, '../../../../../..')
 /**
  * The manifest is every `e2e/lib/agent-connect-screens*.json`, and the drawings every `fixtures/screenStates*.tsx`
  * (each exporting SCREEN_STATES), so a piece of work adds its own pair of files and writes no file another writes. The
- * first is the base file, `agent-connect-screens.json`; the others add states and name the same canvas and kit folders.
+ * first is the base file, `agent-connect-screens.json`; the others add states.
  */
 // The base manifest is found by its name, not by sort position: a part's suffix that sorts before "json" (".acting-as",
 // ".delete", ".hcp-…") would otherwise come first and be taken for the base.
@@ -64,11 +64,7 @@ const MANIFESTS: Array<{ file: string } & Manifest> = MANIFEST_FILES.map((file) 
   file,
   ...JSON.parse(readFileSync(path.join(ROOT, 'e2e/lib', file), 'utf8')),
 }))
-const MANIFEST: Manifest = {
-  canvas: MANIFESTS[0].canvas,
-  kit: MANIFESTS[0].kit,
-  states: MANIFESTS.flatMap((m) => m.states),
-}
+const MANIFEST: Manifest = { states: MANIFESTS.flatMap((m) => m.states) }
 const FIXTURES = path.join(__dirname, 'fixtures')
 const DRAWING_FILES = readdirSync(FIXTURES)
   .filter((name) => /^screenStates.*\.tsx$/.test(name))
@@ -137,7 +133,7 @@ describe('agent connect screen catalogue (a check on words, not 7.11 evidence)',
     expect(new Set(listed).size).toBe(listed.length)
   })
 
-  it('reads every manifest and drawing file, names one canvas and kit folder, and draws no state twice', () => {
+  it('reads every manifest and drawing file, and draws no state twice', () => {
     expect(MANIFEST_FILES[0]).toBe(BASE_MANIFEST)
     // Control: a part whose suffix sorts before ".json" still comes after the base, and a missing base is not invented.
     expect(
@@ -145,9 +141,6 @@ describe('agent connect screen catalogue (a check on words, not 7.11 evidence)',
     ).toEqual([BASE_MANIFEST, 'agent-connect-screens.acting-as.json', 'agent-connect-screens.z.json'])
     expect(manifestOrder(['agent-connect-screens.acting-as.json'])[0]).not.toBe(BASE_MANIFEST)
     expect(DRAWING_FILES).toContain('screenStates.tsx')
-    expect(MANIFESTS.filter((m) => m.canvas !== MANIFEST.canvas || m.kit !== MANIFEST.kit).map((m) => m.file)).toEqual(
-      []
-    )
     // Two drawing files may not both draw one state: Object.assign would silently keep the later one.
     const drawn = DRAWINGS.flatMap((d) => Object.keys(d.states))
     expect(drawn.filter((key, i) => drawn.indexOf(key) !== i)).toEqual([])

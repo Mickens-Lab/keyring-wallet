@@ -1248,10 +1248,6 @@ describe('the first chat message goes once the introduction is sent', () => {
         (t) =>
           t.control.sendCredentialRemoved(t.record.id, 'A credential was removed', { memoryId: 'm', itemKey: 'i' }),
       ],
-      [
-        'a room offer',
-        (t) => t.control.sendRoomOffer(t.record.id, { roomId: 'did:webvh:r', hostDid: VTA, tier: 'open' } as never),
-      ],
     ]
     it.each(kinds)('%s', async (_name, send) => {
       const t = await freshPairing({ vdcGrant: grant })

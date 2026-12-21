@@ -1,7 +1,5 @@
 {
   "about": "\"What <name> saw\" on the HCP lane (step 7.29, C4; backlog 4 part 11), as a view: unreachable, behind the HCP flag. Read with agent-connect-screens.json by the screen catalogue, with the same fields. Its words are the HcpWhatItSaw.<key> ids of hcp/whatItSaw/copy.ts, read back through __tests__/fixtures/hcpWordSource.ts. Agent names, category and purpose labels, counts and times are data inside those words, so no entry lists them.",
-  "canvas": "docs/plans/agent-connect-plan/canvas/",
-  "kit": "docs/plans/agent-connect-plan/mockups/",
   "states": [
     {
       "id": "hcp-what-it-saw",

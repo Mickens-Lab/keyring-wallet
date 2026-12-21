@@ -1,8 +1,8 @@
 /**
- * The control messages and the acceptance (backlog 2, fb-C3; plan §3.4, §3.9, §7.9): each of the vectors' six types
- * goes through fb-C2's envelope, Keyring's four out and the agent's two in; the acceptance is checked with
- * `verifyVdcPair` and stored only on `ok`; the revoked message and the grant write their intent before the send; and
- * the heartbeat moves the liveness state.
+ * The control messages and the acceptance: each of the vectors' types that this app sends or takes goes through the
+ * envelope, Keyring's three out and the agent's two in; the acceptance is checked with `verifyVdcPair` and stored
+ * only on `ok`; the revoked message and the grant write their intent before the send; and the heartbeat moves the
+ * liveness state.
  */
 import { readFileSync } from 'fs'
 import { join } from 'path'
@@ -17,24 +17,18 @@ import { memoryGenericRecords } from '../../../../../__tests__/modules/vrc/fixtu
 import { parseChatEvent } from '../../../chat/chatEvent'
 import { chatEventsStore } from '../../../chat/chatEventsStore'
 import { ChatEventRecord } from '../../../chat/records/ChatEventRecord'
+import { putKeyed } from '../../../trust-tasks/module/keyedRecords'
 import { setAgentConnectEnabled } from '../../agentConnectFlag'
 import { setAgentRoomsEnabled } from '../../agentRoomsFlag'
 import type { RevokeDeps } from '../../revoke'
 import { AgentConnectionStore } from '../../store'
-import {
-  agentRecord,
-  answeredIntroduction,
-  FIXTURE_NOW,
-  LONGEST_ROOM_NAME,
-  NOT_DRAWABLE_ROOM_NAMES,
-} from '../../testing/fixtures'
+import { agentRecord, answeredIntroduction, FIXTURE_NOW } from '../../testing/fixtures'
 import type { AgentConnection } from '../../types'
 import { buildVdcAcceptance, buildVdcGrant, type SignedVdc, vdcScopeFor } from '../../vdc'
 import type { AgentChatHandler, AgentChatInbound, AgentChatPlaintext, CarrierResult } from '../carrier'
 import {
   AgentControl,
   type AgentControlDeps,
-  buildRoomOffer,
   connectionState,
   type ControlReceipt,
   KEYRING_LINE_TAG,
@@ -53,7 +47,6 @@ import {
   type SignedEnvelope,
   verifyEnvelope,
 } from '../envelope'
-import { isDrawableName } from '../mentionReport'
 import { MemorySeenIdStore } from '../seenIds'
 import { sendStoredGrant } from '../../grantSend'
 
@@ -220,9 +213,35 @@ async function connectedWithGrant(t: ReturnType<typeof setup>, overrides: Partia
   return { record, grant }
 }
 
+/**
+ * A room offer's intent as an earlier version of the app wrote it before its send, under the key that version used
+ * (the agent, the type's base and the room): written, and not taken by the carrier. Nothing writes one now.
+ */
+const leftRoomOffer = (
+  t: ReturnType<typeof setup>,
+  agentId: string,
+  room: { roomId: string; hostDid: string; tier: string },
+  settled: Record<string, unknown> = {}
+) =>
+  putKeyed(
+    t.deps.agent,
+    'keyring/agent-control',
+    'intent',
+    `${agentId} ${envelopeBaseType(ENVELOPE_TYPE.roomOffer)}|${room.roomId}`,
+    {
+      agentId,
+      type: ENVELOPE_TYPE.roomOffer,
+      id: `urn:uuid:left-${room.roomId}`,
+      payload: { ...room },
+      roomId: room.roomId,
+      writtenAt: new Date(t.now()).toISOString(),
+      ...settled,
+    }
+  )
+
 const body = (plaintext: AgentChatPlaintext) => plaintext.body as unknown as SignedEnvelope
 
-describe("Keyring's four types round-trip through the envelope", () => {
+describe("Keyring's three types round-trip through the envelope", () => {
   it('settings: answersOthers and the handle, signed by chatDid to agentDid, and the agent accepts it', async () => {
     const t = setup()
     await connectedWithGrant(t, { answersOthers: true })
@@ -299,100 +318,6 @@ describe("Keyring's four types round-trip through the envelope", () => {
     await t.control.sendSettings(t.record.id, { locale: 'en' })
     const [{ plaintext }] = t.sent
     expect(Object.keys(body(plaintext).payload)).not.toContain('defaultMemory')
-  })
-
-  it('room offer: the offer as given (P1, no caller yet)', async () => {
-    const t = setup()
-    await connectedWithGrant(t)
-    const offer = {
-      roomId: 'did:webvh:QmRoom:rooms.example',
-      hostDid: 'did:webvh:QmHost:h.example',
-      tier: 'attributed',
-    }
-    expect(await t.control.sendRoomOffer(t.record.id, offer)).toMatchObject({ result: 'sent' })
-    const [{ plaintext }] = t.sent
-    expect((await t.agentReads(plaintext)).result).toBe('ok')
-    expect(body(plaintext)).toMatchObject({
-      type: 'keyring/agent/room-offer/1.2',
-      payload: { ...offer, version: '1.2' },
-    })
-    expect(body(plaintext).payload).not.toHaveProperty('roomName')
-  })
-
-  it("room offer 1.2: the room profile's recordMembers go with the offer, and the agent accepts it", async () => {
-    const t = setup()
-    await connectedWithGrant(t)
-    const offer = {
-      roomId: 'did:webvh:QmRoom:rooms.example',
-      hostDid: 'did:webvh:QmHost:h.example',
-      tier: 'open',
-      recordMembers: ['kind', 'memberProfile'],
-    }
-    expect(await t.control.sendRoomOffer(t.record.id, offer)).toMatchObject({ result: 'sent' })
-    const [{ plaintext }] = t.sent
-    expect((await t.agentReads(plaintext)).result).toBe('ok')
-    expect(body(plaintext)).toMatchObject({
-      type: 'keyring/agent/room-offer/1.2',
-      payload: { ...offer, version: '1.2' },
-    })
-  })
-
-  it('room offer 1.1: an offer from a room with a name carries it as roomName, and the agent accepts it', async () => {
-    const t = setup()
-    await connectedWithGrant(t)
-    const offer = {
-      roomId: 'did:webvh:QmRoom:rooms.example',
-      hostDid: 'did:webvh:QmHost:h.example',
-      tier: 'attributed',
-      roomName: 'Book club',
-    }
-    expect(await t.control.sendRoomOffer(t.record.id, offer)).toMatchObject({ result: 'sent' })
-    const [{ plaintext }] = t.sent
-    expect((await t.agentReads(plaintext)).result).toBe('ok')
-    expect(body(plaintext)).toMatchObject({
-      type: 'keyring/agent/room-offer/1.2',
-      payload: { ...offer, version: '1.2' },
-    })
-  })
-
-  it.each([
-    ['absent', undefined],
-    ['empty', ''],
-    ['only white space', '  '],
-  ])('CONTROL, room offer 1.1: a room name %s gives no roomName key, never an empty string', async (_what, name) => {
-    const t = setup()
-    await connectedWithGrant(t)
-    const offer = { roomId: 'did:webvh:QmRoom:rooms.example', hostDid: 'did:webvh:QmHost:h.example', tier: 'open' }
-    expect(await t.control.sendRoomOffer(t.record.id, { ...offer, roomName: name })).toMatchObject({ result: 'sent' })
-    const [{ plaintext }] = t.sent
-    expect((await t.agentReads(plaintext)).result).toBe('ok')
-    expect(body(plaintext).payload).toEqual({ ...offer, version: '1.2' })
-    expect(body(plaintext).payload).not.toHaveProperty('roomName')
-  })
-
-  it.each(NOT_DRAWABLE_ROOM_NAMES)(
-    'CONTROL, room offer 1.1: a room name with %s is not a name by the mention report, so no roomName key',
-    async (_what, name) => {
-      const t = setup()
-      await connectedWithGrant(t)
-      const offer = { roomId: 'did:webvh:QmRoom:rooms.example', hostDid: 'did:webvh:QmHost:h.example', tier: 'open' }
-      expect(await t.control.sendRoomOffer(t.record.id, { ...offer, roomName: name })).toMatchObject({ result: 'sent' })
-      const [{ plaintext }] = t.sent
-      expect((await t.agentReads(plaintext)).result).toBe('ok')
-      expect(body(plaintext).payload).toEqual({ ...offer, version: '1.2' })
-    }
-  )
-
-  it('room offer 1.1: a room name of 200 code points is a name by the mention report, sent unchanged', async () => {
-    const t = setup()
-    await connectedWithGrant(t)
-    const offer = { roomId: 'did:webvh:QmRoom:rooms.example', hostDid: 'did:webvh:QmHost:h.example', tier: 'open' }
-    expect(await t.control.sendRoomOffer(t.record.id, { ...offer, roomName: LONGEST_ROOM_NAME })).toMatchObject({
-      result: 'sent',
-    })
-    const [{ plaintext }] = t.sent
-    expect((await t.agentReads(plaintext)).result).toBe('ok')
-    expect(body(plaintext).payload).toEqual({ ...offer, version: '1.2', roomName: LONGEST_ROOM_NAME })
   })
 
   it('revoked: revokedAt, and the agent accepts it', async () => {
@@ -585,126 +510,7 @@ describe("settings against the plugin's settings-memories vector (plugin #117)",
   })
 })
 
-/**
- * The plugin's `room-offer-1.2.json` (plugin #122), copied unchanged into `vectors/`: the listing the plugin keeps of a
- * room offer's `recordMembers`, case by case, and that it reads it only from the paired Keyring chat. Its reading is
- * written out here from the vector's note and cases and must give every case's `expect`, so a change of rule on the
- * plugin's side fails this file when the vector is copied again. Then each offer Keyring builds (`buildRoomOffer`) and
- * sends in its envelope is read that way.
- */
-type RoomOfferCase = {
-  name: string
-  from: 'owner' | 'other'
-  recordMembers?: unknown
-  expect: { recordMembers: string[] | null }
-  why?: string
-}
-const ROOM_OFFER_12: {
-  chatDid: string
-  otherDid: string
-  base: Record<string, unknown> & { roomId: string; hostDid: string; tier: string; roomName: string }
-  cases: RoomOfferCase[]
-} = JSON.parse(readFileSync(join(__dirname, '..', '..', 'vectors', 'room-offer-1.2.json'), 'utf8'))
-
-/** The most entries a listing may hold, and the most UTF-8 bytes in one entry, by the vector's cases. */
-const LISTING_MAX_ENTRIES = 64
-const LISTING_ENTRY_MAX_BYTES = 64
-
-/**
- * The plugin's reading, from the vector: only the paired Keyring chat's offer is read; no `recordMembers` is no listing
- * (null: the agent asks its VTA); a list of strings is trimmed, sorted and de-duplicated; anything else (not a list, more
- * than 64 entries, an entry that is not a string, empty, blank or over 64 bytes) voids the whole listing.
- */
-const pluginKeepsListing = (payload: Record<string, unknown>, from: 'owner' | 'other'): string[] | null => {
-  if (from !== 'owner' || !('recordMembers' in payload)) return null
-  const listed = payload.recordMembers
-  if (!Array.isArray(listed) || listed.length > LISTING_MAX_ENTRIES) return null
-  const kept: string[] = []
-  for (const entry of listed) {
-    if (typeof entry !== 'string') return null
-    const trimmed = entry.trim()
-    if (trimmed === '' || Buffer.byteLength(trimmed, 'utf8') > LISTING_ENTRY_MAX_BYTES) return null
-    kept.push(trimmed)
-  }
-  return [...new Set(kept)].sort()
-}
-
-/** The case's offer, as the plugin applies it: `base` plus `recordMembers`, when the case has one. */
-const offerOf = (c: RoomOfferCase): Record<string, unknown> => ({
-  ...ROOM_OFFER_12.base,
-  ...('recordMembers' in c ? { recordMembers: c.recordMembers } : {}),
-})
-
-/** A case's listing is one Keyring's reader can give `buildRoomOffer`: absent, or a list of strings. */
-const keyringCanGive = (c: RoomOfferCase): c is RoomOfferCase & { recordMembers?: string[] } =>
-  !('recordMembers' in c) ||
-  (Array.isArray(c.recordMembers) && c.recordMembers.every((m: unknown) => typeof m === 'string'))
-
-describe("the room offer against the plugin's room-offer-1.2 vector (plugin #122)", () => {
-  it('the vector holds its fifteen cases, one from a sender that is not the paired chat', () => {
-    expect(ROOM_OFFER_12.cases).toHaveLength(15)
-    expect(ROOM_OFFER_12.cases.filter((c) => c.from === 'other')).toHaveLength(1)
-    expect(ROOM_OFFER_12.base.version).toBe('1.2')
-    expect(ROOM_OFFER_12.chatDid).not.toBe(ROOM_OFFER_12.otherDid)
-  })
-
-  it.each(ROOM_OFFER_12.cases.map((c) => [c.name, c] as const))('the reading here gives the vector: %s', (_name, c) => {
-    expect(pluginKeepsListing(offerOf(c), c.from)).toEqual(c.expect.recordMembers)
-  })
-
-  /** Keyring builds the offer for the case's room and listing, sends it, and the agent reads it as the plugin does. */
-  const keyringSends = async (recordMembers?: readonly string[]) => {
-    const t = setup()
-    const { record } = await connectedWithGrant(t)
-    const { roomId, hostDid, tier, roomName } = ROOM_OFFER_12.base
-    const offer = buildRoomOffer(record, { roomId, hostDid, tier, name: roomName, recordMembers })
-    expect(await t.control.sendRoomOffer(t.record.id, offer)).toMatchObject({ result: 'sent' })
-    const [{ plaintext }] = t.sent
-    expect((await t.agentReads(plaintext)).result).toBe('ok')
-    const sent = body(plaintext)
-    return { t, sent, payload: sent.payload as Record<string, unknown> }
-  }
-
-  it('with no listing: no recordMembers key, so the plugin keeps none and its agent asks its VTA', async () => {
-    const { sent, payload } = await keyringSends(undefined)
-    expect(sent.type).toBe(ENVELOPE_TYPE.roomOffer)
-    expect(payload).toMatchObject({ version: '1.2', roomName: ROOM_OFFER_12.base.roomName })
-    expect(payload).not.toHaveProperty('recordMembers')
-    expect(pluginKeepsListing(payload, 'owner')).toBeNull()
-  })
-
-  it.each(
-    ROOM_OFFER_12.cases
-      .filter((c) => c.from === 'owner')
-      .filter(keyringCanGive)
-      .map((c) => [c.name, c] as const)
-  )('with a listing Keyring can give, sent as given, the plugin keeps what the vector says: %s', async (_name, c) => {
-    const { payload } = await keyringSends(c.recordMembers)
-    if (c.recordMembers === undefined) expect(payload).not.toHaveProperty('recordMembers')
-    else expect(payload.recordMembers).toEqual(c.recordMembers)
-    expect(pluginKeepsListing(payload, 'owner')).toEqual(c.expect.recordMembers)
-  })
-
-  it('the offer comes from the paired chat, which the plugin reads; the same listing from another sender is not', async () => {
-    const { t, sent } = await keyringSends(['kind', 'memberProfile'])
-    // Issued and signed by this pairing's chat key, the issuer the agent checks for (`agentReads`).
-    expect(sent).toMatchObject({ issuer: t.keyring.did })
-    const other = ROOM_OFFER_12.cases.find((c) => c.from === 'other')
-    expect(other && pluginKeepsListing(offerOf(other), other.from)).toBeNull()
-    // CONTROL: the same offer signed by another key is refused by the agent's check, whatever its listing.
-    const unsigned = buildEnvelope({
-      type: ENVELOPE_TYPE.roomOffer,
-      recipient: t.theAgent.did,
-      payload: sent.payload as Record<string, unknown>,
-      now: new Date(t.now()),
-    })
-    const stranger = didKeySigner()
-    const forged = await signEnvelope(stranger.agent as never, unsigned, stranger.did)
-    expect((await t.agentReads({ ...t.sent[0].plaintext, body: forged } as never)).result).not.toBe('ok')
-  })
-})
-
-describe("settings and the room offer: newest wins at the agent's side", () => {
+describe("settings: newest wins at the agent's side", () => {
   it('two settings sent within one second are stamped a second apart, so the second is not olderState', async () => {
     const t = setup()
     await connectedWithGrant(t)
@@ -980,85 +786,24 @@ describe('the intent before an irreversible send', () => {
   })
 })
 
-describe('the room offer: one intent per room; one left unsent is dropped by the repair (fb-P1b, rooms removed)', () => {
+describe('a room offer an earlier version left: dropped by the repair, never sent', () => {
   const roomA = { roomId: 'did:webvh:QmRoomA:rooms.example', hostDid: 'did:webvh:QmHost:h.example', tier: 'attributed' }
   const roomB = { roomId: 'did:webvh:QmRoomB:rooms.example', hostDid: 'did:webvh:QmHost:h.example', tier: 'open' }
-  const ROOM_OFFER = envelopeBaseType(ENVELOPE_TYPE.roomOffer)
   const label = (t: ReturnType<typeof setup>) => `${t.record.id} ${ENVELOPE_TYPE.roomOffer}`
 
-  /** The agent's receiver for room offers: verify, and on ok mark it the last applied, as fb-C2's receiver does. */
-  const agentApplies = (t: ReturnType<typeof setup>, agentSeen = new MemorySeenIdStore()) => {
-    const apply = async (plaintext: AgentChatPlaintext) => {
-      const check = await t.agentReads(plaintext, agentSeen)
-      if (check.result === 'ok') await agentSeen.markApplied(t.theAgent.did, ROOM_OFFER, check.envelope.issuedAt)
-      return check.result
-    }
-    return apply
-  }
-
-  it('buildRoomOffer names the room, its host and tier, the handle to mention and the memories', () => {
-    const record = agentRecord({ handle: '@helper', memoryContexts: ['keyring-agent-abc'] })
-    expect(buildRoomOffer(record, roomA)).toEqual({
-      ...roomA,
-      handleToMention: '@helper',
-      contexts: ['keyring-agent-abc'],
-    })
-    // Control: no handle, no handleToMention; the contexts are a copy, not the record's own array.
-    const bare = agentRecord({ handle: '', memoryContexts: [] })
-    const offer = buildRoomOffer(bare, roomA)
-    expect(offer).not.toHaveProperty('handleToMention')
-    expect(offer.contexts).not.toBe(bare.memoryContexts)
-  })
-
-  it('buildRoomOffer: the recordMembers this phone read go as a copy (1.2); CONTROL: none read gives no key', () => {
-    const record = agentRecord({ handle: '@helper', memoryContexts: [] })
-    const listed = ['kind', 'memberProfile']
-    const offer = buildRoomOffer(record, { ...roomA, recordMembers: listed })
-    expect(offer.recordMembers).toEqual(listed)
-    expect(offer.recordMembers).not.toBe(listed)
-    expect(buildRoomOffer(record, roomA)).not.toHaveProperty('recordMembers')
-  })
-
-  it('buildRoomOffer: a room with a name gives its roomName (1.1); CONTROL: a room with no name gives no roomName key', () => {
-    const record = agentRecord({ handle: '@helper', memoryContexts: [] })
-    expect(buildRoomOffer(record, { ...roomA, name: 'Book club' })).toMatchObject({ roomName: 'Book club' })
-    expect(buildRoomOffer(record, roomA)).not.toHaveProperty('roomName')
-    expect(buildRoomOffer(record, { ...roomA, name: '' })).not.toHaveProperty('roomName')
-    expect(buildRoomOffer(record, { ...roomA, name: ' \t' })).not.toHaveProperty('roomName')
-  })
-
-  it.each(NOT_DRAWABLE_ROOM_NAMES)(
-    'CONTROL, buildRoomOffer: a room name with %s is not a name by the mention report, so no roomName key',
-    (_what, name) => {
-      expect(isDrawableName(name)).toBe(false)
-      const offer = buildRoomOffer(agentRecord({ handle: '@helper', memoryContexts: [] }), { ...roomA, name })
-      expect(offer).not.toHaveProperty('roomName')
-      expect(offer).toMatchObject(roomA)
-    }
-  )
-
-  it('buildRoomOffer: a room name of 200 code points is a name by the mention report, given unchanged', () => {
-    expect(isDrawableName(LONGEST_ROOM_NAME)).toBe(true)
-    const record = agentRecord({ handle: '@helper', memoryContexts: [] })
-    expect(buildRoomOffer(record, { ...roomA, name: LONGEST_ROOM_NAME }).roomName).toBe(LONGEST_ROOM_NAME)
-  })
-
-  // The rooms are removed: nothing makes a room offer now. One left unsent by an earlier build must not reach the
-  // agent from an app that has no rooms, so the repair drops it instead of sending it again.
+  // This app has no rooms and makes no room offer. One an earlier version wrote and the carrier did not take must
+  // not reach the agent now, so the repair drops it instead of sending it again.
   it('an offer left unsent is dropped by the repair, never sent again', async () => {
     const t = setup()
     await connectedWithGrant(t)
-    t.answerWith(async () => ({ result: 'unreachable', reason: 'transport' }))
-    await t.control.sendRoomOffer(t.record.id, roomA) // lost: the carrier did not take it
-    await t.control.sendRoomOffer(t.record.id, roomB) // and another, for another room
+    await leftRoomOffer(t, t.record.id, roomA)
+    await leftRoomOffer(t, t.record.id, roomB)
     expect(await t.control.intentFor(t.record.id, ENVELOPE_TYPE.roomOffer, roomA.roomId)).toBeDefined()
     expect(await t.control.intentFor(t.record.id, ENVELOPE_TYPE.roomOffer, roomB.roomId)).toBeDefined()
-    const sentBefore = t.sent.length
 
-    t.answerWith(async (plaintext) => ({ result: 'sent', id: plaintext.id!, settled: 'fenced' as const }))
     expect(await t.control.resendPending()).toEqual({ sent: [], pending: [], dropped: [label(t), label(t)] })
     // Nothing went to the agent, and neither intent is kept for a later repair.
-    expect(t.sent).toHaveLength(sentBefore)
+    expect(t.sent).toHaveLength(0)
     expect(await t.control.intentFor(t.record.id, ENVELOPE_TYPE.roomOffer, roomA.roomId)).toBeUndefined()
     expect(await t.control.intentFor(t.record.id, ENVELOPE_TYPE.roomOffer, roomB.roomId)).toBeUndefined()
     expect(await t.control.resendPending()).toEqual({ sent: [], pending: [], dropped: [] })
@@ -1073,63 +818,14 @@ describe('the room offer: one intent per room; one left unsent is dropped by the
     expect((await t.control.resendPending()).sent).toEqual([`${t.record.id} ${ENVELOPE_TYPE.vdcGrant}`])
   })
 
-  it('a refused offer is settled and returned, and the repair has nothing to do with it', async () => {
+  it('an offer the agent refused then is settled: the repair leaves it as it is, and sends nothing', async () => {
     const t = setup()
     await connectedWithGrant(t)
-    t.answerWith(async () => ({ result: 'refused', code: 'room.closed' }))
-    expect(await t.control.sendRoomOffer(t.record.id, roomA)).toMatchObject({ result: 'refused', code: 'room.closed' })
-    expect(await t.control.intentFor(t.record.id, ENVELOPE_TYPE.roomOffer, roomA.roomId)).toMatchObject({
-      refusedAt: expect.any(String),
-      refusal: { result: 'refused', code: 'room.closed' },
-    })
-    const sentBefore = t.sent.length
+    const refusal = { result: 'refused', code: 'room.closed' }
+    await leftRoomOffer(t, t.record.id, roomA, { refusedAt: new Date(t.now()).toISOString(), refusal })
     expect(await t.control.resendPending()).toEqual({ sent: [], pending: [], dropped: [] })
-    expect(t.sent).toHaveLength(sentBefore)
-  })
-
-  it("CONTROL: A's first copy, arriving after B was applied, is olderState", async () => {
-    const t = setup()
-    await connectedWithGrant(t)
-    const apply = agentApplies(t)
-    await t.control.sendRoomOffer(t.record.id, roomA)
-    t.advance(200)
-    await t.control.sendRoomOffer(t.record.id, roomB)
-    const [a, b] = t.sent.map((s) => s.plaintext)
-    expect(await apply(b)).toBe('ok')
-    expect(await apply(a)).toBe('olderState')
-  })
-
-  it('the same offer keeps its id; the same room offered differently is a new document', async () => {
-    const t = setup()
-    await connectedWithGrant(t)
-    await t.control.sendRoomOffer(t.record.id, roomA)
-    // The same offer, its members written in another order.
-    const { tier, roomId, hostDid } = roomA
-    await t.control.sendRoomOffer(t.record.id, { tier, hostDid, roomId })
-    await t.control.sendRoomOffer(t.record.id, { ...roomA, tier: 'open' })
-    const [first, same, changed] = t.sent.map((s) => body(s.plaintext))
-    expect(same.id).toBe(first.id)
-    expect(changed.id).not.toBe(first.id)
-    // Every send is stamped by the state rule, the resend of the same document too.
-    expect(Date.parse(same.issuedAt) - Date.parse(first.issuedAt)).toBe(1000)
-    expect(Date.parse(changed.issuedAt) - Date.parse(same.issuedAt)).toBe(1000)
-  })
-
-  it('the same offer, refused, is not sent again by a repeated sendRoomOffer; CONTROL: a changed offer for that room is', async () => {
-    const t = setup()
-    await connectedWithGrant(t)
-    t.answerWith(async () => ({ result: 'refused', code: 'room.closed' }))
-    await t.control.sendRoomOffer(t.record.id, roomA)
-    expect(await t.control.sendRoomOffer(t.record.id, { ...roomA })).toMatchObject({
-      result: 'refused',
-      code: 'room.closed',
-      envelopeId: body(t.sent[0].plaintext).id,
-    })
-    expect(t.sent).toHaveLength(1)
-    t.answerWith(async (plaintext) => ({ result: 'sent', id: plaintext.id!, settled: 'fenced' as const }))
-    expect(await t.control.sendRoomOffer(t.record.id, { ...roomA, tier: 'open' })).toMatchObject({ result: 'sent' })
-    expect(t.sent).toHaveLength(2)
-    expect(body(t.sent[1].plaintext).id).not.toBe(body(t.sent[0].plaintext).id)
+    expect(t.sent).toHaveLength(0)
+    expect(await t.control.intentFor(t.record.id, ENVELOPE_TYPE.roomOffer, roomA.roomId)).toMatchObject({ refusal })
   })
 })
 
@@ -1796,7 +1492,7 @@ describe("sends go only to the agent's confirmed key", () => {
     setAgentRoomsEnabled(false)
     setAgentConnectEnabled(false)
   })
-  // Every row has all four: a shorter row would hand jest's `done` callback in as the roomId.
+  // Every row has all four: a shorter row would hand jest's `done` callback in as the intent's sub-key.
   type Kind = [
     string,
     (t: ReturnType<typeof setup>, id: string) => Promise<{ result: string }>,
@@ -1805,7 +1501,6 @@ describe("sends go only to the agent's confirmed key", () => {
   ]
   const KINDS: Kind[] = [
     ['settings', (t, id) => t.control.sendSettings(id, { locale: 'en' }), ENVELOPE_TYPE.settings, undefined],
-    ['a room offer', (t, id) => t.control.sendRoomOffer(id, OFFER), ENVELOPE_TYPE.roomOffer, OFFER.roomId],
     ['the grant', (t, id) => t.control.sendVdcGrant(id), ENVELOPE_TYPE.vdcGrant, undefined],
     [
       "Keyring's credential-removed line",
@@ -1815,8 +1510,7 @@ describe("sends go only to the agent's confirmed key", () => {
     ],
   ]
 
-  // Not the room offer: the repair never sends one again (the rooms are removed); its own case is below.
-  it.each(KINDS.filter(([, , type]) => type !== ENVELOPE_TYPE.roomOffer))(
+  it.each(KINDS)(
     '%s under a changed key: not sent, the intent kept; once the key is confirmed again, sent once',
     async (_kind, send, type, roomId) => {
       const t = lined()
@@ -1837,16 +1531,21 @@ describe("sends go only to the agent's confirmed key", () => {
     }
   )
 
-  it('a room offer under a changed key: not sent; and the repair drops it, confirmed key or not', async () => {
-    const t = lined()
-    const { record } = await connectedWithGrant(t, { keyChanged: true })
-    expect(await t.control.sendRoomOffer(record.id, OFFER)).toEqual({ result: 'notConfirmed' })
-    expect(await t.control.intentFor(record.id, ENVELOPE_TYPE.roomOffer, OFFER.roomId)).toBeDefined()
-    await t.store.update(record.id, (r) => ({ ...r, keyChanged: false }))
-    expect((await t.control.resendPending()).sent).toEqual([])
-    expect(t.sent).toHaveLength(0)
-    expect(await t.control.intentFor(record.id, ENVELOPE_TYPE.roomOffer, OFFER.roomId)).toBeUndefined()
-  })
+  it.each([
+    ['under a changed key', true],
+    ['under the confirmed key', false],
+  ])(
+    'a room offer an earlier version left unsent, %s: the repair drops it and sends nothing',
+    async (_when, keyChanged) => {
+      const t = lined()
+      const { record } = await connectedWithGrant(t, { keyChanged })
+      await leftRoomOffer(t, record.id, OFFER)
+      expect(await t.control.intentFor(record.id, ENVELOPE_TYPE.roomOffer, OFFER.roomId)).toBeDefined()
+      expect((await t.control.resendPending()).sent).toEqual([])
+      expect(t.sent).toHaveLength(0)
+      expect(await t.control.intentFor(record.id, ENVELOPE_TYPE.roomOffer, OFFER.roomId)).toBeUndefined()
+    }
+  )
 
   it.each([
     ['under another agent key', (r: AgentConnection) => ({ ...r, agentDid: 'did:key:z6MkAnotherAgentKey' })],
