@@ -192,10 +192,7 @@ describe('RCardOnboarding Screen', () => {
     await waitFor(() => {
       expect(storeSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          jcard: [
-            'vcard',
-            expect.arrayContaining([['photo', {}, 'uri', 'data:image/jpeg;base64,mockBase64Data']]),
-          ],
+          jcard: ['vcard', expect.arrayContaining([['photo', {}, 'uri', 'data:image/jpeg;base64,mockBase64Data']])],
         }),
         mockAgent
       )

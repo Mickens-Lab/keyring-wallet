@@ -198,15 +198,15 @@ export const extractRCardTemplateFromW3cRecord = (record: W3cCredentialRecord): 
     claims && 'templateId' in claims
       ? (claims as any).templateId
       : subject && 'templateId' in subject
-      ? (subject as any).templateId
-      : 'rcard-basic-1'
+        ? (subject as any).templateId
+        : 'rcard-basic-1'
 
   const label =
     claims && 'label' in claims
       ? (claims as any).label
       : subject && 'label' in subject
-      ? (subject as any).label
-      : DEFAULT_LABEL
+        ? (subject as any).label
+        : DEFAULT_LABEL
 
   if (!jcard || !Array.isArray(jcard) || jcard[0] !== 'vcard') {
     const logger = createVrcLogger(null, { module: 'vrc', component: 'rCardCredential' })
@@ -239,11 +239,7 @@ export const extractRCardTemplateFromW3cRecord = (record: W3cCredentialRecord): 
  * record's Credo id and tags via repository.update() rather than save(), so
  * editing a profile never creates a second, duplicate record.
  */
-export const updateRCardTemplate = async (
-  profileId: string,
-  input: RCardFormInput,
-  agent: Agent
-): Promise<boolean> => {
+export const updateRCardTemplate = async (profileId: string, input: RCardFormInput, agent: Agent): Promise<boolean> => {
   const logger = createVrcLogger(agent, { module: 'vrc', component: 'rCardCredential' })
 
   try {

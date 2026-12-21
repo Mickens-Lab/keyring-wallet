@@ -147,7 +147,7 @@ export interface AppAttestAssertion {
 export function looksLikeAppAttestAssertion(signatureBytes: Uint8Array): boolean {
   if (signatureBytes.length === 0) return false
   const initial = signatureBytes[0]
-  return (initial >> 5) === 5
+  return initial >> 5 === 5
 }
 
 /**
@@ -281,10 +281,7 @@ export function verifyAppAttestAssertion(
   }
 
   const clientDataHash = createHash('sha256').update(Buffer.from(message)).digest()
-  const nonce = createHash('sha256')
-    .update(Buffer.from(assertion.authenticatorData))
-    .update(clientDataHash)
-    .digest()
+  const nonce = createHash('sha256').update(Buffer.from(assertion.authenticatorData)).update(clientDataHash).digest()
 
   let valid: boolean
   try {

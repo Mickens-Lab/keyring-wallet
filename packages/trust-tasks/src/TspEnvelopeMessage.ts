@@ -20,7 +20,13 @@
  */
 
 import { TypedArrayEncoder } from '@credo-ts/core'
-import { DidCommMessage, DidCommAttachment, DidCommAttachmentData, IsValidMessageType, parseMessageType } from '@credo-ts/didcomm'
+import {
+  DidCommMessage,
+  DidCommAttachment,
+  DidCommAttachmentData,
+  IsValidMessageType,
+  parseMessageType,
+} from '@credo-ts/didcomm'
 
 /** The reserved `~attach` entry id carrying the TSP envelope bytes. */
 export const TSP_ENVELOPE_ATTACHMENT_ID = 'tsp-envelope'

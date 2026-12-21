@@ -204,7 +204,11 @@ describe('verifyAppAttestAssertion', () => {
   }
 
   test('a genuine assertion over the binding verifies, and reports the counter', () => {
-    const verdict = verifyAppAttestAssertion(parse(makeAssertion(privateKey, MESSAGE, { signCount: 7 })), MESSAGE, publicKey)
+    const verdict = verifyAppAttestAssertion(
+      parse(makeAssertion(privateKey, MESSAGE, { signCount: 7 })),
+      MESSAGE,
+      publicKey
+    )
     expect(verdict).toEqual({ ok: true, signCount: 7 })
   })
 
@@ -239,7 +243,10 @@ describe('verifyAppAttestAssertion', () => {
   test('authenticatorData too short is reported as malformed, not as a bad signature', () => {
     const assertion = parse(makeAssertion(privateKey, MESSAGE))
     const stub = { ...assertion, authenticatorData: new Uint8Array(10) }
-    expect(verifyAppAttestAssertion(stub, MESSAGE, publicKey)).toEqual({ ok: false, reason: 'malformedAuthenticatorData' })
+    expect(verifyAppAttestAssertion(stub, MESSAGE, publicKey)).toEqual({
+      ok: false,
+      reason: 'malformedAuthenticatorData',
+    })
   })
 
   describe('appId pinning', () => {

@@ -181,7 +181,8 @@ export function verifyTranscript(
   expected: { taskDigestMultibase: string; challenge: string; sensorNonce: string; sensorDid: string },
   options: VerifyTranscriptOptions = {}
 ): TranscriptVerdict {
-  if (transcript.taskDigestMultibase !== expected.taskDigestMultibase) return { ok: false, reason: 'taskDigestMismatch' }
+  if (transcript.taskDigestMultibase !== expected.taskDigestMultibase)
+    return { ok: false, reason: 'taskDigestMismatch' }
   if (transcript.challenge !== expected.challenge) return { ok: false, reason: 'challengeMismatch' }
   if (transcript.sensorNonce !== expected.sensorNonce) return { ok: false, reason: 'sensorNonceMismatch' }
   if (transcript.sensorDid !== expected.sensorDid) return { ok: false, reason: 'sensorMismatch' }
@@ -236,7 +237,10 @@ export function verifyTranscript(
  * keys at this point, so this is a match check, not a second signature
  * verification.
  */
-export function transcriptKeyMatchesVrcSigner(transcript: LocalityTranscript, vrcEvidencePublicKeyBase64: string | undefined): boolean {
+export function transcriptKeyMatchesVrcSigner(
+  transcript: LocalityTranscript,
+  vrcEvidencePublicKeyBase64: string | undefined
+): boolean {
   if (!vrcEvidencePublicKeyBase64) return false
   return transcript.devicePublicKey === vrcEvidencePublicKeyBase64
 }
@@ -250,7 +254,7 @@ const RESIDUALS_BY_METHOD: Record<LocalityMethod, string[]> = {
 
 /** Derived from the method the verifier reads — never carried as a disclosable member. */
 export function residualsFor(method: LocalityMethod | 'none'): string[] {
-  return method === 'none' ? [] : RESIDUALS_BY_METHOD[method] ?? ['unknownMethod']
+  return method === 'none' ? [] : (RESIDUALS_BY_METHOD[method] ?? ['unknownMethod'])
 }
 
 // --------------------------------------------------- the witness observation

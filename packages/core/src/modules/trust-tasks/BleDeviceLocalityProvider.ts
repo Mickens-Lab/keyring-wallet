@@ -34,7 +34,12 @@ import {
   LOCALITY_BINDING_CONTEXT,
   NullDeviceLocalityProvider,
 } from './deviceLocality'
-import type { DeviceLocalityProvider, LocalitySensorDirective, LocalityTranscript, HardwareAttestationState } from './deviceLocality'
+import type {
+  DeviceLocalityProvider,
+  LocalitySensorDirective,
+  LocalityTranscript,
+  HardwareAttestationState,
+} from './deviceLocality'
 
 export type { NativeRespondToSensorParams, NativeLocalityTranscriptResult }
 
@@ -158,11 +163,12 @@ export function createDeviceLocalityProvider(agent: Agent): DeviceLocalityProvid
   // that merely imports `ceremony.ts` would otherwise need a bridge too,
   // regardless of whether it ever calls this factory.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { getBridge, isSupportedPlatform, isNativeModuleLinked } = require('@bifold/react-native-locality-peripheral') as {
-    getBridge: () => NativeLocalityPeripheralBridge
-    isSupportedPlatform: () => boolean
-    isNativeModuleLinked: () => boolean
-  }
+  const { getBridge, isSupportedPlatform, isNativeModuleLinked } =
+    require('@bifold/react-native-locality-peripheral') as {
+      getBridge: () => NativeLocalityPeripheralBridge
+      isSupportedPlatform: () => boolean
+      isNativeModuleLinked: () => boolean
+    }
   if (isSupportedPlatform() && isNativeModuleLinked()) {
     return new BleDeviceLocalityProvider(getBridge(), () => determineHardwareAttestationState(agent))
   }

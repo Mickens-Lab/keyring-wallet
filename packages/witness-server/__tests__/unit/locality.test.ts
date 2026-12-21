@@ -74,7 +74,12 @@ describe('deriveEid / serviceUuidFromEid', () => {
 
 describe('verifyTranscript', () => {
   const privateKey = randomBytes(32)
-  const expected = { taskDigestMultibase: TASK_DIGEST, challenge: CHALLENGE, sensorNonce: SENSOR_NONCE, sensorDid: SENSOR_DID }
+  const expected = {
+    taskDigestMultibase: TASK_DIGEST,
+    challenge: CHALLENGE,
+    sensorNonce: SENSOR_NONCE,
+    sensorDid: SENSOR_DID,
+  }
 
   test('a genuine transcript, signed with a real P-256 key, verifies', () => {
     const transcript = makeSignedTranscript(privateKey)
@@ -200,7 +205,13 @@ describe('assertionFromObservation', () => {
 
   test('a declined observation emits confirmed:false WITH a reason — never omitted', () => {
     const assertion = assertionFromObservation(
-      { method: 'none', sensorDid: SENSOR_DID, observedAt: '2026-08-21T00:00:00Z', confirmed: false, reason: 'windowLost' },
+      {
+        method: 'none',
+        sensorDid: SENSOR_DID,
+        observedAt: '2026-08-21T00:00:00Z',
+        confirmed: false,
+        reason: 'windowLost',
+      },
       undefined,
       undefined
     )
@@ -234,8 +245,7 @@ describe('verifyTranscript against a real on-device capture (2026-08-21)', () =>
     sensorDid: 'did:peer:4live-verification-sensor',
     devicePublicKey:
       'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkdyC6qqXx/cI6xPhcsJ/cBf8+Bj73rgS1Js52NllgJ9MatXXs3XgvadN6orO+UQLP2wYK3x4Rc9zMEE5UGTAXg==',
-    signature:
-      'MEUCIDFr3HOvRT2JzgeEFjsfRAKQk3PYAialWBKH-fsH2nrJAiEAlCCVmi3ZBCCUsRP_Tm7zPWVkR0NXyRAJv1g5FK_6hk0',
+    signature: 'MEUCIDFr3HOvRT2JzgeEFjsfRAKQk3PYAialWBKH-fsH2nrJAiEAlCCVmi3ZBCCUsRP_Tm7zPWVkR0NXyRAJv1g5FK_6hk0',
     hardwareAttestation: 'present-unverified',
   }
   const REAL_CAPTURE_EXPECTED = {
@@ -251,7 +261,10 @@ describe('verifyTranscript against a real on-device capture (2026-08-21)', () =>
 
   test('a single tampered byte in the real capture is still rejected', () => {
     const tampered = { ...REAL_CAPTURE, signature: REAL_CAPTURE.signature.slice(0, -4) + 'XXXX' }
-    expect(verifyTranscript(tampered, REAL_CAPTURE_EXPECTED)).toEqual({ ok: false, reason: 'transcriptSignatureInvalid' })
+    expect(verifyTranscript(tampered, REAL_CAPTURE_EXPECTED)).toEqual({
+      ok: false,
+      reason: 'transcriptSignatureInvalid',
+    })
   })
 })
 
@@ -263,7 +276,12 @@ describe('verifyTranscript against a real on-device capture (2026-08-21)', () =>
  * that the collapsed failure reason is what reaches the caller.
  */
 describe('verifyTranscript — iOS App Attest transcripts', () => {
-  const expected = { taskDigestMultibase: TASK_DIGEST, challenge: CHALLENGE, sensorNonce: SENSOR_NONCE, sensorDid: SENSOR_DID }
+  const expected = {
+    taskDigestMultibase: TASK_DIGEST,
+    challenge: CHALLENGE,
+    sensorNonce: SENSOR_NONCE,
+    sensorDid: SENSOR_DID,
+  }
 
   /** Same CBOR subset `appAttest.test.ts` builds; an assertion is a two-key map of byte strings. */
   function cborMap(entries: [string, Uint8Array][]): Buffer {
@@ -298,7 +316,9 @@ describe('verifyTranscript — iOS App Attest transcripts', () => {
     const authenticatorData = Buffer.alloc(37)
     createHash('sha256').update('ABCDE12345.org.keyring.wallet', 'utf8').digest().copy(authenticatorData, 0)
     authenticatorData.writeUInt32BE(3, 33)
-    const clientDataHash = createHash('sha256').update(Buffer.from(bindingFor(base))).digest()
+    const clientDataHash = createHash('sha256')
+      .update(Buffer.from(bindingFor(base)))
+      .digest()
     const nonce = createHash('sha256').update(authenticatorData).update(clientDataHash).digest()
     const signature = p256.sign(createHash('sha256').update(nonce).digest(), privateKey, {
       format: 'der',

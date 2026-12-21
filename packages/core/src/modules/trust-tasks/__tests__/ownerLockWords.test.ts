@@ -27,7 +27,7 @@ describe('what protects the owner code, in the person’s own words', () => {
   })
 
   test('read from the phone: an Android fingerprint, and a phone that cannot say', async () => {
-    (Keychain.getSupportedBiometryType as jest.Mock).mockResolvedValueOnce('Fingerprint')
+    ;(Keychain.getSupportedBiometryType as jest.Mock).mockResolvedValueOnce('Fingerprint')
     expect(await ownerLockKind()).toBe('fingerprint')
     ;(Keychain.getSupportedBiometryType as jest.Mock).mockRejectedValueOnce(new Error('no'))
     expect(await ownerLockKind()).toBe('unknown')

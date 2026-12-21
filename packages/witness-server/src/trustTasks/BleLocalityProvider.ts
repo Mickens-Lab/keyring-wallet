@@ -90,7 +90,9 @@ export class NullTaskLocalityProvider implements TaskLocalityProvider {
 export type BleDevice = {
   connect: () => Promise<void>
   disconnect: () => Promise<void>
-  gatt: () => Promise<{ getPrimaryService: (uuid: string) => Promise<{ getCharacteristic: (uuid: string) => Promise<BleCharacteristic> }> }>
+  gatt: () => Promise<{
+    getPrimaryService: (uuid: string) => Promise<{ getCharacteristic: (uuid: string) => Promise<BleCharacteristic> }>
+  }>
   helper: { prop: (name: string) => Promise<string[]> }
 }
 export type BleCharacteristic = {
@@ -318,7 +320,6 @@ export class BleLocalityProvider implements TaskLocalityProvider {
       await adapter.stopDiscovery().catch(() => {})
     }
   }
-
 }
 
 /**
@@ -331,7 +332,10 @@ export class BleLocalityProvider implements TaskLocalityProvider {
  * live on-device run proved live on 2026-08-21, but this file had no unit
  * test for) directly testable against a fake `BleDevice`.
  */
-export async function runTranscriptExchange(device: BleDevice, serviceUuid: string): Promise<LocalityObservationResult | null> {
+export async function runTranscriptExchange(
+  device: BleDevice,
+  serviceUuid: string
+): Promise<LocalityObservationResult | null> {
   await device.connect()
   try {
     const gattServer = await device.gatt()

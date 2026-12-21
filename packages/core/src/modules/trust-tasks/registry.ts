@@ -155,7 +155,9 @@ export class TrustTaskRegistry {
    * nothing has registered, same as today's if/else falling through to its
    * "unhandled trust-task type" branch.
    */
-  resolveForDocumentType(documentType: string): { registration: TrustTaskRegistration; isResponse: boolean } | undefined {
+  resolveForDocumentType(
+    documentType: string
+  ): { registration: TrustTaskRegistration; isResponse: boolean } | undefined {
     const isResponse = documentType.endsWith('#response')
     const baseType = isResponse ? documentType.slice(0, -'#response'.length) : documentType
     const registration = this.registrations.get(baseType)
