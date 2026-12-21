@@ -3677,5 +3677,20 @@
     "PreviewBanner": "Dados de exemplo, só para prévia",
     "PreviewBannerBody": "Esses agentes não são reais. Nada que você tocar aqui muda alguma coisa.",
     "PreviewNotLinked": "Não vinculado: aparece em sua própria linha."
+  },
+  "CredentialExchangeQuery": {
+    "Title": "Pedido de credencial",
+    "Asks": "{{name}} quer ver uma das suas credenciais.",
+    "Reason": "Motivo informado",
+    "WillShare": "Esta é a credencial que será compartilhada:",
+    "Choose": "Várias das suas credenciais atendem a este pedido. Escolha a que será compartilhada:",
+    "ChooseAny": "Este pedido não indica um tipo específico de credencial, então qualquer uma das suas poderia atendê-lo. Escolha a que será compartilhada:",
+    "Issuer": "Emitida por",
+    "Issued": "Data de emissão",
+    "IssuedUnknown": "Não informada",
+    "Requested": "Informações pedidas",
+    "Selected": "Selecionada",
+    "SelectCredential": "Escolher esta credencial",
+    "NoMatch": "Você não tem nenhuma credencial que atenda a este pedido. Nada será compartilhado."
   }
 }

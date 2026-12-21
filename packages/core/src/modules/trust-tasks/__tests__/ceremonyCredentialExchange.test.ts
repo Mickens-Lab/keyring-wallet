@@ -160,6 +160,7 @@ function makeFakeAgent(options: {
       : options.canBeSatisfied
         ? [
             {
+              id: 'rel-1',
               firstCredential: { ...STORED_CREDENTIAL_JSON, claimFormat: ClaimFormat.LdpVc },
               getTags: () => ({ expandedTypes: EXPANDED_TYPES }),
             },
@@ -248,14 +249,19 @@ describe('an inbound credential-exchange query', () => {
 
     expect(fake.sentMessages).toHaveLength(0)
     expect(fake.getCredentialsForRequest).toHaveBeenCalled()
-    expect(credentialExchangeStore.getQueryPrompt('qqqq1111-1111-4111-8111-111111111111')).toMatchObject({
+    const prompt = credentialExchangeStore.getQueryPrompt('qqqq1111-1111-4111-8111-111111111111')
+    expect(prompt).toMatchObject({
       verifierLabel: 'Real Verifier Inc.',
       purpose: 'Prove membership',
+      choiceRequired: false,
     })
+    // The one credential that answers is on the prompt, to be shown before anything is shared.
+    expect(prompt?.candidates.map((c) => c.id)).toEqual(['rel-1'])
+    expect(prompt?.candidates[0].credentialJson).toMatchObject({ issuer: 'did:peer:0zMyRel' })
     credentialExchangeStore.clearQueryPrompt('qqqq1111-1111-4111-8111-111111111111')
   })
 
-  test('an unsatisfiable query surfaces NO prompt and sends nothing', async () => {
+  test('an unsatisfiable query is shown as one nothing answers, and sends nothing', async () => {
     const fake = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz', canBeSatisfied: false })
     setupTrustTasksInbound(fake.agent)
 
@@ -266,7 +272,12 @@ describe('an inbound credential-exchange query', () => {
     })
 
     expect(fake.sentMessages).toHaveLength(0)
-    expect(credentialExchangeStore.getQueryPrompt('qqqq2222-1111-4111-8111-111111111111')).toBeUndefined()
+    expect(credentialExchangeStore.getQueryPrompt('qqqq2222-1111-4111-8111-111111111111')).toMatchObject({
+      candidates: [],
+    })
+    await respondToCredentialExchangeQuery(fake.agent, 'qqqq2222-1111-4111-8111-111111111111', true, 'rel-1')
+    expect(fake.sentMessages).toHaveLength(0)
+    expect(fake.signPresentation).not.toHaveBeenCalled()
   })
 })
 
@@ -281,7 +292,7 @@ describe("the user's answer", () => {
       theirDid: 'did:peer:4zzz',
     })
 
-    await respondToCredentialExchangeQuery(fake.agent, queryId, true)
+    await respondToCredentialExchangeQuery(fake.agent, queryId, true, 'rel-1')
 
     expect(fake.sentMessages).toHaveLength(1)
     const doc = fake.sentMessages[0].document as {
@@ -319,7 +330,7 @@ describe("the user's answer", () => {
 
   test('answering a query id with no pending prompt is a safe no-op', async () => {
     const fake = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz', canBeSatisfied: true })
-    await respondToCredentialExchangeQuery(fake.agent, 'no-such-query', true)
+    await respondToCredentialExchangeQuery(fake.agent, 'no-such-query', true, 'rel-1')
     expect(fake.sentMessages).toHaveLength(0)
   })
 })
@@ -338,6 +349,7 @@ describe('a community badge and a credential-exchange query', () => {
     })
   /** Not a badge, and matching the same query: the types a badge has, and no achievement. */
   const otherRecord = {
+    id: 'other-1',
     firstCredential: { ...STORED_CREDENTIAL_JSON, claimFormat: ClaimFormat.LdpVc },
     getTags: () => ({ expandedTypes: BADGE_TYPES }),
   }
@@ -361,7 +373,7 @@ describe('a community badge and a credential-exchange query', () => {
     expect((record.getTags() as { expandedTypes?: string[] }).expandedTypes).toEqual(BADGE_TYPES)
   })
 
-  test('a query only a badge matches surfaces NO prompt and sends nothing, as one nothing matches', async () => {
+  test('a query only a badge matches is shown as one nothing answers, and sends nothing', async () => {
     const fake = makeFakeAgent({
       myDid: 'did:peer:4aaa',
       theirDid: 'did:peer:4zzz',
@@ -374,25 +386,34 @@ describe('a community badge and a credential-exchange query', () => {
     await deliver(fake.capturedHandlerRef, badgeQuery(queryId), connection(fake))
 
     expect(fake.getAll).toHaveBeenCalled()
-    expect(credentialExchangeStore.getQueryPrompt(queryId)).toBeUndefined()
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toMatchObject({ candidates: [] })
     expect(fake.sentMessages).toHaveLength(0)
     expect(fake.signPresentation).not.toHaveBeenCalled()
   })
 
   test('with a badge and another credential matching, the other is what Share presents', async () => {
+    const badge = badgeRecord()
     const fake = makeFakeAgent({
       myDid: 'did:peer:4aaa',
       theirDid: 'did:peer:4zzz',
       canBeSatisfied: true,
-      // The badge first: the first match is the one presented.
-      records: [badgeRecord(), otherRecord],
+      // The badge first: were it offered, it would be the first candidate.
+      records: [badge, otherRecord],
     })
     setupTrustTasksInbound(fake.agent)
     const queryId = 'qqqq6666-1111-4111-8111-111111111111'
     await deliver(fake.capturedHandlerRef, badgeQuery(queryId), connection(fake))
-    expect(credentialExchangeStore.getQueryPrompt(queryId)).toMatchObject({ purpose: 'Show a badge' })
+    const prompt = credentialExchangeStore.getQueryPrompt(queryId)
+    expect(prompt).toMatchObject({ purpose: 'Show a badge', choiceRequired: false })
+    expect(prompt?.candidates.map((c) => c.id)).toEqual(['other-1'])
 
-    await respondToCredentialExchangeQuery(fake.agent, queryId, true)
+    // Naming the badge sends nothing: it is not a candidate.
+    await respondToCredentialExchangeQuery(fake.agent, queryId, true, badge.id)
+    expect(fake.sentMessages).toHaveLength(0)
+
+    const secondId = 'qqqq6666-2222-4111-8111-111111111111'
+    await deliver(fake.capturedHandlerRef, badgeQuery(secondId), connection(fake))
+    await respondToCredentialExchangeQuery(fake.agent, secondId, true, 'other-1')
 
     expect(fake.sentMessages).toHaveLength(1)
     const presented = (
@@ -413,9 +434,133 @@ describe('a community badge and a credential-exchange query', () => {
 
     // By the time the person answers, only a badge matches.
     records.splice(0, records.length, badgeRecord())
+    await respondToCredentialExchangeQuery(fake.agent, queryId, true, 'other-1')
+
+    expect(fake.sentMessages).toHaveLength(0)
+    expect(fake.signPresentation).not.toHaveBeenCalled()
+  })
+})
+
+// Every credential that answers is a candidate; the person's choice is what is sent.
+describe('several credentials answer a credential-exchange query', () => {
+  const relationshipRecord = (id: string, issuer: string) => ({
+    id,
+    firstCredential: { ...STORED_CREDENTIAL_JSON, issuer, claimFormat: ClaimFormat.LdpVc },
+    getTags: () => ({ expandedTypes: EXPANDED_TYPES }),
+  })
+  const connection = (fake: { connectionId: string }) => ({
+    id: fake.connectionId,
+    did: 'did:peer:4aaa',
+    theirDid: 'did:peer:4zzz',
+  })
+  const presentedIssuers = (fake: { signPresentation: jest.Mock }) =>
+    (
+      fake.signPresentation.mock.calls as unknown as [
+        { presentation: { verifiableCredential: { issuer?: unknown }[] } },
+      ][]
+    ).map(([options]) => JSON.stringify(options.presentation.verifiableCredential))
+
+  test('each is on the prompt, and the person must choose', async () => {
+    const fake = makeFakeAgent({
+      myDid: 'did:peer:4aaa',
+      theirDid: 'did:peer:4zzz',
+      canBeSatisfied: true,
+      records: [relationshipRecord('rel-a', 'did:peer:0zIssuerA'), relationshipRecord('rel-b', 'did:peer:0zIssuerB')],
+    })
+    setupTrustTasksInbound(fake.agent)
+    const queryId = 'qqqq8888-1111-4111-8111-111111111111'
+    await deliver(fake.capturedHandlerRef, inboundQuery(queryId), connection(fake))
+
+    const prompt = credentialExchangeStore.getQueryPrompt(queryId)
+    expect(prompt?.candidates.map((c) => c.id)).toEqual(['rel-a', 'rel-b'])
+    expect(prompt?.choiceRequired).toBe(true)
+    credentialExchangeStore.clearQueryPrompt(queryId)
+  })
+
+  test('Share sends the one chosen, not the first', async () => {
+    const fake = makeFakeAgent({
+      myDid: 'did:peer:4aaa',
+      theirDid: 'did:peer:4zzz',
+      canBeSatisfied: true,
+      records: [relationshipRecord('rel-a', 'did:peer:0zIssuerA'), relationshipRecord('rel-b', 'did:peer:0zIssuerB')],
+    })
+    setupTrustTasksInbound(fake.agent)
+    const queryId = 'qqqq9999-1111-4111-8111-111111111111'
+    await deliver(fake.capturedHandlerRef, inboundQuery(queryId), connection(fake))
+
+    await respondToCredentialExchangeQuery(fake.agent, queryId, true, 'rel-b')
+
+    expect(fake.sentMessages).toHaveLength(1)
+    const [presented] = presentedIssuers(fake)
+    expect(presented).toContain('did:peer:0zIssuerB')
+    expect(presented).not.toContain('did:peer:0zIssuerA')
+  })
+
+  test('Share with no credential chosen sends nothing', async () => {
+    const fake = makeFakeAgent({
+      myDid: 'did:peer:4aaa',
+      theirDid: 'did:peer:4zzz',
+      canBeSatisfied: true,
+      records: [relationshipRecord('rel-a', 'did:peer:0zIssuerA'), relationshipRecord('rel-b', 'did:peer:0zIssuerB')],
+    })
+    setupTrustTasksInbound(fake.agent)
+    const queryId = 'qqqqaaaa-1111-4111-8111-111111111111'
+    await deliver(fake.capturedHandlerRef, inboundQuery(queryId), connection(fake))
+
     await respondToCredentialExchangeQuery(fake.agent, queryId, true)
 
     expect(fake.sentMessages).toHaveLength(0)
     expect(fake.signPresentation).not.toHaveBeenCalled()
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toBeUndefined()
+  })
+
+  test('Share naming a credential that does not answer the query sends nothing', async () => {
+    const unrelated = {
+      id: 'unrelated-1',
+      firstCredential: { ...STORED_CREDENTIAL_JSON, claimFormat: ClaimFormat.LdpVc },
+      getTags: () => ({ expandedTypes: ['https://www.w3.org/2018/credentials#VerifiableCredential'] }),
+    }
+    const fake = makeFakeAgent({
+      myDid: 'did:peer:4aaa',
+      theirDid: 'did:peer:4zzz',
+      canBeSatisfied: true,
+      records: [relationshipRecord('rel-a', 'did:peer:0zIssuerA'), unrelated],
+    })
+    setupTrustTasksInbound(fake.agent)
+    const queryId = 'qqqqbbbb-1111-4111-8111-111111111111'
+    await deliver(fake.capturedHandlerRef, inboundQuery(queryId), connection(fake))
+    expect(credentialExchangeStore.getQueryPrompt(queryId)?.candidates.map((c) => c.id)).toEqual(['rel-a'])
+
+    await respondToCredentialExchangeQuery(fake.agent, queryId, true, 'unrelated-1')
+
+    expect(fake.sentMessages).toHaveLength(0)
+    expect(fake.signPresentation).not.toHaveBeenCalled()
+  })
+
+  test('a query naming only VerifiableCredential asks the person to choose, even with one credential', async () => {
+    const fake = makeFakeAgent({
+      myDid: 'did:peer:4aaa',
+      theirDid: 'did:peer:4zzz',
+      canBeSatisfied: true,
+      records: [relationshipRecord('rel-a', 'did:peer:0zIssuerA')],
+    })
+    setupTrustTasksInbound(fake.agent)
+    const queryId = 'qqqqcccc-1111-4111-8111-111111111111'
+    const generic = inboundQuery(queryId)
+    generic.payload.dcql_query = {
+      credentials: [
+        {
+          id: 'cred1',
+          format: 'ldp_vc',
+          meta: { type_values: [['https://www.w3.org/2018/credentials#VerifiableCredential']] },
+        },
+      ],
+    }
+    await deliver(fake.capturedHandlerRef, generic, connection(fake))
+
+    const prompt = credentialExchangeStore.getQueryPrompt(queryId)
+    expect(prompt?.candidates.map((c) => [c.id, c.generic])).toEqual([['rel-a', true]])
+    expect(prompt?.choiceRequired).toBe(true)
+    credentialExchangeStore.clearQueryPrompt(queryId)
   })
 })

@@ -74,6 +74,11 @@ import { confirmNotRead, handleConfirmRequest, handleConfirmResponse } from './c
 import type { VwcPresentationBundle } from './outcomeEvidence'
 import { createDidCommV1Carriage } from './module/DidCommV1Carriage'
 import { withoutBadgeRecords } from '../badges/badgesNotInProofs'
+import {
+  credentialExchangeCandidates,
+  credentialExchangeChoiceRequired,
+  type CredentialExchangeCandidate,
+} from './credentialExchangeMatch'
 import { setupNoPersonChat } from '../agent-chat/noPersonChat'
 import { createDidCommV2Carriage } from './module/DidCommV2Carriage'
 import { createTspCarriage } from './module/TspCarriage'
@@ -2189,10 +2194,12 @@ const pendingCredentialExchangeQueries = new Map<
 
 /**
  * Verifier asks to see a credential (`credential-exchange/query`): validate
- * through the pipeline, check whether the wallet actually holds something
- * satisfying the DCQL query, and — only if it does — surface it for USER
- * CONSENT. No `#response`/error variant exists for this spec (see the
- * payload's own doc comment): an unsatisfiable query or a declined prompt
+ * through the pipeline, find every credential the wallet holds that answers
+ * the DCQL query, and surface them for USER CONSENT: the prompt shows each
+ * one, and the person picks the one that is sent. A query nothing answers is
+ * shown too, as one nothing answers, so the person knows it came and that
+ * nothing goes out. No `#response`/error variant exists for this spec (see
+ * the payload's own doc comment): an unanswered query or a declined prompt
  * both simply produce no `credential-exchange/present` reply.
  */
 async function handleInboundCredentialExchangeQuery(
@@ -2231,11 +2238,10 @@ async function handleInboundCredentialExchangeQuery(
     logger.error(`${LOG_PREFIX} credential-exchange query matching failed: ${(e as Error).message}`)
     return
   }
-  if (!match) {
+  if (match.length === 0) {
     logger.info(
-      `${LOG_PREFIX} credential-exchange query has no satisfying credential — no prompt shown (query ${document.id})`
+      `${LOG_PREFIX} credential-exchange query has no satisfying credential — shown as one nothing answers (query ${document.id})`
     )
-    return
   }
 
   const connection = await agent.modules.didcomm.connections.getById(context.connectionId)
@@ -2246,53 +2252,38 @@ async function handleInboundCredentialExchangeQuery(
     connectionId: context.connectionId,
     verifierLabel: connection.theirLabel ?? 'Unknown Verifier',
     purpose: payload.purpose,
+    candidates: match,
+    choiceRequired: credentialExchangeChoiceRequired(match),
   })
-  logger.info(`${LOG_PREFIX} credential-exchange query received — awaiting user consent (query ${document.id})`)
+  logger.info(
+    `${LOG_PREFIX} credential-exchange query received — ${match.length} candidate(s), awaiting user consent (query ${document.id})`
+  )
 }
 
 /**
- * The wallet's own credential matching a DCQL query, if any. Confirms
- * satisfiability via Credo's `DcqlService` (needs only the bare DCQL query
- * object — no OID4VP authorization-request envelope; this Trust Task
- * carries the query verbatim, so none exists), then selects the concrete
- * record directly against `agent.w3cCredentials` rather than through
- * Credo's `openid4vc` module's holder-selection helper: until 2026-12-05 the
- * app's module list (`app/src/utils/bc-agent-modules.ts`) did not register
- * that module at all, so `agent.modules.openid4vc` was `undefined` on a
- * phone, and this flow has no reason to depend on it — it exists for the OID4VP
- * request/response pipeline this exchange deliberately doesn't use (see
- * `respondToCredentialExchangeQuery`'s own doc comment). Our happy path
- * assumes at most one relevant credential, so the first `ldp_vc` record
- * whose `expandedTypes` tag is a superset of one of the query's
- * `type_values` entries (DCQL's own match rule — order-independent, extra
- * types allowed) is the match.
+ * Every one of the wallet's own credentials that answers a DCQL query, none
+ * when it holds none. Confirms satisfiability via Credo's `DcqlService`
+ * (needs only the bare DCQL query object — no OID4VP authorization-request
+ * envelope; this Trust Task carries the query verbatim, so none exists), then
+ * reads the concrete records directly from `agent.w3cCredentials` rather than
+ * through Credo's `openid4vc` module's holder-selection helper: until
+ * 2026-12-05 the app's module list (`app/src/utils/bc-agent-modules.ts`) did
+ * not register that module at all, so `agent.modules.openid4vc` was
+ * `undefined` on a phone, and this flow has no reason to depend on it — it
+ * exists for the OID4VP request/response pipeline this exchange deliberately
+ * doesn't use (see `respondToCredentialExchangeQuery`'s own doc comment).
+ * Which records answer, and how, is `credentialExchangeCandidates`
+ * (credentialExchangeMatch.ts): every one, never only the first, so the
+ * person sees and picks the one that is sent.
  */
-async function matchDcqlQuery(
-  agent: Agent,
-  dcqlQuery: unknown
-): Promise<{ credentialJson: Record<string, unknown> } | undefined> {
+async function matchDcqlQuery(agent: Agent, dcqlQuery: unknown): Promise<CredentialExchangeCandidate[]> {
   const dcqlService = agent.dependencyManager.container.resolve(DcqlService)
   const queryResult = await dcqlService.getCredentialsForRequest(agent.context, dcqlQuery as never)
-  if (!queryResult.can_be_satisfied) return undefined
-
-  const typeValueSets = (
-    (dcqlQuery as { credentials?: { format?: string; meta?: { type_values?: string[][] } }[] }).credentials ?? []
-  )
-    .filter((c) => c.format === 'ldp_vc')
-    .flatMap((c) => c.meta?.type_values ?? [])
-  if (typeValueSets.length === 0) return undefined
+  if (!queryResult.can_be_satisfied) return []
 
   // A community badge is never offered to or sent in a proof: a query only a badge matches has no match.
   const allCredentials = withoutBadgeRecords(await agent.w3cCredentials.getAll())
-  for (const record of allCredentials) {
-    if (record.firstCredential.claimFormat !== ClaimFormat.LdpVc) continue
-    const expandedTypes = (record.getTags() as { expandedTypes?: string[] }).expandedTypes ?? []
-    const isMatch = typeValueSets.some((types) => types.every((t) => expandedTypes.includes(t)))
-    if (isMatch) {
-      return { credentialJson: JsonTransformer.toJSON(record.firstCredential) as Record<string, unknown> }
-    }
-  }
-  return undefined
+  return credentialExchangeCandidates(allCredentials, dcqlQuery)
 }
 
 /**
@@ -2306,8 +2297,18 @@ async function matchDcqlQuery(
  * whose proof carries the same nonce and domain"), then send it as
  * `credential-exchange/present` on the query's own thread. Decline: nothing
  * is sent — there is no error/response variant for this spec.
+ *
+ * Share sends only the credential the person chose (`credentialId`, a
+ * candidate's record id, as the prompt showed it), and only while it still
+ * answers the query: with no choice, or a choice that no longer answers,
+ * nothing is sent.
  */
-export async function respondToCredentialExchangeQuery(agent: Agent, queryId: string, accept: boolean): Promise<void> {
+export async function respondToCredentialExchangeQuery(
+  agent: Agent,
+  queryId: string,
+  accept: boolean,
+  credentialId?: string
+): Promise<void> {
   const logger = agent.config.logger
   const pending = pendingCredentialExchangeQueries.get(queryId)
   pendingCredentialExchangeQueries.delete(queryId)
@@ -2323,12 +2324,21 @@ export async function respondToCredentialExchangeQuery(agent: Agent, queryId: st
     return
   }
 
+  if (!credentialId) {
+    logger.warn(
+      `${LOG_PREFIX} credential-exchange query shared with no credential chosen — nothing sent (query ${queryId})`
+    )
+    return
+  }
+
   const payload = (document as { payload: credentialExchangeQuery.CredentialExchangeQueryPayload }).payload
-  const match = await matchDcqlQuery(agent, payload.dcql_query as never)
+  const match = (await matchDcqlQuery(agent, payload.dcql_query as never)).find(
+    (candidate) => candidate.id === credentialId
+  )
   if (!match) {
-    // Re-checked at answer time: a credential the query matched when the
-    // prompt was shown may no longer be available (deleted meanwhile).
-    logger.warn(`${LOG_PREFIX} credential-exchange query no longer satisfiable at answer time (query ${queryId})`)
+    // Re-checked at answer time: the credential the person chose may no
+    // longer be available (deleted meanwhile) or no longer answer the query.
+    logger.warn(`${LOG_PREFIX} the chosen credential no longer answers the query at answer time (query ${queryId})`)
     return
   }
 

@@ -3759,5 +3759,20 @@
     "PreviewBanner": "Données d'exemple, pour l'aperçu seulement",
     "PreviewBannerBody": "Ces agents ne sont pas réels. Rien de ce que vous touchez ici ne change quoi que ce soit.",
     "PreviewNotLinked": "Non lié : il apparaît sur sa propre ligne."
+  },
+  "CredentialExchangeQuery": {
+    "Title": "Demande d'attestation",
+    "Asks": "{{name}} souhaite voir l'une de vos attestations.",
+    "Reason": "Motif indiqué",
+    "WillShare": "Voici l'attestation qui sera partagée :",
+    "Choose": "Plusieurs de vos attestations répondent à cette demande. Choisissez celle à partager :",
+    "ChooseAny": "Cette demande ne précise pas de type d'attestation : n'importe laquelle des vôtres pourrait y répondre. Choisissez celle à partager :",
+    "Issuer": "Émise par",
+    "Issued": "Date d'émission",
+    "IssuedUnknown": "Non indiquée",
+    "Requested": "Informations demandées",
+    "Selected": "Sélectionnée",
+    "SelectCredential": "Choisir cette attestation",
+    "NoMatch": "Vous n'avez aucune attestation qui réponde à cette demande. Rien ne sera partagé."
   }
 }
