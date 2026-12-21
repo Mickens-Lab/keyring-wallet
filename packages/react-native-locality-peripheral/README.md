@@ -1,6 +1,7 @@
 # @bifold/react-native-locality-peripheral
 
-The device's BLE **peripheral** role in the locality co-presence ceremony: advertise the rendezvous EID as
+The device's BLE **peripheral** role in the locality co-presence ceremony
+(`docs/plans/locality-plan.md` §10.3 item 9): advertise the rendezvous EID as
 a 128-bit service UUID, serve two GATT characteristics (the sensor writes a
 nonce, then reads back a signed transcript), sign that transcript with the
 same hardware-attestation key the device already uses for VRC evidence — all
@@ -29,7 +30,8 @@ confirmed it. What is still unproven is whether the authorized `CryptoObject`
 reliably survives being held across an entire advertising window; see that
 file's own doc comment.
 
-**iOS** first ran live on 2026-09-13: an iPhone 16 and an Android
+**iOS** first ran live on 2026-09-13 (keyring-wallet
+`docs/plans/locality-plan/2026-09-13-al.md`): an iPhone 16 and an Android
 phone against a witness on a Mac using the CoreBluetooth/noble sensor, via
 `yarn e2e:vrc:witnessed:locality:devices`. Both legs confirmed, and both VWCs
 carried `localityConfirmed: true`. It has since passed with the witness
@@ -77,7 +79,8 @@ Android-shaped bytes. It would also produce a public key that differs from the
 one in the VRC evidence, so `transcriptKeyMatchesVrcSigner` on the witness
 would never match — discarding the single check that ties the device on the
 radio to the device in the credential. So the witness learns App Attest
-instead: `witness-server/src/trustTasks/appAttest.ts`.
+instead: `witness-server/src/trustTasks/appAttest.ts`. The full reasoning is
+in `docs/plans/locality-plan/2026-09-12-al.md`.
 
 `verifyTranscript` tells the two apart from the first byte — DER is always
 `0x30`, a CBOR map is `0xa0|n` — so the wire format is unchanged and Android
