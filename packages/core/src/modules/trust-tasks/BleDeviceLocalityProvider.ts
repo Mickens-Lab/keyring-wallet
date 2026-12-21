@@ -162,8 +162,8 @@ export function createDeviceLocalityProvider(agent: Agent): DeviceLocalityProvid
   // this file at ITS module top level, so every test (or other context)
   // that merely imports `ceremony.ts` would otherwise need a bridge too,
   // regardless of whether it ever calls this factory.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { getBridge, isSupportedPlatform, isNativeModuleLinked } =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('@bifold/react-native-locality-peripheral') as {
       getBridge: () => NativeLocalityPeripheralBridge
       isSupportedPlatform: () => boolean
