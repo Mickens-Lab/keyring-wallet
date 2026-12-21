@@ -37,7 +37,7 @@ export interface Preferences {
   enableShareableLink: boolean
   alternateContactNames: Record<string, string>
   autoLockTime?: number
-  /** How long chat messages stay on this phone (chat/retention.ts); unset means Forever. */
+  /** How long chat messages stay on this phone (agent-chat/retention.ts); unset means Forever. */
   keepMessages?: KeepMessages
   theme?: string
   selectedMediator: string
