@@ -8,7 +8,8 @@ import { TurboModuleRegistry } from 'react-native';
  * advertise/sign/serve methods: each one would be a round trip across the RN
  * bridge, and `ref-06p2` measured ~180ms median / 224ms p95 for the honest
  * BLE round trip alone, with no bridge hop at all, against a witness-server
- * RTT bound that is itself only provisionally 400ms.
+ * RTT bound that is itself only provisionally 400ms. See locality-plan.md
+ * §10.3 item 9 and its companion (locality-plan/2026-08-21-bam.md) for why.
  *
  * `taskDigestMultibase`/`challenge`/`sensorDid`/`contextString` are passed
  * as plain strings, not pre-assembled binding bytes, because the fifth
@@ -40,7 +41,7 @@ export type NativeRespondToSensorParams = {
   characteristicUuid: string;
   /** `LOCALITY_SIGNATURE_CHARACTERISTIC_UUID` — read-only, carries just `devicePublicKey`/`signature` (see `characteristicUuid`'s comment for why these are split out). */
   signatureCharacteristicUuid: string;
-  /** `'keyring-locality-v1'` today; versioned, passed rather than hardcoded natively. */
+  /** `'keyring-locality-v1'` today; versioned per plan §5.4, passed rather than hardcoded natively. */
   contextString: string;
   /**
    * Needed only so native can assemble the FULL `LocalityTranscript` JSON
@@ -64,7 +65,7 @@ export type NativeRespondToSensorParams = {
    */
   hardwareAttestation: 'verified' | 'present-unverified' | 'absent';
   /**
-   * The SENSOR's bound, not the device's own patience — how
+   * The SENSOR's bound (plan §5.5), not the device's own patience — how
    * long to advertise before giving up. Anchored on the native side's own
    * clock once advertising actually starts.
    */
@@ -130,7 +131,7 @@ export interface Spec extends TurboModule {
    * Resolves `null` — not a rejection — if `windowSeconds` elapses with no
    * connection, the user declines/cancels biometric authorization, or the
    * app leaves the foreground before a sensor connects. All three are
-   * the `windowLost`/`declinedByHolder` outcomes, which
+   * §7.1's `windowLost`/`declinedByHolder` outcomes, which
    * `DeviceLocalityProvider.respondToSensor()` already models as `null`,
    * not a thrown error — this mirrors that contract exactly so the
    * wrapping JS implementation stays a thin pass-through.

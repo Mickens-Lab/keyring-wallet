@@ -5,8 +5,8 @@ import Foundation
 import LocalAuthentication
 
 /**
- The device's BLE peripheral role in the locality ceremony,
- iOS side — the counterpart to
+ The device's BLE peripheral role in the locality ceremony
+ (locality-plan.md §10.3 item 9), iOS side — the counterpart to
  `LocalityPeripheralModule.kt`, serving the identical wire protocol to
  witness-server's `BleLocalityProvider.runTranscriptExchange()`: advertise the
  rendezvous EID as a service UUID, accept the sensor's nonce on one
@@ -33,7 +33,8 @@ import LocalAuthentication
  `transcriptKeyMatchesVrcSigner` on the witness would never match, discarding
  the single check that ties the device on the radio to the device in the
  credential. The witness learns App Attest instead
- (`witness-server/src/trustTasks/appAttest.ts`).
+ (`witness-server/src/trustTasks/appAttest.ts`). See
+ docs/plans/locality-plan/2026-09-12-al.md.
 
  ## Why the biometric prompt cannot pre-authorize the signature
 
@@ -327,7 +328,7 @@ class LocalityPeripheral: NSObject {
       self.queue.async {
         guard self.activeCall === call, !call.settled else { return }
         guard authorized else {
-          // declinedByHolder — a normal outcome, resolved as null.
+          // §7.1's declinedByHolder — a normal outcome, resolved as null.
           self.finish(call, result: nil)
           return
         }
@@ -450,7 +451,7 @@ class LocalityPeripheral: NSObject {
     // app is in the FOREGROUND. Backgrounded, iOS moves 128-bit UUIDs into the
     // "overflow" area, which only other iOS devices scanning for that exact
     // UUID can see — invisible to the witness's BlueZ/noble central. The
-    // ceremony is foreground-only by design, so this is a
+    // ceremony is foreground-only by design (plan §10.3 item 9), so this is a
     // constraint the design already accepts rather than a limitation to fix.
     manager.startAdvertising([CBAdvertisementDataServiceUUIDsKey: [call.serviceUuid]])
   }
@@ -637,7 +638,7 @@ class LocalityPeripheral: NSObject {
   }
 
   /**
-   The five-value binding, JCS-canonicalized — a FOURTH deliberate
+   The five-value binding (plan §5.4), JCS-canonicalized — a FOURTH deliberate
    duplicate, alongside `deviceLocality.ts` (wallet), `locality.ts`
    (witness-server) and `LocalityPeripheralModule.kt` (Android), for the reason
    this package's README records: only the native side ever learns
@@ -711,7 +712,7 @@ extension LocalityPeripheral: CBPeripheralManagerDelegate {
       finishWithError(call, "Bluetooth peripheral role unavailable (state: \(peripheral.state.rawValue))")
     case .poweredOff:
       // Not an implementation error — the user can turn the radio off
-      // mid-ceremony, which is windowLost, resolved as null.
+      // mid-ceremony, which is §7.1's windowLost, resolved as null.
       NSLog("\(Self.logPrefix) Bluetooth powered off mid-ceremony")
       finish(call, result: nil)
     default:
@@ -748,7 +749,7 @@ extension LocalityPeripheral: CBPeripheralManagerDelegate {
       NSLog("\(Self.logPrefix) write carried no decodable nonce")
       return
     }
-    // The nonce arrives as UTF-8 TEXT of a hex string — the witness
+    // §5.3: the nonce arrives as UTF-8 TEXT of a hex string — the witness
     // mints `randomBytes(32).toString('hex')` and writes that string's bytes.
     // Decoding it as hex here would produce a different binding and a
     // signature the witness silently rejects.

@@ -17,7 +17,7 @@ name: Test builds
 # 1 minute, so the release checks wait a minute instead of ten (gate efficiency
 # item 3). Only this workflow sets it; quality.yml fails if another does, and
 # staging refuses a store build that carries it. A dispatch with `clocks: real`
-# writes E2E_CLOCKS=real instead, for the nightly real-clock run: the store
+# writes E2E_CLOCKS=real instead, for the nightly real-clock run (§6): the store
 # build's clocks, with the Developer screen's clock rows that show only in a test
 # build. Its artifact names end in -real-clocks, so it cannot be taken for the
 # testers' configuration either.
@@ -133,13 +133,13 @@ jobs:
           set -euo pipefail
           wallet=$(git rev-parse --short=8 HEAD)
           # The framework at this commit: the tree id of packages/ (the output keeps its historical name, `bifold`,
-          # which the manifests, the gate and the artifact names carry; before the move to packages/ it was the bifold/ tree, before
+          # which the manifests, the gate and the artifact names carry; before Phase 2 it was the bifold/ tree, before
           # the fold the submodule's pin; all three name "the framework at this build").
           bifold=$(git rev-parse --verify --quiet --short=8 HEAD:packages) || { echo "::error::no packages/ tree at HEAD"; exit 1; }
           # Everything that decides the native half of the app. If this is equal
           # between two builds, their difference is JavaScript only. The native packages are every
-          # packages/react-native-*/ (the glob the pull_request trigger above and tier.mjs follow). The move to
-          # packages/ changed every path below once, so the first one-tree build's id differs from every earlier
+          # packages/react-native-*/ (the glob the pull_request trigger above and tier.mjs follow). The move of
+          # Phase 2 changed every path below once, so the first one-tree build's id differs from every earlier
           # one by design: no JS-only swap across it (as across the fold before).
           native=$( { git ls-files -s app/ios app/android app/package.json yarn.lock \
                         'packages/react-native-*/ios' 'packages/react-native-*/android' \

@@ -42,8 +42,8 @@ import java.security.Signature
 import java.util.UUID
 
 /**
- * The device's BLE peripheral role in the locality ceremony:
- * advertise the rendezvous EID as a
+ * The device's BLE peripheral role in the locality ceremony
+ * (locality-plan.md §10.3 item 9): advertise the rendezvous EID as a
  * service UUID, serve one GATT characteristic (write nonce, then read the
  * signed transcript), sign with the existing hardware-attestation key, all
  * inside the ceremony window and foreground-only.
@@ -200,7 +200,7 @@ class LocalityPeripheralModule : LocalityPeripheralSpec {
 
     if (!hasBluetoothPeripheralPermissions()) {
       // Not granted is a normal, expected state until a pre-flight UX asks
-      // for it — declinedByHolder/windowLost territory,
+      // for it (item 8) — §7.1's declinedByHolder/windowLost territory,
       // not an implementation error.
       promise.resolve(null)
       return
@@ -268,7 +268,7 @@ class LocalityPeripheralModule : LocalityPeripheralSpec {
 
     authorizeSignature(activity, privateKey, call) { authorized ->
       if (!authorized) {
-        // Declined/cancelled/failed biometric auth — declinedByHolder,
+        // Declined/cancelled/failed biometric auth — §7.1's declinedByHolder,
         // a normal ceremony outcome, not an error this should reject for.
         finishCall(call, result = null)
         return@authorizeSignature
@@ -504,7 +504,7 @@ class LocalityPeripheralModule : LocalityPeripheralSpec {
         if (call.settled) return
 
         try {
-          // The sensor's nonce arrives as UTF-8 text of a hex string
+          // §5.3: the sensor's nonce arrives as UTF-8 text of a hex string
           // (`randomBytes(32).toString('hex')` on the witness side, written
           // as `Buffer.from(sensorNonce, 'utf8')`) — decode as text, not hex.
           val sensorNonce = String(value, StandardCharsets.UTF_8)
@@ -695,7 +695,7 @@ class LocalityPeripheralModule : LocalityPeripheralSpec {
   }
 
   /**
-   * The five-value binding, JCS-canonicalized — a THIRD
+   * The five-value binding (plan §5.4), JCS-canonicalized — a THIRD
    * deliberate duplicate of `deviceLocality.ts`'s/witness-server's
    * `bindingFor()`, alongside those two, for the reason recorded in this
    * package's README (only this file ever learns `sensorNonce`, so only
@@ -725,7 +725,7 @@ class LocalityPeripheralModule : LocalityPeripheralSpec {
   }
 
   /**
-   * The CORE half of `LocalityTranscript` — everything except
+   * The CORE half of `LocalityTranscript` (plan §5.3) — everything except
    * `devicePublicKey`/`signature`, served from the write-then-read
    * characteristic. See `startAdvertisingAndServe`'s own comment for why
    * the transcript is split across two characteristics at all; the two
