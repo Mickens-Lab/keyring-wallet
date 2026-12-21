@@ -1,9 +1,20 @@
-import { Agent, ClaimFormat, CredentialMultiInstanceUseMode, type DcqlCredentialsForRequest, type DcqlQueryResult, type DcqlValidCredential, type DifPexCredentialsForRequest, type JsonObject, type MdocNameSpaces } from '@credo-ts/core'
+import {
+  Agent,
+  ClaimFormat,
+  CredentialMultiInstanceUseMode,
+  type DcqlCredentialsForRequest,
+  type DcqlQueryResult,
+  type DcqlValidCredential,
+  type DifPexCredentialsForRequest,
+  type JsonObject,
+  type MdocNameSpaces,
+} from '@credo-ts/core'
 import { ParseInvitationResult } from '../../utils/parsers'
 import { OpenId4VPRequestRecord } from './types'
 import { getHostNameFromUrl } from './utils/utils'
 import { Linking } from 'react-native'
 import { BifoldAgent } from '../../utils/agent'
+import { dcqlWithoutBadges, pexWithoutBadges } from '../badges/badgesNotInProofs'
 
 type SelectedProofCredentials = Record<
   string,
@@ -12,6 +23,26 @@ type SelectedProofCredentials = Record<
     claimFormat: string
   }
 >
+
+/**
+ * A community badge is never offered to or sent in a proof: a request's credentials, without badges. Applied when a
+ * request is resolved, so none is shown, and again when the answer is sent, so a request record made any other way
+ * cannot carry one.
+ */
+function withoutBadges<T extends Pick<OpenId4VPRequestRecord, 'presentationExchange' | 'dcql'>>(request: T): T {
+  return {
+    ...request,
+    ...(request.presentationExchange
+      ? {
+          presentationExchange: {
+            ...request.presentationExchange,
+            credentialsForRequest: pexWithoutBadges(request.presentationExchange.credentialsForRequest),
+          },
+        }
+      : {}),
+    ...(request.dcql ? { dcql: { ...request.dcql, queryResult: dcqlWithoutBadges(request.dcql.queryResult) } } : {}),
+  }
+}
 
 function handleTextResponse(text: string): ParseInvitationResult {
   // If the text starts with 'ey' we assume it's a JWT and thus an OpenID authorization request
@@ -130,7 +161,7 @@ export const getCredentialsForProofRequest = async ({
     }
 
     const requestRecord: OpenId4VPRequestRecord = {
-      ...resolved,
+      ...withoutBadges(resolved),
       verifierHostName: resolved.authorizationRequestPayload.response_uri
         ? getHostNameFromUrl(String(resolved.authorizationRequestPayload.response_uri))
         : undefined,
@@ -257,7 +288,7 @@ const getDcqlCredentialsForRequest = (
  */
 export const shareProof = async ({
   agent,
-  requestRecord,
+  requestRecord: givenRequestRecord,
   selectedProofCredentials,
 }: {
   agent: Agent
@@ -265,6 +296,7 @@ export const shareProof = async ({
   selectedProofCredentials: SelectedProofCredentials
 }) => {
   try {
+    const requestRecord = withoutBadges(givenRequestRecord)
     const presentationExchange = requestRecord.presentationExchange
       ? {
           credentials: getPexCredentialsForRequest(

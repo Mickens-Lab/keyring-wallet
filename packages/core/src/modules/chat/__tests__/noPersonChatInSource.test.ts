@@ -21,6 +21,11 @@
  * badge credential may carry such words (an award's note, an evidence entry's narrative); nothing reads either, no
  * screen has a place for them, and their words on screen and test ids are in no live source, language file or test-id
  * list.
+ *
+ * The fourth part holds one more line for member badges: a community badge is never offered to or sent in a proof.
+ * Every file that reads the Wallet's credentials for a request, or sends what was chosen for one, is named here and
+ * takes badges out through modules/badges/badgesNotInProofs.ts; a file that starts to do either fails here until it
+ * does too.
  */
 import fs from 'fs'
 import path from 'path'
@@ -355,4 +360,120 @@ describe("no words a badge's giver wrote: an offer and a badge card carry no not
       expect(ids.test(text)).toBe(false)
     }
   )
+})
+
+/** A call that reads the Wallet's credentials for a request, or sends what was chosen for one; a line it matches. */
+const PROOF_CALLS: [string, RegExp, string][] = [
+  [
+    "reading the Wallet's credentials for a request",
+    /\.getCredentialsForRequest\(/,
+    'const credentials = await didcomm.proofs.getCredentialsForRequest({',
+  ],
+  [
+    'resolving an OpenID presentation request',
+    /\.resolveOpenId4VpAuthorizationRequest\(/,
+    'const resolved = await agent.modules.openid4vc.holder.resolveOpenId4VpAuthorizationRequest(request)',
+  ],
+  ['answering a proof request', /\bproofs\.acceptRequest\(/, 'await agent.modules.didcomm.proofs.acceptRequest({'],
+  [
+    'answering an OpenID presentation request',
+    /\.acceptOpenId4VpAuthorizationRequest\(/,
+    'const result = await agent.openid4vc.holder.acceptOpenId4VpAuthorizationRequest({',
+  ],
+  [
+    'leaving the choice of credentials to the library',
+    /\.selectCredentialsFor\w*\(/,
+    'return agent.openid4vc.holder.selectCredentialsForDcqlRequest(queryResult)',
+  ],
+]
+/** The files that make such a call, and what each takes from the filter to keep badges out. */
+const PROOF_FILES: [string, RegExp][] = [
+  ['modules/openid/resolverProof.tsx', /\bpexWithoutBadges\([\s\S]*\bdcqlWithoutBadges\(/],
+  ['modules/trust-tasks/ceremony.ts', /\bwithoutBadgeRecords\(/],
+  ['screens/ProofRequest.tsx', /\bwithoutBadgeRecords\(/],
+  ['utils/helpers.ts', /\bpexWithoutBadges\(/],
+]
+/**
+ * What would leave the library to answer a proof request on its own, choosing from all the Wallet holds; a line each
+ * matches; a living line it leaves alone.
+ */
+const LIBRARY_ANSWERS: [string, RegExp, string, string][] = [
+  [
+    'answering every proof request without asking',
+    /\bDidCommAutoAcceptProof\.Always\b/,
+    'autoAcceptProofs: DidCommAutoAcceptProof.Always,',
+    'autoAcceptProofs: DidCommAutoAcceptProof.ContentApproved,',
+  ],
+  [
+    'one proof request set to be answered without asking',
+    /\bautoAcceptProof\s*:/,
+    'autoAcceptProof: DidCommAutoAcceptProof.ContentApproved,',
+    'autoAcceptProofs: DidCommAutoAcceptProof.ContentApproved,',
+  ],
+  [
+    'proposing a proof, which a request that matches it then answers without asking',
+    /\.proposeProof\(|\bproofs\.negotiate(Request|Proposal)\(/,
+    'await agent.modules.didcomm.proofs.proposeProof({',
+    'await agent.modules.didcomm.proofs.declineRequest({ proofExchangeRecordId: proof.id })',
+  ],
+]
+const BADGE_FILTER = path.join(BADGES, 'badgesNotInProofs.ts')
+const FROM_BADGE_FILTER = /from '(\.\.\/)+(modules\/)?badges\/badgesNotInProofs'/
+/** The app's own reader of a request's credentials: nothing calls it, so it offers nothing. */
+const APP_READER = path.join(APP, 'src/utils/credentials.ts')
+const APP_READER_NAME = /\bcredentialsMatchForProof\b/
+const code = (file: string) => codeLines(fs.readFileSync(file, 'utf8')).join('\n')
+
+describe('a community badge is never offered to or sent in a proof', () => {
+  test('the scan read the files it is about, and each pattern matches what it is meant to', () => {
+    expect(files).toContain(BADGE_FILTER)
+    expect(files).toContain(APP_READER)
+    for (const [file] of PROOF_FILES) expect(files).toContain(path.join(CORE_SRC, file))
+    for (const [what, pattern, control] of PROOF_CALLS) {
+      expect([what, pattern.test(control)]).toEqual([what, true])
+      // A comment that names a call is not a call.
+      expect([what, pattern.test(codeLines(`  // ${control}\n   * ${control}\n`).join('\n'))]).toEqual([what, false])
+    }
+    expect(FROM_BADGE_FILTER.test("import { pexWithoutBadges } from '../modules/badges/badgesNotInProofs'")).toBe(true)
+    expect(FROM_BADGE_FILTER.test("import { withoutBadgeRecords } from '../badges/badgesNotInProofs'")).toBe(true)
+    expect(FROM_BADGE_FILTER.test("import { areBadgesInWallet } from '../modules/badges/badgesSwitch'")).toBe(false)
+  })
+
+  test.each(PROOF_CALLS)('%s happens only in a file that takes badges out', (_what, pattern) => {
+    const known = [...PROOF_FILES.map(([file]) => path.join(CORE_SRC, file)), APP_READER]
+    const hits = files.filter((file) => pattern.test(code(file)))
+    expect(hits.length).toBeGreaterThan(0)
+    expect(hits.filter((file) => !known.includes(file)).map((file) => path.relative(REPO, file))).toEqual([])
+  })
+
+  test.each(PROOF_FILES)('%s takes badges out through the filter', (file, uses) => {
+    const source = code(path.join(CORE_SRC, file))
+    expect(PROOF_CALLS.some(([, pattern]) => pattern.test(source))).toBe(true)
+    expect([file, FROM_BADGE_FILTER.test(source)]).toEqual([file, true])
+    expect([file, uses.test(source)]).toEqual([file, true])
+  })
+
+  test.each(LIBRARY_ANSWERS)('%s is in no live source', (what, pattern, gone, living) => {
+    expect([what, pattern.test(gone), pattern.test(living)]).toEqual([what, true, false])
+    const hits = files.filter((file) => pattern.test(code(file)))
+    expect(hits.map((file) => path.relative(REPO, file))).toEqual([])
+  })
+
+  test('the agent answers a proof request by itself only when it matches a proof this phone proposed (control: both agent set-ups are read)', () => {
+    const setUps = [path.join(CORE_SRC, 'utils/agent.ts'), path.join(APP, 'src/utils/bc-agent-modules.ts')]
+    for (const file of setUps) {
+      expect(files).toContain(file)
+      expect([path.relative(REPO, file), code(file).match(/\bautoAcceptProofs: (\S+),/)?.[1]]).toEqual([
+        path.relative(REPO, file),
+        'DidCommAutoAcceptProof.ContentApproved',
+      ])
+    }
+  })
+
+  test("the app's own reader of a request's credentials is called nowhere (control: its own file names it)", () => {
+    const named = files.filter((file) => APP_READER_NAME.test(fs.readFileSync(file, 'utf8')))
+    expect(named.map((file) => path.relative(REPO, file))).toEqual([path.relative(REPO, APP_READER)])
+    // In its own file, it is named once: where it is made.
+    expect(fs.readFileSync(APP_READER, 'utf8').match(new RegExp(APP_READER_NAME, 'g'))).toHaveLength(1)
+  })
 })

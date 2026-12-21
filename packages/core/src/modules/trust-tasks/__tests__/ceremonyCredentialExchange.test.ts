@@ -15,7 +15,7 @@
  * `w3cCredentials`.
  */
 import { DidCommMessageSender, DidCommMessageHandlerRegistry } from '@credo-ts/didcomm'
-import { InjectionSymbols, EventEmitter, DcqlService, ClaimFormat } from '@credo-ts/core'
+import { InjectionSymbols, EventEmitter, DcqlService, ClaimFormat, W3cCredentialRecord } from '@credo-ts/core'
 import * as credentialExchangePresent from '@openvtc/trust-tasks/credential-exchange/present/0.1/payload'
 import * as credentialExchangeQuery from '@openvtc/trust-tasks/credential-exchange/query/0.1/payload'
 
@@ -24,6 +24,7 @@ import { credentialExchangeStore } from '../credentialExchangeStore'
 import { TrustTaskMessage } from '../messages/TrustTaskMessage'
 import { RelationshipDidRepository } from '../../vrc/repositories/RelationshipDidRepository'
 import { readOneClock } from '../../../../__tests__/helpers/oneClock'
+import { badgeCredential } from './fixtures/badgeCredential'
 
 // DCQL `type_values` matches against a stored credential's JSON-LD EXPANDED
 // type IRIs (Credo's `expandedTypes` tag), not its raw compact `type` array —
@@ -86,7 +87,13 @@ jest.mock('../../vrc/vrc-manager', () => ({
 
 // ---- a minimal fake agent (DCQL-aware) --------------------------------------
 
-function makeFakeAgent(options: { myDid: string; theirDid: string; canBeSatisfied: boolean }) {
+function makeFakeAgent(options: {
+  myDid: string
+  theirDid: string
+  canBeSatisfied: boolean
+  /** The Wallet's credential records, in place of the one relationship credential. */
+  records?: unknown[]
+}) {
   const connectionId = 'conn-1'
   const stored: unknown[] = []
   const sentMessages: TrustTaskMessage[] = []
@@ -148,14 +155,16 @@ function makeFakeAgent(options: { myDid: string; theirDid: string; canBeSatisfie
   // satisfiable, matching how the real DcqlService/stored-record pairing
   // behaves.
   const getAll = jest.fn(async () =>
-    options.canBeSatisfied
-      ? [
-          {
-            firstCredential: { ...STORED_CREDENTIAL_JSON, claimFormat: ClaimFormat.LdpVc },
-            getTags: () => ({ expandedTypes: EXPANDED_TYPES }),
-          },
-        ]
-      : []
+    options.records
+      ? options.records
+      : options.canBeSatisfied
+        ? [
+            {
+              firstCredential: { ...STORED_CREDENTIAL_JSON, claimFormat: ClaimFormat.LdpVc },
+              getTags: () => ({ expandedTypes: EXPANDED_TYPES }),
+            },
+          ]
+        : []
   )
 
   const agent = {
@@ -312,5 +321,101 @@ describe("the user's answer", () => {
     const fake = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz', canBeSatisfied: true })
     await respondToCredentialExchangeQuery(fake.agent, 'no-such-query', true)
     expect(fake.sentMessages).toHaveLength(0)
+  })
+})
+
+// A community badge is never offered to or sent in a proof (modules/badges/badgesNotInProofs).
+describe('a community badge and a credential-exchange query', () => {
+  const BADGE_TYPES = [
+    'https://www.w3.org/2018/credentials#VerifiableCredential',
+    'https://purl.imsglobal.org/spec/vc/ob/vocab.html#OpenBadgeCredential',
+  ]
+  /** The copy the Wallet keeps of a badge, tagged as the Wallet tags it when it stores one. */
+  const badgeRecord = () =>
+    new W3cCredentialRecord({
+      credentialInstances: [{ credential: badgeCredential() as never }],
+      tags: { expandedTypes: BADGE_TYPES },
+    })
+  /** Not a badge, and matching the same query: the types a badge has, and no achievement. */
+  const otherRecord = {
+    firstCredential: { ...STORED_CREDENTIAL_JSON, claimFormat: ClaimFormat.LdpVc },
+    getTags: () => ({ expandedTypes: BADGE_TYPES }),
+  }
+  const badgeQuery = (id: string) => ({
+    ...inboundQuery(id),
+    payload: {
+      dcql_query: { credentials: [{ id: 'cred1', format: 'ldp_vc', meta: { type_values: [BADGE_TYPES] } }] },
+      nonce: 'server-nonce',
+      purpose: 'Show a badge',
+    },
+  })
+  const connection = (fake: { connectionId: string }) => ({
+    id: fake.connectionId,
+    did: 'did:peer:4aaa',
+    theirDid: 'did:peer:4zzz',
+  })
+
+  test('the badge record matches the query as the Wallet reads it (control)', () => {
+    const record = badgeRecord()
+    expect(record.firstCredential.claimFormat).toBe(ClaimFormat.LdpVc)
+    expect((record.getTags() as { expandedTypes?: string[] }).expandedTypes).toEqual(BADGE_TYPES)
+  })
+
+  test('a query only a badge matches surfaces NO prompt and sends nothing, as one nothing matches', async () => {
+    const fake = makeFakeAgent({
+      myDid: 'did:peer:4aaa',
+      theirDid: 'did:peer:4zzz',
+      canBeSatisfied: true,
+      records: [badgeRecord()],
+    })
+    setupTrustTasksInbound(fake.agent)
+    const queryId = 'qqqq5555-1111-4111-8111-111111111111'
+
+    await deliver(fake.capturedHandlerRef, badgeQuery(queryId), connection(fake))
+
+    expect(fake.getAll).toHaveBeenCalled()
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toBeUndefined()
+    expect(fake.sentMessages).toHaveLength(0)
+    expect(fake.signPresentation).not.toHaveBeenCalled()
+  })
+
+  test('with a badge and another credential matching, the other is what Share presents', async () => {
+    const fake = makeFakeAgent({
+      myDid: 'did:peer:4aaa',
+      theirDid: 'did:peer:4zzz',
+      canBeSatisfied: true,
+      // The badge first: the first match is the one presented.
+      records: [badgeRecord(), otherRecord],
+    })
+    setupTrustTasksInbound(fake.agent)
+    const queryId = 'qqqq6666-1111-4111-8111-111111111111'
+    await deliver(fake.capturedHandlerRef, badgeQuery(queryId), connection(fake))
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toMatchObject({ purpose: 'Show a badge' })
+
+    await respondToCredentialExchangeQuery(fake.agent, queryId, true)
+
+    expect(fake.sentMessages).toHaveLength(1)
+    const presented = (
+      fake.signPresentation.mock.calls as unknown as [{ presentation: { verifiableCredential: unknown } }][]
+    )[0][0].presentation
+    const types = JSON.stringify(presented.verifiableCredential)
+    expect(types).toContain('RelationshipCredential')
+    expect(types).not.toContain('OpenBadgeCredential')
+  })
+
+  test('a badge kept after the prompt was shown is not presented: Share sends nothing', async () => {
+    const records: unknown[] = [otherRecord]
+    const fake = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz', canBeSatisfied: true, records })
+    setupTrustTasksInbound(fake.agent)
+    const queryId = 'qqqq7777-1111-4111-8111-111111111111'
+    await deliver(fake.capturedHandlerRef, badgeQuery(queryId), connection(fake))
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toBeDefined()
+
+    // By the time the person answers, only a badge matches.
+    records.splice(0, records.length, badgeRecord())
+    await respondToCredentialExchangeQuery(fake.agent, queryId, true)
+
+    expect(fake.sentMessages).toHaveLength(0)
+    expect(fake.signPresentation).not.toHaveBeenCalled()
   })
 })

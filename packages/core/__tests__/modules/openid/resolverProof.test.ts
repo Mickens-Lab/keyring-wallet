@@ -18,7 +18,8 @@ describe('getCredentialsForProofRequest', () => {
   })
 
   test('forwards a raw authorization request string unchanged', async () => {
-    const request = 'eyJhbGciOiJFZERTQSJ9.eyJyZXNwb25zZV91cmkiOiJodHRwczovL3ZlcmlmaWVyLmV4YW1wbGUuY29tL2NhbGxiYWNrIn0.signature'
+    const request =
+      'eyJhbGciOiJFZERTQSJ9.eyJyZXNwb25zZV91cmkiOiJodHRwczovL3ZlcmlmaWVyLmV4YW1wbGUuY29tL2NhbGxiYWNrIn0.signature'
     const resolveOpenId4VpAuthorizationRequest = jest.fn().mockResolvedValue({
       presentationExchange: {
         definition: { id: 'definition-id', input_descriptors: [] },
@@ -377,6 +378,225 @@ describe('getCredentialsForProofRequest', () => {
           },
         },
       })
-    ).rejects.toThrow('Error accepting proof request. Error while accepting authorization request. Verifier rejected proof')
+    ).rejects.toThrow(
+      'Error accepting proof request. Error while accepting authorization request. Verifier rejected proof'
+    )
+  })
+})
+
+// A community badge is never offered to or sent in a proof (modules/badges/badgesNotInProofs).
+describe('a community badge and an OpenID presentation request', () => {
+  const badge = {
+    id: 'badge-record',
+    type: 'W3cCredentialRecord',
+    credentialInstances: [
+      {
+        credential: {
+          type: ['VerifiableCredential', 'OpenBadgeCredential'],
+          issuer: { id: 'did:example:community' },
+          credentialSubject: {
+            id: 'did:example:member',
+            achievement: { id: 'urn:vtc:badge:b-helper', name: 'Helper' },
+          },
+        },
+      },
+    ],
+  }
+  // Not a badge, with a badge's fields about it.
+  const other = {
+    id: 'other-record',
+    type: 'W3cCredentialRecord',
+    credentialInstances: [
+      {
+        credential: {
+          type: ['VerifiableCredential', 'CourseCredential'],
+          issuer: { id: 'did:example:community' },
+          credentialSubject: { id: 'did:example:member', course: 'Helping' },
+        },
+      },
+    ],
+  }
+  const pex = (...records: unknown[]) => ({
+    areRequirementsSatisfied: true,
+    requirements: [
+      {
+        rule: 'pick',
+        needsCount: 1,
+        isRequirementSatisfied: true,
+        submissionEntry: [
+          {
+            inputDescriptorId: 'descriptor-1',
+            verifiableCredentials: records.map((credentialRecord) => ({ claimFormat: 'ldp_vc', credentialRecord })),
+          },
+        ],
+      },
+    ],
+  })
+  const dcql = (...records: unknown[]) => ({
+    credentials: [{ id: 'queryA', format: 'ldp_vc' }],
+    can_be_satisfied: true,
+    credential_matches: {
+      queryA: {
+        success: true,
+        credential_query_id: 'queryA',
+        valid_credentials: records.map((record) => ({
+          success: true,
+          record: {
+            ...(record as object),
+            firstCredential: { claimFormat: 'ldp_vc', jsonCredential: {} },
+          },
+          claims: { success: true, valid_claim_sets: [{ output: {} }] },
+        })),
+      },
+    },
+  })
+  const resolving = (resolved: Record<string, unknown>) => ({
+    config: { logger: { info: jest.fn(), error: jest.fn() } },
+    modules: {
+      openid4vc: {
+        holder: {
+          resolveOpenId4VpAuthorizationRequest: jest.fn().mockResolvedValue({
+            authorizationRequestPayload: { response_uri: 'https://verifier.example.com/callback' },
+            ...resolved,
+          }),
+        },
+      },
+    },
+  })
+  const accepting = () => {
+    const acceptOpenId4VpAuthorizationRequest = jest
+      .fn()
+      .mockResolvedValue({ serverResponse: { status: 200, body: 'ok' } })
+    const selectCredentialsForDcqlRequest = jest.fn().mockReturnValue({})
+    return {
+      acceptOpenId4VpAuthorizationRequest,
+      selectCredentialsForDcqlRequest,
+      agent: { openid4vc: { holder: { acceptOpenId4VpAuthorizationRequest, selectCredentialsForDcqlRequest } } },
+    }
+  }
+  const request = (parts: Record<string, unknown>) => ({
+    authorizationRequestPayload: { client_id: 'verifier' },
+    origin: 'https://verifier.example.com',
+    ...parts,
+  })
+  const sentRecords = (accept: jest.Mock): string[] => {
+    const sent = accept.mock.calls[0][0] as Record<
+      string,
+      { credentials: Record<string, { credentialRecord: { id: string } }[]> }
+    >
+    return Object.values((sent.presentationExchange ?? sent.dcql).credentials).flatMap((list) =>
+      list.map((c) => c.credentialRecord.id)
+    )
+  }
+
+  test('a resolved request is not offered a badge (presentation exchange)', async () => {
+    const record = await getCredentialsForProofRequest({
+      agent: resolving({ presentationExchange: { definition: {}, credentialsForRequest: pex(badge, other) } }) as any,
+      request: 'eyJhbGciOiJFZERTQSJ9.payload.signature',
+    })
+    const offered = record?.presentationExchange?.credentialsForRequest
+    expect(offered?.requirements[0].submissionEntry[0].verifiableCredentials.map((c) => c.credentialRecord.id)).toEqual(
+      ['other-record']
+    )
+    expect(offered?.areRequirementsSatisfied).toBe(true)
+  })
+
+  test('a resolved request only a badge would answer is one nothing answers (presentation exchange)', async () => {
+    const record = await getCredentialsForProofRequest({
+      agent: resolving({ presentationExchange: { definition: {}, credentialsForRequest: pex(badge) } }) as any,
+      request: 'eyJhbGciOiJFZERTQSJ9.payload.signature',
+    })
+    // What the library resolves when the Wallet holds no matching credential.
+    expect(record?.presentationExchange?.credentialsForRequest).toEqual({
+      ...pex(),
+      areRequirementsSatisfied: false,
+      requirements: [{ ...pex().requirements[0], isRequirementSatisfied: false }],
+    })
+  })
+
+  test('a resolved request is not offered a badge (DCQL), and one only a badge would answer cannot be met', async () => {
+    const both = await getCredentialsForProofRequest({
+      agent: resolving({ dcql: { query: {}, queryResult: dcql(badge, other) } }) as any,
+      request: 'eyJhbGciOiJFZERTQSJ9.payload.signature',
+    })
+    const match = both?.dcql?.queryResult.credential_matches.queryA as
+      | { success: boolean; valid_credentials?: { record: { id: string } }[] }
+      | undefined
+    expect(match?.success && match.valid_credentials?.map((c) => c.record.id)).toEqual(['other-record'])
+    expect(both?.dcql?.queryResult.can_be_satisfied).toBe(true)
+
+    const onlyABadge = await getCredentialsForProofRequest({
+      agent: resolving({ dcql: { query: {}, queryResult: dcql(badge) } }) as any,
+      request: 'eyJhbGciOiJFZERTQSJ9.payload.signature',
+    })
+    expect(onlyABadge?.dcql?.queryResult.credential_matches.queryA.success).toBe(false)
+    expect(onlyABadge?.dcql?.queryResult.can_be_satisfied).toBe(false)
+  })
+
+  // The request records below still hold a badge, as one resolved any other way could: the answer is cleaned again.
+  test('a choice naming a badge is not sent: the credential sent is another that answers (presentation exchange)', async () => {
+    const { agent, acceptOpenId4VpAuthorizationRequest } = accepting()
+    await shareProof({
+      agent: agent as any,
+      requestRecord: request({ presentationExchange: { credentialsForRequest: pex(badge, other) } }) as any,
+      selectedProofCredentials: { 'descriptor-1': { id: 'badge-record', claimFormat: 'ldp_vc' } },
+    })
+    expect(sentRecords(acceptOpenId4VpAuthorizationRequest)).toEqual(['other-record'])
+  })
+
+  test('a choice naming a badge, with nothing else to answer, sends nothing (presentation exchange)', async () => {
+    const { agent, acceptOpenId4VpAuthorizationRequest } = accepting()
+    await expect(
+      shareProof({
+        agent: agent as any,
+        requestRecord: request({ presentationExchange: { credentialsForRequest: pex(badge) } }) as any,
+        selectedProofCredentials: { 'descriptor-1': { id: 'badge-record', claimFormat: 'ldp_vc' } },
+      })
+    ).rejects.toThrow('Requirements from proof request are not satisfied')
+    expect(acceptOpenId4VpAuthorizationRequest).not.toHaveBeenCalled()
+  })
+
+  test('a choice naming a badge sends nothing (DCQL)', async () => {
+    const { agent, acceptOpenId4VpAuthorizationRequest } = accepting()
+    await expect(
+      shareProof({
+        agent: agent as any,
+        requestRecord: request({ dcql: { queryResult: dcql(badge, other) } }) as any,
+        selectedProofCredentials: { queryA: { id: 'badge-record', claimFormat: 'ldp_vc' } },
+      })
+    ).rejects.toThrow('Could not find credential record badge-record in valid credential matches')
+    expect(acceptOpenId4VpAuthorizationRequest).not.toHaveBeenCalled()
+
+    // Control: the other credential, chosen from the same request, is sent.
+    await shareProof({
+      agent: agent as any,
+      requestRecord: request({ dcql: { queryResult: dcql(badge, other) } }) as any,
+      selectedProofCredentials: { queryA: { id: 'other-record', claimFormat: 'ldp_vc' } },
+    })
+    expect(sentRecords(acceptOpenId4VpAuthorizationRequest)).toEqual(['other-record'])
+  })
+
+  test('left to choose, the library is given no badge to choose from (DCQL)', async () => {
+    const { agent, selectCredentialsForDcqlRequest } = accepting()
+    await shareProof({
+      agent: agent as any,
+      requestRecord: request({ dcql: { queryResult: dcql(badge, other) } }) as any,
+      selectedProofCredentials: {},
+    })
+    const given = selectCredentialsForDcqlRequest.mock.calls[0][0].credential_matches.queryA.valid_credentials
+    expect(given.map((c: { record: { id: string } }) => c.record.id)).toEqual(['other-record'])
+
+    const none = accepting()
+    await expect(
+      shareProof({
+        agent: none.agent as any,
+        requestRecord: request({ dcql: { queryResult: dcql(badge) } }) as any,
+        selectedProofCredentials: {},
+      })
+    ).rejects.toThrow(
+      'Cannot select the credentials for the dcql query presentation if the request cannot be satisfied'
+    )
+    expect(none.selectCredentialsForDcqlRequest).not.toHaveBeenCalled()
+    expect(none.acceptOpenId4VpAuthorizationRequest).not.toHaveBeenCalled()
   })
 })

@@ -34,8 +34,8 @@ export function isMemberBadgesOn(): boolean {
  * Whether a community's badges show in the Wallet (off from 11-17: the badges belong on the community's page). The same
  * two values as `MEMBER_BADGES`, read the same way: shown only while `on` is true and `remoteOff` false. Off, the Wallet
  * lists no community badge, neither as a badge card nor as an ordinary credential; the badges stay on the community's
- * page, and the Wallet's copies stay stored (what a proof request reads is untouched). Nothing is deleted, so turning it
- * on shows them again at once.
+ * page, and the Wallet's copies stay stored. Nothing is deleted, so turning it on shows them again at once. On or off, a
+ * proof request is never offered a badge (badgesNotInProofs).
  *
  * Before turning it on: the Wallet's badge cards (ListCredentials `badgeCards`, #1100) take any OpenBadgeCredential,
  * not only a community's, so an Open Badge from elsewhere would get a badge card with a "From <community>" line.

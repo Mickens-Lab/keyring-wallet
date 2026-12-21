@@ -44,6 +44,7 @@ import {
   KeyringLinkError,
 } from '../modules/trust-tasks/module/vtiLinks'
 import { AGENT_CODE_BUSY_KEY, openAgentCode } from '../modules/connected-agents/agentCode'
+import { pexWithoutBadges } from '../modules/badges/badgesNotInProofs'
 import {
   CredentialDataForProof,
   ProofCredentialAttributes,
@@ -972,7 +973,8 @@ export const retrieveCredentialsForProof = async (
     if (hasPresentationExchange) {
       // FIXME: non revocation requirements
       const presentationExchange = format.request?.presentationExchange
-      const difPexCredentialsForRequest = credentials.proofFormats.presentationExchange
+      // A community badge is never offered to or sent in a proof: it is taken out before anything is shown.
+      const difPexCredentialsForRequest = pexWithoutBadges(credentials.proofFormats.presentationExchange)
 
       if (!difPexCredentialsForRequest || !presentationExchange) throw new Error('Invalid presentation request')
 

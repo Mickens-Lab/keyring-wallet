@@ -11,8 +11,9 @@ import {
 import mockRNCNetInfo from '@react-native-community/netinfo/jest/netinfo-mock'
 import { useNavigation } from '@react-navigation/native'
 import '@testing-library/jest-native'
-import { cleanup, fireEvent, render } from '@testing-library/react-native'
+import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
 import React from 'react'
+import { DeviceEventEmitter } from 'react-native'
 
 import ProofRequest from '../../src/screens/ProofRequest'
 import { testIdWithKey } from '../../src/utils/testable'
@@ -27,9 +28,14 @@ import {
   testW3cCredentialRecord,
 } from './fixtures/w3c-proof-request'
 import { useCredentials } from '../../__mocks__/@bifold/react-hooks'
+import networkContext from '../contexts/network'
 import { BasicAppContext } from '../helpers/app'
 import * as Helpers from '../../src/utils/helpers'
-import { ClaimFormat } from '@credo-ts/core'
+import { ClaimFormat, W3cCredentialRecord } from '@credo-ts/core'
+import { EventTypes } from '../../src/constants'
+import { badgeCredential } from '../../src/modules/trust-tasks/__tests__/fixtures/badgeCredential'
+import { BifoldError } from '../../src/types/error'
+import { CredentialDataForProof } from '../../src/types/proof-items'
 
 jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter')
 jest.mock('@react-native-community/netinfo', () => mockRNCNetInfo)
@@ -475,6 +481,89 @@ describe('displays a proof request screen', () => {
       expect(errorMessage).toBeTruthy()
       expect(cancelButton).not.toBeNull()
       expect(cancelButton).not.toBeDisabled()
+    })
+
+    // A community badge is never offered to or sent in a proof (modules/badges/badgesNotInProofs).
+    describe('what Share sends', () => {
+      const emit = jest.spyOn(DeviceEventEmitter, 'emit')
+      let retrieve: jest.SpyInstance | undefined
+      // The phone is online: Share goes on to send.
+      beforeEach(() => networkContext.assertNetworkConnected.mockReturnValue(true))
+      afterEach(() => {
+        retrieve?.mockRestore()
+        networkContext.assertNetworkConnected.mockReset()
+      })
+
+      /** The screen, loaded with what `change` makes of the request's credentials, and Share pressed. */
+      async function share(
+        { agent }: ReturnType<typeof useAgent>,
+        navigation: ReturnType<typeof useNavigation>,
+        change: (value: CredentialDataForProof) => CredentialDataForProof
+      ) {
+        agent?.modules.didcomm.proofs.getFormatData.mockResolvedValue({
+          request: { presentationExchange: { presentation_definition: testPresentationDefinition1 } },
+        })
+        agent?.modules.didcomm.proofs.getCredentialsForRequest.mockResolvedValue({
+          proofFormats: { presentationExchange: difPexCredentialsForRequest },
+        })
+        ;(getCredentialsForAnonCredsProofRequest as jest.Mock).mockResolvedValue(anonCredsCredentialsForProofRequest)
+        const value = await Helpers.retrieveCredentialsForProof(
+          agent as never,
+          testProofRequest,
+          [credExRecord],
+          ((key: string) => key) as never
+        )
+        if (!value) throw new Error('the request was not read')
+        retrieve = jest.spyOn(Helpers, 'retrieveCredentialsForProof').mockResolvedValue(change(value))
+
+        const tree = render(
+          <BasicAppContext>
+            <ProofRequest navigation={navigation} proofId={testProofRequest.id} />
+          </BasicAppContext>
+        )
+        await tree.findByText(testEmail)
+        emit.mockClear()
+        await act(async () => {
+          fireEvent.press(tree.getByTestId(testIdWithKey('Share')))
+        })
+        return agent?.modules.didcomm.proofs.acceptRequest.mock.calls as [
+          { proofFormats: { presentationExchange: { credentials: Record<string, { credentialRecord: unknown }[]> } } },
+        ][]
+      }
+      const errors = () =>
+        emit.mock.calls.filter(([name]) => name === EventTypes.ERROR_ADDED).map(([, error]) => error as BifoldError)
+
+      test('the credential chosen for each claim is sent (control)', async () => {
+        const sent = await share(useAgent(), useNavigation(), (value) => value)
+
+        expect(sent).toHaveLength(1)
+        expect(sent[0][0].proofFormats.presentationExchange.credentials).toEqual({
+          age: [{ claimFormat: ClaimFormat.JwtVc, credentialRecord: testW3cCredentialRecord }],
+          email: [{ claimFormat: ClaimFormat.JwtVc, credentialRecord: testW3cCredentialRecord }],
+          time: [{ claimFormat: ClaimFormat.JwtVc, credentialRecord: testW3cCredentialRecord }],
+        })
+        expect(errors()).toEqual([])
+      })
+
+      test('a choice that names a community badge is not sent: Share ends as it does for a record it cannot find', async () => {
+        // The record the choice names for `time` is a badge, as only a choice not read through the filter could have it.
+        const badge = new W3cCredentialRecord({
+          id: testW3cCredentialRecord.id,
+          credentialInstances: [{ credential: badgeCredential() as never }],
+        })
+        const sent = await share(useAgent(), useNavigation(), (value) => ({
+          ...value,
+          descriptorMetadata: {
+            ...value.descriptorMetadata,
+            time: [{ ...value.descriptorMetadata!.time[0], record: badge }],
+          },
+        }))
+
+        expect(sent).toHaveLength(0)
+        expect(errors().map((error) => [error.code, error.message])).toEqual([
+          [1027, 'ProofRequest.CredentialMetadataNotFound'],
+        ])
+      })
     })
   })
 })
