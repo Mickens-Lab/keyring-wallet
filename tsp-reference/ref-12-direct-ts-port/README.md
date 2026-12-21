@@ -5,8 +5,7 @@ Closes the item ref-09/ref-10/ref-11 all named as the natural next increment:
 raw `PackKeys`/`UnpackKeys` directly, with no injection point for an opaque
 signer/key-agreement/resolver. This rung reimplements the orchestration on
 `SigningKey`/`KeyAgreement` (ref-09/ref-10) and `VidResolver` (ref-11)
-instead. Full background:
-`docs/plans/openvtc-integration-plan/2026-09-02-bam.md`.
+instead.
 
 ## The framing is reused, not retyped
 
@@ -99,14 +98,14 @@ ref-11 already established.
 Every port ref-09/ref-10/ref-11 named, and now the envelope layer built on
 them, are proven. Still open:
 
-- **Assembling the actual `credo-tsp-adapter` package (§5.2)** — everything
+- **Assembling the actual `credo-tsp-adapter` package** — everything
   across ref-09 through ref-12 is `tsp-reference` proof, not the production
   Credo Module. This rung's `local-credo-identity.mjs` and `direct-port.mjs`
   are close to that package's actual shape, not just a proof of concept.
 - **A production `TspCarriage`** implementing `@bifold/trust-tasks`'s
   `Carriage` port on top of this rung's `pack`/`unpack`, physically delivered
-  over the existing DIDComm-v1 connection (see the parent plan's §5.4
-  wallet-to-wallet scope correction — this does not need `vta-service`).
+  over the existing DIDComm-v1 connection (wallet to wallet:
+  this does not need `vta-service`).
 - The Credo trust-task client for `bindings/didcomm-v1/0.1` and the
   `eddsa-jcs-2022` signer for `auth/authenticate` **already ship** — not this
   rung's concern, noted so nobody re-derives it as open again.

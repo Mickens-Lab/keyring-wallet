@@ -15,7 +15,7 @@ If you would rather not install things by hand, one command checks your
 toolchain, installs whatever is missing, and starts the demo:
 
 ```sh
-git clone --recurse-submodules https://github.com/berkmancenter/keyring-wallet.git
+git clone https://github.com/berkmancenter/keyring-wallet.git
 cd keyring-wallet
 yarn quickstart
 ```
@@ -125,20 +125,16 @@ install the iOS simulator when it offers. Then substitute `yarn demo:ios` for
 ## 2. Get the code
 
 ```sh
-git clone --recurse-submodules https://github.com/berkmancenter/keyring-wallet.git
+git clone https://github.com/berkmancenter/keyring-wallet.git
 cd keyring-wallet
 ```
-
-If you already cloned without `--recurse-submodules`, run
-`git submodule update --init --recursive` now. The `bifold/` directory must not
-be empty — it is most of the wallet.
 
 ```sh
 yarn install
 ```
 
 This takes a few minutes and prints warnings about peer dependencies. Warnings
-are normal. It also builds the `bifold/` submodule as part of the install.
+are normal.
 
 ---
 
@@ -301,7 +297,7 @@ for what is proven on real devices.
   the trading-card demo, and `new-game` covers building a new game or group
   activity from scratch.
 - **How the mediator works, and its options** —
-  [`bifold/packages/mediator-server/README.md`](../bifold/packages/mediator-server/README.md).
+  [`packages/mediator-server/README.md`](../packages/mediator-server/README.md).
 - **The witnessed exchange**, where a third party attests the exchange happened
   in person — [`DEMO_RUNBOOK_WITNESSED_EXCHANGE.md`](./DEMO_RUNBOOK_WITNESSED_EXCHANGE.md).
 - **Automated tests** driving two devices end to end —

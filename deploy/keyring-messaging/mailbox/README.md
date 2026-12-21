@@ -5,8 +5,7 @@ one wallet mailbox (a DID that signs in here over DIDComm v2, holds one live
 WebSocket, and receives every v2 contact's mail through it). This folder is its
 deploy package: the image, the mediator's configuration, Redis and Caddy.
 
-It is the M3 step of the mediator migration plan
-(`docs/plans/mediator-migration-plan/m3_affinidi_mailbox_subtask.md`). Its
+Its
 infrastructure (VM `kpush-mailbox`, static IP, data disk, Secret Manager
 secrets, uptime checks) and its runbook live in the private infrastructure
 repository (`keyring-push-gateway-infra`, `docs/operations.md`, "The wallet
@@ -179,7 +178,7 @@ unauthenticated relay door ever opened, upstream gives that session `DENY_ALL,SE
 
 On how a row is read: a row that asserts a FIELD has to read the field. Row A2 above passed by matching the whole
 answer as text, which proved the right was on but not where the answer says so; the probe that watches the mailbox
-(the plan's interim watch) later read the field and found the realised view nested under `account`
+later read the field and found the realised view nested under `account`
 (`payload.account.acl.sendForwarded`), which the app's check had assumed flat. Rows W1 and W4 read their fields.
 Where an answer's shape is settled is upstream's own bundle for the task, at the pinned commit, in
 `crates/affinidi-messaging-mediator/trust-tasks/messaging/<task>/<op>/0.1.bundle.json` (its `responseSchema`); read

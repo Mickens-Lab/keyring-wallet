@@ -1,15 +1,12 @@
 # ref-09 — `tsp-core`'s SigningKey/KeyAgreement ports
 
-Resolves the design question `ref-07-credo-adapter` (parent plan §4.4, Phase
-D) hit before any Credo/Askar code was written: `@openvtc/vti-tsp-js`'s
+Resolves the design question the Credo adapter (Phase D) hit before any
+Credo/Askar code was written: `@openvtc/vti-tsp-js`'s
 `pack`/`unpack`, and the crypto layer underneath it, all require a raw
 private key handed over directly, with no entry point that accepts a
 pre-computed Diffie-Hellman result instead. Askar's `Key.fromKeyExchange`
 exposes exactly a raw X25519 ECDH shared secret and nothing more — the
-private key never leaves Askar — so it cannot drive either as-is. Full
-investigation, including a correction worth reading (an earlier pass in this
-same investigation checked a stale local clone and misattributed which
-library enforces this): `docs/plans/openvtc-integration-plan/2026-09-02-bam.md`.
+private key never leaves Askar — so it cannot drive either as-is.
 
 **This rung's real destination is [`PR-CANDIDATE.md`](./PR-CANDIDATE.md)** —
 an additive patch proposed against `vta-browser-plugin`'s actual pinned
@@ -76,8 +73,8 @@ follow-up PR is lower-friction than a cold-start contribution — see
   typedefs. No dependencies, no crypto — just the interface.
 - `raw-key-adapter.mjs` — the reference adapter: wraps an in-memory raw
   private key in the port shape. Changes nothing about the crypto, only
-  where the private key sits relative to the call — this *is* "the reference
-  adapter" the parent plan's §4.4 names.
+  where the private key sits relative to the call — this *is* the reference
+  adapter.
 - `hpke-ports.mjs` — HPKE-Auth (`AuthEncap`/`AuthDecap`/`seal`/`open`) and the
   outer Ed25519 `sign`, built on the ports instead of raw keys.
 - `run.mjs` — the four levels of proof above.
@@ -103,23 +100,21 @@ the raw-key case only. Still open, in roughly this order:
   [`ref-11-vidresolver-port`](../ref-11-vidresolver-port/): a raw-key/fixture
   adapter and a real Credo-backed adapter (`agent.dids.resolveDidDocument`),
   proven with a real HPKE-Auth round trip using only the resolver's output.
-- ~~The `eddsa-jcs-2022` signer for `auth/authenticate` (§4.5) and the Credo
-  trust-task client for `bindings/didcomm-v1/0.1` (§7.9)~~ — **already ship**,
+- ~~The `eddsa-jcs-2022` signer for `auth/authenticate` and the Credo
+  trust-task client for `bindings/didcomm-v1/0.1`~~ — **already ship**,
   checked against production code rather than assumed: `@bifold/trust-tasks`'s
   `documentProof.ts` (`signDocumentProof`/`verifyDocumentProof`, proven
   against a real `vta-service` verifier by `ref-08-credential-exchange`) and
   `@bifold/core`'s `DidCommV1Carriage.ts` + `ceremony.ts`, live-proven on
   attended devices. This list was written before anyone checked whether
-  `@bifold/trust-tasks` already covered them. See
-  [`2026-09-02-bam.md`](../../docs/plans/openvtc-integration-plan/2026-09-02-bam.md).
+  `@bifold/trust-tasks` already covered them.
 - ~~`direct.ts`'s `pack`/`unpack` CESR-framing port~~ — **done**, see
   [`ref-12-direct-ts-port`](../ref-12-direct-ts-port/).
-- Assembling the actual `credo-tsp-adapter` package (§5.2) — everything
+- Assembling the actual `credo-tsp-adapter` package — everything
   through ref-12 is `tsp-reference` proof, not the production Credo Module.
 - Renumbering: this rung claimed `ref-09` because `ref-07` and `ref-08` are
   both already taken on disk by unrelated rungs (`ref-07-dtg-edge-semantics`,
-  `ref-08-credential-exchange`) — the parent plan's ladder table predates
-  both and is stale on numbering; `tsp-reference/README.md` is the
+  `ref-08-credential-exchange`); `tsp-reference/README.md` is the
   authoritative index.
 
 ## Running it

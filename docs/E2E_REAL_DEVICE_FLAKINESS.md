@@ -16,8 +16,9 @@ the multi-hour rediscovery.
 **Symptom**: `assertVrcReceived`, `acceptRelationshipProposalIfPrompted`,
 `openContactDetail`, or `returnToContacts` throws a timeout — "no proposal
 prompt", "contact did not appear", "could not land on Contacts" — but the
-failure screenshot shows the device sitting on Chat.tsx's "Relationship
-confirmed — X added to Contacts" overlay, an entirely successful state.
+failure screenshot shows the device sitting on the exchange screen's
+"Relationship confirmed — X added to Contacts" confirmation, an entirely
+successful state.
 
 **Why**: each of these functions has a loop that watches for one specific
 intermediate screen (a bottom sheet, the Contacts tab, `BackButton`) on the
@@ -25,10 +26,7 @@ way to some end state. On a real device, especially with hardware
 attestation's extra biometric round trip, the whole propose → accept → sign
 → confirm ceremony can complete *faster* than the loop's own polling
 interval, so it never catches the intermediate state — it only sees the
-overlay that appears once everything is already done. Chat.tsx's overlay
-also sets `pointerEvents="auto"`, so a loop that doesn't recognize it and
-tries to tap "Contacts" or `BackButton` underneath taps nothing — the retry
-doesn't help either.
+confirmation that appears once everything is already done.
 
 **Fix**: every such loop needs to treat "the 'Relationship confirmed'
 overlay is already showing" as a valid outcome, not a failure — check

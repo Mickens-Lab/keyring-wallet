@@ -1,8 +1,7 @@
 # ref-04r-rev3-long-frame — a Rev 3 message past the short-form limit, through a real mediator
 
-Closes the one R7 item of [`tsp_rev3_subtask.md`](../../docs/plans/keyring-on-the-vta-farm/tsp_rev3_subtask.md)
-that the two-device ceremony cannot reach: *"a message above 12,285 bytes
-survives the mediator"* (§3.3).
+Proves the one thing about TSP Rev 3 framing that the two-device ceremony
+cannot reach: a message above 12,285 bytes survives the mediator.
 
 ```sh
 npm install

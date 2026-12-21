@@ -9,7 +9,7 @@ this folder is a small standalone npm package.
 | --- | --- | --- |
 | `yarn e2e:vrc` | Two-device VRC exchange on the **Android emulator + iOS simulator** | No |
 | `yarn e2e:vrc:android-only` | Same exchange on **two Android emulators** (no macOS/Xcode needed; see below for the two-AVD setup) | No |
-| `yarn e2e:vrc:tsp` | Same exchange, but the VRC/witness Trust Task documents are carried over the real TSP envelope stack (HPKE-Auth, Askar custody, CESR framing) instead of the default DIDComm-v1 binding — both **Android emulators** (logcat-based marker assertion needs it; see below for the two-AVD setup). Wallet-to-wallet only, not an ecosystem-interop test — see `docs/plans/openvtc-integration-plan/2026-09-02-bam.md` | No |
+| `yarn e2e:vrc:tsp` | Same exchange, but the VRC/witness Trust Task documents are carried over the real TSP envelope stack (HPKE-Auth, Askar custody, CESR framing) instead of the default DIDComm-v1 binding — both **Android emulators** (logcat-based marker assertion needs it; see below for the two-AVD setup). Wallet-to-wallet only, not an ecosystem-interop test | No |
 | `yarn e2e:vrc:didcomm-v2` | Same exchange over **DIDComm v2**: the "DIDComm v2" and "wallet mailbox" developer settings are confirmed on (both on by default; a switch found off is tapped), each wallet's mailbox at Keyring's mailbox mediator is asserted open (`[TrustTasks:WalletMailbox] forwarding on`), and the wallets exchange over an out-of-band/2.0 invitation on `did:peer:2` routed through the two mailboxes — both **Android emulators** (logcat markers). The APK's `app/.env` must carry `MAILBOX_MEDIATOR_DID` (the store configuration; Test and OTA-gate builds write it blank). Gated on the mailbox marker before the invitation is minted. | No |
 | `yarn e2e:vrc:witnessed:didcomm-v2` | The witnessed exchange over DIDComm v2 on an **Android emulator + iOS simulator**: both wallets on their mailboxes (asserted open), the peer exchange through the mailboxes, the witness leg per `WITNESS_LEG` (`v1` by default: the witness serves v1 only and the wallets take its v1 invitation; `v2`: the witness on `WITNESS_DIDCOMM_VERSIONS=v1,v2` and its out-of-band/2.0 invitation). Ends on the Witnessed shield on both contact screens. | No |
 | `yarn e2e:vrc:didcomm-v2:tsp` | Same exchange as `e2e:vrc:didcomm-v2` with "Enable TSP envelope carriage" also on: every Trust Task document is a TSP envelope delivered on the DIDComm v2 connection. Asserts `[TrustTasks:TspCarriage] envelope sent/received on v2 connection` and no plain v2 binding line — both **Android emulators**. | No |
@@ -46,7 +46,7 @@ The same scripts exist inside this folder as `npm run vrc-exchange`,
 `vrc-exchange:witnessed:android-only:mediator`.
 
 **While 282's kill of v2 invitation minting is on** (`DIDCOMM_V2_MINT_REMOTE_OFF`, wallet #1018: new invitations are
-out-of-band/1.x so a new contact keeps chat's reactions, timer and photos), every `didcomm-v2` runner above stops at
+out-of-band/1.x), every `didcomm-v2` runner above stops at
 its mint check and prints a **SKIPPED** banner with that reason, **exit code 77** (the usual "skipped" code; never 0,
 so a wrapper reading only exit codes cannot count a run that never minted as a pass), instead of failing: the "Enable
 DIDComm v2" developer setting does not lift the kill, by design, and no setting here does either (`lib/v2Mint.js`).
@@ -151,8 +151,8 @@ an offset of `10 × N` from the defaults:
 
 | What | Default | Checkout *N* | How to set it |
 | --- | --- | --- | --- |
-| Metro | 8081 | 8081 + 10N | `yarn demo --metro-port <n>` (or `yarn start --port <n>`) |
-| Local mediator | 3010 | 3010 + 10N | `yarn demo --port <n>`, or `yarn mediator --port <n> --endpoint http://10.0.2.2:<n>` (`http://localhost:<n>` for an iOS simulator) |
+| Metro | 8081 | 8081 + 10N | `yarn demo:android --metro-port <n>` or `yarn demo:ios --metro-port <n>` (or `yarn start --port <n>`) |
+| Local mediator | 3010 | 3010 + 10N | `yarn demo:android --port <n>` or `yarn demo:ios --port <n>`, or `yarn mediator --port <n> --endpoint http://10.0.2.2:<n>` (`http://localhost:<n>` for an iOS simulator) |
 | Witness server | 9002 / 9003 | +10N each | `WITNESS_PORT`, `WITNESS_WEB_PORT` |
 | Appium | 4723 | 4723 + 10N | `APPIUM_PORT` |
 | WebDriverAgent (iOS simulator, real device) | 8100 / 8123 | 8100 + 10N | `WDA_LOCAL_PORT` |
@@ -459,8 +459,8 @@ run the command.
 
 The witnessed, hardware-attested exchange between an **iPhone** (wallet A) and
 an **iPad** (wallet B), with every Trust Task marker read from each device's
-own log. It is also the device-level check for the DIDComm v2 and TSP work
-(`docs/plans/openvtc-integration-plan/didcomm_v2_subtask.md`):
+own log. It is also the device-level check for the DIDComm v2 and TSP
+carriages:
 
 | Script | Carriage |
 |---|---|
@@ -803,8 +803,8 @@ ANDROID_UDID=<phone-a-serial> ANDROID_UDID2=<phone-b-serial> \
 
 ### Locality variant (`yarn e2e:vrc:witnessed:locality:android-only`) — BLE co-presence required
 
-Same Android-only witnessed + attested exchange, plus locality-plan.md
-§10.3 item 12: the witness runs with `WITNESS_LOCALITY_REQUIRED=true` (set
+Same Android-only witnessed + attested exchange, plus required
+co-presence: the witness runs with `WITNESS_LOCALITY_REQUIRED=true` (set
 automatically by this script), so it refuses to issue a VWC unless BOTH
 phones' co-presence is confirmed over a real BLE round trip — and the run
 asserts that confirmation happened, not merely that it was attempted
@@ -817,9 +817,7 @@ asserts that confirmation happened, not merely that it was attempted
   exists (since 2026-09) and is exercised by the Android + iPhone variant
   below, which reports rather than asserts.
 - The witness's own BLE **sensor** — `witness-server`'s `BleLocalityProvider`,
-  over BlueZ's D-Bus interface via `node-ble` — only runs on **Linux**. See
-  `docs/plans/locality-plan/2026-08-20-bam.md` for why a raw-HCI-socket
-  library was tried and abandoned in favor of BlueZ.
+  over BlueZ's D-Bus interface via `node-ble` — only runs on **Linux**.
 
 **This is the one witnessed-exchange variant where the machine running the
 script needs its own real hardware, not just the phones':**
@@ -833,7 +831,7 @@ script needs its own real hardware, not just the phones':**
   round trip is a real radio exchange between the phone and this machine,
   not something Appium drives.
 - Bluetooth **on** on both phones, and the OS Bluetooth permission prompt
-  (primed by the app's own pre-flight sheet, locality-plan.md §8.4)
+  (primed by the app's own pre-flight sheet)
   accepted on each when it appears — a decline surfaces as `windowLost`,
   which this run's assertion treats as a failure, not a soft downgrade.
 
@@ -920,9 +918,8 @@ above (`ANDROID_UDID`/`ANDROID_UDID2` to pick devices explicitly).
 
 DIRECT (the default above) is the recommended architecture for a live
 witnessing ceremony — lower latency, and it keeps the witness's traffic off
-the same shared mediator that already sees the two wallets' own relationship
-(see `docs/plans/openvtc-integration-plan/trust_tasks_subtask.md` for why that
-matters). But a witness operator who can't or doesn't want to expose a public
+the same shared mediator that already sees the two wallets' own relationship.
+But a witness operator who can't or doesn't want to expose a public
 port needs MEDIATOR mode to actually work as a fallback — and it silently
 didn't, for over a week, because nothing exercised that path (see
 `docs/spikes/e2e-vrc-connect-findings.md`, "fourth failure layer"). This
@@ -947,11 +944,11 @@ uses of the fallback.
 
 ## The Trust Task dialect (v4) — what the runs assert now
 
-Since the relationship exchange moved onto Trust Tasks (plan: `docs/plans/openvtc-integration-plan/trust_tasks_subtask.md` §9), the VRC runs drive and assert a different flow than the legacy offer/accept one:
+The relationship exchange runs on Trust Tasks, so the VRC runs drive and assert a different flow than the legacy offer/accept one:
 
 - **Consent is the relationship proposal, not per-credential offers.** One bottom-sheet appears on the *non-proposer* wallet (the proposer is deterministic — lower connection DID); `acceptRelationshipProposalIfPrompted` taps it. There is no VRC credential-offer to accept (the R-Card, still on the legacy leg, auto-accepts and is hidden). `acceptCredentialOffer` remains for legacy runners only (the store-migration test: it opens the offer from the Exchange screen's "View offer", or from Wallet, and on the baseline build from the YES / NO message in its chat).
 - **The gates are log markers, read from Android's run-scoped logcat** (`adb logcat -c` at session start; iOS has no logcat, Android's log covers both directions): `assertTrustTaskExchangeMarkers` (discovery → propose → issue sent/stored → receipts), `assertWitnessCeremonyMarkers` (session → challenge → VP → VWC → outcome-evidence self-check), `assertWitnessShareMarkers` (witness-share sent → verified and stored → receipted), on devices the hardware-evidence marker (`Evidence block added […]` — the run fails loudly if the exchange downgrades to unattested), and on the locality variant only, `assertLocalityConfirmedMarker` (fails loudly on a "not confirmed" line, not just on a missing one).
-- **UI gates:** `assertVrcReceived` (contact with the peer's name — the name comes from the R-Card), and `assertContactShields` (the **Witnessed** indicator, plus Secure Exchange on devices). `openContactDetail` handles both navigation shapes (Contacts row → chat → header `ContactMenu` → View Contact, or straight to Contact Details) and checks ContactDetails' *bare* testIDs (`WitnessSection`, `WitnessedBadge`, `SecureExchangeBadge` — no `com.ariesbifold:id/` prefix).
+- **UI gates:** `assertVrcReceived` (contact with the peer's name — the name comes from the R-Card), and `assertContactShields` (the **Witnessed** indicator, plus Secure Exchange on devices). `openContactDetail` opens Contact Details straight from the Contacts row and checks ContactDetails' *bare* testIDs (`WitnessSection`, `WitnessedBadge`, `SecureExchangeBadge` — no `com.ariesbifold:id/` prefix).
 - **Runners:** `yarn e2e:vrc:witnessed` — simulator + emulator, unattended, the full witnessed exchange with a local witness behind a cloudflared tunnel (run from repo root; `APPIUM_PORT=4750 WDA_LOCAL_PORT=8101 ANDROID_AVD=<your AVD> yarn e2e:vrc:witnessed` is the known-good invocation on a Mac with an iPhone simulator); `yarn e2e:vrc:witnessed:devices` — the attended real-device version (the demo path; see `docs/DEMO_RUNBOOK_WITNESSED_EXCHANGE.md`).
 - **Env that matters:** `APPIUM_PORT` (default 4723 — set another port if something else already listens there), `WDA_LOCAL_PORT` (iOS simulator WebDriverAgent; 8101 known good), `ANDROID_AVD` (default `Pixel_8_API_33`), `WITNESS_MEDIATOR_INVITATION_URL` (unset by default, forcing the witness into DIRECT mode regardless of local `.env` — set it to deliberately test mediator mode instead). The Android 16 / API 36 PIN-modal fix (`waitForKeyboardGone` in `enableHardwareAttestation`) is in place and unchanged by the v4 work.
 - **Known intermittents on simulators, not regressions:** one wallet occasionally misses the witness connection ("only 1/2 participants connected") or iOS never sends the didexchange request (the open "iOS no-send"); the witness agent init can hang under heavy machine load. Re-run. Distinct from a **deterministic 0/N** failure, seen on real devices through 2026-08-31: the witness silently running in mediator mode with a push-only pickup strategy against a mediator that only queues — fixed (see `docs/spikes/e2e-vrc-connect-findings.md`, "fourth failure layer"), and the harness no longer lets a local `.env` put the witness back into that mode by accident.
@@ -960,9 +957,8 @@ Since the relationship exchange moved onto Trust Tasks (plan: `docs/plans/openvt
 ## A local VTA for real-VTA testing (`lib/vta.js`)
 
 `startVta()` (`lib/vta.js`) brings up a real, disposable OpenVTC `vta` binary
-(https://firstperson.dev) for testing against — the piece
-`trust_tasks_subtask.md` §9 step 4 (credential-exchange against a live
-`vta-service`) needed and didn't have. Non-interactive end to end: `vta setup
+(https://firstperson.dev) for testing against, such as a
+credential-exchange against a live `vta-service`. Non-interactive end to end: `vta setup
 --from` (a generated TOML, no prompts), an offline-minted admin `did:key`, the
 daemon started and health-checked through its own HTTPS tunnel — same
 `cloudflared` quick-tunnel approach `startWitness` already uses, just applied
@@ -1008,8 +1004,8 @@ backend warning — never use this shape for anything real).
 
 ## Credential-exchange query, in the app (`yarn e2e:credential-exchange-query`)
 
-`run-credential-exchange-query.js` drives the first in-app (not Node-script-
-only) proof of `trust_tasks_subtask.md` §9 step 4's happy path: a verifier
+`run-credential-exchange-query.js` drives the in-app (not Node-script-only)
+proof of the credential-exchange happy path: a verifier
 sends `credential-exchange/query`, the wallet shows a real consent prompt
 (`CredentialExchangeQueryModal`, testID `CredentialExchangeQueryShare`), and
 approving it sends back `credential-exchange/present` with a real `vp_token`.

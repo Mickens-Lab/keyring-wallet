@@ -1,6 +1,6 @@
 # ref-06v1 — Credo speaks the drafted DIDComm v1 Trust Tasks binding
 
-Sibling rung to ref-06 ([plan §6](../../docs/plans/openvtc-integration-plan.md)).
+Sibling rung to ref-06.
 ref-06 proves the task layer over the DIDComm-v2/TSP legs; this rung proves the
 **DIDComm v1 leg** — the one Keyring's Credo 0.6.3 stack actually speaks — against
 the binding the framework editor drafted and handed to the DTG Core Credentials

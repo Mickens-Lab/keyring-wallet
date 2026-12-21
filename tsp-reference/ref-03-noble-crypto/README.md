@@ -1,6 +1,6 @@
 # ref-03-noble-crypto — HPKE-Auth without WebCrypto (the upstream PR candidate)
 
-Phase B ([plan §6](../../tsp-openvtc-integration-plan.md)). `vti-tsp-js`'s
+Phase B. `vti-tsp-js`'s
 crypto layer runs on hpke-js, which needs `crypto.subtle` for HKDF and X25519.
 **React Native's Hermes engine has no WebCrypto**, so TSP cannot run on a
 phone today. [`hpke-noble.mjs`](./hpke-noble.mjs) is RFC 9180 HPKE-Auth
@@ -38,11 +38,9 @@ npm run vectors    # re-extract CFRG vectors (only when refreshing)
 
 ## Upstream contribution
 
-This is the substance of contribution #1 ([plan §7](../../tsp-openvtc-integration-plan.md)).
-Staging follows the agreed workflow: a branch on a shared fork + PR
-description reviewed internally (Alberto + colleague) before any official PR —
-see [`PR-CANDIDATE.md`](./PR-CANDIDATE.md) for the proposed patch shape,
+This is the substance of a contribution to `vti-tsp-js`: see
+[`PR-CANDIDATE.md`](./PR-CANDIDATE.md) for the proposed patch shape,
 community rationale, and no-breakage argument. The ladder does not block on
-that review: later rungs consume this module locally.
+it: later rungs consume this module locally.
 
-Pinned against: `@openvtc/vti-tsp-js` 0.1.0 — see [../PINS.json](../PINS.json).
+Pinned against: `@openvtc/vti-tsp-js` 0.1.0 — see [`scripts/openvtc/PINS.json`](../../scripts/openvtc/PINS.json).

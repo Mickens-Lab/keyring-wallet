@@ -4,7 +4,7 @@ The claim under test: **the trust-task recast of the witnessed exchange is the
 same ceremony at its core** — only the wire clothes change — and the two
 dances can coexist during migration. Proven three ways, 13 checks, using the
 **real compiled witness-server functions**
-(`bifold/packages/witness-server/dist/WitnessService.js` — imported, not
+(`packages/witness-server/dist/WitnessService.js` — imported, not
 copied).
 
 Run: `npm install && npm start` (`npm run check` for quiet).

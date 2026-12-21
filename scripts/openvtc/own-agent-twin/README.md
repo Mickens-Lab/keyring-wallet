@@ -1,8 +1,7 @@
 # The own-agent offline twin
 
-A stand-in for the VTA Farm on the local lab, for the "own my agent" flow
-([`own_agent_subtask.md`](../../../docs/plans/keyring-on-the-vta-farm/own_agent_subtask.md)
-§1, §4, §8). The Farm's wizard provisions a new agent whose admin is whatever
+A stand-in for the VTA Farm on the local lab, for the "own my agent" flow.
+The Farm's wizard provisions a new agent whose admin is whatever
 DID the person pastes into **Admin DID**. Here that is one dedicated lab VTA,
 `carol`, and one script, `admit-owner.sh`, which admits a DID exactly as
 upstream's guide pairs with the paste:

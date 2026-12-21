@@ -1,7 +1,7 @@
 # ref-06p5 — App Attest / Play Integrity binding to the locality transcript
 
 The locality transcript ([`ref-06p`](../ref-06p-locality-binding/)) is signed
-by the device's hardware-attestation key. Plan §5.4 says integrity
+by the device's hardware-attestation key. Integrity
 attestation, when present, should cover that *same* binding — App Attest's
 `clientDataHash` and Play Integrity's `requestHash` set to the same five
 values the transcript itself commits to, so the attestation is about *this*
@@ -66,7 +66,7 @@ itself the confirmation that its hardcoded root is the same certificate.
   reconstruction — the exact mechanism that binds the attestation to a
   specific action), the keyId, and the App ID.
 - **The Keyring-specific wiring is real, even though the round trip isn't.**
-  `bindingFor()` — identical to `ref-06p`'s §5.3 binding — produces the
+  `bindingFor()` — identical to `ref-06p`'s binding — produces the
   exact bytes that would be passed as App Attest's `challenge` (which the
   library SHA-256s itself into `clientDataHash`; see
   `node_modules/node-app-attest/src/verifyAttestation.js` step 2). Mutating
@@ -80,8 +80,8 @@ itself the confirmation that its hardcoded root is the same certificate.
 - **The `absent` path completes, with the state recorded, never inferred.**
   No attestation offered → `"absent"`; an attestation present but not yet
   checked → `"present-unverified"`; the real check ran and passed →
-  `"verified"`. Three explicit states, matching §7.1's own three-valued
-  field — nothing throws, nothing blocks, when there's simply nothing to
+  `"verified"`. Three explicit states, matching the three-valued
+  `localityHardwareAttestation` field — nothing throws, nothing blocks, when there's simply nothing to
   check yet.
 
 ## What it does NOT prove

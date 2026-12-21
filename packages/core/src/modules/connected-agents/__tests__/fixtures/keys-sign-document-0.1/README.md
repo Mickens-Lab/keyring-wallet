@@ -2,8 +2,7 @@
 
 From the Trust Tasks specification registry, for `../../vdcSigner.test.ts`. The
 request agent connect's VDC signer sends, and every answer the fake VTA gives,
-is validated against the registry's own schema (docs/plans/agent-connect-plan.md,
-step 7.3, measured in step 0.1(f)).
+is validated against the registry's own schema.
 
 **Formatted, not verbatim.** The folder is left to prettier, not listed in
 `packages/.prettierignore`, so its drift test compares the JSON, not the bytes

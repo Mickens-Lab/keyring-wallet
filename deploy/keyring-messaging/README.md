@@ -5,9 +5,7 @@ A Docker Compose package that runs OpenVTC's
 Caddy, with automatic HTTPS. The gateway is the implementation of the
 [`binding/push/0.1`](https://trusttasks.org/binding/push/0.1) doorbell: it
 holds Keyring's Apple and Google push credentials and sends a contentless push
-when a person's agent asks it to. The design, and why this package holds only
-the gateway, are in
-[`docs/plans/push-notifications-plan.md`](../../docs/plans/push-notifications-plan.md).
+when a person's agent asks it to.
 
 Keyring's mailbox (its DIDComm mediator) is **not** in this package. It keeps
 running where it runs today. The gateway receives agents' wake-ups through the
@@ -29,7 +27,7 @@ Only Caddy publishes ports. The gateway serves its Prometheus metrics only on
 `127.0.0.1:9300` inside its own container, and Caddy answers `/metrics` with a
 404.
 
-How a phone and its agent use it (plan §4.4):
+How a phone and its agent use it:
 1. The phone sends `push/register` over HTTPS and gets a wake handle back.
 2. The phone gives the handle to its agent with `device/set-wake/0.2`.
 3. The agent sends a signed `push/provision` to the gateway.
@@ -120,7 +118,7 @@ curl -s https://$GATEWAY_HOST/trust-tasks -H 'content-type: application/json' -d
 
 A wake needs more than this:
 - The gateway accepts `push/provision` and `push/wake` only as documents signed
-  by an agent, addressed to the gateway's **DID** (plan §4.4).
+  by an agent, addressed to the gateway's **DID**.
 - Without an identity file the gateway serves `push/register` only.
 - Upstream's `test-wake*` helpers need an identity **and** open mode
   (`GATEWAY_ALLOWED_CONTROLLERS=*`).
@@ -221,8 +219,7 @@ front of Caddy's HTTP port and set `GATEWAY_HOST` to the tunnel's hostname.
 - **The identity commands.** `pnm bootstrap provision-integration` is the verb
   at VTI `2240aa7e`. Upstream has no tool that writes the gateway's identity
   file; `tools/gateway-identity` fills that gap.
-- **Which agents a shared gateway serves** (exact DIDs or `*`) is not decided
-  (plan §5.4).
-- **No unregister.** A removed phone's token stays in the store (plan §8).
+- **Which agents a shared gateway serves** (exact DIDs or `*`) is not decided.
+- **No unregister.** A removed phone's token stays in the store.
 - **Multi-arch.** The gateway builds for whatever the host or runner is. CI
   builds `linux/amd64`.

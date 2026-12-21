@@ -1,11 +1,10 @@
 # ref-25-agent-pairing: what connecting an AI agent needs from a mediator and a VTA, measured
 
-The reference program for step 7.1 of
-[`docs/plans/agent-connect-plan.md`](../../docs/plans/agent-connect-plan.md): the measurements that come before any
+The reference program for agent connect: the measurements that come before any
 app change. It runs under Node with `ws`, on a lab that listens on loopback only, and it changes nothing in the
-app. A result that differs from the plan changes the plan, in the same pull request.
+app.
 
-**Two halves.** The mediator half covers items 0.1(a), (h), (j) and (q). The VTA half covers (b), (c), (d), (f),
+**Two halves.** The mediator half covers items (a), (h), (j) and (q). The VTA half covers (b), (c), (d), (f),
 (l), (o), the P0 parts of (p) and the memory part of (e), on three VTA versions. What is not measured is listed at the
 end.
 
@@ -22,12 +21,12 @@ three configurations:
 
 | Mode | Configuration |
 |---|---|
-| `open` | As the setup tool generates it: `explicit_deny` with `global_acl_default = ALLOW_ALL`. This is the configuration of the plan's section 2.4 |
+| `open` | As the setup tool generates it: `explicit_deny` with `global_acl_default = ALLOW_ALL`. This is the configuration of the earlier measurement on v0.48.0 |
 | `mailbox` | Every setting of the production mailbox that is not about where it runs, read from [`deploy/keyring-messaging/mailbox/mailbox.toml`](../../deploy/keyring-messaging/mailbox/mailbox.toml) by `lab/mediator_config.py` and never typed |
 | `deny` | `global_acl_default = DENY_ALL`, nothing else changed |
 
 Every case runs with two kinds of sender. **No session**: it never authenticated and only POSTs the sealed
-forward; this is the sender of the plan's section 2.4. **Account**: it authenticated, switched its own
+forward; this is the sender of the earlier measurement. **Account**: it authenticated, switched its own
 `SEND_FORWARDED` on with `messaging/account/update`, and sends with its session token; this is what a phone or an
 agent is on the wallet mailbox.
 
@@ -41,11 +40,11 @@ node scripts/openvtc/setup-external.mjs                  # once, at the reposito
 
 cd tsp-reference/ref-25-agent-pairing
 npm install
-npm test                                # 265 offline tests: packing, forward, refusal reading, the links, a VTA's answers, document proofs, recording under names, the recordings, the notification checks, track C's HCP interfaces, and the P0 lab run's guard, rows and command line
+npm test                                # 265 offline tests: packing, forward, refusal reading, the links, a VTA's answers, document proofs, recording under names, the recordings, the notification checks, the HCP interfaces, and the P0 lab run's guard, rows and command line
 lab/mediator.sh up mailbox              # or: open, deny
 npm start                               # every case for that mode, against the recorded result
 lab/mediator.sh down
-node measure-links.mjs <a VTA's DID>    # step 0.1(h)
+node measure-links.mjs <a VTA's DID>    # item (h)
 ```
 
 Node 20 or later, Rust 1.95 (the clone pins it), Redis 7.1 or later and below 9, Python 3.11. The lab keeps its
@@ -58,7 +57,7 @@ keys and state in `~/vti-stack/agent-connect-lab` (`LAB_DIR`), outside the repos
 
 Each row was run twice and gave the same result both times.
 
-| Case | Plan section 2.4 (v0.48.0, open) | `open`, no session | `open`, account | `mailbox`, no session | `mailbox`, account |
+| Case | Earlier measurement (v0.48.0, open) | `open`, no session | `open`, account | `mailbox`, no session | `mailbox`, account |
 |---|---|---|---|---|---|
 | Recipient has an open socket | 200, delivered | 200, delivered | 200, delivered | **401** | 200, delivered |
 | Recipient has an account and is offline | 200, delivered on connect | 200, delivered on connect | the same | **401** | 200, delivered on connect |
@@ -73,13 +72,13 @@ Each row was run twice and gave the same result both times.
 | Sender and recipient authenticated over REST only, no socket | not measured | 200 | 200 | 401 | 403 `e.p.authorization.send_forwarded` |
 
 On `deny`: a fresh `did:key` authenticates, its socket is refused (close 1006), a send with a session token is
-refused 403 `e.p.authorization.send`, and a send with no session is refused 401. That is section 2.4's last row,
+refused 403 `e.p.authorization.send`, and a send with no session is refused 401. That is the earlier measurement's last row,
 with one addition: the 401.
 
-## What differs from the plan, and whose it is
+## What differs from the earlier measurement, and whose it is
 
 1. **A forward never makes an account.** A send to a `did:key` that has not yet authenticated at the mediator is
-   refused 403 `e.p.delivery.refused`, in every mode and for every sender. The plan's section 2.4 measured the
+   refused 403 `e.p.delivery.refused`, in every mode and for every sender. The earlier measurement found the
    opposite on v0.48.0. Upstream changed it on purpose in 0.52.0 and says so in its changelog ("a forward is
    delivered only to a next hop that has an account"); the mediator logs the reason, "next hop has no account on
    this mediator", and tells the sender only that it was refused. **Ours to act on:** each side authenticates at
@@ -87,20 +86,20 @@ with one addition: the 401.
    carries no `Retry-After`.
 2. **On the mailbox's configuration a sender must hold a session.** A POST with no session is answered 401
    "Missing credentials" before the message is read, because a mediator admits a sender with no session only when
-   it is set up as a relay, and the mailbox's default grants no `SEND_FORWARDED`. So section 2.4's "the sender
+   it is set up as a relay, and the mailbox's default grants no `SEND_FORWARDED`. So "the sender
    needs no account" holds on the open configuration only. **Ours:** Keyring's chat key and the agent's key each
    authenticate, which they already had to do to make the self-grant.
-3. **The self-grant works as the plan says, and the failure path has a code.** A new account's send is refused
+3. **The self-grant works, and the failure path has a code.** A new account's send is refused
    403 `e.p.authorization.send_forwarded` until it sends `messaging/account/update` with
    `acl.sendForwarded: true`; the answer shows it on, and the next send is delivered.
-4. **The queue holds 50, not 49, and the refusal carries `Retry-After: 30`.** This answers 0.1(j) for the one
+4. **The queue holds 50, not 49, and the refusal carries `Retry-After: 30`.** This answers item (j) for the one
    refusal that is retryable. None of the others (401, 403, 400) carries the header.
 5. **With `external_forwarding` off, a `did:peer` that names another host is delivered here** when it holds an
-   account here. On the open configuration the mediator tries the other host instead, as section 2.4 found.
+   account here. On the open configuration the mediator tries the other host instead, as the earlier measurement found.
 
 None of these is a defect in the mediator: 1 and 2 are documented behaviour of the pinned version.
 
-## Step 0.1(h): the links
+## Item (h): the links
 
 The limit is 251 bytes, the capacity of a version 11 QR code at level M (VTI-LNK-081). `oobLink` builds the
 `auth/oob` link the way the pinned producer does (`vti-oob-server/src/util.rs`, VTI `f7b78e29d`), and the test
@@ -121,7 +120,7 @@ holds it to that producer's own test vector.
 - **Item (h) holds for any VTA DID of 143 bytes or less, by construction.** The link is 108 bytes plus the DID, and 251 bytes is the capacity of a version 11 code at level M, so the lab VTA's DID is one instance and not the proof.
 - **The longest VTA DID an `auth/oob` link can carry is 143 bytes.** For a `did:webvh` with a 46-character SCID
   that leaves 86 bytes for the host and any path.
-- **The scope fits.** The plan left its encoding to this step. The rung encodes capabilities as one letter each
+- **The scope fits.** The rung encodes capabilities as one letter each
   (`r` memory read, `w` memory write, `p` room present, `o` room open) and purposes as names after `~`, in a
   flow member `_scope`; that costs 8 bytes plus the scope, against 81 spare. The fallback rows are recorded in
   `fixtures/links-scopes.json` (`node measure-links.mjs --scopes`: a `did:key` from a fixed seed, so the output is
@@ -147,10 +146,10 @@ recording says something else.
 
 It reads the recordings only: not this README. CI does not run it; `npm test` here does.
 
-## Track C's interfaces, checked offline
+## The HCP interfaces, checked offline
 
-Step 7.27 track C (the Keyring side of the HCP demo) fixed three interfaces with the CLI and the VTA. `hcp/` holds a
-second implementation of each, written from the track C brief rather than from Keyring's TypeScript, and
+The Keyring side of the HCP demo fixed three interfaces with the CLI and the VTA. `hcp/` holds a
+second implementation of each, written from the interface description rather than from Keyring's TypeScript, and
 `hcp/hcp.test.mjs` holds each to Keyring's:
 
 - `hcp/link.mjs`: the connect link the CLI shows as a QR,
@@ -172,7 +171,7 @@ second implementation of each, written from the track C brief rather than from K
   `parentThreadId`, and its `did:key`), and the test requires the file to equal what the code gives.
 
 The other direction is Keyring's `hcp/__tests__/rungConsent.test.ts`: it validates `fixtures/hcp-consent-request.json`
-against VTI's own `task-consent/request/0.1` schema (vendored at `97fda9813`, vta-service-v0.84.0) and runs track C's
+against VTI's own `task-consent/request/0.1` schema (vendored at `97fda9813`, vta-service-v0.84.0) and runs Keyring's
 `readHcpEffects` and `findHcpApproval` on it, which accept it for the vectors' first link, and requires its effects
 to equal Keyring's own approval fixture (`hcp/__tests__/fixtures/hcpApproval.ts`).
 
@@ -186,7 +185,7 @@ to equal Keyring's own approval fixture (`hcp/__tests__/fixtures/hcpApproval.ts`
 - **Not the rate limits.** The mailbox's per-IP and per-DID limits are set; the cases stay below them and do not
   measure them.
 - **Not the wake-up path.** `processors.wake` is off in the mailbox's configuration, and nothing here shows how
-  a message for an agent wakes a phone. The plan's open question stays open, recorded as not shown.
+  a message for an agent wakes a phone. That question stays open, recorded as not shown.
 - **Not TSP.** Every frame here is DIDComm v2.
 - One machine, no load, no network faults.
 
@@ -207,9 +206,9 @@ node vta-run.mjs           # the 16 cases, against the recorded result for this 
 lab/vta.sh down
 ```
 
-### With a mediator, for the plugin's pairing (agent connect 7.12)
+### With a mediator, for the plugin's pairing
 
-The plugin's `pair` refuses a VTA that advertises no DIDComm mediator. So 7.12's plugin rows run the VTA with
+The plugin's `pair` refuses a VTA that advertises no DIDComm mediator. So the plugin rows run the VTA with
 `LAB_VTA_MEDIATOR_DID` set, which points it at the lab mediator. That mediator is a lab-patched build, because
 upstream's refuses to authenticate a VTA whose `did:webvh` is on localhost. Both are **declared fixture
 deviations**, opt-in and off by default. The headers of `lab/vta.sh` and `lab/mediator.sh` say what each changes.
@@ -225,12 +224,12 @@ LAB_VTA_MEDIATOR_DID="$(lab/mediator.sh status | node -pe 'JSON.parse(require("f
 With these, the VTA's log reads "VTA messaging connected to mediator", and the mediator's log reads "Authentication
 successful" for the VTA's `did:webvh`.
 
-### The P0 lab run (agent connect 7.12)
+### The P0 lab run
 
-[`p0-exit/`](p0-exit/README.md) is the two-party lab run of step 7.12 at protocol level, with the lab rows of step
-7.28: connect, memory inside and outside the bound set, a chat round trip, the mediator's refusals, "Extend", "Keep it
+[`p0-exit/`](p0-exit/README.md) is the two-party lab run at protocol level:
+connect, memory inside and outside the bound set, a chat round trip, the mediator's refusals, "Extend", "Keep it
 connected", revoke after a key swap, and expiry. It runs against a lab that is already up, prints PASS or FAIL for each
-row with its evidence, and writes a result file the run companion cites.
+row with its evidence, and writes a result file.
 
 ```sh
 P0_LAB_DIR=<the lab's directory> node p0-exit/run.mjs --dry-run
@@ -240,9 +239,9 @@ P0_LAB_DIR=<the lab's directory> node p0-exit/run.mjs
 It plays the owner with the lab VTA's administrator key, so a PASS proves what the VTA and the mediator do and not the
 phone's code path. Its README is the runbook.
 
-### The P1 lab run (agent connect 7.17)
+### The P1 lab run
 
-[`p1-exit/`](p1-exit/README.md) is the protocol half of step 7.17, built like the P0 run and reusing its guard, its
+[`p1-exit/`](p1-exit/README.md) is the protocol half of the rooms tier (P1), built like the P0 run and reusing its guard, its
 refusal rules and its in-memory lab: a room with the owner, the agent and a second member; add, read, write, a mention by
 the owner and one by the member (the fixed reply), the member list, Revoke, and the 4-hour tail of a leaf minted before
 it. The HCP rows are NOT RUN until VTI V1 is served. It needs one open room, named in a room file; its README is the
@@ -271,14 +270,12 @@ LAB_VTA_PUBLIC_URL=https://<vta host> LAB_VTA_MEDIATOR_DID="<the mediator's did:
   lab/vta.sh up <path to target/debug/vta> "$(git -C <that checkout> rev-parse HEAD)"
 ```
 
-First used for agent connect step 7.11's emulator walk (2026-11-28, wallet #1164).
-
 ### Three versions (measured 2026-11-26)
 
-`scripts/openvtc/PINS.json` pins VTI at `f7b78e29d`, which is vta 0.79.0. The plan's VTA facts were read at later
+`scripts/openvtc/PINS.json` pins VTI at `f7b78e29d`, which is vta 0.79.0. Agent connect's VTA facts were read at later
 commits, so the rung ran on three builds, each a debug build from a checkout at that commit:
 
-| | vta 0.79.0 at `f7b78e29d` (the pin) | vta 0.84.0 at `97fda9813` (the tag the Farm's gate VTAs run) | vta 0.87.0 at `4e5861d95` (the commit the plan read) |
+| | vta 0.79.0 at `f7b78e29d` (the pin) | vta 0.84.0 at `97fda9813` (the tag the Farm's gate VTAs run) | vta 0.87.0 at `4e5861d95` (the commit agent connect's VTA facts were read at) |
 |---|---|---|---|
 | `acl/grant`, `acl/revoke`, `acl/update`, `acl/show` | 0.2 | 0.3 | 0.3 |
 | `acl/list` | 0.3 | 0.4 | 0.4 |
@@ -295,10 +292,10 @@ commits, so the rung ran on three builds, each a debug build from a checkout at 
 **VTI-Fig, vta 0.87.2 at `bf35b6787`**, what the Farm runs from 2026-11-28, is recorded beside them: its 16
 cases are each the same as 0.87.0's (`fixtures/vta-cases-0.87.2.json`, held to 0.87.0's by `recordings.test.mjs`),
 and a document it signed as a persona verifies (`fixtures/vta-signed-as-persona-0.87.2.json`). Its served versions
-were not recorded separately; the plan's tables name the three builds above.
+were not recorded separately.
 
 A VTA serves one version of each `acl` task, not two. So a client speaks `acl/grant` 0.3 to a 0.84.0 or a 0.87.0
-and 0.2 to a 0.79.0, and agent connect as the plan describes it needs 0.84.0 or later.
+and 0.2 to a 0.79.0, and agent connect needs 0.84.0 or later.
 
 ### What the cases found (0.84.0 and 0.87.0)
 
@@ -324,7 +321,7 @@ its log; the VTA reads the persona's document from the log it holds, and the run
 
 The administrator sends `keys/sign-document` 0.1 with `{ keyId, document }`. `keyId` is the persona's signing key,
 which the create answer returns as `signingKeyId` (`<persona DID>#key-0`). `document` is the unsigned delegation
-credential of the plan's section 3.4: both contexts, the three types, `issuerScope`, `validFrom`, `validUntil` and
+credential: both contexts, the three types, `issuerScope`, `validFrom`, `validUntil` and
 the subject with its `delegation.scope`.
 
 | Question | Result |
@@ -346,10 +343,10 @@ in `fixtures/vta-signed-as-persona-<version>.json`, and `proof.test.mjs` verifie
 `keys/sign-document` 0.1 is also served at the pinned 0.79.0. The case itself cannot run there, because its agent
 entries need `acl/grant` 0.3.
 
-### Step 7.5, the fallback pairing: the entry as Keyring reads it back
+### The fallback pairing: the entry as Keyring reads it back
 
-One case, `pairing-readback`, for the lab half of step 7.5's fallback: the administrator plays Keyring, the rung
-plays the agent. It is not one of step 0.1's items.
+One case, `pairing-readback`, for the lab half of the fallback pairing: the administrator plays Keyring, the rung
+plays the agent. It is not one of the lettered items.
 
 Keyring grants a throwaway key an `application` entry for two memories: listed `memory-read` and `memory-write`,
 `keys` scope `none`, listed purposes `personalisation` and `taskExecution`, a label, and an `expiresAt` four hours
@@ -378,7 +375,7 @@ asserts each line of the table above on those recorded entries, with no VTA runn
 ### Brendan's Q7: can an agent read its own entry? (measured 2026-11-27)
 
 One case, `own-entry`: Keyring grants a fresh key an `application` entry for one memory, the agent signs in with it
-and asks about itself. It is not one of step 0.1's items. The same on 0.84.0, 0.87.0 and 0.87.2 (Fig):
+and asks about itself. It is not one of the lettered items. The same on 0.84.0, 0.87.0 and 0.87.2 (Fig):
 
 | The agent asks | Answer |
 |---|---|
@@ -401,9 +398,9 @@ without the member differ. `cases.test.mjs` asserts each line of the table on th
 with them: a broken probe would also record `permissionDenied` everywhere, and only the administrator's answer
 says the VTA refused this caller.
 
-### K23-0: presenting a vault credential (agent connect 7.23, measured 2026-11-29)
+### K23-0: presenting a vault credential (measured 2026-11-29)
 
-Step 0.1(r), (s) and a new (t), as the 7.23 brief defines them: can Keyring's administrator present a credential
+Items (r), (s) and (t): can Keyring's administrator present a credential
 from the VTA's vault with `vault/credentials/present/0.1`, with no consent call before it, and is the VTA's consent
 record for it listable afterwards? Two scripts, two recordings, and `k23-0.test.mjs` asserts each line of the table
 below on the recordings, with no VTA running.
@@ -522,11 +519,11 @@ the hook denies every tool but `reply` in auto mode with the tools pre-allowed.
 
 - **For (f): a hosted persona, a status entry, and a verifier outside the rung.** The lab persona's log is hosted
   nowhere, so nobody resolves its DID over the network; the proof is checked with the document the VTA returned.
-  How a status entry for the credential would be hosted is not measured (the plan omits one in P0). The check is
+  How a status entry for the credential would be hosted is not measured (P0 has none). The check is
   the rung's own `eddsa-jcs-2022` code, not a second implementation.
 - **The DIDComm and TSP path to the VTA**, for every VTA case: the lab VTA has no mediator, and the cases run over
   its HTTPS binding.
-- **For step 7.5:** the same sequence with Keyring's own client in place of the rung's administrator, and the
+- **For the fallback pairing:** the same sequence with Keyring's own client in place of the rung's administrator, and the
   `auth/oob` `deviceEnrol` path, which no lab VTA serves.
 - The parts that decide later tiers: (g), (i), (k), (m), (n), the room parts of (p) and (e). (r) and (s) are in
   "K23-0" above, except (s)'s SD-JWT-VC present and (t) on a real community card.

@@ -6,8 +6,7 @@
 > exchange runs on the published package: **ref-06w4-package-truth**. Kept as
 > the record of what was proposed and why.
 
-The appendix's raw material. The two-thread design from
-[`trust_tasks_subtask.md`](../../docs/plans/openvtc-integration-plan/trust_tasks_subtask.md) §5,
+The two-thread design,
 run for real: **alice** and **bob** (the relationship parties) and **wendy**
 (the witness), exchanging draft `vrc/*` and `witness/*` documents authored
 here, with the official `@openvtc/trust-tasks` §7.2 pipeline on every receive,
@@ -50,10 +49,10 @@ simplifications, which the appendix specs add back:
 | Stub VWC shape | The cred-spec's VWC schema (digest/commitment, evidence axes) |
 | No hardware attestation | Secure Enclave / StrongBox evidence rides the real submission |
 | No `witness/announce` | The witness broadcasts capability first (the bearer task that needs a proof) |
-| No RCard | Correctly absent — a VDS with its own future spec (decision B4) |
+| No RCard | Correctly absent — a VDS with its own future spec |
 | Proof stubs | Real `eddsa-*` signatures (Phase D) |
 
-## What it proves — the subtask's design decisions, executed
+## What it proves — the design decisions, executed
 
 - **Two threads, nested by `parentThreadId` (framework 0.4 §4.9.2).** The
   relationship exchange is one thread (`propose.id`); the witness ceremony
@@ -61,8 +60,8 @@ simplifications, which the appendix specs add back:
   `parentThreadId` pointing at the exchange. Asserted on the wire, both
   directions.
 - **`taskContext` anchors on the ceremony's initiating document `id`** —
-  §4.9.1's innermost-exchange rule, decision B5. The VWC wendy issues names
-  `session.id`, never the outer thread — the failure mode B1 was designed
+  §4.9.1's innermost-exchange rule. The VWC wendy issues names
+  `session.id`, never the outer thread — the failure mode this is designed
   against ("evidence of the wrong event") is structurally impossible here.
 - **Our draft specs qualify, with teeth.** `witness/session#response` and
   `witness/session/submit#response` declare `proof: REQUIRED`; the rung sends

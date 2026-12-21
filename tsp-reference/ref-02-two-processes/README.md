@@ -1,6 +1,6 @@
 # ref-02-two-processes — the pipe is dumb, the envelope is everything
 
-Third rung, closing Phase A ([plan §6](../../tsp-openvtc-integration-plan.md)).
+Third rung, closing Phase A.
 Alice and Bob become **separate OS processes**; between them sits a relay
 process containing **zero TSP code** — an HTTP mailbox that stores and
 forwards blobs it cannot read (`relay.mjs` imports nothing from vti-tsp-js).
@@ -27,4 +27,4 @@ npm start          # watch three processes talk
 npm run check      # quiet pass/fail
 ```
 
-Pinned against: `@openvtc/vti-tsp-js` 0.1.0 — see [../PINS.json](../PINS.json).
+Pinned against: `@openvtc/vti-tsp-js` 0.1.0 — see [`scripts/openvtc/PINS.json`](../../scripts/openvtc/PINS.json).

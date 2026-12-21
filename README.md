@@ -20,8 +20,8 @@
 Keyring is a mobile wallet for iOS and Android. You keep your identity and your
 credentials on your phone. You meet people and record those relationships as
 signed credentials. You manage your own verifiable trust agent (VTA), and through
-it join and interact with verifiable trust communities (VTCs): you chat and share
-in community rooms.
+it join verifiable trust communities (VTCs) and are vetted by their members. You
+can also connect an AI agent that you run, decide what it may use, and chat with it.
 
 Keyring was built at the [Applied Social Media Lab](https://asml.cyber.harvard.edu/)
 of Harvard's [Berkman Klein Center for Internet & Society](https://cyber.harvard.edu/),
@@ -93,24 +93,13 @@ Everything below is in the builds testers use today, unless it says otherwise.
   Merge two entries that are the same person, and confirm it with the other
   person's phone.
 
-### Chat
-
-- One-to-one chat with your contacts, end-to-end encrypted.
-- Reactions, replies, an emoji picker, and photos sent inside the message.
-- Drafts, delete for me, clear a chat, and a setting for how long chat stays on
-  your phone.
-- Disappearing messages, set per chat.
-- All chats live in the **Messages** tab: one row per conversation, and a
-  **New message** button to start one.
-- *On the way:* swipe a chat to delete it (with Undo), and search.
-
 ### Your agent and your communities
 
 Keyring works with a **Verifiable Trust Agent (VTA)**: a server-side agent that
 holds your community identities and acts for you when your phone is asleep.
 
-- **My Agent.** Link your phone to an agent by scanning a QR code or opening a
-  link. Link more than one agent, switch between them, and unlink one.
+- **My VTA.** In Settings, link your phone to an agent by scanning a QR code or
+  opening a link. Link more than one agent, switch between them, and unlink one.
 - **Devices.** Add and name the other devices on your agent, and remove them.
 - **Approvals.** When your agent needs you, the phone asks. It shows the
   reason before the check ("step-up"). You choose what your agent asks about.
@@ -125,35 +114,29 @@ holds your community identities and acts for you when your phone is asleep.
 - **Sign in to a community's website.** Scan the site's QR code or open its link,
   then approve on your phone.
 
-### Rooms
+### AI agents
 
-Rooms are a community's shared spaces. Keyring is a member of a room, through
-your agent.
+The **AI agents** tab connects an AI agent that runs on your own computer to your
+VTA. It needs a linked VTA and membership in a community.
 
-- See your rooms, and accept or hide room offers.
-- Read a room's chat and post to it, in open rooms and in rooms where posts
-  carry your name. New posts appear while the room is open, and older ones load
-  as you scroll.
-- See a room's files listed by name, in rooms where posts carry your name.
-  *On the way:* opening, downloading and adding files (up to 25 MB).
-- Read, write and edit titled notes.
-- See a room's members. Give other members your own names for them, and see a
-  member's community directory name where they've chosen to share it.
-- Notices tell you about a new room offer, when you are let in, and when a post
-  didn't send.
-- After the phone locks, Keyring comes back to the room you had open.
+- **Connect an agent.** Run the pairing command on your computer and scan the code
+  it shows. Keyring shows what the agent will be able to do, and checks it's you
+  with the phone's lock, before it connects.
+- **Time-limited.** A connection lasts 4 hours unless you extend it or choose to
+  keep it connected. Revoke an agent whenever you want.
+- **Memory.** Memories are text kept on your VTA. Choose which of them each agent
+  can read and change, and add, edit or delete what is in them.
+- **Chat.** Send your agent a message and read its answer. Contacts shows an
+  agent's unread messages.
 
-### Community directory — *on the way*
-
-Browse a community's members, see your own card, and tap a member to see theirs.
-These screens are merged in the framework and not yet in the app. Today the app
-uses the directory only to show names in rooms.
+[`docs/AGENT_CONNECT_GETTING_STARTED.md`](docs/AGENT_CONNECT_GETTING_STARTED.md)
+walks through connecting one.
 
 ### Notifications
 
 - If you allow it, your phone gets a wake-up when your agent needs an approval or
-  a contact sends you a message. The notification has no message content. The
-  phone writes it itself.
+  something from a contact waits for you. The notification has no message
+  content. The phone writes it itself.
 
 ### Languages
 
@@ -163,7 +146,7 @@ uses the directory only to show names in rooms.
 
 These are planned but are not in the app:
 meeting someone over Bluetooth instead of a QR code, holding KERI credentials,
-chat over DIDComm v2, and more.
+and more.
 
 ## How Keyring fits the OpenVTC ecosystem
 
@@ -174,7 +157,7 @@ First Person Project stack:
   your community identities. Keyring is its phone: it links to it, answers its
   approvals, and acts through it.
 - **VTC (Verifiable Trust Community):** a self-governing community that runs on
-  its own agent. You join it, are vetted, and use its rooms.
+  its own agent. You join it and are vetted by its members.
 - **Mediator:** a relay that holds encrypted messages until your phone picks them
   up.
 - **TSP (Trust Spanning Protocol)** and **DIDComm:** the message envelopes.
@@ -185,7 +168,7 @@ First Person Project stack:
   asking a witness.
 
 <p align="center">
-  <img src="docs/images/keyring-ecosystem.svg" alt="Keyring on your phone talks to a mediator over TSP or DIDComm v2; the mediator relays to your agent (VTA), which speaks Trust Tasks with communities (VTC and rooms); Keyring talks to a contact's Keyring over DIDComm via mediators, and to a witness with Trust Tasks." width="760" />
+  <img src="docs/images/keyring-ecosystem.svg" alt="Keyring on your phone talks to a mediator over TSP or DIDComm v2; the mediator relays to your agent (VTA), which speaks Trust Tasks with communities (VTC); Keyring talks to a contact's Keyring over DIDComm via mediators, and to a witness with Trust Tasks." width="760" />
 </p>
 
 **Shown in Prague.** In October 2026, Keyring was part of LF Decentralized Trust's
@@ -208,7 +191,7 @@ keyring-wallet/
 │   └── ios/              # iOS project (workspace AriesBifold.xcworkspace)
 ├── packages/             # the framework (was the keyring-bifold submodule; folded in 2026-11), one workspace each
 │   ├── core/                       # UI, navigation, and the modules below
-│   │   └── src/modules/            #   vrc, trust-tasks, chat, rooms, directory, ...
+│   │   └── src/modules/            #   vrc, trust-tasks, connected-agents, chat, badges, ...
 │   ├── trust-tasks/                # Trust Task plumbing shared by wallet and witness
 │   ├── credo-tsp-adapter/          # TSP keys and envelopes on Askar
 │   ├── react-native-attestation/   # Secure Enclave / StrongBox attestation
@@ -224,7 +207,7 @@ keyring-wallet/
 ├── eslint-rules/         # the framework's own lint rules (require-testid)
 ├── e2e/                  # Appium tests on emulators, simulators and phones; the release gate
 ├── deploy/               # Services Keyring runs: OTA update server, push gateway, short links
-├── tsp-reference/        # Runnable reference steps behind the OpenVTC plan
+├── tsp-reference/        # Runnable reference steps for TSP, Trust Tasks and OpenVTC
 ├── scripts/              # Install helpers, demo, OTA and release tools (incl. the framework's CI scripts)
 └── docs/                 # Guides and design notes; docs/framework/ is the framework's
 ```
@@ -285,7 +268,7 @@ git checkout main && git pull                    # 4. the framework comes back a
 yarn install                                     # 5. one install for the app and the packages (bifold's own node_modules went with the folder)
 ```
 
-Since Phase 2 of the fold the framework lives at `packages/` (there is no `bifold/`
+The framework lives at `packages/` (there is no `bifold/`
 folder on `main` at all), so after step 4 the files you knew as
 `bifold/packages/<x>` are `packages/<x>`; the steps are the same.
 
@@ -305,9 +288,7 @@ bifold commit: its paths are `packages/…`, which `-p2` strips to the package p
 before the directory is prepended) or `git apply -p2 --directory=packages` (a plain
 diff); a stash has no worktree left to `stash apply` into, so take it as a patch first:
 `git --git-dir=.git/modules/bifold --work-tree=. stash show -p stash@{0} > /tmp/bifold-stash.patch`,
-then `git apply -p2 --directory=packages /tmp/bifold-stash.patch`. Rehearsed end to end
-on 2026-11-22 in a disposable clone against the Phase 1 layout (companion
-`2026-11-22-al.md`; there the form was `git am -p1 --directory=bifold`). A worktree whose
+then `git apply -p2 --directory=packages /tmp/bifold-stash.patch`. A worktree whose
 `bifold/` is an empty, never-initialised folder needs only step 4.
 
 ### The quick way: run a demo
@@ -413,6 +394,7 @@ build that will ship. See [`docs/RELEASE_GATE.md`](docs/RELEASE_GATE.md) and
 | What changed in each release | [`CHANGELOG.md`](CHANGELOG.md) |
 | Run the demo from scratch | [`docs/DEMO_QUICKSTART.md`](docs/DEMO_QUICKSTART.md) |
 | Run a witnessed exchange demo | [`docs/DEMO_RUNBOOK_WITNESSED_EXCHANGE.md`](docs/DEMO_RUNBOOK_WITNESSED_EXCHANGE.md) |
+| Connect an AI agent | [`docs/AGENT_CONNECT_GETTING_STARTED.md`](docs/AGENT_CONNECT_GETTING_STARTED.md) |
 | How hardware attestation works | [`docs/HARDWARE_ATTESTATION_FLOW.md`](docs/HARDWARE_ATTESTATION_FLOW.md) |
 | Inviting people to a community | [`docs/COMMUNITY_ADMIN_INVITING.md`](docs/COMMUNITY_ADMIN_INVITING.md) |
 | Links that open Keyring | [`docs/UNIVERSAL_LINKING_SETUP.md`](docs/UNIVERSAL_LINKING_SETUP.md) |
@@ -460,8 +442,8 @@ Keyring builds on open-source work from others:
   Government of British Columbia: the app Keyring started from.
 - [**Credo**](https://github.com/openwallet-foundation/credo-ts): the agent
   framework for DIDComm, credentials and DIDs.
-- [**OpenVTC**](https://github.com/OpenVTC): the agents, communities, rooms and
-  Trust Task libraries Keyring works with.
+- [**OpenVTC**](https://github.com/OpenVTC): the agents, communities and Trust
+  Task libraries Keyring works with.
 
 Keyring's own contributions to this ecosystem include peer-to-peer relationship
 credential exchange, the witnessed exchange, a reusable hardware attestation
