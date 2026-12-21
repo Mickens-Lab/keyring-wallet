@@ -36,7 +36,6 @@ import DeleteMemorySheet from '../screens/DeleteMemorySheet'
 import ExtendSheet from '../screens/ExtendSheet'
 import KeepConnectedSheet from '../screens/KeepConnectedSheet'
 import MemoriesListView from '../screens/MemoriesListView'
-import WhatItRemembersSheet from '../screens/WhatItRemembersSheet'
 
 import { HCP_CONNECTED, HCP_LIST_NOW } from './fixtures/screenStatesHcpList'
 
@@ -214,23 +213,6 @@ describe('names are drawn as typed, with an apostrophe, not &#39;', () => {
     expect(tree.getByText(typed('ConnectedAgents.ApproveTitle', { name: NAME }))).toBeTruthy()
     expect(tree.getByText(typed('ConnectedAgents.ApproveRequester', { requester: "Maya's laptop" }))).toBeTruthy()
     expect(tree.getByText(typed('ConnectedAgents.ApproveMemories', { names: MEMORY }))).toBeTruthy()
-  })
-
-  it('"What <name> remembers", with memories and with none', () => {
-    const sheet = (memoryNames: string[]) =>
-      show(
-        <WhatItRemembersSheet
-          name={NAME}
-          persona="Ada"
-          memoryNames={memoryNames}
-          onDone={none}
-          onConnectAnother={none}
-        />
-      )
-    const some = sheet([MEMORY])
-    expect(some.getByText(typed('ConnectedAgents.WhatItRemembers', { name: NAME }))).toBeTruthy()
-    expect(some.getByText(typed('ConnectedAgents.WhatItRemembersBody', { name: NAME, names: MEMORY }))).toBeTruthy()
-    expect(sheet([]).getByText(typed('ConnectedAgents.WhatItRemembersNone', { name: NAME }))).toBeTruthy()
   })
 
   it('the connect form: the agent gets its own memory, by its name', () => {

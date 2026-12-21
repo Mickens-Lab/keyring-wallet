@@ -19,11 +19,10 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const readJson = (f) => JSON.parse(readFileSync(join(here, f), "utf8"));
-// The P1 frames the app still draws: 12 to 16, 23, 36, 39, 40 and
-// 57. Frames 31 to 35, 37 and 38 drew a room's composer, add flow, agents section and members tab, removed with the
-// rooms.
-const P1_FRAMES = [12, 13, 14, 15, 16, 23, 36, 39, 40, 57];
-const P1_STEPS = new Set(["7.13", "7.14", "7.16"]);
+// The P1 frames the app still draws: 12 to 16, 23 and 57. Frames 31 to 40 drew a room's composer, add flow, agents
+// section, members tab and the sheets those opened, removed with the rooms.
+const P1_FRAMES = [12, 13, 14, 15, 16, 23, 57];
+const P1_STEPS = new Set(["7.14", "7.16"]);
 const frameNumber = (frame) => (frame ? Number(frame.slice(0, 2)) : null);
 
 test("reads every manifest, the base first by name", () => {
@@ -132,16 +131,16 @@ test("the pairs file names each state's kit mockup, and a walked P1 state's lab 
 
 // ---- P1
 
-test("every P1 frame the app still draws (12 to 16, 23, 36, 39, 40, 57) is drawn by a catalogue state", () => {
+test("every P1 frame the app still draws (12 to 16, 23, 57) is drawn by a catalogue state", () => {
   const frames = new Set(readManifests(here).flatMap((m) => m.states.map((s) => frameNumber(s.frame))));
   assert.deepEqual(P1_FRAMES.filter((f) => !frames.has(f)), []);
   // Control: a removed room frame is drawn by no state, so the list above is what is checked.
-  for (const f of [31, 32, 33, 34, 35, 37, 38]) assert.equal(frames.has(f), false, String(f));
+  for (const f of [31, 32, 33, 34, 35, 36, 37, 38, 39, 40]) assert.equal(frames.has(f), false, String(f));
 });
 
 test("every P1 state with a frame names its kit mockup, or says why there is none, and never both", () => {
   const states = readManifests(here).flatMap((m) => m.states.filter((s) => P1_STEPS.has(s.step)));
-  assert.ok(states.length >= 25, "the P1 manifests are read");
+  assert.ok(states.length >= 20, "the P1 manifests are read");
   const problems = states.flatMap((s) => {
     if (!s.frame) return [];
     if (!s.kit && !s.noKit) return [`${s.id}: a frame, no kit mockup and no reason`];
@@ -157,7 +156,7 @@ test("every P1 state has a route or a reason in the table, never 'no route writt
   const p1 = readManifests(here).flatMap((m) =>
     m.file === "agent-connect-screens.delete.json" ? [] : m.states.filter((s) => P1_STEPS.has(s.step)).map((s) => s.id)
   );
-  assert.ok(p1.length >= 13, "the P1 manifests are read");
+  assert.ok(p1.length >= 8, "the P1 manifests are read");
   for (const id of p1) assert.ok(REACH[id], id);
   for (const p of planWalk(readManifests(here), REACH, EXTRAS, ROUTES, { p1: true }).filter((x) => p1.includes(x.id)))
     assert.notEqual(p.reason, "no route written for this state yet", p.id);
