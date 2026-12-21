@@ -7,13 +7,12 @@ not prove — because it deliberately used none — is whether the same
 service-UUID scheme discriminates a real advert out of real ambient BLE
 noise, and what a real GATT round trip costs in time. That is this rung.
 
-Design under test: [`docs/plans/locality-plan.md`](../../docs/plans/locality-plan.md)
-§5.3 (the EID/transcript split), §5.5 (the timing bound, and what it does and
-does not exclude).
+Design under test: the EID/transcript split, and the timing bound (what it
+does and does not exclude).
 
 **Needs: two BLE radios.** This box (`hci0`) plays the **sensor** — scanning
 and GATT-central, via BlueZ's D-Bus API (`node-ble`) — which is also its
-*production* role (plan §5.6: the witness server is its own sensor). The
+*production* role (the witness server is its own sensor). The
 **device** role is played by a phone running a GATT-server test app (nRF
 Connect for Mobile), not a second process on this box — a phone with its own
 radio, that this code does not control the internals of, is a closer analog
@@ -35,8 +34,8 @@ does.
 
 **Platform: Linux only.** `node-ble` talks to BlueZ over D-Bus, and BlueZ is
 Linux-specific — there is no D-Bus/BlueZ on macOS or Windows, so this rung
-cannot run on either. This is not a gap to work around: plan §5.6 already
-settled that the production witness server runs on Linux at the venue, so a
+cannot run on either. This is not a gap to work around:
+the production witness server runs on Linux at the venue, so a
 Linux-only sensor implementation is the target, not a limitation of this
 rung specifically. It does mean a Keyring engineer on a Mac or Windows
 laptop needs a Linux box or VM (with BLE adapter passthrough, which most
@@ -92,7 +91,7 @@ sudo systemctl start bluetooth
 
 - **The discrimination works against real ambient BLE, not a hand-picked
   input.** The sensor watches for three candidate session EIDs
-  simultaneously (the plan's ≥1 open-session case generalized) and connects
+  simultaneously (the ≥1 open-session case generalized) and connects
   only to the peripheral whose advertised service UUID matches one of them.
   Measured runs saw 8–11 other real BLE devices per scan (solar/battery
   equipment, a smart light, phones) and correctly ignored all of them — real
@@ -106,9 +105,9 @@ sudo systemctl start bluetooth
   Galaxy S20+ (35 trials total) landed consistently at **median ≈180ms,
   p95 ≈224ms** — connect + discover-services + N×(write-with-response +
   read), one Linux laptop's BlueZ stack to one Android phone's GATT server,
-  same order of magnitude as the plan's own description of real BLE
-  connection intervals (§5.5: "iOS enforces a 15ms floor and commonly
-  negotiates 30ms"). This is the input [`ref-06p4`](../ref-06p4-relay-trial/)
+  same order of magnitude as real BLE
+  connection intervals (iOS enforces a 15ms floor and commonly
+  negotiates 30ms). This is the input [`ref-06p4`](../ref-06p4-relay-trial/)
   needs to set the timing bound from measurement rather than assertion — two
   runs on one pairing is a start, not the final input; re-run on the
   adapter/phone pairing production will actually use before trusting a bound
@@ -128,7 +127,7 @@ sudo systemctl start bluetooth
   timing purposes only — the signed-transcript binding itself (the part that
   actually proves "this credential's key was in range") is ref-06p's job,
   proven with no radios, and stays that way until the Keyring app's own
-  peripheral role ships (locality-plan §10.3 item 9) and can be pointed at
+  peripheral role ships and can be pointed at
   this same sensor script.
 - **No relay, no attacker.** That is [`ref-06p4`](../ref-06p4-relay-trial/):
   a staged relay with injected latency, using the RTT distribution this rung
@@ -139,7 +138,7 @@ sudo systemctl start bluetooth
   returned `null` in both measured runs even when captured just before
   connecting. The script still tries and records it (`advertisedRssiDbm`)
   since some BlueZ versions/timings do populate it, but don't expect it —
-  the RTT figures did not need it, and §5.5's bound is timing-based, not
+  the RTT figures did not need it, and the bound is timing-based, not
   RSSI-based.
 - **Not a frozen fixture in the usual ladder sense.** Real radios do not
   reproduce a byte-identical RTT run to run, so `measured-rtt.jsonl` is an

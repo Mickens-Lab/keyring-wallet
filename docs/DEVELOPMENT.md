@@ -5,8 +5,8 @@ alike. Each step links to the document that owns its rules; this page only puts
 them in order.
 
 **When this applies.** This workflow is in effect since the one-codebase fold
-landed on `main` on 2026-11-22, folding `keyring-bifold` into this repository at
-`bifold/`. There are no paired PRs and no submodule pin.
+landed on `main` on 2026-11-22, folding `keyring-bifold` into this repository
+(the framework is at `packages/`). There are no paired PRs and no submodule pin.
 
 **Version 1.** This is a first version. We measure it as we use it and cut any
 step that costs more than it catches; see
@@ -17,14 +17,13 @@ flowchart TD
     idea[Idea or request] --> hot{Hot fix, quick fix<br/>or small ask?}
     hot -- yes --> hotpr[One PR against the branch it fixes<br/>no plan, no stack; ships by OTA]
     hot -- no --> plan[Feature: a plan<br/>precision section first, then Overview]
-    plan --> review1[Plan review<br/>dated companion records findings]
+    plan --> review1[Plan review]
     review1 --> stack[Feature branch from main<br/>stacked PRs into it, one per plan step]
     stack --> local[Before each PR: lint, prettier, typecheck,<br/>tests related to the change, native build if native changed]
     local --> ci[CI on every PR, stacked ones too]
     hotpr --> ci
     ci --> review2[Code review]
     review2 --> merge[Steps merge into the feature branch in order;<br/>the feature branch merges into main once]
-    merge --> done[Feature merged: plan status updated,<br/>deviations in a dated companion]
     merge --> release[Release: OTA for JS-only changes,<br/>Friday store build for native ones]
 ```
 
@@ -45,31 +44,28 @@ channel do not need a plan; see [Hot fixes and quick fixes](#hot-fixes-and-quick
 A plan is implemented on a **feature branch** cut from `main`
 (`feat/<plan-name>`). Each step of the plan is one PR, stacked in the plan's
 order: the first step's PR targets the feature branch, and each later one is
-based on the previous step's branch. Each links the plan section it implements
-and its place in the stack. Steps merge into the feature branch in order, and
+based on the previous step's branch. Each states its place in the stack. Steps
+merge into the feature branch in order, and
 when the last one has merged, the feature branch merges into `main` once, as
 one reviewed PR. Before opening each PR, lint, format and typecheck must pass
 locally, along with the tests related to the files it changes (not the whole
 suite) and a native build if it touches native code; if they fail, the PR is
 not opened. CI runs the broad checks. The PR template
 ([`../.github/pull_request_template.md`](../.github/pull_request_template.md))
-carries the stack fields (`Stack: n of m. Base: <branch> (#N), at <sha8>`, the
-plan section) and that checklist. Code Quality and Commit Requirements run on
+carries the stack fields (`Stack: n of m. Base: <branch> (#N), at <sha8>`) and
+that checklist. Code Quality and Commit Requirements run on
 every PR in the stack, not only on the one into `main`.
 
 Heavy local runs (whole suites, native builds) follow the rules of the machine
 they run on; on a shared machine, run one heavy suite at a time with few
 workers, and prefer CI for anything broad.
 
-When the feature branch has merged into `main`, the plan is done only once its
-status line says so and a dated companion records any deviations from it.
-
 ## 3. Commits
 
 Conventional commits, cryptographically signed, with a `Signed-off-by:`
 trailer. Owned by the root [`../CLAUDE.md`](../CLAUDE.md), "Commit
-conventions". `bifold/` is part of this repository, so a change to
-`bifold/packages/*` goes in the same PR as the rest of the change; there is no
+conventions". The framework is part of this repository, so a change to
+`packages/*` goes in the same PR as the rest of the change; there is no
 paired PR and no pin to bump.
 
 ## 4. CI

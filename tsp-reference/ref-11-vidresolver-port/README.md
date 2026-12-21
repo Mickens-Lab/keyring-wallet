@@ -6,7 +6,6 @@ to the keys/DID document it names... not attempted here, a simpler concern
 than the crypto above (no custody boundary involved)."* No custody boundary
 is exactly why this rung, unlike ref-09/ref-10, needs no split between a
 port-design rung and an Askar-backed rung — both adapters land together.
-Full background: `docs/plans/openvtc-integration-plan/2026-09-02-bam.md`.
 
 ## What this proves
 
@@ -90,11 +89,11 @@ Still open:
   pattern) resolves to the WRONG public key once a real `VidResolver` is in
   the loop, because a `did:key`'s keyAgreement entry is always derived from
   the identity's Ed25519 key, never independent.
-- Assembling the actual `credo-tsp-adapter` package (§5.2) — everything so
+- Assembling the actual `credo-tsp-adapter` package — everything so
   far, across ref-09/ref-10/ref-11, is `tsp-reference` proof, not the
   production Credo Module.
-- The Credo trust-task client for `bindings/didcomm-v1/0.1` (§7.9) and the
-  `eddsa-jcs-2022` signer for `auth/authenticate` (§4.5) **already ship** —
+- The Credo trust-task client for `bindings/didcomm-v1/0.1` and the
+  `eddsa-jcs-2022` signer for `auth/authenticate` **already ship** —
   `@bifold/core`'s `DidCommV1Carriage.ts`/`ceremony.ts` and
   `@bifold/trust-tasks`'s `documentProof.ts` respectively. Not this rung's
   concern; noted so nobody re-derives it as open again.

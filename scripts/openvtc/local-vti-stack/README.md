@@ -3,9 +3,7 @@
 Six services, built from upstream, standing in for what a Farm would host:
 three VTAs (an applicant, a community host, a vetter), a VTC, an
 Affinidi-style mediator and a DID-hosting daemon. It exists because a Farm
-cannot run the vetting ceremony yet — see
-[`community_vetting_subtask.md`](../../../docs/plans/keyring-on-the-vta-farm/community_vetting_subtask.md)
-§2.2–2.3 — and because the phone's own transport has to be proven against
+cannot run the vetting ceremony yet, and because the phone's own transport has to be proven against
 something real before it is pointed at someone else's infrastructure.
 
 ## Build the binaries once
@@ -274,7 +272,7 @@ the rooms that exist, with `complete: false`.
    the lab's members may then create private rooms of their own too. Never upload it to a community that is not a
    lab.
 2. **The `agents` setting is not the room-record member the sheet names.** No VTI record carries an `agents` member
-   (VTI-Q31, plan §3.8), so nothing can be written there. The lab records the setting in three places:
+   (VTI-Q31), so nothing can be written there. The lab records the setting in three places:
    - in `rooms.json`;
    - as a tag (`agents-allowed`, `agents-notallowed`, `agents-notstated`), which only administrators see;
    - as a plain line in the room's description, which members read in the room's profile.
@@ -323,8 +321,8 @@ are the lab lane's steps.
 
 ## Enrolling a phone as a VTA's manager
 
-`enrol-manager.sh <did> [alice|bob|community] [role]` is the stand-in for the
-enrolment QR the plan proposes to a farm: the phone mints its manager identity
+`enrol-manager.sh <did> [alice|bob|community] [role]` is the lab's stand-in for
+enrolment by QR code: the phone mints its manager identity
 and shows it, this admits it on the VTA's ACL (stopping the VTA for the write),
 and the phone connects. `e2e/run-vta-enrol.js` drives the whole thing, reading
 the DID off the Developer screen.

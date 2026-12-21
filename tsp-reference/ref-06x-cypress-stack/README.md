@@ -25,8 +25,8 @@ setup; the Cypress-built binary), then `npm install && node run.mjs`.
    (`didcomm-encrypted+json`) while Credo v1 emits `ssi-agent-wire`; a live
    v1 envelope POSTed at the mediator is refused (**404**). No shared
    dialect — by design, not defect. Consequence for Keyring: **v1 traffic
-   keeps its own credo mediator** until the TSP transport lands (which the
-   plan already says; now it is measured).
+   keeps its own credo mediator** until the TSP transport lands (now
+   measured).
 4. **The witnessed exchange, end-to-end on the current stack:** three Credo
    agents over the binding-0.2 dedicated `@type`, documents validated by
    `@openvtc/trust-tasks` **0.9.0** (real `payloadPolicy`), bilateral
@@ -50,4 +50,4 @@ setup; the Cypress-built binary), then `npm install && node run.mjs`.
 | # | Finding | Candidate action |
 |---|---|---|
 | 1 | Credo 0.6.3: `did:webvh` → `unsupportedDidMethod` | Keyring resolver adapter (small); optionally upstream a Credo webvh resolver module |
-| 2 | Cypress mediator refuses v1 (404; v2-only by design) | none upstream — validates the plan's dual-stack transport strategy |
+| 2 | Cypress mediator refuses v1 (404; v2-only by design) | none upstream — validates the dual-stack transport strategy |

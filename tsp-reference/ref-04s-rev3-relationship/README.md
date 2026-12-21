@@ -1,6 +1,6 @@
 # ref-04s-rev3-relationship — a Rev 3 relationship with a lab VTA, formed and ended
 
-Covers the parts of R5 ([`tsp_rev3_subtask.md`](../../docs/plans/keyring-on-the-vta-farm/tsp_rev3_subtask.md))
+Covers the parts of a Rev 3 relationship
 that the two-device ceremony cannot reach, against upstream's own state machine:
 
 - **XRFI → XRFA.** The VTA answers our invite with an accept that names the

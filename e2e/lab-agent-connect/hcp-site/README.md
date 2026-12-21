@@ -1,8 +1,7 @@
 # HCP test site (lab only)
 
-A small web site that plays an outside site asking a person's VTA for HCP access. It is step W9 of
-`docs/plans/agent-connect-plan/2026-12-03-bam-2.md`. It uses made-up data and a fictional operator, and every page
-says **"Test site, not OAuth"**.
+A small web site that plays an outside site asking a person's VTA for HCP access. It uses made-up data and a
+fictional operator, and every page says **"Test site, not OAuth"**.
 
 What it does:
 
@@ -59,7 +58,7 @@ site's HCP identity.
 
 ## Not covered yet
 
-- **The site wording on the phone (W3).** Until it lands, Keyring says "Only continue if you ran the command in your
+- **The site wording on the phone.** Until it lands, Keyring says "Only continue if you ran the command in your
   own terminal just now". The page says so.
 - **OAuth.** The site is a Context Client using the agent's CLI, not an OAuth client.
 - **The VTA refusing a read with a revoked grant.** After Revoke the CLI stops, so the site never sends such a read.

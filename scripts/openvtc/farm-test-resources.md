@@ -126,8 +126,8 @@ into a red Farm run.
 
 ## The openvtc TUI fixture (interop harness)
 
-The openvtc interop harness drives the real openvtc TUI
-(`docs/plans/openvtc-interop-harness-plan.md`). Its vetter is a persistent
+The openvtc interop harness drives the real openvtc TUI.
+Its vetter is a persistent
 fixture, set up once through the TUI's own wizard, as a maintainer's install
 would be. Gates reuse it and do not rerun the wizard. The wizard itself is
 covered by one from-scratch setup per openvtc version bump

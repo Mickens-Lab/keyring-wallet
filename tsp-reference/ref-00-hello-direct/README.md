@@ -1,6 +1,6 @@
 # ref-00-hello-direct — the simplest possible TSP exchange
 
-First rung of the TSP reference ladder ([plan §6](../../tsp-openvtc-integration-plan.md)).
+First rung of the TSP reference ladder.
 One Node process, zero infrastructure: Alice mints her keys, Bob mints his,
 Alice `pack()`s "hello bob", Bob `unpack()`s it — then three failure modes
 prove the security properties (tamper → outer signature; wrong receiver key →
@@ -28,4 +28,4 @@ npm start          # verbose walk-through with hex dumps
 npm run check      # quiet pass/fail (what the ladder re-run uses)
 ```
 
-Pinned against: `@openvtc/vti-tsp-js` 0.1.0 (npm) — see [../PINS.json](../PINS.json).
+Pinned against: `@openvtc/vti-tsp-js` 0.1.0 (npm) — see [`scripts/openvtc/PINS.json`](../../scripts/openvtc/PINS.json).

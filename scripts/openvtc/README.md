@@ -6,8 +6,6 @@ vendored into this repository — they are cloned into `external/`, which is
 gitignored, and **pinned to exact commits** so everyone inspects the same
 trees.
 
-Plan: [`docs/plans/openvtc-integration-plan.md`](../../docs/plans/openvtc-integration-plan.md).
-
 ## Setup
 
 ```sh

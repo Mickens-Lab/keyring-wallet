@@ -9,9 +9,7 @@ official upstream review; Alberto flagged for a look. Base: `main` at
 every file this patch touches (`gh api .../compare/89d70c4...3c15d6e` —
 zero changes under `packages/tsp-js/src/crypto/`). Target:
 `packages/tsp-js/src/crypto/{hpke-noble,sign}.ts`. The community-value
-framing below was corrected before staging — see
-`docs/plans/openvtc-integration-plan/2026-09-02-bam.md`'s closing
-section for the evidence and the reasoning behind scoping this as the
+framing below was corrected before staging, and this is scoped as the
 first of two increments. Standalone proof this candidate is built from:
 [`ports.mjs`](./ports.mjs) + [`hpke-ports.mjs`](./hpke-ports.mjs) +
 [`run.mjs`](./run.mjs) in this rung (13 checks) plus
@@ -42,7 +40,7 @@ key — an HSM, a secure enclave, or (the concrete case motivating this)
 Credo's Askar KMS, whose `Key.fromKeyExchange` exposes only the raw X25519
 ECDH shared secret and whose `signMessage` exposes only the signature —
 cannot call any of these functions today. `bindings/didcomm-v1/0.1`'s Credo
-client (`ref-07-credo-adapter`, this plan's Phase D) needs exactly this.
+client (Phase D) needs exactly this.
 
 ## The change proposed (additive, no existing signature touched)
 
@@ -196,8 +194,7 @@ was true of the commit read, not of what's actually pinned and shipped — at
 `hpke-js` is dev-only. The underlying gap (raw-key-only interface blocks
 Askar) held at the correct commit too, so the technical conclusion survived,
 but the attribution didn't, and it should have been checked against the pin
-before any conclusion was drawn. Full account:
-`docs/plans/openvtc-integration-plan/2026-09-02-bam.md`'s correction section.
+before any conclusion was drawn.
 **Practical fix applied going forward**: check `git merge-base --is-ancestor
 <pin> <local-HEAD>` (or just `git fetch` + `git show <pin>:<path>`) before
 reading a pinned external clone as ground truth — a local clone updated on
@@ -206,9 +203,7 @@ its own schedule can silently drift behind (or diverge from) the pin
 
 ## Not done
 
-- **No official PR opened against `OpenVTC/vta-browser-plugin`.** Per this
-  repo's own contribution workflow (`openvtc-integration-plan.md` §7's
-  "Contribution review workflow"), staging happens on an internal fork
+- **No official PR opened against `OpenVTC/vta-browser-plugin`.** Staging happens on an internal fork
   first, reviewed before any official PR — done, as of 2026-09-02:
   [`Mickens-Lab/vta-browser-plugin#1`](https://github.com/Mickens-Lab/vta-browser-plugin/pull/1),
   draft, Alberto flagged. Opening an official PR upstream is a later,
@@ -219,7 +214,6 @@ its own schedule can silently drift behind (or diverge from) the pin
   `SigningKey` instead of `PackKeys`/`UnpackKeys` is the natural next
   increment, once this layer is reviewed — **deliberately not bundled into
   the staged PR**: it doesn't exist yet (no proof, no ref-NN rung), and
-  the crypto-layer half is fully proven and reviewable on its own. See the
-  2026-09-02 companion for the full reasoning behind the split.
+  the crypto-layer half is fully proven and reviewable on its own.
 - `mode_base` (VTA sealed bundles) is not ported — not needed for
   `bindings/didcomm-v1/0.1`, and this candidate stays to what's tested.

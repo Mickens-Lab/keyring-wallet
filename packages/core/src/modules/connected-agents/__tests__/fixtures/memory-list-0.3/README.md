@@ -1,8 +1,7 @@
 # Vendored `vta/memory/list` 0.3 schemas
 
 From the Trust Tasks specification registry, for `../../memories.test.ts`. Every request agent connect's memory count
-sends, and every answer the fake VTA gives, is validated against the registry's own schemas
-(docs/plans/agent-connect-plan.md §3.15, step 7.7).
+sends, and every answer the fake VTA gives, is validated against the registry's own schemas.
 
 **Formatted, not verbatim.** The folder is left to prettier, not listed in `packages/.prettierignore`, so its drift test
 compares the JSON, not the bytes (`expectNoDrift` with `as: 'json'`). All five files are JSON-equal to the registry at
