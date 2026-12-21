@@ -2,7 +2,6 @@
 
 [`ref-06p2`](../ref-06p2-ble-observation/) measured the honest round trip
 over real BLE. This rung stages the attack the timing bound
-([`docs/plans/locality-plan.md`](../../docs/plans/locality-plan.md) §5.5)
 exists to price: a relay, bridging the GATT exchange over a socket, with
 injected latency swept from near-zero up through continental-hop
 magnitudes. The question is not "can a relay work" — of course it can,
@@ -28,7 +27,7 @@ the real round trip.
 radio (an attacker's device near the phone, a second near the sensor); this
 box + one phone is two radios, already spoken for as sensor↔device directly.
 The injected delay stands in for the missing physical hop — honestly, not
-silently. What this setup proves is the empirical question §5.5 asks
+silently. What this setup proves is the empirical question the timing bound raises
 (*how much added latency is detectable, and at what cost to honest devices*)
 using a real round trip as the base measurement; what it does not prove is
 that carrying that latency over an actual second BLE link introduces no
@@ -46,14 +45,13 @@ to check the bound against.
   1000ms — completed with a correct echo. Nothing about BLE, GATT, or the
   connection itself rejects a relayed round trip. Only an explicit timing
   check, layered on top, can.
-- **§5.5's claim, measured:** a candidate bound set at the honest sample's
+- **The timing bound's limit, measured:** a candidate bound set at the honest sample's
   p95 (**224.7ms**, both runs) is **not** reliably exceeded by 5–20ms of
   injected delay — median total round trip at 20ms injected delay was
   180.1ms, barely distinguishable from the 179.9ms honest baseline. This is
-  the plan's own claim (*"sub-10ms local relays are achievable, and no
-  bound compatible with real BLE connection intervals... will separate
-  them from an honest device"*) checked against a real measurement, not
-  restated from the design doc.
+  the design's own claim (sub-10ms local relays are achievable, and no
+  bound compatible with real BLE connection intervals will separate
+  them from an honest device) checked against a real measurement.
 - **Where it starts to bite:** the swept delay was first *fully* caught
   (even its fastest trial exceeded the bound) at **100ms** injected delay —
   well past a same-room relay, in the range a real cross-building or
@@ -87,12 +85,12 @@ to check the bound against.
   might do better than "add exactly the network's latency and nothing
   else" — this rung doesn't model that.
 - **The bound itself is not a recommendation.** 224.7ms is what THIS
-  adapter/phone pairing measured, not a value to ship. Plan §5.5 says the
+  adapter/phone pairing measured, not a value to ship. The
   bound must come from p95-honest and relay-detection together, on the
   hardware production actually uses — this rung is the *method*, run once,
   not the final calibration.
 - **No collusion scenario.** Nothing here bears on two parties agreeing in
-  advance to fake a meeting (plan §9.2) — a relay needs an accomplice
+  advance to fake a meeting — a relay needs an accomplice
   physically present regardless of latency, and that residual stays open
   regardless of where the bound is set.
 

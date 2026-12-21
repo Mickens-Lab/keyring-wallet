@@ -22,10 +22,9 @@ This demo implements:
 | **VP**    | Verifiable Presentation - A VRC wrapped with a challenge/domain for submission             |
 | **VWC**   | Verifiable Witness Credential - Attestation from a Witness that it observed a VRC exchange |
 
-> The wire shape a VWC uses is a name, not a type string, as of the VSC
-> migration (`docs/plans/vsc-migration-plan.md`): the witness server can emit
-> either the legacy WD02 `WitnessCredential` shape (still the default) or a
-> `dtg:witnessed` VSC — see `bifold/packages/witness-server/README.md`'s
+> The wire shape a VWC uses is a name, not a type string: the witness server can emit
+> either the legacy WD02 `WitnessCredential` shape or a
+> `dtg:witnessed` VSC (the default) — see `packages/witness-server/README.md`'s
 > "Witness Credential (VWC) Structure" section for both.
 
 ---
@@ -347,7 +346,7 @@ yarn test connectionFlow.test.ts
 yarn test connectionMediatedFlow.test.ts
 ```
 
-For detailed information about mediated connection testing, see [`__tests__/integration/MEDIATED_TESTING.md`](./__tests__/integration/MEDIATED_TESTING.md).
+To run a local mediator for these tests, see [`LOCAL_MEDIATOR_SETUP.md`](./LOCAL_MEDIATOR_SETUP.md).
 
 ---
 

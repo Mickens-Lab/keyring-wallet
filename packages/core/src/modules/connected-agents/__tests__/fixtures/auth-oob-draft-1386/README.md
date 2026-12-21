@@ -4,12 +4,11 @@
 [trustoverip/dtgwg-trust-tasks-tf #1386](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1386),
 an open pull request (Keyring's ask, ledger AC-36), at the commit in
 `DRAFT_COMMIT.sha` (`ceda53bca5c0ba3ca5d18c65b7e727b0a750dc49`, fetched 2026-11-26). No VTA
-serves `auth/oob` today (step 7.1: `unsupportedType` on VTA 0.79.0, 0.84.0 and
+serves `auth/oob` today (measured: `unsupportedType` on VTA 0.79.0, 0.84.0 and
 0.87.0), so nothing checked against these is proven against a real service.
 
 They are here for `../../carriage.test.ts` and `../../deviceEnrolDraft.test.ts`:
-step 7.5's `deviceEnrol` path runs against a fake service (docs/plans/agent-connect-plan.md
-§7.5), and every request Keyring builds and every answer the fake gives is checked
+the `deviceEnrol` path runs against a fake service, and every request Keyring builds and every answer the fake gives is checked
 against these. When the draft changes, re-fetch every file here at the new head,
 record it in `DRAFT_COMMIT.sha`, and update `../../deviceEnrolDraft.ts`, the one
 seam file.

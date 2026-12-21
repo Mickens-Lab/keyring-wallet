@@ -165,8 +165,7 @@ suggested Security Considerations paragraph the editors can take or drop.*
 
 1. Fix the member layout of anything we issue **now** — flat, no nested objects,
    predicates rather than identifiers, disclosure-tiered. This is the
-   non-additive part. See [`docs/plans/locality-plan.md`](./plans/locality-plan.md) §7.1
-   for the worked example.
+   non-additive part.
 2. Author the terms and land the CI guard (Decision 13).
 3. Switch issuance to `eddsa-jcs-2022`, drop the legacy suites and the
    negotiation (Decisions 10–12).

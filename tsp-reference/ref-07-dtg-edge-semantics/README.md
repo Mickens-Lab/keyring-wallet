@@ -18,7 +18,7 @@ No network. Fixtures are frozen; the run is deterministic.
 ## The fixtures are real
 
 - **`edge-pairwise-captured.json`** is an **actual Keyring edge**: minted by the
-  real Credo-TS DIDComm exchange in `bifold/packages/vrc-reference`
+  real Credo-TS DIDComm exchange in `packages/vrc-reference`
   (`__tests__/integration/captureEdge.local-al.test.ts`, untracked local
   capture tool), both halves cryptographically verified at capture time by
   `agent.w3cCredentials.verifyCredential` — Keyring's own verifier — with the
@@ -47,7 +47,7 @@ All spec text is taken verbatim from the pinned clone
 The fixture shape is what the Keyring wallet emits —
 `["VerifiableCredential", "DTGCredential", "RelationshipCredential"]` over
 pairwise peer DIDs, self-issued halves
-(`bifold/packages/core/src/modules/vrc/credentialTypes.ts`) — which is also the
+(`packages/core/src/modules/vrc/credentialTypes.ts`) — which is also the
 shape of the spec's **own** §VRC example (`spec/body.md:209-222`), and the
 captured fixture is that output literally (see above).
 

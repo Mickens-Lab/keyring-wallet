@@ -17,37 +17,14 @@ node check-vrc-credentials.mjs --self-test                   # synthetic fixture
 
 Exit code: 0 with no FAIL, 1 on any FAIL, 2 on a usage error.
 
-Package scripts (from `e2e/`; the root forwarders are `yarn e2e:vrc:check`,
-`e2e:vrc:check:strict`, `e2e:vrc:check:self-test`, and take the same extra
-arguments):
+Useful combinations (run from `e2e/`):
 
-| Script | Runs |
+| Arguments | Runs |
 |---|---|
-| `check:vrc` | the checker with its defaults (newest run, `--expect v5`) |
-| `check:vrc:witnessed` | `--expect v5 --require-storage StrongBox,TEE,SecureEnclave`: what a real-device run should satisfy. Hardware-verify failures stay WARN |
-| `check:vrc:strict` | the same plus `--strict-markers`: a `✗ Native verification failed` line FAILs. Opt-in: real phones currently fail verification on an expired Google attestation root |
-| `check:vrc:self-test` | `--self-test`, offline |
-
-The real-device runners call the checker themselves when they finish
-(`enforceCredentialCheck` in `lib/vrcCapture.js`, at the end of
-`dumpAndroidWitnessLogs` and of the attestation runner's dump): a run that
-issued no capturable VRC, or one with the wrong shape, exits 1 even though the
-UI flow passed. `E2E_VRC_CHECK=off` skips it, `E2E_VRC_EXPECT=v5|legacy|any`,
-`E2E_VRC_ALLOW_NO_EVIDENCE=1` and `E2E_VRC_STRICT_MARKERS=1` tune it. On a run
-that has already failed, an empty capture is reported but not added as a
-second failure.
-
-### Requiring a verification pass (`E2E_REQUIRE_HW_VERIFIED=1`)
-
-`assertSecureExchangeBadge` (the plain real-device exchange) accepts a missing
-Secure Exchange badge when Android's log shows a verification was merely
-attempted (an aging attestation root, say). With `E2E_REQUIRE_HW_VERIFIED=1`
-the receiving wallet's log must also carry an actual pass,
-`[HW:Verify] ✓ Native verification passed [...]` (or the `[VRC:Verify]`
-equivalent) — an attempt line or a `✗ Native verification failed` line fails
-the run with a message naming the missing marker. Default behaviour is
-unchanged; on iOS the log is not readable here, so the check is skipped with a
-warning.
+| none | the checker with its defaults (newest run, `--expect v5`) |
+| `--expect v5 --require-storage StrongBox,TEE,SecureEnclave` | what a real-device run should satisfy. Hardware-verify failures stay WARN |
+| the same plus `--strict-markers` | a `✗ Native verification failed` line FAILs. Opt-in: real phones currently fail verification on an expired Google attestation root |
+| `--self-test` | synthetic fixtures, offline |
 
 ## Inputs
 
@@ -145,23 +122,21 @@ summary's source. Failure markers are WARN, or FAIL with `--strict-markers`.
 prefix the runners filter on, so it may appear only in the run transcript (the
 harness prints it from its own unfiltered read).
 
-## Mapping to the VSC plan acceptance (docs/plans/vsc-migration-plan/2026-09-30-bam.md)
+## What a passing report shows
 
-- **G32 (`issuerScope` and Data Integrity on every VC 2.0 VRC).** Checked per
+- **`issuerScope` and Data Integrity on every VC 2.0 VRC.** Checked per
   credential: `issuerScope` is `pairwise`, `proof` is `DataIntegrityProof` with
-  `eddsa-rdfc-2022`, no Ed25519 suite context is listed. This is the
-  "real-device `yarn e2e:vrc:devices`" evidence the plan says is missing.
-- **G36 (rollout of the evidence-context swap).** `--expect v5` asserts that v5
-  peers are sent `hardware-evidence/v1`, and `--expect legacy` that pre-v5 peers
-  are sent the legacy DTG context and never the new one (the 404 hazard in plan
-  §3.5). Running both expectations against the matching runs is the
-  v5-gets-new, old-gets-legacy half of phase-2 item 3. The witness-ordering half
-  is not visible here.
-- **G38 item 4 (real hardware).** The evidence shape, `keyStorage`, chain length
-  and format per credential, plus the `[HW:Verify]` pass/fail lines from the
-  receiving wallet. A `✓ … passed` line for each direction, and no failure line,
-  is the "evidence verifies on the counterpart under the new context" criterion.
-  Items 1 and 2 are device-free and not covered here.
+  `eddsa-rdfc-2022`, no Ed25519 suite context is listed. Run over the logs of
+  `yarn e2e:vrc:devices`, this is the real-device evidence for it.
+- **The evidence-context swap.** `--expect v5` asserts that v5 peers are sent
+  `hardware-evidence/v1`, and `--expect legacy` that pre-v5 peers are sent the
+  legacy DTG context and never the new one. Running both expectations against
+  the matching runs shows that v5 peers get the new context and older peers the
+  legacy one. The witness-ordering half of that swap is not visible here.
+- **Real hardware.** The evidence shape, `keyStorage`, chain length and format
+  per credential, plus the `[HW:Verify]` pass/fail lines from the receiving
+  wallet. A `✓ … passed` line for each direction, and no failure line, shows
+  that the evidence verifies on the counterpart under the new context.
 
 The checker reads what was logged; it cannot prove a signature valid. The
 signature itself is proven by the receiving wallet's and the witness's own

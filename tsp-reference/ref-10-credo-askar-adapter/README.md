@@ -5,8 +5,7 @@ Closes the one gap `ref-09-tsp-core-ports` left open by its own README:
 Where ref-09 proved the port *shape* is right — a raw in-memory key and a
 simulated opaque/async identity both satisfy `SigningKey`/`KeyAgreement`
 with no protocol change — this rung proves a **real Askar wallet**, behind
-**two real `@credo-ts/node` 0.6.3 agents**, satisfies it too. Full
-background: `docs/plans/openvtc-integration-plan/2026-09-02-bam.md`.
+**two real `@credo-ts/node` 0.6.3 agents**, satisfies it too.
 
 ## What this proves
 
@@ -37,12 +36,12 @@ Same four-level structure as ref-09, now against real Askar throughout:
 
 - **`SigningKey.sign`** rides Credo's fully **public** `KeyManagementApi`
   unchanged (`kms.sign({ keyId, algorithm: 'EdDSA', data })`) — the same call
-  `bifold/packages/trust-tasks/src/documentProof.ts` already makes in
+  `packages/trust-tasks/src/documentProof.ts` already makes in
   production. No bypass, nothing new.
 - **`KeyAgreement.agree`** has no public equivalent. Credo 0.6.3's
   `KeyManagementApi` genuinely has no derive/key-exchange operation (its
   `.d.ts`: create/sign/verify/encrypt/decrypt/import/getPublicKey/delete/
-  randomBytes) — confirming the parent plan's §4.3 finding. The operation
+  randomBytes). The operation
   exists only on the raw `askar-shared` `Key` object
   (`key.keyFromKeyExchange`), reached by fetching the stored key straight
   out of an Askar session.
@@ -56,9 +55,8 @@ resolvable singleton on the agent's own dependency manager
 same way: `agentContext.dependencyManager.resolve(AskarStoreManager).with
 Session(...)` — verified directly against `@credo-ts/askar`'s built source
 (`kms/AskarKeyManagementService.mjs`). `askar-adapter.mjs` calls the identical
-public method from outside the module instead of from inside it. This is the
-"public extension point... no fork by default" the parent plan's §4.3 called
-for, demonstrated rather than assumed.
+public method from outside the module instead of from inside it. This is a
+public extension point, with no fork, demonstrated rather than assumed.
 
 ## A real import-order gotcha, worth keeping in view
 
@@ -100,11 +98,11 @@ open, per that same list:
   is correct for a `KeyAgreement` used on its own but silently wrong once a
   `VidResolver` is involved (a `did:key` VID's resolved keyAgreement key is
   always DERIVED from the identity's Ed25519 key, never independent).
-- The Credo trust-task client for `bindings/didcomm-v1/0.1` (§7.9) and the
-  `eddsa-jcs-2022` signer for `auth/authenticate` (§4.5) **already ship** —
+- The Credo trust-task client for `bindings/didcomm-v1/0.1` and the
+  `eddsa-jcs-2022` signer for `auth/authenticate` **already ship** —
   `@bifold/core`'s `DidCommV1Carriage.ts`/`ceremony.ts` and
   `@bifold/trust-tasks`'s `documentProof.ts` respectively.
-- Wiring this adapter into an actual `credo-tsp-adapter` package (§5.2) as an
+- Wiring this adapter into an actual `credo-tsp-adapter` package as an
   external Credo Module, rather than living only as a reference script.
 
 ## Running it

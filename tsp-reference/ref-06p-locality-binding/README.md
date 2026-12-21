@@ -6,8 +6,7 @@ that witness can also attest **where** it ran: an observation the witness makes
 itself, bound to the session tightly enough that it cannot be moved, copied,
 replayed, or claimed by a party that did not earn it.
 
-Design under test: [`docs/plans/locality-plan.md`](../../docs/plans/locality-plan.md)
-§5–§7. **26 checks.**
+**26 checks.**
 
 **Run:** `npm install && npm start` (`npm run check` for quiet, `node run.mjs --freeze`
 to re-cut fixtures).
@@ -120,7 +119,7 @@ key that signs the credential.
   surveyed, and whether it runs on Hermes is an open question of its own.
 - **No proof verification.** Task-layer proofs are stubbed
   (`acceptUnverified`), as in every rung — real `eddsa-jcs-2022` verification is
-  Phase D of the OpenVTC plan. The credential proof is not computed either; act
+  Phase D work. The credential proof is not computed either; act
   6 demonstrates the canonicalization property directly on the dataset, which is
   what the signature is taken over.
 - **A minimal JSON-LD document.** Act 6 uses an inline context with the terms
@@ -130,7 +129,7 @@ key that signs the credential.
   not depend on the surrounding document.
 - **Nothing about willing collusion.** Two parties who agree in advance to fake
   a meeting are not stopped by any of this. Only the NFC kiosk tier
-  (locality-plan §4.4) closes that, and it is not built.
+  closes that, and it is not built.
 - **Node only.** Hermes is ref-08.
 
 Pinned against: `@openvtc/trust-tasks` 0.9.0, `dtgwg-trust-tasks-tf` @ `7e0d755`

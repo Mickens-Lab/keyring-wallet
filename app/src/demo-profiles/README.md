@@ -111,9 +111,7 @@ already-established VRC relationship — for access to something concrete
 and the signed decision travels back over the same connection. No new
 credential and no new identity mechanism: proof rides the VRC relationship
 DID the two wallets already hold (see `approver/accessRequestSpec.ts`'s own
-comment on why, and
-`docs/plans/reference-app-sdk-packaging/2026-09-06-agent.md` for the fuller
-narrative behind the scenario).
+comment on why).
 
 The UI lives per-contact, on that contact's own Contact Details screen
 (`ApproverContactSection`) rather than on a shared screen — a sent request

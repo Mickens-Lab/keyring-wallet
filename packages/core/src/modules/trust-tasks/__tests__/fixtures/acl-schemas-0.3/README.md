@@ -2,7 +2,7 @@
 
 Copied verbatim from the Trust Tasks specification registry, for
 `../../agentAccess.test.ts`: every payload agent connect's access-list writes and
-device listings send (docs/plans/agent-connect-plan.md, step 7.4) is validated
+device listings send is validated
 against the registry's own schema, so a test cannot quietly accept a shape the
 VTA would refuse. Not reformatted (`packages/.prettierignore`).
 
