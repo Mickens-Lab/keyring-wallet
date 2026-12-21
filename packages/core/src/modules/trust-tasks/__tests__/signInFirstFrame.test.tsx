@@ -1,5 +1,5 @@
 /**
- * A scanned sign-in code opens on Confirm, in the first frame (UI-smoothness plan, Phase 3). The screen started on a
+ * A scanned sign-in code opens on Confirm, in the first frame. The screen started on a
  * bare spinner while it read the community's records, the identities on every linked agent among them (network), so
  * even a known member waited before Confirm drew. The community and its host come from the code alone, offline;
  * the name on record and the identities fill in after, and Continue waits for them: nothing is claimed before then.

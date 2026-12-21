@@ -1,6 +1,6 @@
 /**
  * `copy.ts` held to the brief's "Copy" table: every key present, the three languages non-empty and distinct, the same
- * placeholder names in all three, the brief's English where it fixes it, none of the words plan §6's copy rules
+ * placeholder names in all three, the brief's English where it fixes it, none of the words the copy rules
  * forbid, and a refusal that offers no retry.
  */
 import en from '../../../../../localization/en/en.json'
@@ -36,7 +36,7 @@ const ADDED: WhatItSawCopyKey[] = [
   'WhatItSawNotesOne',
   'WhatItSawNotesMany',
 ]
-/** The design's own words, beyond the brief: frame 52's shorter label for the action that opens the screen. */
+/** The design's own words, beyond the brief: the shorter label for the action that opens the screen. */
 const DESIGN: [WhatItSawCopyKey, string][] = [['WhatItSawAction', 'What it read']]
 /** The notes behind an opened read: two lines of approved English, and two small PROPOSED ones. */
 const NOTES_APPROVED: [WhatItSawCopyKey, string][] = [

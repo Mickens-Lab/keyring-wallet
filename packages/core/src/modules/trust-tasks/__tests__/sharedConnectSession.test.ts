@@ -1,4 +1,4 @@
-/** The scanner's shared-connect session against a scripted fake inviter (plan WP6, WP7, WP10, WP13 local rung). */
+/** The scanner's shared-connect session against a scripted fake inviter. */
 import { MultiBaseEncoder } from '@credo-ts/core'
 import * as issue from '@openvtc/trust-tasks/vrc/relationships/issue/0.1/payload'
 import * as propose from '@openvtc/trust-tasks/vrc/relationships/propose/0.1/payload'

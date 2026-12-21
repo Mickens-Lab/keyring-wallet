@@ -16,7 +16,7 @@
  *                                      vta/status.json (an external VTA) in LAB_HCP_STATE, the P1 run's lab dir
  *   node hcp/stack.mjs down            the project's containers and volumes, the tunnels, hcp.env
  *
- * With LAB_HCP_ROOMS=1 (D5, the rooms part), `up` also starts a third tunnel and the VTC that hosts the lab's rooms
+ * With LAB_HCP_ROOMS=1 (the rooms part), `up` also starts a third tunnel and the VTC that hosts the lab's rooms
  * (compose profile `rooms`): it creates the VTC's context at the VTA, gives the VTC's setup did:key a one-time hand-off
  * grant there, waits for the VTC at its tunnel host and adds HCP_VTC_DID and HCP_VTC_URL to hcp.env. It makes no room:
  * `room` does (README, "Rooms on the HCP stack").

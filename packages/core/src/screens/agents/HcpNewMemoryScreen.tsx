@@ -1,5 +1,5 @@
 /**
- * The HCP new memory (canvas frame 51; companion finding 6; step 7.27 track C): `HcpNewMemoryView` over
+ * The HCP new memory: `HcpNewMemoryView` over
  * `useHcpActions().newMemory`. A container only: it reads hooks and passes props.
  *
  * - "Save" adds the text as a person-declared `general_preferences` entry (`hcp/newMemory.ts`: tokenless, its subject

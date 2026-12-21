@@ -3,7 +3,7 @@
  * an iPhone and an iPad. Same flow as run-vrc-exchange-witnessed-devices.js
  * (lib/witnessedExchangeFlow.js), with both sessions on XCUITest.
  *
- * Carriage matrix, by environment (didcomm_v2_subtask.md C14 and V2T on devices):
+ * Carriage matrix, by environment:
  *   (default)                      DIDComm v1 — the Credo 0.7 hop's device regression (B7)
  *   E2E_DIDCOMM_V2=1               DIDComm v2: both wallets on their mailboxes (the default
  *                                  since 282), OOB 2.0 invitations; the witness leg per

@@ -9,7 +9,7 @@ import { AGENT_COLORS } from '../components/agentStyle'
 import MemoriesFailed from '../components/MemoriesFailed'
 import { countNotice, ListedMemory, MEMORY_COUNT_WARNING, MemoryCount } from '../memories'
 
-/** One of the owner's memories, as the list draws it: no `name` is an unnamed memory (§3.19). */
+/** One of the owner's memories, as the list draws it: no `name` is an unnamed memory. */
 export type { ListedMemory }
 
 export interface MemoriesListViewProps {
@@ -18,7 +18,7 @@ export interface MemoriesListViewProps {
   /** They could not be read and none is known: the line says so, never an empty list. */
   failed?: boolean
   onTryAgain?: () => void
-  /** Per memory id, counted once when the list opens (§3.15); undefined while they are counted. */
+  /** Per memory id, counted once when the list opens; undefined while they are counted. */
   counts?: Record<string, MemoryCount>
   /** Formats a count's `lastChange` (an ISO-8601 instant) for this phone. */
   formatDate: (iso: string) => string
@@ -28,7 +28,7 @@ export interface MemoriesListViewProps {
    */
   onDelete: (id: string) => void
   /**
-   * A tap anywhere on a row but its "Delete memory" opens that memory (§3.19, step 7.31 part 2), and the row ends in a
+   * A tap anywhere on a row but its "Delete memory" opens that memory, and the row ends in a
    * chevron; without it the row opens nothing and draws none.
    */
   onOpen?: (id: string) => void
@@ -37,9 +37,10 @@ export interface MemoriesListViewProps {
 /** Names are shown as typed: i18next's escaping would print an apostrophe as &#39; (as the agent list does). */
 const RAW = { interpolation: { escapeValue: false } }
 
-// Canvas frame 57 (docs/plans/agent-connect-plan/canvas/57-memories-list.png), drawn at 2x: a 26 pt heading, one
+// The design: a 26 pt heading, one
 // white card with a hairline between rows, each row the layers icon, the name in bold, the count line in grey under
-// it, and the warning box under the count when over the limit. Changed from the frame (the lead could not tell a row
+// it, and the warning box under the count when over the limit. Changed from the first design (it was not clear that
+// a row
 // opens): the whole row is the tap target and ends in a chevron, and "Delete memory" is a quieter grey link on its own
 // line under the count, its own target, no longer red at the right.
 const styles = StyleSheet.create({
@@ -82,12 +83,12 @@ const styles = StyleSheet.create({
 })
 
 /**
- * The owner's memories (§3.15 "Deleting a memory", step 7.16; canvas frame 57): "Your memories", then one row per
+ * The owner's memories: "Your memories", then one row per
  * memory with its name, its count line (the same words as the agent details: the count and its last change, the count
  * alone, or "Couldn't count its items"), the warning over MEMORY_COUNT_WARNING, and "Delete". A view: "Delete" calls
  * `onDelete` with the memory's id; the list sits in Settings and in the agent details, and placing it is the wiring's.
  * A count that is not `complete` is shown as counted: the logic decides completeness. A memory with no name reads
- * "Unnamed memory" (§3.19), never its id. With `onOpen`, a tap anywhere on a row but "Delete memory" opens that memory:
+ * "Unnamed memory", never its id. With `onOpen`, a tap anywhere on a row but "Delete memory" opens that memory:
  * the row is one button ("Opens this memory") ending in a chevron, and "Delete memory" is its own target under it.
  */
 const MemoriesListView: React.FC<MemoriesListViewProps> = ({

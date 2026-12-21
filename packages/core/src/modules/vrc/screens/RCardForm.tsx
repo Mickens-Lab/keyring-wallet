@@ -62,8 +62,7 @@ export interface PickedRCardPhoto {
  *
  * Deliberately does not pass `allowsEditing` — that hands cropping to the
  * OS's own picker UI, which on Android has been observed to hand back a
- * stale, previously-cropped image instead of the one just picked (see
- * docs/plans/rcard-profile-picture-plan/2026-09-18-bam.md). Cropping happens
+ * stale, previously-cropped image instead of the one just picked. Cropping happens
  * instead in-app (RCardPhotoCropModal + processRCardPhoto), against this
  * freshly-returned asset URI, which removes that failure mode.
  */

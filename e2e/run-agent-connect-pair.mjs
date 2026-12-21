@@ -1,5 +1,5 @@
 /**
- * Agent connect's pairing, as a person does it, on the lab leg's emulator (e2e/lab-agent-connect; plan §3.2, §7.12):
+ * Agent connect's pairing, as a person does it, on the lab leg's emulator (e2e/lab-agent-connect):
  * the real app through "Connect an agent", and the plugin's own `pair` command from Keyring's fork at the pinned
  * commit, run as a terminal would run it. The driver reads the terminal, pastes the link it prints into the phone, types
  * the number the terminal shows when the phone asks for one, approves, and touches the emulator's fingerprint at the
@@ -12,7 +12,7 @@
  * Needs: the lab up (e2e/lab-agent-connect/run.mjs), a Keyring Dev build (.dev app id; agent connect is in every build, off by default; the run turns its Developer switch on) installed and linked
  * to the lab VTA (prep-link-lab-vta.mjs, E2E_KEEP_APP=1), so this session keeps the install (E2E_KEEP_STATE=1).
  *
- * The agent's granter (plan D51), a declared lab deviation: the plugin accepts Keyring's introduction only from the
+ * The agent's granter, a declared lab deviation: the plugin accepts Keyring's introduction only from the
  * granter of its entry, which on the P0 fallback it learns only from `pair --granter-did`. The driver declares the linked
  * phone's administrator DID there: GRANTER_DID when given, else read from the lab VTA's `acl/list` as its administrator
  * (ADMIN_SEED_FILE, VTA_BASE_URL; lab-agent-connect/lib/chat.mjs) once the phone is at the scanner. With neither, or when
@@ -25,7 +25,7 @@
  *
  * Output: `LAB-PAIR <json>` on its last line and pair-result.json in the run directory, with the terminal's text in
  * pair-terminal.txt. Exit 0 paired; 3 when the pairing waits on the local lab community (the phone holds no persona,
- * and a phone gets one only by joining a community: companion 2026-11-28-al-2, finding 8); 1 on any other end.
+ * and a phone gets one only by joining a community); 1 on any other end.
  *
  * Usage: VTA_DID=… PAIR_BIN=… PAIR_HOME=… ANDROID_UDID=emulator-5590 E2E_KEEP_STATE=1 node run-agent-connect-pair.mjs
  */
@@ -87,7 +87,7 @@ async function afterLinkScreen(d) {
 }
 
 /**
- * The granter to declare (D51): given, or the phone's administrator DID read from the lab VTA's `acl/list`. Never
+ * The granter to declare: given, or the phone's administrator DID read from the lab VTA's `acl/list`. Never
  * throws: without one, `pair` runs without `--granter-did` and the result says why (`granterWhy`).
  */
 async function findGranter() {
@@ -113,7 +113,7 @@ async function findGranter() {
 
 /**
  * Start the plugin's `pair`, as typed at a terminal; it asks for the VTA's DID again, and is answered as a person would.
- * The one flag beyond `--vta-did` is the declared granter (D51), when there is one.
+ * The one flag beyond `--vta-did` is the declared granter, when there is one.
  */
 function startPair(granterDid) {
   mkdirSync(PAIR_HOME, { recursive: true });
@@ -180,7 +180,7 @@ try {
   // Agent connect is on in every build (2026-12-02): no Developer switch to turn on.
   await waitForTestId(d, "Contacts", 300000);
 
-  // 1. The owner starts in Keyring: "Connect an agent", a name, then Continue to the scanner (§3.2 step 1).
+  // 1. The owner starts in Keyring: "Connect an agent", a name, then Continue to the scanner.
   await tapTestId(d, "MyAgent", 30000);
   await waitForTestId(d, "AgentList", 60000);
   await tapTestId(d, "AgentListConnect", 30000);

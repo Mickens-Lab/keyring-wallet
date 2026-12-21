@@ -650,7 +650,7 @@ describe('WitnessService - VWC Building', () => {
 
       it('differs from a digest computed over the PROOFED VRC — the coverage change a naive transcoder would miss', () => {
         const vwc = buildVwc(vc20DiVrc, { shape: 'vsc' })
-        const proofedDigest = digestMultibase(vc20DiVrc) // includes proof — the wrong document per D3's third break
+        const proofedDigest = digestMultibase(vc20DiVrc) // includes proof — the wrong document (the digest omits it)
 
         expect(vwc.credentialSubject.object.digestMultibase).not.toBe(proofedDigest)
       })
@@ -710,7 +710,7 @@ describe('WitnessService - VWC Building', () => {
 
     describe('D6 subject binding, checked against real minted output', () => {
       // These re-derive the same primitives witnessCeremony.ts's checkSubjectBinding
-      // (plan §6 V3, @bifold/core) uses — @bifold/trust-tasks, which this package
+      // (@bifold/core) uses — @bifold/trust-tasks, which this package
       // already depends on — rather than importing @bifold/core, which pulls in
       // React Native and is the wrong direction for a Node service to depend on.
       // This is the round-trip check available at this architectural boundary:
@@ -730,7 +730,7 @@ describe('WitnessService - VWC Building', () => {
         const tampered = { ...vwc, credentialSubject: { ...vwc.credentialSubject, id: 'did:peer:0zmallory' } }
 
         expect(tampered.credentialSubject.id).not.toBe(vc20DiVrc.issuer)
-        // The digest half still reproduces — D6 is two independent checks,
+        // The digest half still reproduces — subject binding is two independent checks,
         // and a subject swap alone must still be caught.
         expect(
           digestBytesEqual(tampered.credentialSubject.object.digestMultibase, taskDigestMultibase(vc20DiVrc))

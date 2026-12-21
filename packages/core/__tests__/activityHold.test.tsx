@@ -92,7 +92,7 @@ describe('holding the auto-lock off', () => {
   })
 })
 
-// Gate efficiency item 3: a test build with E2E_CLOCKS=short locks after a
+// A test build with E2E_CLOCKS=short locks after a
 // minute, so a gate row can see the lock (and the hold keeping it off) quickly.
 describe('the auto-lock default', () => {
   it('is five minutes for a wallet that never chose one', () => {

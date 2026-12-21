@@ -1,5 +1,5 @@
 /**
- * The words for an agent action that did not fully happen (ac's #1122 obligation 1): each failure code an action
+ * The words for an agent action that did not fully happen (#1122 obligation 1): each failure code an action
  * returns, mapped to the line the screen draws in place of the control it spends. The keys and their words are the
  * views' (`components/AgentActionNotice.tsx`); this map is the logic's.
  *
@@ -8,8 +8,8 @@
  * thing wherever it appears, so the shared `Action*` lines serve every action that returns it; the few that depend on
  * the action (a VDC not issued after Extend or Keep it connected) are chosen by the action.
  *
- * Null means "keep the screen as it is": only `retryPending` answering `unreachable`, whose line and "Try again" the
- * plan settles (§6: "Doesn't have "<memory>" yet." with "Try again"; "a failed retry keeps the line").
+ * Null means "keep the screen as it is": only `retryPending` answering `unreachable`, whose line and "Try again" are
+ * the agreed copy ("Doesn't have "<memory>" yet." with "Try again"; a failed retry keeps the line).
  *
  * @module connected-agents/actionLine
  */

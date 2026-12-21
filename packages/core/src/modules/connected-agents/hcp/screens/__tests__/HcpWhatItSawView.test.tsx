@@ -1,5 +1,5 @@
 /**
- * Agent connect, "What <name> saw" on the HCP lane as a view (step 7.29, C4; backlog 4 part 11; canvas frame 53).
+ * Agent connect, "What <name> saw" on the HCP lane as a view.
  * A view only: nothing here reads the VTA.
  */
 import { act, fireEvent, render, within } from '@testing-library/react-native'

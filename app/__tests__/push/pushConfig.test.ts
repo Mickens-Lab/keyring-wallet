@@ -1,6 +1,6 @@
 /**
- * Keyring's `enablePushNotifications` for bifold's push framework (push
- * notifications plan §4.1, steps 1.4 and 1.6): absent in a build that names no
+ * Keyring's `enablePushNotifications` for bifold's push framework:
+ * absent in a build that names no
  * gateway, which is every tester's build, and otherwise the permission and the
  * wake channel behind the Settings switch.
  */

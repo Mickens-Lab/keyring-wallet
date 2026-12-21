@@ -1,6 +1,6 @@
 /**
- * The agent VDC (plan §3.4, step 7.3), against the DTG Credentials specification at `dtgwg-cred-spec` `3fbaeb6`.
- * Proofs go through a fake signer and verifier until step 0.1(f) names the VTA task that signs as the persona; the
+ * The agent VDC, against the DTG Credentials specification at `dtgwg-cred-spec` `3fbaeb6`.
+ * Proofs go through a fake signer and verifier; the
  * digest the acceptance carries is recomputed here from the specification's four steps, independently of the code.
  */
 import { sha256 } from '@noble/hashes/sha2.js'

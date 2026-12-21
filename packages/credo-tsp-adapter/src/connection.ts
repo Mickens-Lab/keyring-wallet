@@ -11,7 +11,7 @@
  *   one it previously held. This still authenticates a DID the connection has
  *   actually held; it only stops a rotation in flight from reading as forgery.
  *
- * Measured in `tsp-reference/ref-19` (didcomm_v2_subtask.md V2T, change 3).
+ * Measured in `tsp-reference/ref-19`.
  *
  * @module credo-tsp-adapter/connection
  */

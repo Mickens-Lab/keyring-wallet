@@ -1,6 +1,6 @@
 /**
- * The link's `_m` (bam-5 R10): a registry id or a host, read to the mediator host the phone signs in on and names in its
- * claim (R11). The registry is `../vectors/mediators.json`'s, which both sides share; a test holds this copy to it.
+ * The link's `_m`: a registry id or a host, read to the mediator host the phone signs in on and names in its
+ * claim. The registry is `../vectors/mediators.json`'s, which both sides share; a test holds this copy to it.
  *
  * @module connected-agents/pairClaim/mediators
  */

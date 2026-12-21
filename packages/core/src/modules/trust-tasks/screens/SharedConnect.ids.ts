@@ -20,7 +20,7 @@ export const SharedConnectIds = {
 } as const
 
 /**
- * The testIDs of the "Show a code" screen (Keyring as the inviter, plan WP9), held here so one file owns every
+ * The testIDs of the "Show a code" screen (Keyring as the inviter), held here so one file owns every
  * shared-connect id. `link` carries the full trigger link as text, for the e2e harness. Add, never rename.
  */
 export const SharedConnectInviteIds = {

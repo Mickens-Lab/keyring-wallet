@@ -233,7 +233,6 @@ c_admin() { galarm 90 node "$VTC_ADMIN" "$C_REST" "$C_DID" "$C_ADMIN_CRED" "$@" 
 # another leg's that is still running, so they are deferred: written to $GATE_HOME/defer-members with the community
 # they belong to, which outlives the run, and drained by c_members_deferred after both groups and at the start of every
 # later run (under the run lock, beside gate_sweep), so a killed gate's members are still removed (ac on #873).
-# IN-560, W5 of docs/plans/farm-test-footprint-plan.md.
 c_members_remove() {
   local why=$1 m; shift
   for m in $(grep -hoE '^JOIN_MEMBER did:[^ ]+' "$@" 2>/dev/null | awk '{print $2}' | sort -u); do
@@ -258,7 +257,7 @@ c_members_deferred() {
 }
 # link_trimmed: whether a link leg (linkwait, linkfail, pnmlink) runs its trimmed rows: on a nightly or changed run, with
 # no rows asked for by name (E2E_ONLY_ROWS) and LINK_FULL not 1. The store-build gate (kind gate), a dry run and anything
-# else run every row. W1 of docs/plans/farm-test-footprint-plan.md (IN-560): fewer links on runners short of memory.
+# else run every row. Why: fewer links on runners short of memory.
 link_trimmed() {
   case "${GATE_KIND:-}" in nightly | changed) [ -z "${E2E_ONLY_ROWS:-}" ] && [ "${LINK_FULL:-}" != 1 ] ;; *) return 1 ;; esac
 }
@@ -489,8 +488,8 @@ sim_down() { xcrun simctl shutdown "$1" 2>/dev/null; }
 # "foreign … left in place", visible but not destroyed. Called by run and rerun right after the run lock, so it never
 # sweeps under a running gate. A runner named twice is swept once.
 # gate_sweep <leg>…: only the runners those legs use (sweep_runners_for), so a run never calls pnm on a runner it does
-# not touch: the MacBook's pair-ios-only nightly swept mini1, uiux and openvtc every night (IN-560, W9 of
-# docs/plans/farm-test-footprint-plan.md). A runner no leg of this run names cannot have been left anything by it; one
+# not touch: the MacBook's pair-ios-only nightly swept mini1, uiux and openvtc every night.
+# A runner no leg of this run names cannot have been left anything by it; one
 # a killed earlier run left something on is swept by the next run that uses it, before its first leg. With no legs
 # named, or a leg with no script, every runner (the old behaviour: never skip a runner it cannot rule out).
 GATE_RULE_TASKS="https://trusttasks.org/spec/acl/swap-key/0.1 https://trusttasks.org/spec/vta/contexts/get/1.0"
@@ -577,8 +576,8 @@ farm_drift() {
 
 # leg_cleaned_slugs <leg>: the slugs whose phone keys the leg's own cleanup removes (its keys_since "$X" lines), by
 # value. run_leg hands them to the leg's drivers as E2E_ACL_LEG_SLUGS, so a link driver on one of them leaves its keys
-# to that one list-and-delete pass at the leg's end instead of listing the ACL again per link (IN-560, W3 of
-# docs/plans/farm-test-footprint-plan.md). A slug the leg does not clean is not named, and its driver cleans per link.
+# to that one list-and-delete pass at the leg's end instead of listing the ACL again per link.
+# A slug the leg does not clean is not named, and its driver cleans per link.
 leg_cleaned_slugs() {
   local f=$GATE_SRC/legs/$1.sh n s out=" "
   [ -f "$f" ] || return 0

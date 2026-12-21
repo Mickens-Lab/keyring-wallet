@@ -1,5 +1,5 @@
 /**
- * The developer switch for linked agents (plan §11 Q11; docs/plans/agent-connect-plan/2026-12-01-bam-3.md section 1):
+ * The developer switch for linked agents:
  * one row for an agent that holds both an agent-connect record and an HCP connection, once a verified link joins them.
  * Off by default, in every build. Off means the AI agents screen draws both kinds of record as it does today.
  *

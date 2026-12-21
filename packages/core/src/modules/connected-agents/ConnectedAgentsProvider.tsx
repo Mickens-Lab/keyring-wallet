@@ -74,19 +74,19 @@ export interface ConnectedAgentsServices {
   memoryNames(): Promise<Record<string, string>>
   pickerMemories(): Promise<PickerMemory[]>
   /**
-   * What "Your memories" lists (§3.19, step 7.31 part 1): every memory, an unnamed one too, never named by its id.
+   * What "Your memories" lists: every memory, an unnamed one too, never named by its id.
    * Services built without it (test fakes) list the picker's memories instead (`useListedMemories`).
    */
   listedMemories?(): Promise<ListedMemory[]>
   createMemory(name: string): Promise<CreateMemoryResult>
   countMemory(contextId: string): Promise<MemoryCount>
   /**
-   * One memory's items, read only (§3.19, step 7.31 part 2): every page, deleted items, `archive/` and `credential/`
+   * One memory's items, read only: every page, deleted items, `archive/` and `credential/`
    * keys left out, newest first (`memoryItems.ts`). Services built without it (test fakes) answer a failed read.
    */
   listMemoryItems?(contextId: string): Promise<MemoryItemsResult>
   /**
-   * Step 7.31 part 3: a fresh key for "Add a memory" (`user/note-` and 10 random base32 characters, `newNoteKey`), the
+   * A fresh key for "Add a memory" (`user/note-` and 10 random base32 characters, `newNoteKey`), the
    * put that "Add a memory" and Edit send (`saveMemoryItem`: `expectedVersion` 0 for a new item, the version read for
    * an edit) and the delete of one item (`deleteMemoryItem`). Services built without them (test fakes) offer none of
    * the three actions.
@@ -105,7 +105,7 @@ export interface ConnectedAgentsServices {
   connectGuard(): Promise<ConnectGuard>
   personas(): Promise<{ did: string; name: string }[]>
   /**
-   * Asked where the VDC policy is asked (§3.4): records still pairing get their grant or become Not finished, a revoke
+   * Asked where the VDC policy is asked: records still pairing get their grant or become Not finished, a revoke
    * left unconfirmed runs again, each agent's entry is read once, and grants close to their end are re-issued. With
    * the HCP ports, HCP approvals left in flight are completed or revoked too. One asked while another runs joins it.
    */
@@ -117,20 +117,20 @@ export interface ConnectedAgentsServices {
   askListedGrantsNow?(): void
   /** The contexts the agent's entry held at the last reconcile, for drift; undefined when nothing was proved. */
   entryContexts?(agentId: string): readonly string[] | undefined
-  /** Step 7.16's confirmation: the memory's count and the agents bound to it. Sends no delete. */
+  /** Delete memory's confirmation: the memory's count and the agents bound to it. Sends no delete. */
   previewDelete(memoryId: string): Promise<DeletePreview>
-  /** Step 7.16's delete, only after the owner confirmed the preview. */
+  /** The memory delete, only after the owner confirmed the preview. */
   deleteMemory(memoryId: string, confirmed: true): Promise<DeleteMemoryResult>
   /**
    * Whether "Keep it connected" is offered for this agent (only for an `active` temporary agent that has not expired, now that `KEEP_CONNECTED_MEASURED` is true). The act
-   * itself is `actions.keepConnected`, the one path (fb-W1), so the two cannot drift apart.
+   * itself is `actions.keepConnected`, the one path, so the two cannot drift apart.
    */
   keepConnectedOffered(agentId: string): Promise<boolean>
   driver(onState: (state: PairingState) => void): Promise<PairingDriver>
-  /** Step 7.7's actions on one agent (`connected-agents/actions.ts`); Remove revokes a listed entry (step 7.10). */
+  /** The actions on one agent (`connected-agents/actions.ts`); Remove revokes a listed entry. */
   actions: AgentActionsPort
   /**
-   * Step 7.10's revoke, for the routed container's own `revokeAgentConnection(deps, id)` (`useRevokeDeps`): the
+   * Revoke, for the routed container's own `revokeAgentConnection(deps, id)` (`useRevokeDeps`): the
    * connection store and the VTA's revoke calls, the same ones the reconcile runs a `revoking` record again with.
    */
   revokeDeps: RevokeDeps<AgentConnection>
@@ -140,9 +140,9 @@ export interface ConnectedAgentsServices {
    * introduction and the first grant go through it. Answers the unbind.
    */
   bindControl?(control: BoundControl): () => void
-  /** fb-P1e: whether an "Answers other people" change is stored and not yet taken by the carrier. */
+  /** Whether an "Answers other people" change is stored and not yet taken by the carrier. */
   settingsPending?(agentId: string): Promise<boolean>
-  /** fb-P1e: the app's language changed: the settings go again, with the same `answersOthers`, in this locale. */
+  /** The app's language changed: the settings go again, with the same `answersOthers`, in this locale. */
   setSettingsLocale?(locale: SettingsLocale): Promise<void>
   /**
    * Step 7.23's give and what its hooks read (the brief's K23-c to K23-e, `credentials/hooks.ts`). Absent in services
@@ -186,17 +186,17 @@ export interface AgentActionsPort {
   extend(agentId: string): Promise<ActionResult>
   remove(agentId: string): Promise<ActionResult>
   /**
-   * Step 7.28's "Keep it connected" (`connected-agents/keepConnected.ts`), the one path for the act: called only after
+   * "Keep it connected" (`connected-agents/keepConnected.ts`), the one path for the act: called only after
    * `useKeepConnectedOffered(agentId)` said true. It refuses an agent it is not offered for (`notOffered`).
    */
   keepConnected(agentId: string): Promise<KeepConnectedResult>
   /**
-   * fb-P1e's "Answers other people" (`connected-agents/answersOthers.ts`): the record first, then the settings through
+   * "Answers other people" (`connected-agents/answersOthers.ts`): the record first, then the settings through
    * the control's intent. Optional, so services built without it (tests, the HCP lane's fakes) still type.
    */
   setAnswersOthers?(agentId: string, on: boolean): Promise<AnswersOthersResult>
   /**
-   * Q11's combined Revoke for an agent linked both ways (`connected-agents/linked/revoke.ts`): the grant, then the
+   * The combined Revoke for an agent linked both ways (`connected-agents/linked/revoke.ts`): the grant, then the
    * entry, each half answered as where it stands. A half that already ended is not sent again, so it is also "Try
    * again". Optional, so services built without it (tests, fakes) still type.
    */
@@ -212,7 +212,7 @@ export const ConnectedAgentsProvider: React.FC<{ services: ConnectedAgentsServic
 
 /**
  * The services, or undefined outside a provider: for hooks on screens that may sit outside `ConnectedAgentsRoot` (the
- * rooms screens, backlog 3), which then answer empty.
+ * rooms screens), which then answer empty.
  */
 export function useOptionalConnectedAgentsServices(): ConnectedAgentsServices | undefined {
   return useContext(ServicesContext)
@@ -395,7 +395,7 @@ const NOT_READ: { agents: AgentView[]; read: boolean } = { agents: [], read: fal
 
 /**
  * The owner's agents as views, for "AI agents" and the details. Opening it is one of the points where the VDC policy
- * is asked (§3.4), so it reconciles first.
+ * is asked, so it reconciles first.
  *
  * `read` is true once a read has succeeded. A read that throws answers `KEEP_LOADED`: as the newest read it leaves
  * the value as it is, and `useLoaded`'s newest-read-wins rule decides the rest, so no second copy of the state can go
@@ -572,7 +572,7 @@ export function useAgentConnections(
   return { agents: value.agents, loading, read: value.read, refresh, pull, mayReuseNames: reuse.rule(true) }
 }
 
-/** P1's lines on one agent (fb-P1e): none with `isAgentRoomsEnabled()` false. */
+/** P1's lines on one agent: none with `isAgentRoomsEnabled()` false. */
 type AgentP1Lines = {
   agentId?: string
   persona?: string
@@ -582,7 +582,7 @@ type AgentP1Lines = {
 const NO_P1_LINES: AgentP1Lines = { actNames: [], rooms: [] }
 
 /**
- * P1's lines for one agent's details (fb-P1e, the seam with eb's T3), from the record and the entry as the last
+ * P1's lines for one agent's details, from the record and the entry as the last
  * reconcile read it, never a fresh listing:
  * - `persona`: the name of the persona whose rooms the agent can use; absent before its first room.
  * - `actNames`: the names of every context in the entry's `act`, the persona's context by the persona's name. A
@@ -621,7 +621,7 @@ export async function agentP1Lines(
   }
 }
 
-/** One agent's view, or undefined (not found, or still pairing), with P1's lines (fb-P1e). */
+/** One agent's view, or undefined (not found, or still pairing), with P1's lines. */
 export function useAgentConnection(agentId: string): {
   agent?: AgentView
   loading: boolean
@@ -663,11 +663,11 @@ export function useAgentConnection(agentId: string): {
   }
 }
 
-/** How often `useAnswersOthers` asks again while a change waits for the carrier (fb-P1e). */
+/** How often `useAnswersOthers` asks again while a change waits for the carrier. */
 export const ANSWERS_PENDING_POLL_MS = 15_000
 
 /**
- * "Answers other people" for one agent (fb-P1e, eb's T3). `offered` is the hook check (`OTHERS_HOOK_CHECK_PASSED`),
+ * "Answers other people" for one agent. `offered` is the hook check (`OTHERS_HOOK_CHECK_PASSED`),
  * an `active` base-path agent and `isAgentRoomsEnabled()`. `pending` is true while the change is stored and not yet
  * taken by the carrier. `set` answers `'saved'` once the record is written, whether the settings went or wait; and
  * `'notSaved'` for `noRecord`, `notOffered` or a store write that failed. Off needs no confirmation and On does: the
@@ -728,7 +728,7 @@ export function useAnswersOthers(agentId: string): {
 }
 
 /**
- * fb-P1e: on an app-language change, the settings go again to every active agent, with the same `answersOthers`.
+ * On an app-language change, the settings go again to every active agent, with the same `answersOthers`.
  * **Its caller is** `ConnectedAgentsRoot`, once per mounted services. Asks nothing while `isAgentRoomsEnabled()` is
  * false.
  */
@@ -809,7 +809,7 @@ export function useAgentPairing(): {
 }
 
 /**
- * The picker's memories and "New memory" (§3.15). A created memory appears in the next listing.
+ * The picker's memories and "New memory". A created memory appears in the next listing.
  *
  * - `failed`: the last listing failed and none has succeeded, so nothing is known of the memories (never "there are
  *   none"). Once one has succeeded, a later failure keeps what it gave.
@@ -856,7 +856,7 @@ export function useMemories(): {
 }
 
 /**
- * "Your memories"' rows (§3.19 "Showing memories", step 7.31 part 1): every memory on the VTA but the persona context,
+ * "Your memories"' rows: every memory on the VTA but the persona context,
  * the VTA's default and the agents' own contexts, an unnamed one too (no `name`: the list says "Unnamed memory"), so
  * each can be deleted. The picker keeps {@link useMemories}, which offers named memories only.
  *
@@ -890,7 +890,7 @@ export function useListedMemories(): {
 }
 
 /**
- * One memory's items (§3.19, step 7.31 part 2), read when the screen opens and on `refresh`. `items` is undefined
+ * One memory's items, read when the screen opens and on `refresh`. `items` is undefined
  * while the first read runs; `failed` when the last read failed (a refresh that fails keeps no stale list).
  */
 export function useMemoryItems(memoryId: string): {
@@ -916,7 +916,7 @@ export function useMemoryItems(memoryId: string): {
 }
 
 /**
- * Step 7.31 part 3's writes on one memory: "Add a memory" (`add`, under a key from `newKey`), Edit (`edit`, with the
+ * The writes on one memory: "Add a memory" (`add`, under a key from `newKey`), Edit (`edit`, with the
  * version read) and Delete (`remove`). Undefined where the services offer them not (test fakes), and the screen then
  * draws none of the three. A write that throws is `unreachable`; nothing here re-reads the memory: the screen does.
  */
@@ -962,7 +962,7 @@ export function useMemoryBoundToAgent(memoryId: string): boolean {
   return useLoaded(load, false).value
 }
 
-/** The guard before the picker shows (§3.15): `checking` until whoami answers. */
+/** The guard before the picker shows: `checking` until whoami answers. */
 export function useConnectGuard(): ConnectGuard | 'checking' {
   const services = useConnectedAgentsServices()
   const load = useCallback(() => services.connectGuard(), [services])
@@ -983,7 +983,7 @@ export type MemoryCountView =
     }
 
 /**
- * The details' memory counts (§3.15): counted once when the details open, never on a timer, each compared with the
+ * The details' memory counts: counted once when the details open, never on a timer, each compared with the
  * count stored at the last opening (the rise), which is then replaced.
  */
 export function useMemoryCounts(agentId: string, contextIds: readonly string[]): MemoryCountView[] {
@@ -1041,7 +1041,7 @@ export function usePersonaList(): {
 }
 
 /**
- * Step 7.7's actions, for the list and the details (§3.15 items 4 and 5, §7.7). Each answers what the VTA did; the
+ * The actions on one agent, for the list and the details. Each answers what the VTA did; the
  * screen has already taken the owner's decision (the biometric before a widening and Extend, a confirmation before a
  * narrowing and Restore), and refreshes its own listing after.
  */
@@ -1050,7 +1050,7 @@ export function useAgentActions(): AgentActionsPort {
 }
 
 /**
- * Whether "Keep it connected" (step 7.28) is offered for this agent: the only way a screen learns it. False while it
+ * Whether "Keep it connected" is offered for this agent: the only way a screen learns it. False while it
  * loads, and false when the record cannot be read. The act is `useAgentActions().keepConnected(agentId)`, called only
  * after this said true.
  */
@@ -1066,16 +1066,16 @@ export function useKeepConnectedOffered(agentId: string): boolean {
 }
 
 /**
- * The deps for step 7.10's revoke, for the routed container's own `revokeAgentConnection(deps, id)` (the release gate
+ * The deps for Revoke, for the routed container's own `revokeAgentConnection(deps, id)` (the release gate
  * wants that call in a routed file, so no hook here makes it). `store` is the connection store and `vta` the
- * services' `revokeVta`; `tellAgent` is absent until the chat's control messages (fb-C3) give one.
+ * services' `revokeVta`; `tellAgent` is absent until the chat's control messages give one.
  */
 export function useRevokeDeps(): RevokeDeps<AgentConnection> {
   return useConnectedAgentsServices().revokeDeps
 }
 
 /**
- * Step 7.16's delete of a memory (§3.15): `preview` for the confirmation (the count and the agents bound to it), then
+ * The delete of a memory: `preview` for the confirmation (the count and the agents bound to it), then
  * `remove` once the owner confirmed it. Each answers a code the screen words; the screen refreshes its own listing.
  */
 export function useDeleteMemory(): {

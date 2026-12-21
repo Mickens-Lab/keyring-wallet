@@ -54,18 +54,18 @@ LEGS_IOS_ALONE="kk p2 smoke-ios"
 # Mostly waiting (IN-135's slow cases, about 35 min) on the emulator, so it runs beside the iOS-alone legs, where the
 # emulator is otherwise idle; both sides then defer their key cleanup to the end of that phase.
 LEGS_BESIDE_IOS_ALONE="linkwait"
-# The nightly run (gate efficiency §6, item 9): what moved out of the per-release gate because a Jest twin runs on every
+# The nightly run: what moved out of the per-release gate because a Jest twin runs on every
 # pull request. The watcher runs it once a night (GATE_NIGHTLY_HOUR, local) on main's newest green build; `gate.sh
 # nightly` runs it by hand. p2 runs only there, so `all` leaves it out (LEGS_NIGHTLY_ONLY; --legs p2 still names it).
 # lostreq runs in both: its offline-ask row (lost-ask-offline-error, twin bifold #414) only in the nightly run.
 # linkwait runs in both: on the short-clock test build in a gate, and on a real-clocks build (test-builds.yml
-# clocks=real, APK_REAL) at night, so the clocks the store build has are proven too (gate efficiency §3).
+# clocks=real, APK_REAL) at night, so the clocks the store build has are proven too.
 LEGS_NIGHTLY="p2 lostreq linkwait"
 LEGS_NIGHTLY_ONLY="p2"
 # The nightly FULL run's legs, by part (the gate lane's nightly-ota.sh, nightly-ios-mini.sh and nightly-android-mini.sh
 # ask `gate.sh nightly-legs` for them, so the list is reviewed here, not kept in those local scripts). Not the same as
-# $LEGS_NIGHTLY above, which is `gate.sh nightly`'s own short run. W1 of docs/plans/farm-test-footprint-plan.md
-# (IN-560): the link legs are not in the fixed list; nightly-legs adds them to the Android part when linkTrigger.mjs
+# $LEGS_NIGHTLY above, which is `gate.sh nightly`'s own short run.
+# The link legs are not in the fixed list; nightly-legs adds them to the Android part when linkTrigger.mjs
 # finds a link change or a runner/pnm version change, and a gate (--kind gate, --legs all) always runs them.
 LEGS_NIGHTLY_MACBOOK="pair-ios"
 LEGS_NIGHTLY_IOS="kk smoke-ios update-ios signin-ios"
@@ -206,10 +206,10 @@ cmd_run() {
   run_lock
   # A nightly run marks its day only now, holding the lock: one that never got this far is tried again in the window.
   [ -z "${GATE_NIGHTLY_MARK:-}" ] || echo "started $(stamp)Z, pin ${pin:0:8}" > "$GATE_NIGHTLY_MARK"
-  # Only the runners these legs use (W9): wanted_legs prints nothing for a --legs naming no known leg, and gate_sweep
+  # Only the runners these legs use: wanted_legs prints nothing for a --legs naming no known leg, and gate_sweep
   # with no legs sweeps every runner.
   gate_sweep $(wanted_legs "$legs")
-  c_members_deferred   # a killed earlier run's deferred members (W5)
+  c_members_deferred   # a killed earlier run's deferred members
   # Another lane's heavy job (a device build) asks the gate to wait by creating $GATE_HOME/hold-start.
   local held=0; while [ -f "$GATE_HOME/hold-start" ]; do [ $held = 0 ] && say "held: $GATE_HOME/hold-start exists ($(head -c 120 "$GATE_HOME/hold-start"))"; held=1; sleep 30; done
   [ $held = 1 ] && say "hold released"
@@ -242,7 +242,7 @@ cmd_rerun() {
   run_lock
   # The legs of the run being rerun (a superset of what reruns); a run with no leg table sweeps every runner.
   gate_sweep $(cut -f1 "$old/legs.tsv" 2>/dev/null | sort -u)
-  c_members_deferred   # a killed earlier run's deferred members (W5)
+  c_members_deferred   # a killed earlier run's deferred members
   local rd; rd=$(new_run "$pin" "rerun")
   echo "rerun-of=$id" >> "$rd/meta"
   [ -z "${BUILDS_NOTE:-}" ] || echo "builds=$BUILDS_NOTE" >> "$rd/meta"
@@ -301,7 +301,7 @@ cmd_changed() {
   use_build "$pin"
   run_lock
   gate_sweep ${legs//,/ }
-  c_members_deferred   # a killed earlier run's deferred members (W5)
+  c_members_deferred   # a killed earlier run's deferred members
   local rd; rd=$(new_run "$pin" "changed")
   printf '%s\n' "$json" > "$rd/changed.json"
   {

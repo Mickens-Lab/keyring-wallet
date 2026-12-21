@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the throwaway projects of agent-connect step 0.3 under <dir>, which must be outside this
+# Build the throwaway projects of agent connect's notification checks under <dir>, which must be outside this
 # repository (a session started there loads that folder's .mcp.json and .claude/settings.json).
 # Nothing is installed and no user setting is written; each session is started with
 # --setting-sources project,local, so only these files apply. README.md has the runs.

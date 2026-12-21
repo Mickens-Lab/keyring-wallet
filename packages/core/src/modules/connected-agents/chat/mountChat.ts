@@ -1,6 +1,6 @@
 /**
- * The agent chat, built and run as one (backlog 3, fb-C5): the carrier (#1117), the control over it (#1116's
- * envelope and seen ids, fb-C3) and the chat service over the control (fb-C4). `ConnectedAgentsRoot` builds it once,
+ * The agent chat, built and run as one: the carrier (#1117), the control over it (#1116's
+ * envelope and seen ids) and the chat service over the control. `ConnectedAgentsRoot` builds it once,
  * behind both gates, and mounts the service for `useAgentChat`, which is what makes Message and Open chat reachable.
  *
  * - **Order.** {@link AgentChat.start} starts the control, then the chat: `chat.start()` is the repair that sends
@@ -8,7 +8,7 @@
  *   chat, then the control, then closes the carrier's sessions; a stop before the start has finished leaves the chat
  *   unstarted.
  * - **`chatDid` is not announced here.** The carrier may mint the chat identity on the first send, but nothing this
- *   file builds sends it to the agent; the introduction (§11 Q7, option 3) is its own document, sent elsewhere.
+ *   file builds sends it to the agent; the introduction is its own document, sent elsewhere.
  *
  * @module connected-agents/chat/mountChat
  */

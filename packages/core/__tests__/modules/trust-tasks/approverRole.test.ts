@@ -530,7 +530,7 @@ describe('what the screens read', () => {
     )
   })
 
-  // Guardian research §4, option (b): changing who approves is written only for two approvers or more, so what the
+  // Changing who approves is written only for two approvers or more, so what the
   // screen previews and what it writes leave it out the same way.
   test('changing who approves: left out with one approver, kept with two, dropped when one is removed', () => {
     const none = { approvers: [] as string[], keys: [] as RoleAction[], heldElsewhere: [] as RoleAction[] }

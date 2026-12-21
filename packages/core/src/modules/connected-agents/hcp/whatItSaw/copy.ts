@@ -1,9 +1,9 @@
 /**
- * The strings of "What my agent saw" (C4; backlog brief, section B part 3, "Copy"), in the shape of `../copy.ts`.
+ * The strings of "What my agent saw", in the shape of `../copy.ts`.
  * Here, not in the localization files: the view model returns these keys and parameters, never text.
  *
  * `source` is where the English comes from. Every French and Portuguese string is PROPOSED: each needs a native
- * reader's approval before it moves into the localization files. Plan §6's copy rules hold for all of them.
+ * reader's approval before it moves into the localization files. The copy rules hold for all of them.
  *
  * One exception: `WhatItSawNotTold` is in the localization files too, as `ConnectedAgents.WhatItSawNotTold`, its
  * English and its French and Portuguese all still PROPOSED pending that approval.
@@ -58,8 +58,8 @@ export const WHAT_IT_SAW_COPY: Record<
     ptBr: 'O que "{{name}}" leu',
     source: 'companion finding 6',
   },
-  // The action that opens the screen, on the agent's list row and its details: the design's shorter label (canvas
-  // frame 52, "What it saw"). Its screen reader label stays the title, which names the agent.
+  // The action that opens the screen, on the agent's list row and its details: the design's shorter label
+  // ("What it saw"). Its screen reader label stays the title, which names the agent.
   WhatItSawAction: {
     en: 'What it read',
     fr: "Ce qu'il a lu",

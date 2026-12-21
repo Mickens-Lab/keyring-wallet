@@ -1,7 +1,7 @@
 /**
  * Every stored chat event, read once and kept current, for the screens that
  * show chats: the timeline, the unread counts, the chat list's preview
- * (rich-messaging-plan.md §5). One read for all of them, as the contact facts
+ * . One read for all of them, as the contact facts
  * are (vrc/contacts/useContactFacts), and each chat is its own slice, kept the
  * same until that chat changes, so a contacts row redraws only for its own.
  *

@@ -1,4 +1,4 @@
-/** The connectionless pieces of the shared-connect document sequence (plan WP7). */
+/** The connectionless pieces of the shared-connect document sequence. */
 import type { Agent } from '@credo-ts/core'
 
 import {

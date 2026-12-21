@@ -108,7 +108,7 @@ export interface DecodedEnvelopeRev3 {
   headerLen: number
   /** Offset just past the signable content the `-E` count declares. */
   contentEnd: number
-  /** MINOR as carried. Never gates processing (`tsp_rev3_subtask.md` §3.5). */
+  /** MINOR as carried. Never gates processing. */
   minor: number
 }
 

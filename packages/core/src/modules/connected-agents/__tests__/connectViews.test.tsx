@@ -1,5 +1,5 @@
 /**
- * Agent connect, the first half of the connect flow as views (plan §6; canvas frames 1, 1b, 2, 3, 4, 18, K23): the
+ * Agent connect, the first half of the connect flow as views: the
  * name step and the guard before it, the scan step with its paste path, the number entry, and how a connect ends.
  * Views only: the routes and the pairing hooks are wired in a later PR.
  */

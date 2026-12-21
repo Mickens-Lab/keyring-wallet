@@ -25,8 +25,8 @@ cd "$E2E"
 L() { adb -s $E uninstall $BID >/dev/null 2>&1
   E2E_APP_ID=$BID PLATFORM=android ANDROID_APK=$APK ANDROID_UDID=$E ANDROID_SERIAL=$E ANDROID_AVD=$AVD UDID=$E APPIUM_PORT=4762 ENROL_PORT=8197 E2E_RELEASE=1 \
   LINK_MODE=manual RUNNER_VTA=$RUNNER_MAIN_SLUG RUNNER_VTA_DID=$RUNNER_MAIN_DID RUNNER_VTA_URL=$RUNNER_MAIN_URL PNM_BIN=$PNM_BIN "$@"; }
-# W1: a nightly or changed run keeps "refused" plus one "held" row (link_trimmed); the store gate runs every row. The
-# approver is unchanged: it is meant never to answer (the held design), F15 of the plan.
+# A nightly or changed run keeps "refused" plus one "held" row (link_trimmed); the store gate runs every row. The
+# approver is unchanged: it is meant never to answer (the held design).
 FAIL_ROWS="swap-held swap-refused swap-held-try-again swap-held-no-retry swap-held-rescan swap-refused-no-try-again swap-refused-rescan"
 FAIL_TRIMMED="swap-held swap-refused"
 want() { selected "$1" && { ! link_trimmed || [[ " $FAIL_TRIMMED " == *" $1 "* ]]; }; }

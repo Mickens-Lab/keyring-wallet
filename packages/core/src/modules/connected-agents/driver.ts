@@ -1,22 +1,22 @@
 /**
- * The connect driver (docs/plans/agent-connect-plan.md §7.7): the pairing machine of §7.2 over the carriage of §7.5,
+ * The connect driver: the pairing machine (pairing.ts) over the carriage (carriage.ts),
  * with the owner's VTA as its ports, and what a confirmed pairing leaves in Keyring's store.
  *
- * - **P0 pairs by the fallback only.** No VTA serves `auth/oob` (step 7.1), so the `auth/oob` port answers
+ * - **P0 pairs by the fallback only.** No VTA serves `auth/oob`, so the `auth/oob` port answers
  *   `unsupportedType` ({@link unservedOob}) and an `auth/oob` link ends as "unsupported". When a VTA serves
  *   `deviceEnrol`, a port over its `TrustTaskHTTPS` endpoint replaces it; nothing else changes.
- * - **A confirmed pairing** is written as a `pairing` record, its one-context remainder is finished (§7.5), and its VDC
+ * - **A confirmed pairing** is written as a `pairing` record, its one-context remainder is finished, and its VDC
  *   grant is issued through `issueVdc` and stored; only then is it `active` (#1060 finding 19: until the chat carries
- *   the acceptance, step 7.9). A grant that cannot be issued leaves the record `pairing`, retried by
+ *   the acceptance). A grant that cannot be issued leaves the record `pairing`, retried by
  *   {@link AgentConnectDriver.reconcilePairing}, and "Not finished" once the pairing's ten minutes are up.
  * - **What a failed, cancelled or unfinished pairing leaves at the VTA** (`cleanup` on the machine's state) is recorded
- *   here as a "Not finished" record (§3.10: listed "Not finished", offered "Remove", removed on its own after ten
+ *   here as a "Not finished" record (listed "Not finished", offered "Remove", removed on its own after ten
  *   minutes), so nothing is forgotten. The removal itself is the actions' step (Remove, the not-finished sweep).
  *   **The one leftover that cannot be recorded:** an `auth/oob` grant refused after the VTA wrote an entry, when neither
  *   `prove` nor the grant named the subject. The machine then has no key to name (`pairing.ts`, the
- *   `TODO(§11 Q7(c), step 7.5)` in `checkEnrolment`), so there is no row for Remove or the sweep. P0 cannot reach it:
+ *   `TODO` in `checkEnrolment`), so there is no row for Remove or the sweep. P0 cannot reach it:
  *   the fallback knows its subject from the scanned `did:key`, and `auth/oob` is refused as unsupported. It opens with
- *   `auth/oob`, and closes when Q7(c) is answered.
+ *   `auth/oob`, and closes when Keyring can learn that subject.
  *
  * @module connected-agents/driver
  */
@@ -61,7 +61,7 @@ import { statusOf } from './status'
 import type { AgentConnection } from './types'
 import { buildVdcGrant, issueVdc, vdcScopeOf, vtaVdcSigner, type VdcSignPort } from './vdc'
 
-/** The `auth/oob` service while no VTA serves it (step 7.1: `unsupportedType` on 0.79.0, 0.84.0 and 0.87.0). */
+/** The `auth/oob` service while no VTA serves it (measured: `unsupportedType` on 0.79.0, 0.84.0 and 0.87.0). */
 export const unservedOob: OobServicePort = {
   async send() {
     return { refused: 'auth/oob/claim:unsupportedType' }
@@ -73,7 +73,7 @@ export interface ConnectionRecords {
   list(): Promise<AgentConnection[]>
   get(id: string): Promise<AgentConnection | undefined>
   put(record: AgentConnection): Promise<void>
-  /** One read-modify-write per record (`AgentConnectionStore.update`): step 7.10 writes the same records. */
+  /** One read-modify-write per record (`AgentConnectionStore.update`): Revoke writes the same records. */
   update(id: string, change: (record: AgentConnection) => AgentConnection): Promise<AgentConnection | undefined>
   /** Drop a record: a waiting pairing's row once the pairing is recorded under the key the entry moved to. */
   remove(id: string): Promise<void>
@@ -82,7 +82,7 @@ export interface ConnectionRecords {
     id: string,
     decide: (current: AgentConnection | undefined) => AgentConnection | undefined
   ): Promise<AgentConnection | undefined>
-  /** The record whose `id` (first key) or `agentDid` (current key, §3.9) is `did`. */
+  /** The record whose `id` (first key) or `agentDid` (current key) is `did`. */
   findByKey(did: string): Promise<AgentConnection | undefined>
 }
 
@@ -107,7 +107,7 @@ export type DriverPorts = {
   /** The VTA this phone administers. */
   vtaDid: string
   access: AgentAccessPort
-  /** `keys/sign-document/0.1` on the owner's VTA, for the VDC (step 7.3). */
+  /** `keys/sign-document/0.1` on the owner's VTA, for the VDC. */
   vdcSign: VdcSignPort
   oob?: OobServicePort
   verify: AnswerVerifier
@@ -151,7 +151,7 @@ export type PersistOutcome =
 
 const iso = (ms: number) => new Date(ms).toISOString()
 
-/** The record a confirmed pairing becomes, before its VDC (§3.11). */
+/** The record a confirmed pairing becomes, before its VDC. */
 export function recordFor(agent: ConfirmedAgent, now: number): AgentConnection {
   return {
     id: agent.agentDid,
@@ -222,7 +222,7 @@ const withHistory = (record: AgentConnection, at: string | undefined): AgentConn
   at ? { ...record, previousRevokedAt: at } : record
 
 /**
- * The record of what an unfinished pairing left at the VTA (§3.10): "Not finished", keyed by the entry's subject, with
+ * The record of what an unfinished pairing left at the VTA: "Not finished", keyed by the entry's subject, with
  * its `deviceId` when the agent registered. Never a contact and never connected; Remove and the sweep act on it.
  */
 export function leftoverRecordFor(
@@ -334,7 +334,7 @@ export class AgentConnectDriver {
     return this.machine.enterNumber(digits)
   }
 
-  /** The screen calls this only after the phone's face or fingerprint check passed (§6, Approve). */
+  /** The screen calls this only after the phone's face or fingerprint check passed. */
   public approve(): Promise<PairingState> {
     return this.machine.approve()
   }
@@ -591,14 +591,14 @@ export class AgentConnectDriver {
   /**
    * Record what an ended pairing left at the VTA as "Not finished". A record already there for that subject that is
    * neither pairing nor unfinished (a connected agent's) is kept as it is: the leftover is never written over it. The
-   * decision is taken inside `upsert`, from the record as it is when the leftover would be written, so a grant step
-   * 7.10 or another writer stores meanwhile is seen and kept.
+   * decision is taken inside `upsert`, from the record as it is when the leftover would be written, so a grant another
+   * writer stores meanwhile is seen and kept.
    */
   private async recordLeftover(
     cleanup: PairingCleanup,
     choice: AgentConnectChoice | undefined
   ): Promise<PersistOutcome> {
-    // By either key: after a rotation (§3.9) a connected agent's record keeps its first key as `id` and holds the
+    // By either key: after a rotation a connected agent's record keeps its first key as `id` and holds the
     // current one as `agentDid`. A leftover keyed by a connected agent's current key would offer "Remove", which
     // revokes by subject: the connected agent's live entry.
     // That record is another record's (its own lock), so this read is outside the write's lock; a rotation onto a
@@ -726,7 +726,7 @@ export class AgentConnectDriver {
       await this.ports.connections.remove(record.id)
   }
 
-  /** Issue and store the VDC grant (step 7.3, §3.4); `active` only once it is stored (#1060 finding 19). */
+  /** Issue and store the VDC grant; `active` only once it is stored (#1060 finding 19). */
   private async issueGrant(record: AgentConnection): Promise<PersistOutcome> {
     const { clock, vdcSign, connections } = this.ports
     // The point of no return, decided before anything is signed: from here the owner's Remove changes nothing for this
@@ -757,7 +757,7 @@ export class AgentConnectDriver {
         ...(record.expiresAt ? { entryExpiresAt: record.expiresAt } : {}),
       })
       const grant = await issueVdc(unsigned, vtaVdcSigner(vdcSign, keyId))
-      // Written onto the record as it is NOW, not as it was read before signing: step 7.10's reconcile may have recorded
+      // Written onto the record as it is NOW, not as it was read before signing: Revoke's reconcile may have recorded
       // a changed key meanwhile. Only this pairing's record, still `pairing`, becomes active: one the driver gave up
       // meanwhile reads "Not finished", and one another pairing put in its place carries another identity.
       // Under the pairing's lock, asking the fact in the same step (`writeActive`): a pairing ended meanwhile is not
@@ -798,8 +798,8 @@ export class AgentConnectDriver {
 
   /**
    * Records still `pairing` (their grant was not issued): issue it now, or, ten minutes after the pairing, mark them
-   * "Not finished" (§3.10) and give their pairing up. Asked where the VDC policy is asked: app start, opening the list
-   * or the details (§3.4).
+   * "Not finished" and give their pairing up. Asked where the VDC policy is asked: app start, opening the list
+   * or the details.
    *
    * **Giving up is asked at every reconcile until it is written.** The record's "Not finished" and the pairing's fact
    * `ended` (which is what offers Remove for the row) are two writes; the second can fail, or the app can stop

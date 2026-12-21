@@ -26,7 +26,7 @@ export interface MemoryItemsViewProps {
    * a note's): such an item shows a check and "On your profile" in place of "Add to my profile".
    */
   addedKeys?: ReadonlySet<string>
-  /** "Add a memory", the screen's main action (step 7.31 part 3): opens its sheet. Not drawn without it. */
+  /** "Add a memory", the screen's main action: opens its sheet. Not drawn without it. */
   onAddMemory?: () => void
   /**
    * "Edit" on an item: drawn only on one with the shape of an item the person added here (`editOffered`: a
@@ -40,7 +40,7 @@ export interface MemoryItemsViewProps {
   notice?: string
 }
 
-// As "Your memories" (canvas frame 57): one white card with a hairline between rows, the text in 17 pt.
+// As "Your memories": one white card with a hairline between rows, the text in 17 pt.
 const styles = StyleSheet.create({
   body: { padding: 16, gap: 16 },
   line: { fontFamily: 'SourceSans3-Regular', fontSize: 17, lineHeight: 23, color: AGENT_COLORS.text },
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
 })
 
 /**
- * A memory (§3.19 "Showing memories", step 7.31 parts 2 and 3): one row per item, newest first, with its words
+ * A memory: one row per item, newest first, with its words
  * (a plugin record's name above the first line of its fact, `profileText`; any other value's text). Where the caller
  * gives them: "Add a memory" above the list; "Edit" on an item shaped as one the person added here (`editOffered`),
  * "Delete" on every item; and a notice line above. No row says who saved it. An item on the

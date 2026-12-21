@@ -28,8 +28,7 @@
  * style preference: it is what makes the directory a `git mv` away from being
  * its own package, and it is what lets a relying-party service embed the
  * verification half without installing an agent framework (the pure /
- * Credo-adapter split argued in
- * `docs/plans/reference-app-sdk-packaging/2026-09-01-al.md`). The rule is
+ * Credo-adapter split). The rule is
  * enforced by `__tests__/hardware-signing/credo-free-boundary.test.ts`, which
  * fails the build rather than letting the boundary rot.
  *

@@ -1,5 +1,5 @@
 /**
- * "Answers on" on an HCP agent (step 7.29, C5), as a view model: copy keys and parameters, never formatted text, with
+ * "Answers on" on an HCP agent, as a view model: copy keys and parameters, never formatted text, with
  * times as ISO-8601 instants. No screen, route or testID: the views come later, behind the flags.
  *
  * - {@link hcpAnswersView}: the row, its value, the switch, the help line and the confirmation to show before a change.

@@ -20,7 +20,7 @@ import {
   routeKeyringAgentLink,
 } from '../module/vtiLinks'
 
-// Scanning, pasting and opening a deep link are one act (plan §5, U4): the
+// Scanning, pasting and opening a deep link are one act: the
 // same routing lands an enrolment offer on the link screen and a community
 // invitation on My Agent.
 

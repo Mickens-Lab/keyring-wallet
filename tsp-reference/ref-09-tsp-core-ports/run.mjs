@@ -11,7 +11,6 @@
 // hpke-noble.mjs already reimplements HPKE-Auth on @noble primitives, already
 // vector- and interop-verified — this rung's only change is parameterizing its
 // two DH call sites on the KeyAgreement port instead of a raw private key.
-// Full reasoning: docs/plans/openvtc-integration-plan/2026-09-02-bam.md.
 //
 // Four levels of proof, hardest first:
 //   1. OFFICIAL VECTORS — the same CFRG HPKE test vector ref-03 validates

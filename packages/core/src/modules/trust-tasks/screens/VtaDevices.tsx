@@ -1,6 +1,6 @@
 /**
- * The devices that run your agent (own_agent_subtask.md §4;
- * new-phone-new-device-plan.md §B): this phone first, then the others, each
+ * The devices that run your agent:
+ * this phone first, then the others, each
  * with its name, what it is and when it was last seen. The way back in after
  * a lost phone: another device opens this list and removes the lost one.
  *
@@ -121,7 +121,7 @@ const VtaDevices: React.FC = () => {
   )
 
   /**
-   * A lost phone's second step (new-phone-new-device-plan.md §D): every
+   * A lost phone's second step: every
    * identity's keys, behind one owner check. Identities that could not be
    * changed, or changed but not yet published, are said, and the button
    * stays to try again.

@@ -1,5 +1,5 @@
 /**
- * 7.27's HCP demo script (agent-connect-plan §7.27; the companion 2026-11-25-bam, finding 6) as steps with their
+ * The HCP demo script as steps with their
  * assertions, shared by every platform. A step talks to the phone only through a driver (the interface below:
  * drivers/hcpAndroid.mjs, drivers/hcpIos.mjs) and to the agent only through the CLI handle the runner gives it
  * (e2e/run-agent-connect-hcp.mjs). Pure apart from what those two do: the tests run it with fakes.

@@ -452,7 +452,7 @@ describe('QRScanner Component', () => {
     // react-test-renderer instability when a store dispatch lands mid-`act`
     // in this file's fake-timer setup). The live end-to-end case — switching
     // on this exact screen regenerates the QR under the new profile — is the
-    // plan's own designated job for `yarn e2e:vrc` (§5.2 step 5), not a unit
+    // job of `yarn e2e:vrc`, not a unit
     // test.
     test('creates an invitation whenever mounted, regardless of which profile is active', async () => {
       for (const activeProfileId of [profileA.id, profileB.id]) {

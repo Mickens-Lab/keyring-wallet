@@ -1,6 +1,6 @@
 /**
- * Agent connect, the HCP agent list, its notice lines and the HCP Revoke sheet as views (backlog Section C, U2; canvas
- * frames 52, 54, 55). Views only: nothing here reads the store or revokes.
+ * Agent connect, the HCP agent list, its notice lines and the HCP Revoke sheet as views.
+ * Views only: nothing here reads the store or revokes.
  */
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import { readFileSync } from 'fs'

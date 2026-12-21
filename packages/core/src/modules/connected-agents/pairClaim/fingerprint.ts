@@ -1,10 +1,10 @@
 /**
- * How both screens name a VTA or a granter (bam-4 finding 8): a `did:web` or `did:webvh` by its host; anything else by
+ * How both screens name a VTA or a granter: a `did:web` or `did:webvh` by its host; anything else by
  * a fingerprint, the first ten characters of the lowercase base32 (RFC 4648, no padding) of the SHA-256 of the DID's
  * UTF-8 text, as two groups of five joined by a hyphen (`k3f9a-2pq7d`). The terminal prints the same, so a person
  * compares two short strings. Held to `../vectors/fingerprint.json`.
  *
- * Not settled yet: a host longer than 40 characters, which the plan names but does not resolve. It is shown whole.
+ * Not settled yet: a host longer than 40 characters. It is shown whole.
  *
  * @module connected-agents/pairClaim/fingerprint
  */

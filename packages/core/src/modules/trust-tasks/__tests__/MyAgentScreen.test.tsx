@@ -331,7 +331,7 @@ describe('My Agent — the connected gate', () => {
     setVta({ link: { kind: 'notLinked' } })
   })
 
-  // UI-smoothness plan, Phase 1c: the hand-over ran in a focus effect, after paint, so a phone that became linked
+  // The hand-over ran in a focus effect, after paint, so a phone that became linked
   // while this panel was open drew the old "Connected" panel for a frame before the agent home slid in. A probe after
   // the screen records each committed frame (a layout effect runs before any passive effect could correct it).
   test('a link that arrives while the panel is open: no frame draws the old connected panel, and it hands over', async () => {

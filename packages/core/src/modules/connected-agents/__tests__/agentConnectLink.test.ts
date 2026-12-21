@@ -1,5 +1,5 @@
 /**
- * The `agent-connect` trigger flow, the P0 fallback's code (plan §3.2, §7.2): behind its developer flag, a `did:key`
+ * The `agent-connect` trigger flow, the P0 fallback's code: behind its developer flag, a `did:key`
  * contact, at most 251 bytes, at most 5 minutes ahead.
  */
 import { setAgentConnectEnabled } from '../agentConnectFlag'

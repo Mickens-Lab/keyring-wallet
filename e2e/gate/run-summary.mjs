@@ -88,7 +88,7 @@ export function legRecord({ name, exit, start, end }, log, meta, passedBefore = 
   return { ...rec, result, verdict: 'app', reason: `${rec.pass} pass, ${rec.skip} skip` };
 }
 
-// The fold's graft (a refs/replace/* ref on the squash that folded bifold in, docs/plans/single-codebase-plan.md D1) is
+// The fold's graft (a refs/replace/* ref on the squash that folded bifold in) is
 // honoured by git by default where it is present, which gives main's history 4,344 extra ancestors on this Mac and none
 // in CI. An ancestry or range WALK must read the real objects, so every walker here sets GIT_NO_REPLACE_OBJECTS. The
 // variable is existence-based: '1', '0' and '' all ignore replace refs; only unsetting it honours them. bifoldKind's

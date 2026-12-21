@@ -1,6 +1,5 @@
 /**
- * Backlog 7 part 4 (P1-HCP-OFF; plan §7.17 "with the flags off, the P1 run is unchanged", §7.29 "with the flags off P1
- * is unchanged"; the run companion's L25, its CI half). With agent connect (P0) and agents in rooms (P1) on and
+ * With the HCP flag off, P1 is unchanged. With agent connect (P0) and agents in rooms (P1) on and
  * `isHcpEnabled()` off:
  *
  * - the P1 surfaces draw no HCP row, route or line: the agent list and the agent details with their P1 lines ("Acting

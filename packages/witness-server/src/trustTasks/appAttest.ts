@@ -1,6 +1,6 @@
 /**
  * App Attest assertion verification — the iOS half of locality transcript
- * signing (docs/plans/locality-plan/2026-09-12-al.md).
+ * signing.
  *
  * WHY THIS FILE EXISTS AT ALL. Android and iOS both sign the locality
  * binding with the same hardware-attestation key they already use for VRC
@@ -26,8 +26,7 @@
  * file would not need — and a public key that
  * `transcriptKeyMatchesVrcSigner`'s `===` would then never match, defeating
  * the one check that ties the radio to the credential. So the witness learns
- * App Attest instead. See the plan companion for the three options and why
- * this is the one.
+ * App Attest instead.
  *
  * WHAT THIS IS NOT. The wallet ALSO verifies App Attest assertions, in
  * `@bifold/core`'s `BiometricSignatureVerifier` → `verifyHardwareEvidence` →

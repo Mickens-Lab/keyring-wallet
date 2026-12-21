@@ -57,8 +57,8 @@ describe("the action lines' words", () => {
   const FR = (fr as unknown as { ConnectedAgents: Strings }).ConnectedAgents
   const PT = (ptBr as unknown as { ConnectedAgents: Strings }).ConnectedAgents
 
-  // The one line §6 quotes: its words are the accepted wording of 2026-12-01, so it is settled and not a proposal
-  // (components.test.tsx holds that a string §6 quotes is not also listed as proposed).
+  // The one settled line: its words are the accepted wording of 2026-12-01, so it is not a proposal
+  // (components.test.tsx holds that a settled string is not also listed as proposed).
   const SETTLED: ReadonlySet<AgentActionLineKey> = new Set(['MemoriesNotChanged'])
 
   it('has every line in en, fr and pt-br, each a proposal until §6 quotes it', () => {

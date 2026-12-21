@@ -1,5 +1,5 @@
 /**
- * The views for one agent linked both ways (plan §11 Q11; 2026-12-01-bam-3.md section 5, T27 and T28): the row, the
+ * The views for one agent linked both ways: the row, the
  * details and the Revoke sheet, drawn from the preview's example records. Views only: nothing here reads a store or
  * revokes.
  */

@@ -1,5 +1,5 @@
 /**
- * 7.27's HCP demo script (e2e/lab-agent-connect/lib/hcpScript.mjs) on a phone linked to an HCP VTA and made its
+ * The HCP demo script (e2e/lab-agent-connect/lib/hcpScript.mjs) on a phone linked to an HCP VTA and made its
  * Management Client, with the agent's Rust CLI (`vta-agent-memory hcp connect`) run as a terminal would run it. The lab
  * runs it as its `hcp-demo` step (LAB_HCP=1 e2e/lab-agent-connect/run.mjs); it can also be run on its own on a phone
  * already linked (README, "The HCP phase").

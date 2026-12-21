@@ -1,5 +1,5 @@
 /**
- * The identities whose own session is open now, and how to send on it (sessions phase B, rooms-slow §8b).
+ * The identities whose own session is open now, and how to send on it.
  *
  * Every identity the shared session is not signed in as already holds a session of its own: its listener
  * (vtiIdentityListeners), signed in with its own borrowed keys through the mediator its own DID document names. A

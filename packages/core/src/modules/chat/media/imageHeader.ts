@@ -1,6 +1,6 @@
 /**
  * What an image is and how big it claims to be, read from its first bytes in
- * JavaScript (rich-messaging-plan.md §5, "Safety"). Nothing here decodes
+ * JavaScript. Nothing here decodes
  * pixels: a received image is checked against these numbers before any native
  * decoder or `<Image>` sees it, so a header claiming an enormous canvas is
  * refused without ever being decoded.
@@ -11,7 +11,7 @@
  * @module chat/media/imageHeader
  */
 
-/** The only image types chat accepts (§4.3): what senders produce. */
+/** The only image types chat accepts: what senders produce. */
 export type ImageMediaType = 'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp'
 
 export const IMAGE_MEDIA_TYPES: readonly ImageMediaType[] = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']

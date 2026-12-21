@@ -1,5 +1,5 @@
 /**
- * Naming this phone (new-phone-new-device-plan.md §A): the name the person's
+ * Naming this phone: the name the person's
  * other devices show. It starts from the short dated default ("iPhone · added
  * 28 Sep"), never the model string, and saves trimmed; a blank name can't be
  * saved.

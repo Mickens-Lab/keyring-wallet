@@ -1,5 +1,5 @@
 /**
- * Your agent — what "signed in" looks like to a person (plan §4.1).
+ * Your agent — what "signed in" looks like to a person.
  *
  * A VTA has no session a person enters and leaves, so this screen shows the
  * agent's presence, what it holds, what it did and what the person can do
@@ -7,7 +7,7 @@
  * first-link introduction presents the agent as the person's stand-in online,
  * once, and "What is my agent?" brings it back.
  *
- * Status and in-flight work come from the link state machine (plan §4.2);
+ * Status and in-flight work come from the link state machine;
  * what the agent holds is re-read from the stores, each section with its own
  * loading, empty and content states.
  *
@@ -197,7 +197,7 @@ const NOT_READ: HoldingsSnapshot = Object.freeze({ failed: false })
  * shows the last reading at once and refreshes it. And a change this phone
  * stores (an approval that arrives, a join, a leave) is read again here even
  * with the screen unmounted, so the return shows today's page, not the one
- * before the join (UI-smoothness plan, Phase 2). Only the newest read of an
+ * before the join. Only the newest read of an
  * agent lands. Unlinking forgets it, and a different agent never sees another's.
  */
 class AgentHoldingsStore {
@@ -238,7 +238,7 @@ class AgentHoldingsStore {
    * recorded, no status-list fetch — and then the full read, which checks the
    * lists. A vetter's desk waited for those fetches, about a second, on every
    * visit with nothing kept: after a launch, or a switch to an agent not read
-   * yet (UI-smoothness plan, Phase 3). A grant revoked since its last check
+   * yet. A grant revoked since its last check
    * shows the desk until the full read lands; the desk checks the grant again
    * before it acts (vtiVetting `grantWithState`).
    */
@@ -314,8 +314,7 @@ const VtaAgentHome: React.FC = () => {
   // What this page shows is worked out in render, for the agent current now:
   // the reading this screen made for it, else the last one kept for it, else
   // none yet. An effect that swapped the reading after paint showed the agent
-  // before's holdings, or a member's page as a non-member's, for a frame
-  // (UI-smoothness plan, Phase 1b).
+  // before's holdings, or a member's page as a non-member's, for a frame.
   const {
     holdings,
     names,
@@ -329,7 +328,7 @@ const VtaAgentHome: React.FC = () => {
   const [stopping, setStopping] = useState(false)
   /** Why the last Stop this vetting cleared nothing: it had gone to the community, or what was sent could not be read. */
   const [stopRefused, setStopRefused] = useState<'sent' | 'unreadable' | 'partial'>()
-  // "Your memories" (§7.16) is P1: offered only with the rooms tier's switch on, which needs agent connect's, so this
+  // "Your memories" is P1: offered only with the rooms tier's switch on, which needs agent connect's, so this
   // page is then "My VTA" (VtaStack). Read once, as the stacks read theirs. With it off the page is as before.
   const [memoriesList] = useState(isAgentRoomsEnabled)
   // "Your profile" (12-05): only where this VTA serves HCP, the same gate as the AI agents' row. The HCP switch is read
@@ -1013,7 +1012,7 @@ const VtaAgentHome: React.FC = () => {
 
         {/* Before joining, the two ways in lead; after, one row at the page's end.
             Not before the holdings are known: a member saw the ways in until
-            the first read came back (Phase 1b). */}
+            the first read came back. */}
         {holdings && !isMember ? (
           <>
             <SectionRule />
@@ -1101,7 +1100,7 @@ const VtaAgentHome: React.FC = () => {
         <SectionRule />
         <DevicesCard onPress={() => go(Screens.VtaDevices)} />
 
-        {/* "Your memories" (agent-connect plan §7.16; backlog 4 part 1): the memories are this VTA's contexts, so "My
+        {/* "Your memories": the memories are this VTA's contexts, so "My
             VTA" opens their list (VtaStack registers it), as the agent details do. Only with the P1 switch on. */}
         {memoriesList ? (
           <>

@@ -1,6 +1,6 @@
 /**
  * Tests that issuing an RCard records which of the user's own profiles was
- * shared with the counterparty (editable-multi-profile-plan §4.3), by
+ * shared with the counterparty, by
  * exercising the exported issueRCardForAcceptedExchange entrypoint — the
  * profile-recording logic lives inside the non-exported issueRCardCredential
  * it calls.

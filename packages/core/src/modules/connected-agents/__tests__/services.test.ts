@@ -88,7 +88,7 @@ jest.mock('../../trust-tasks/documentProof', () => ({
 
 const VTA = 'did:webvh:vta.example:owner'
 
-// P1's service steps run only with its switch on (the final review of backlog 3's fb track): on here, off in the
+// P1's service steps run only with its switch on: on here, off in the
 // case that says so.
 beforeEach(() => {
   setAgentConnectEnabled(true)
@@ -161,7 +161,7 @@ describe('vtaPorts: every call on a signed-in session to the administered VTA', 
     ])
   })
 
-  // The pairing finds a moved entry only through this (plan §3.2 step 10): the port must offer the whole-list read,
+  // The pairing finds a moved entry only through this: the port must offer the whole-list read,
   // on the same session, and hand back what the client listed, its completeness included.
   it("offers the pairing's whole-list read, routed to the client's listAgentEntries", async () => {
     const listing = { complete: false, matches: [{ entry: { subject: 'did:key:z', role: 'application' } }] }
@@ -1642,8 +1642,8 @@ describe('tasks this phone sends about its own VTA: never waited on for consent'
   })
 })
 
-// Brief backlog 7 part 3 (ACC-MEM), #1175's "none" 7. Plan §7.16: the delete is "stand-alone: it needs no wipe and no
-// room". Every other test here turns the P1 switch on, so this one runs the delete with it off and no `rooms` on any
+// #1175's "none" 7. The delete is stand-alone: it needs no wipe and no
+// room. Every other test here turns the P1 switch on, so this one runs the delete with it off and no `rooms` on any
 // record. Only the services are under test; the UI entrances stay #1214's, behind the P1 switch. (The rooms port and
 // the room-add intents this also ran without are removed with the rooms.)
 describe('deleting a memory with the P1 switch off and no room on any record (7.16, ACC-MEM)', () => {

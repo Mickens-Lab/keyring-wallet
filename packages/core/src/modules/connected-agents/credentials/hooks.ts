@@ -14,16 +14,16 @@
  *   phone and is not checked: `present` answers an unheld one `notFound`, which the give spends as a refusal.
  * - `useGiveTargets()`: the `active` agents not past their expiry, each with the memories a credential can be written
  *   into (`givableMemory`, the give's own check), `pickable` false with none.
- * - `useGivableCredentials()`: the credentials {@link givableCredential} allows, for frame 43.
+ * - `useGivableCredentials()`: the credentials {@link givableCredential} allows, for the "Add a credential" list.
  * - `useCredentialFields(credentialId)`: the subject claims with their values, read from the vault
  *   (`vault/credentials/get/0.2`, the Give screen's one read), each `fixed` when the VTA always discloses it (ruling 2).
  * - `useGiveCredential()`: the give (K23-c). The biometric is the view's, before `give`.
  * - `useMemoryCredentials(memoryId)`: the local records (`givenStore.ts`) and, once when the sheet opens, the items
- *   (never on a timer, as §3.15's counts are), newest first, with "Other things it remembers" as a count.
+ *   (never on a timer, as the memory counts are), newest first, with "Other things it remembers" as a count.
  *
  * Differs from the seam (each in the PR):
  * - `useGiveTargets`, `useCredentialFields` and `useMemoryCredentials` also answer `loading`, so a view can tell "not
- *   read yet" from "none" (frame 46's "Reading" state).
+ *   read yet" from "none" (the "Reading" state).
  * - A memory with no name is left out of `useGiveTargets`' memories: a context id is never shown as a name.
  * - `label` is the claim's own name: a hook holds no copy, and the vault's answer carries no display label.
  * - `issuer` is the issuer's DID as the credential names it; the view may draw the community's name over it.
@@ -176,7 +176,7 @@ export async function vaultCardsOf(
 
 // ---- useGivableCredential -----------------------------------------------------------------------------------------
 
-/** Frame 41's row: drawn only when `givable`. Local reads only, no network call. */
+/** The "Give to an agent" row: drawn only when `givable`. Local reads only, no network call. */
 export function useGivableCredential(credentialId: string): GivableCredential {
   const services = useCredentialServices()
   const vault = useCardVaultState(credentialId)
@@ -193,7 +193,7 @@ export function useGivableCredential(credentialId: string): GivableCredential {
 
 // ---- useGivableCredentials ----------------------------------------------------------------------------------------
 
-/** The credentials frame 43 lists: those {@link givableCredential} allows. Local reads only. */
+/** The credentials the "Add a credential" list holds: those {@link givableCredential} allows. Local reads only. */
 export function givableCredentialsOf(cards: readonly VaultCard[], now: number): GivableCredentialItem[] {
   const out: GivableCredentialItem[] = []
   for (const card of cards) {
@@ -219,7 +219,7 @@ export function useGivableCredentials(): GivableCredentialItem[] {
 
 // ---- useGiveTargets -----------------------------------------------------------------------------------------------
 
-/** Frame 42's agents: `active` and not expired; each memory one the give writes into, by its name. */
+/** The give's agents: `active` and not expired; each memory one the give writes into, by its name. */
 export async function giveTargetsOf(services: ConnectedAgentsServices): Promise<GiveTarget[]> {
   const [records, names] = await Promise.all([
     services.listConnections(),
@@ -328,7 +328,7 @@ export function credentialFieldsOf(answer: unknown, credentialId: string): Crede
   return { fields, ...head }
 }
 
-/** Frame 44's rows. One vault read when the Give screen opens; `NO_FIELDS` when the vault does not answer one. */
+/** The field rows. One vault read when the Give screen opens; `NO_FIELDS` when the vault does not answer one. */
 export function useCredentialFields(credentialId: string): CredentialFields & { loading: boolean } {
   const services = useCredentialServices()
   const load = useCallback(async () => {
@@ -365,7 +365,7 @@ export function useGiveCredential(): { give(input: GiveInput): Promise<GiveOutco
 // ---- useMemoryCredentials -----------------------------------------------------------------------------------------
 
 /**
- * One local record's line for frame 46: marked by the reconcile (`removed`), else read from the item once:
+ * One local record's line in a memory's list: marked by the reconcile (`removed`), else read from the item once:
  * - the item Keyring wrote (its digest): its envelope's state, `expired` once its `validUntil` passed;
  * - ruling 4's marker for this credential: its reason;
  * - anything else, or no item: `changed` (ruling 6);
@@ -392,7 +392,7 @@ export function memoryCredentialState(
 }
 
 /**
- * Frame 46's list for one memory: one row per item Keyring gave there (two agents' records for the same item are one
+ * The list for one memory: one row per item Keyring gave there (two agents' records for the same item are one
  * row, the newest), newest first. `otherCount` is the memory's live items less the credential items read present;
  * absent when the memory could not be counted.
  */
@@ -429,7 +429,7 @@ export async function memoryCredentialsOf(
   return { items, ...(counted.ok ? { otherCount: Math.max(0, counted.count - present) } : {}) }
 }
 
-/** Frame 46: read when the sheet opens, and again after a give; never on a timer. */
+/** A memory's credentials: read when the sheet opens, and again after a give; never on a timer. */
 export function useMemoryCredentials(memoryId: string): MemoryCredentials & { loading: boolean } {
   const services = useCredentialServices()
   const load = useCallback(async () => {

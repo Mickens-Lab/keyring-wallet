@@ -10,9 +10,7 @@
  * the only new variable and needs no new transport/mediator work.
  *
  * Wallet-to-wallet only. This does NOT achieve ecosystem interop with
- * `vta-service`/`openvtc`/`pnm-cli`'s own TSP endpoints — see the parent
- * plan's §5.4 stage-4 scope correction
- * (`docs/plans/openvtc-integration-plan/2026-09-02-bam.md`) for why that
+ * `vta-service`/`openvtc`/`pnm-cli`'s own TSP endpoints: that
  * is a separate, still-gated concern.
  *
  * The TSP identity for both ends is derived from the DIDComm connection's
@@ -22,7 +20,7 @@
  * envelope's cleartext-claimed sender VID matches the connection's known
  * counterparty (`connection.theirDid`), the same "reject a document whose
  * in-band identity disagrees with the connection" policy
- * `trust_tasks_subtask.md` §9 step 3 requires of the DIDComm-v1 binding too.
+ * the DIDComm-v1 binding follows too.
  *
  * @module trust-tasks/module/TspCarriage
  */
@@ -73,7 +71,7 @@ export function createTspCarriage(agent: Agent): Carriage {
         })
       )
       // The delivering DIDComm version is in the line so an e2e run can prove
-      // the envelope rode a v2 connection and not v1 (didcomm_v2_subtask.md T5).
+      // the envelope rode a v2 connection and not v1.
       agent.config.logger.info(
         `${LOG_PREFIX} envelope sent on ${connection.didcommVersion ?? 'v1'} connection ${peer.connectionId}`
       )

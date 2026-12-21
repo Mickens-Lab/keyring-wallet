@@ -10,7 +10,7 @@
  *
  * The phone opens the link (scan or tap), keeps the credential as a pending
  * invitation, and presents it when the person chooses to join. The link IS
- * the ask to upstream (§9 request 3): "push the invitation to the invitee's
+ * the ask to upstream: "push the invitation to the invitee's
  * DID over DIDComm", which would make this file unnecessary.
  *
  * @module trust-tasks/module/vtiInvitation

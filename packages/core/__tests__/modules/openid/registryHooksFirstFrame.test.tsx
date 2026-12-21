@@ -1,5 +1,5 @@
 /**
- * The credential registry's hooks read it during render (UI-smoothness plan, Phase 5). Each copied the registry
+ * The credential registry's hooks read it during render. Each copied the registry
  * into state from an effect, so a screen's first frame had no Revoked mark and no notifications, and they arrived
  * a frame later. A flag also outlived its credential: with no credential, the last one's Revoked stayed.
  *

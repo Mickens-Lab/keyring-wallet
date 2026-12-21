@@ -2,7 +2,7 @@
  * ref-20 — the applicant half: a join request to a community over DIDComm,
  * through the mediator the community's DID document advertises.
  *
- * This is the wire Keyring speaks as Alice (community_vetting_subtask.md §3.1):
+ * This is the wire Keyring speaks as Alice:
  *
  *   vtc/join-requests/manifest/0.2  → what the community requires
  *   vtc/join-requests/submit/0.2    → the application itself

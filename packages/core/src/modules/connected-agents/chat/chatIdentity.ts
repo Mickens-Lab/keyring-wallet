@@ -1,5 +1,5 @@
 /**
- * Keyring's chat identity for one agent (docs/plans/agent-connect-plan.md §3.5, §3.2 step 13; backlog 2 fb-C1).
+ * Keyring's chat identity for one agent.
  *
  * Keyring talks to an agent `K_a` from its own pairwise key `K_c`, a fresh `did:key` made for that agent alone (its
  * **`chatDid`**), signed in at the mediator the chat uses. Its chat module keeps the conversation's events under
@@ -8,12 +8,11 @@
  *
  * **Made once, never moved.** Each member is written only while it is absent, inside the store's own read-modify-write
  * (`AgentConnectionStore.update`), so a concurrent writer is never overwritten and a record that already has a
- * `chatDid` keeps it. The agent will take chat only from the `chatDid` it was given (§3.2 step 13), so a second key
+ * `chatDid` keeps it. The agent will take chat only from the `chatDid` it was given, so a second key
  * would cut the chat off for good.
  *
- * **Not announced.** Nothing here tells the agent `chatDid` or the mediator; how they reach it is the plan owner's open
- * question (§11 Q7: the VTA writes them into `redeem`'s `ext`, or Keyring's first message names them, signed by
- * `ownerPersonaDid`). That lands with the answer.
+ * **Not announced.** Nothing here tells the agent `chatDid` or the mediator; they reach it in the introduction
+ * (`./introduction.ts`), Keyring's first document to the agent, signed by the key that granted its entry.
  *
  * @module connected-agents/chat/chatIdentity
  */

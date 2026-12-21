@@ -1,5 +1,5 @@
 /**
- * The HCP views' words (backlog Section C, U1): `hcp/copy.ts`'s `hcpText`, in the language the app is showing. The
+ * The HCP views' words: `hcp/copy.ts`'s `hcpText`, in the language the app is showing. The
  * HCP copy lives outside the localization files (track C's choice), so the views reach it through this hook rather
  * than `t()`.
  *

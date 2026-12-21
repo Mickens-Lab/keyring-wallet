@@ -22,8 +22,8 @@ import type { OwnerConfirmation } from '../../modules/trust-tasks/module/vtaOwne
 export const OWNER_CHECK_LOG_PREFIX = '[ConnectedAgents:OwnerCheck]'
 
 /**
- * The owner's confirmation, as the views' `confirm` takes it (agent-connect plan §3.2 step 6: Approve is "the same
- * step as sign-in's grant"). The phone itself asks, with face, fingerprint or its passcode (`confirmOwner`), and
+ * The owner's confirmation, as the views' `confirm` takes it (Approve is the same
+ * step as sign-in's grant). The phone itself asks, with face, fingerprint or its passcode (`confirmOwner`), and
  * `reason` is the line its prompt shows. It says nothing itself: the view draws what it answers.
  * - **true:** the phone confirmed. Only an answer whose `ok` is exactly true.
  * - **false:** cancelled. Nothing is said and the button comes back, as for every owner act (`deviceErrorWords`).

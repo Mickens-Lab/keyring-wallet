@@ -1,6 +1,6 @@
 /**
- * Agent connect, the agents list and an agent's details as views (plan §6 "Agent list rows", "Agent bottom sheet and
- * agent details"; canvas frames 6, 6b, 11 in its no-room form and 11d). Views only: the routes and hooks are wired in a
+ * Agent connect, the agents list and an agent's details as views.
+ * Views only: the routes and hooks are wired in a
  * later PR, and nothing here is reachable.
  */
 import { fireEvent, render, within } from '@testing-library/react-native'
@@ -330,7 +330,7 @@ describe('AgentDetailsView', () => {
     expect(tree.getByText('Education')).toBeTruthy()
     expect(tree.getByText('ConnectedAgents.CanUseMemory')).toBeTruthy()
     expect(tree.getByText('ConnectedAgents.VtaKeepsItToThese')).toBeTruthy()
-    // P0 has no rooms and the P1 lines wait for step 7.14.
+    // P0 has no rooms, and the P1 lines are not drawn.
     expect(tree.queryByText('ConnectedAgents.CanUseInEveryRoom')).toBeNull()
     expect(tree.queryByText(/MentionInRooms|MentionAs|AnswersOthers/)).toBeNull()
   })

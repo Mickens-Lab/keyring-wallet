@@ -1,5 +1,5 @@
 /**
- * The owner's fresh confirmation (own_agent_subtask.md §3): Face ID,
+ * The owner's fresh confirmation: Face ID,
  * fingerprint or the phone's passcode, asked at the moment the phone acts as
  * the owner of its agent, not only at app unlock.
  *
@@ -14,7 +14,7 @@ import * as Keychain from 'react-native-keychain'
 
 import type { ConfirmOwner, DeviceCanOwn, OwnerConfirmation, OwnerNotConfirmedReason } from './vtaOwner'
 
-/** Why a confirmation did not happen, so the screen can say it (§7). */
+/** Why a confirmation did not happen, so the screen can say it. */
 export type OwnerConfirmFailure = OwnerNotConfirmedReason
 
 const SERVICE = 'keyring.owner-confirm'
@@ -22,14 +22,14 @@ const SENTINEL_USER = 'owner'
 
 /**
  * Whether this phone can hold an owner key at all: it has biometrics or a
- * passcode. Without one, "Create my agent" refuses and says why (§3).
+ * passcode. Without one, "Create my agent" refuses and says why.
  */
 export async function deviceCanOwn(): Promise<boolean> {
   return Keychain.isPasscodeAuthAvailable().catch(() => false)
 }
 
 /**
- * Cancelling is not an error (§7: no message, the button stays). The two platforms say it differently.
+ * Cancelling is not an error (no message, the button stays). The two platforms say it differently.
  *
  * - **Android** reports a prompt's error as `code: <n>, msg: <text>`. The text is the system's, in the phone's
  *   language, so it cannot be read for a cancel; the number can. A cancel is one of three codes of the system's

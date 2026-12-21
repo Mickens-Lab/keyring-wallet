@@ -11,8 +11,7 @@ run-name: >-
   || inputs.action == 'disable' && format('withdraw {0}', inputs.platform == 'both' && 'ios + android' || inputs.platform)
   || inputs.action }}${{ inputs.dry_run && ' (dry run)' || '' }}
 
-# Publishes an over-the-air JS bundle to ring 0 (the maintainers' own devices),
-# phase 1 of docs/plans/release-cadence-and-testing-strategy/ota_updates_subtask.md.
+# Publishes an over-the-air JS bundle to ring 0 (the maintainers' own devices).
 # Run by hand from the Actions tab, on main, or on the release/* or hotfix/*
 # branch of the store build it targets (a hot fix for build N descends from
 # that build's own commit, not from main). A real publish first waits for a

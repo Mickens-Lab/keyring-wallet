@@ -1,6 +1,6 @@
 /**
  * One read of each connected agent's access-list entry, shared by the drift shown in the details and the VDC re-issue
- * policy (docs/plans/agent-connect-plan.md §3.4, §3.9, §3.11).
+ * policy.
  *
  * A read says only what the listing proves. Presence is proof whatever the listing's completeness, so a match in a
  * partial listing is `listed`. An entry is `notListed` only when a complete listing returned no rows at all for an

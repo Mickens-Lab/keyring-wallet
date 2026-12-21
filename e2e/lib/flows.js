@@ -700,8 +700,7 @@ async function setAutoLockNever(driver) {
  * see ensureDeveloperToggle) — the toggle for the real TSP envelope Carriage
  * (@bifold/trust-tasks's tsp.pack/unpack over @bifold/credo-tsp-adapter's
  * Askar-backed ports) as an alternative to the default DIDComm-v1 carriage.
- * See docs/plans/openvtc-integration-plan/2026-09-02-bam.md for why this
- * doesn't need vta-service or any ecosystem counterparty — it's wallet-to-
+ * It doesn't need vta-service or any ecosystem counterparty — it's wallet-to-
  * wallet only, delivered over the same existing DIDComm-v1 connection.
  *
  * The "Developer" row on Settings (testID DeveloperOptions) only exists
@@ -728,8 +727,8 @@ export async function enableTspCarriage(driver) {
 }
 
 /**
- * Make sure the "DIDComm v2" developer setting is on (didcomm_v2_subtask.md
- * C12/C14; ON by default since build 278): the agent runs with
+ * Make sure the "DIDComm v2" developer setting is on
+ * (ON by default since build 278): the agent runs with
  * didcommVersions ['v1','v2'] and new relationship invitations are
  * out-of-band/2.0 on did:peer:2, routed through the wallet mailbox (see
  * enableV2Mailbox). Restarts the app only when it had to flip the switch: the
@@ -2149,7 +2148,7 @@ export async function assertDidCommV2CarriageMarkers(driver, timeout = 60000) {
 }
 
 /**
- * The TSP envelope rode a DIDComm v2 connection (didcomm_v2_subtask.md T5/T6):
+ * The TSP envelope rode a DIDComm v2 connection:
  * `[TrustTasks:TspCarriage] envelope sent/received on v2 connection`, and no
  * `[TrustTasks:DidCommV2Carriage]` envelope lines — with the TSP flag on, no
  * Trust Task document may have taken the plain v2 binding. No-op where no
@@ -2212,7 +2211,7 @@ export async function assertWalletMailboxOpen(driver, timeout = 60000) {
 }
 
 /**
- * The witness-session markers of a witnessed exchange (§9 step 5), from
+ * The witness-session markers of a witnessed exchange, from
  * Android's run-scoped logcat: session → challenge → VP → VWC, plus the
  * outcome-evidence self-check (presentation assembled from the retained pair
  * and verified). No-op on iOS drivers.
@@ -2275,21 +2274,21 @@ export async function assertWitnessShareMarkers(driver, timeout = 120000) {
 }
 
 /**
- * The locality co-presence marker (locality-plan.md §10.3 item 12), from
+ * The locality co-presence marker, from
  * Android's run-scoped logcat: `witnessCeremony.ts` logs a dedicated
  * "locality confirmed"/"locality not confirmed" line once it has processed
  * the witness's `#response` — distinct from the earlier "radio phase
  * produced a transcript" line, which only reports what the DEVICE itself
  * produced, not what the witness ultimately confirmed. No-op on iOS drivers
- * (no native peripheral exists there; see locality-plan.md §10.3 item 9).
+ * (no native peripheral exists there).
  *
  * Fails loudly on a "not confirmed" line rather than merely on a missing
  * one — a silent fallback to unconfirmed is exactly the failure mode this
  * assertion exists to catch, not something to wait out.
  */
 /**
- * The witness-connect Bluetooth pre-flight sheet (locality-plan.md §8.4,
- * `LocalityPreflightModal`) appears on each phone right after its own
+ * The witness-connect Bluetooth pre-flight sheet
+ * (`LocalityPreflightModal`) appears on each phone right after its own
  * connectToWitness resolves against a witness whose policy is `offered` or
  * `required`, and blocks the UI until answered. It was left to the operator
  * on purpose (the flow's own banner) — and on 2026-09-13 the first run that
@@ -2420,7 +2419,7 @@ export async function assertContactPhotoReceived(driver, peerName, timeout = 600
 /**
  * With the Scan screen already open (e.g. from My Agent's "Link your agent"),
  * hand it a link through its paste-URL button — the same path a person with
- * no working camera takes, and how a simulator "scans" (plan UT). Accepts the
+ * no working camera takes, and how a simulator "scans". Accepts the
  * camera disclosure on a first visit. Returns once the link was submitted and
  * not refused; the caller waits for wherever the link leads.
  */
@@ -2500,7 +2499,7 @@ export async function pasteLinkOnScanScreen(driver, url) {
 }
 
 /**
- * A person leaving a community, in the app (UI/UX plan U1): My Agent → the
+ * A person leaving a community, in the app: My Agent → the
  * community → Leave community → confirm. Replaces the Developer screen's
  * "forget this community" as the harness's reset. Returns false when this
  * phone has no community row to leave (nothing to reset).
@@ -2704,7 +2703,7 @@ export async function pasteLinkFromHome(driver, link) {
 /**
  * Open My VTA: the Settings tab, then its "My VTA" row (MyVtaRow). With agent
  * connect on in every build (2026-12-02) the My Agent tab opens AI agents, and
- * the VTA's screens live here (§7.8). This stands in for the old tap on the My
+ * the VTA's screens live here. This stands in for the old tap on the My
  * Agent tab and does what that tap did: it lands on the VTA stack's FIRST
  * screen (the link panel with no VTA, which hands over to Your agent once
  * linked), even from inside that stack. From the Settings root that is the two

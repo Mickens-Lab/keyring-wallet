@@ -1,10 +1,10 @@
 /**
- * "What <name> saw" on the HCP lane (canvas frame 53; step 7.29, C4): `HcpWhatItSawView` over `useHcpWhatItSaw`. A
+ * "What <name> saw" on the HCP lane: `HcpWhatItSawView` over `useHcpWhatItSaw`. A
  * container only: it reads hooks and passes props.
  *
  * A read opens to the notes it disclosed, fetched only then (`useHcpReadNotes`).
  *
- * Opened from "What <name> saw" on the agent's card in the HCP list (frame 52 draws "What it saw" on the list row).
+ * Opened from "What <name> saw" on the agent's card in the HCP list.
  * The design also opens it from the agent's details, which the HCP lane does not have yet.
  *
  * Registered only when `isHcpEnabled()` (`MyAgentStack.tsx`), which is also when `ConnectedAgentsRoot` mounts the HCP

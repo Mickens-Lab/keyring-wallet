@@ -6,10 +6,8 @@
 // discriminate a real advert out of real ambient noise, and what does a real
 // GATT round trip cost in time, on the radios we actually have?
 //
-// Design under test: docs/plans/locality-plan.md §5.3, §5.5.
-//
 // This box plays the SENSOR (central) — scanning + GATT client, via BlueZ's
-// D-Bus API — which is also its PRODUCTION role (plan §5.6: the witness
+// D-Bus API — which is also its PRODUCTION role (the witness
 // server is its own sensor). The DEVICE (peripheral) role is played by a
 // phone running a GATT-server test app (nRF Connect for Mobile), because a
 // phone with a real radio the wallet doesn't control the internals of is a
@@ -92,7 +90,7 @@ function taskDigestHex(doc) {
 
 const EID_SALT = "keyring-locality-eid-v1";
 const EID_BYTES = 12;
-const UUID_PREFIX = "4b524c31"; // "KRL1" — plan §5.3, ref-06p act 1
+const UUID_PREFIX = "4b524c31"; // "KRL1" — ref-06p act 1
 function deriveEid(challenge, sessionTaskDigestHex) {
   return Buffer.from(hkdfSync("sha256",
     Buffer.from(challenge, "utf8"),
@@ -107,8 +105,8 @@ function serviceUuid(eidHex) {
 const noDash = (uuid) => uuid.replace(/-/g, "").toLowerCase();
 
 // The round-trip characteristic. Fixed, not session-derived — only the
-// SERVICE UUID locates a session (plan §5.3: "a value everyone can see cannot
-// be the proof"); the characteristic itself carries no session identity.
+// SERVICE UUID locates a session (a value everyone can see cannot
+// be the proof); the characteristic itself carries no session identity.
 const CHAR_UUID = "4b524c32-0000-1000-8000-2a2b3c4d5e6f"; // "KRL2"
 
 // -------------------------------------------------------- three open sessions
@@ -182,7 +180,7 @@ function withTimeout(promise, ms, label) {
 }
 // A real BLE connect attempt fails or hangs transiently often enough that a
 // single try is not a fair test of the mechanism — this is exactly the kind
-// of real-world flakiness §5.5 already expects from long-haul relays, not
+// of real-world flakiness the design already expects from long-haul relays, not
 // something the protocol needs to paper over, but a bare central script does
 // need to retry rather than treat one bad attempt as the measurement.
 async function connectWithRetries(device, attempts = 3, perAttemptMs = 12_000) {
@@ -289,7 +287,7 @@ try {
       for (let i = 0; i < TRIALS; i++) {
         const nonce = randomBytes(32);
         const t0 = performance.now();
-        await char.writeValue(nonce, { type: "request" }); // write WITH response, per plan §5.3's bounded round trip
+        await char.writeValue(nonce, { type: "request" }); // write WITH response: the bounded round trip
         const echoed = await char.readValue();
         const t1 = performance.now();
         const rtt = t1 - t0;
@@ -315,7 +313,7 @@ try {
 
       // Not a frozen fixture in the usual ladder sense (real radios don't
       // reproduce a byte-identical number run to run) — a measured record,
-      // appended, dated, with the hardware it was measured on named. §5.5
+      // appended, dated, with the hardware it was measured on named. The timing bound
       // needs the DISTRIBUTION, not a single frozen figure.
       const RECORD_PATH = join(FIXTURES, "measured-rtt.jsonl");
       const record = {

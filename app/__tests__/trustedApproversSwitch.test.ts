@@ -1,5 +1,5 @@
 /**
- * The trusted-approvers switch (docs/plans/trusted-approver-plan.md): Developer settings turns on naming someone to
+ * The trusted-approvers switch: Developer settings turns on naming someone to
  * approve for this person, and approving for someone else. Off by default; a toggle saves it; on load the saved choice
  * wins. Turning it off for everyone is bifold's TRUSTED_APPROVERS_REMOTE_OFF, and it must beat a saved "on": a phone
  * that saved "on" would otherwise keep it on whatever a release does. So these rows use bifold's real switch, not a

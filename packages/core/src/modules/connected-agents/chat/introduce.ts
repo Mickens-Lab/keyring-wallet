@@ -1,5 +1,5 @@
 /**
- * Sending the introduction (plan §3.2 step 13, D51): Keyring's first document to an agent, without which the agent
+ * Sending the introduction: Keyring's first document to an agent, without which the agent
  * takes nothing else from Keyring into its inbox. `introduction.ts` builds, signs and checks it; this sends it.
  *
  * **How it is carried** (the plugin's reading at `9cf334713`, `src/connect/owner.rs` and `introduction.rs`): the signed
@@ -270,7 +270,7 @@ export const keptState = (kept: KeptIntroduction | undefined): string =>
     typeof kept?.lastOutcome === 'string' ? kept.lastOutcome : 'none'
   }`
 
-/** Whether the record is under a key its pairing did not confirm: its first key is its id (§3.9). */
+/** Whether the record is under a key its pairing did not confirm: its first key is its id. */
 const underAnotherKey = (record: AgentConnection): boolean =>
   record.keyChanged === true || record.agentDid !== record.id
 

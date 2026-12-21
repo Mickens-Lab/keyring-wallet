@@ -59,7 +59,7 @@ export interface WitnessSession {
 
 /**
  * A witness-connect pre-flight prompt awaiting the user's decision
- * (locality-plan.md §8.4 row 2, §10.3 item 8). `required` is `false` unless
+ * . `required` is `false` unless
  * the witness's discovery answer confirmed it within the short wait
  * `handleWitnessAnnouncement` gives it — an unresolved-in-time answer fails
  * open to "not required" rather than blocking the sheet indefinitely.
@@ -114,7 +114,7 @@ export interface WitnessConnectionContextValue {
   getState: () => WitnessConnectionState
   /** Validate that the active witness connection is still valid */
   validateWitnessConnection: () => Promise<boolean>
-  /** A pending witness-connect pre-flight prompt (§10.3 item 8), or undefined when none is due */
+  /** A pending witness-connect pre-flight prompt, or undefined when none is due */
   localityPreflight: LocalityPreflightPrompt | undefined
   /** Resolve the pending prompt: true = the user allowed locality for this install, false = declined */
   resolveLocalityPreflight: (allow: boolean) => void
@@ -141,7 +141,7 @@ const LOCALITY_REQUIREMENT_POLL_MS = 250
 /**
  * Poll `getWitnessLocalitySupport` for a bounded window rather than deciding
  * the pre-flight sheet immediately on a bare `null` (not-yet-known) — the
- * discovery round trip is normally fast, and item 8's own "Done when" is
+ * discovery round trip is normally fast, and the point is
  * specifically that a `required` answer drives the sheet's copy, not just
  * its existence. Failing open to `offered` after the window keeps this from
  * blocking the sheet indefinitely on a slow or silent witness — same posture
@@ -425,15 +425,15 @@ export const WitnessConnectionProvider: React.FC<WitnessConnectionProviderProps>
         logger.current.info(`✓ Witness auto-activated: ${announcement.name} (${connectionId})`)
 
         // Query this witness's Trust Task capabilities as soon as it's
-        // known, so a locality requirement (witness/session's `requiredExt`,
-        // locality-plan.md §10.3 item 8) is discoverable via
+        // known, so a locality requirement (witness/session's `requiredExt`)
+        // is discoverable via
         // `getWitnessLocalityRequirement` well before any BLE permission
         // prompt or session — not just on the peer relationship connection.
         void queryWitnessDiscovery(agent, connectionId).catch((e: Error) =>
           logger.current.warn(`Witness discovery query failed: ${e.message}`)
         )
 
-        // Witness-connect pre-flight sheet (§8.4 row 2, §10.3 item 8): both
+        // Witness-connect pre-flight sheet: both
         // platforms — on iOS the sheet's Allow is what triggers CoreBluetooth's
         // one-time system prompt, and priming it here is the difference
         // between a locality leg and none: left to the peripheral's first
@@ -441,7 +441,7 @@ export const WitnessConnectionProvider: React.FC<WitnessConnectionProviderProps>
         // before the user answers it (iPhone, 2026-09-13 device run). Only if
         // the user hasn't already answered it this install, and only if the
         // locality setting is still on (off means "never request Bluetooth
-        // permission" per §8.1 — nothing to prime). One
+        // permission" — nothing to prime). One
         // `localityPreflightPendingRef` guard keeps two witnesses connecting in
         // quick succession from both scheduling a prompt. A witness that
         // discovery-declares no locality leg at all (`off`) skips the sheet
@@ -537,7 +537,7 @@ export const WitnessConnectionProvider: React.FC<WitnessConnectionProviderProps>
   )
 
   /**
-   * The pre-flight sheet's answer (§10.3 item 8). Declining reuses the SAME
+   * The pre-flight sheet's answer. Declining reuses the SAME
    * `useLocalityConfirmation` setting Menu → App Settings → Secure Exchanges exposes —
    * there is no separate "advertise for this session" flag to invent; the
    * existing gate in `witnessCeremony.ts`/`ceremony.ts` (`isLocalityConfirmationPreferred`)

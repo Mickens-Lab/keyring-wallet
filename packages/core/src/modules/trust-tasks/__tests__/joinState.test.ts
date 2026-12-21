@@ -223,7 +223,7 @@ describe('where a join stands', () => {
     ).resolves.toMatchObject({ kind: 'removed', at: 'r' })
   })
 
-  // Phase 2b: a member's first visit waited on the status list (up to its
+  // A member's first visit waited on the status list (up to its
   // timeout) before anything showed. A local read answers from what the phone
   // holds: the card's revocation as last recorded, and no poll.
   it('local: a member at once from the recorded card, never the status list; an open request not asked', async () => {

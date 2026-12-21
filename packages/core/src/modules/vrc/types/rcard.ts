@@ -63,7 +63,7 @@ const DEFAULT_CONTEXTS = ['https://www.w3.org/2018/credentials/v1', 'https://exa
 // W3cCredential requires "VerifiableCredential" in the type array
 // We include both "VerifiableCredential" (required) and "RCardTemplate" (our specific type)
 const DEFAULT_TYPES = ['VerifiableCredential', 'RCardTemplate']
-/** The shared templateId every profile got before per-profile minting (§4.1) — the
+/** The shared templateId every profile got before per-profile minting — the
  *  signature of a pre-multi-profile legacy record, used only to detect one for migration. */
 export const LEGACY_SHARED_TEMPLATE_ID = 'rcard-basic-1'
 export const DEFAULT_LABEL = 'My Profile'
@@ -240,8 +240,7 @@ export const buildRCardTemplate = (input: RCardFormInput, options?: RCardCredent
     type: types,
     // Minted per-profile (equal to id) rather than the old shared constant, so
     // every profile — including the one created at onboarding — is already
-    // individually addressable for Credo storage queries. See
-    // docs/plans/editable-multi-profile-plan.md §4.1.
+    // individually addressable for Credo storage queries.
     templateId: options?.templateId ?? id,
     label: options?.label ?? DEFAULT_LABEL,
     jcard,

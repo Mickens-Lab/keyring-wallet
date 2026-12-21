@@ -36,7 +36,7 @@ export type WebsFetch = (
 export interface WebsLimits {
   /** did.json: a document of one key per current key, a few hundred bytes each. 64 KiB is far above any real one. */
   didJsonBytes: number
-  /** keri.cesr: grows by one event per anchoring (DBI §7.2 R6), about 0.4 KiB each. 512 KiB is about a thousand events,
+  /** keri.cesr: grows by one event per anchoring, about 0.4 KiB each. 512 KiB is about a thousand events,
    * well over a demo state's and still a bounded replay on the phone; a state that outgrows it is refused, not cut. */
   keriCesrBytes: number
   timeoutMs: number

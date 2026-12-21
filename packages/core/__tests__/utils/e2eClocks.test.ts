@@ -1,5 +1,5 @@
 /**
- * Gate efficiency item 3: test builds carry `E2E_CLOCKS=short` so a gate row
+ * Test builds carry `E2E_CLOCKS=short` so a gate row
  * waits a minute, not ten. These pin the real clocks the store build keeps, and
  * that only the exact value `short` changes anything.
  */

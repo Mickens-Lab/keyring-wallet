@@ -1,11 +1,11 @@
 /**
- * The pairing carriage (plan §3.2, §7.5).
+ * The pairing carriage.
  *
  * DRAFT #1386 at ceda53bca: the `deviceEnrol` path runs against a fake `auth/oob` service that follows the open
  * upstream pull request trustoverip/dtgwg-trust-tasks-tf #1386. Every request Keyring sends and every answer the fake
  * gives is checked against that draft's own schemas (`fixtures/auth-oob-draft-1386`). Nothing here is proven against
  * a real service: no VTA serves `auth/oob` today. One difference from the draft is deliberate and stated: the fake
- * takes a two-digit number on `deviceEnrol`, as §7.2 and §11 Q8 have it, where the draft's `MatchNumber` asks four.
+ * takes a two-digit number on `deviceEnrol`, where the draft's `MatchNumber` asks four.
  *
  * The fallback (`acl/grant` 0.3) and the entry read back (step 10) run against a fake access port.
  */
@@ -154,7 +154,7 @@ function fakeVta(options: { refuse?: Partial<Record<string, string>>; purpose?: 
         expect(identify).toMatchObject({ type: DEVICE_ENROL_TASK.identify, issuer: ADMIN, recipient: VTA })
         expect(identify.proof).toMatchObject({ proofPurpose: 'authentication' })
         expect(identify.payload).toMatchObject({ requestId: ID, approverKey: lock })
-        // Two digits, as §7.2 and §11 Q8 have it: the draft's MatchNumber asks four (a stated difference).
+        // Two digits: the draft's MatchNumber asks four (a stated difference).
         if ((identify.payload as { enteredNumber?: string }).enteredNumber !== NUMBER)
           return { refused: 'auth/oob/prove:numberMismatch' }
         step2 = answer(type, lock as string, {
@@ -464,7 +464,7 @@ describe('the P0 fallback: acl/grant 0.3 for the agent did:key', () => {
       method: 'grantApplication',
       arg: { contexts: ['keyring-agent-aaaaaaaaaa'], capabilities: ['memory-read'] },
     })
-    // CONTROL: the entry the plan first named for it, with no capability at all, is one a VTA refuses, and the refusal
+    // CONTROL: an entry with no capability at all is one a VTA refuses, and the refusal
     // is told as the VTA's, not as this phone lacking administrator access.
     const none = { ...noMemory, capabilities: { scope: 'none' as const } }
     expect(await carriage.grantFallback(VTA, K_T, none)).toEqual({ ok: false, refused: 'refused' })

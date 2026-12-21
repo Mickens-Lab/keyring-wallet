@@ -1,6 +1,6 @@
 /**
  * "Off by default" as a property the suite holds, not a line someone must notice (#1060 findings 15 and 19: with the
- * flag on, an agent can show Connected before §3.4's acceptance, and before Revoke exists). Each test reads a fresh
+ * flag on, an agent can show Connected before the VDC acceptance, and before Revoke exists). Each test reads a fresh
  * module, so no other suite's setter call can leak in.
  */
 

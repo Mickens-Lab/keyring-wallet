@@ -1,5 +1,5 @@
 /**
- * The seen ids (backlog 2, fb-C2): one record per (receiver, id), claimed in one step, kept across a restart, and
+ * The seen ids: one record per (receiver, id), claimed in one step, kept across a restart, and
  * dropped once past the 7-day window; and the last applied state of a type, which never moves back.
  */
 import type { Agent } from '@credo-ts/core'

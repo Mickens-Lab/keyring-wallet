@@ -542,7 +542,7 @@ describe("a community known only through another agent's identity", () => {
   })
 
   // Whose identity it is is read from this phone, after the journey: shown before, another agent's membership read
-  // as this agent's ("member", Leave) and then turned into "another agent's" (UI-smoothness plan, Phase 5).
+  // as this agent's ("member", Leave) and then turned into "another agent's".
   it("never shows another agent's membership as this agent's, not even while whose it is is read", async () => {
     let release: () => void = () => undefined
     mockPersonasRead = new Promise<void>((resolve) => (release = resolve))
@@ -694,7 +694,7 @@ describe("a community known only through another agent's identity", () => {
   })
 })
 
-// Phase 2b: a member saw the criteria and "How to join" until the journey read came back.
+// A member saw the criteria and "How to join" until the journey read came back.
 describe('the community screen, before it knows whether this phone is a member', () => {
   beforeEach(() => communityTarget.clear())
   afterEach(() => {

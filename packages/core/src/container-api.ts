@@ -93,7 +93,7 @@ export const COMPONENT_TOKENS = {
   COMPONENT_PIN_HEADER: 'component.pin-create-header',
   // How one exchanged R-Card is drawn in the VRC contacts list.
   COMPONENT_CONTACT_CARD: 'component.contact-card',
-  // How one of the owner's connected AI agents is drawn among the contacts (agent connect, §3.14): not an R-Card.
+  // How one of the owner's connected AI agents is drawn among the contacts: not an R-Card.
   COMPONENT_AGENT_CONTACT_CARD: 'component.agent-contact-card',
   COMPONENT_CONTACT_DETAILS_CRED_LIST_ITEM: 'component.contact-details-cred-list-item',
   // Extra per-contact content at the bottom of the contact details screen —

@@ -1,6 +1,6 @@
 /**
- * "Keep it connected" on the HCP path (step 7.29, C12; companion `2026-12-01-bam-1.md` §3 "The persistent act on the
- * HCP path", assumption 7, tests T9 and T10): the same act and sheet as the base path's step 7.28, sent as the
+ * "Keep it connected" on the HCP path (tests T9 and T10):
+ * the same act and sheet as the base path's, sent as the
  * person's Management Client, offered only once the VTA shows it serves H1's persistence act.
  *
  * The screens get one port, {@link HcpKeepConnectedPort}, with two functions:

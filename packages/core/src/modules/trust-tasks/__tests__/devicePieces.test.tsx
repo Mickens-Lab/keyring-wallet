@@ -1,5 +1,5 @@
 /**
- * The pieces of My devices (new-phone-new-device-plan.md §A, §B, §F): a
+ * The pieces of My devices: a
  * device's row, the "also open as you" notice, and naming this phone.
  */
 import { fireEvent, render } from '@testing-library/react-native'

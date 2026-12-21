@@ -1,7 +1,7 @@
 /**
- * Agent connect, the pieces the 7.7 screens share (plan §6; the UI/UX canvas, D41): the agent's contact card and its
+ * Agent connect, the pieces the connect screens share: the agent's contact card and its
  * token, the status chip, the memory picker and the memory-access notice; and the ConnectedAgents.* words in en, fr
- * and pt-br, with the proposals the plan does not have yet listed in PROPOSED_COPY.
+ * and pt-br, with the proposals not yet settled listed in PROPOSED_COPY.
  */
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import { readdirSync, readFileSync, statSync } from 'fs'
@@ -183,10 +183,11 @@ describe('ConnectedAgents words', () => {
       // no words, and it starts no check.
       'index.ts -> ConnectedAgentsRoot',
       'index.ts -> agentConnectFlag',
-      // P1's rooms switch (agentRoomsFlag.ts), exported for the Developer screen's "Agents in rooms (P1)" row (B3-Z):
+      // P1's rooms switch (agentRoomsFlag.ts), exported for the Developer screen's "Agents in rooms (P1)" row:
       // a switch, like agentConnectFlag, with no words.
       'index.ts -> agentRoomsFlag',
-      // D63 pairing's switch (d63Flag.ts), exported for its Developer row: a switch, like the two above, with no words.
+      // Sign-in style pairing's switch (d63Flag.ts), exported for its Developer row: a switch, like the two above,
+      // with no words.
       'index.ts -> d63Flag',
       'index.ts -> hcp/hcpFlag',
       'index.ts -> hcp/hcpServed',
@@ -195,7 +196,7 @@ describe('ConnectedAgents words', () => {
       'modules/trust-tasks/module/scanHeldRequests.ts -> hcp/approvals',
       'modules/trust-tasks/module/scanHeldRequests.ts -> hcp/types',
       'modules/trust-tasks/module/triggerLink.ts -> agentConnectFlag',
-      // The link reader takes an agent-connect 0.2 code only while the D63 switch is on, and reads its `_m` with the
+      // The link reader takes an agent-connect 0.2 code only while d63Flag is on, and reads its `_m` with the
       // pairing's own mediator list. No words.
       'modules/trust-tasks/module/triggerLink.ts -> d63Flag',
       'modules/trust-tasks/module/triggerLink.ts -> pairClaim/mediators',
@@ -209,7 +210,7 @@ describe('ConnectedAgents words', () => {
       // My devices marks a row that reads as an AI agent with the same "AI agent" tag (the existing Rooms.AgentBadge
       // string); such a row is there only when the AI agents screen does not offer it. No new words.
       'modules/trust-tasks/screens/DeviceRow.tsx -> components/AgentMark',
-      // 7.16's second entrance (backlog 4 part 1): the VTA home's "Your memories" row, drawn only with the P1 switch on.
+      // Delete memory's second entrance: the VTA home's "Your memories" row, drawn only with the P1 switch on.
       'modules/trust-tasks/screens/VtaAgentHome.tsx -> agentRoomsFlag',
       // Your profile (12-05): My VTA's row, only where the VTA serves HCP (the same gate as the AI agents' row).
       'modules/trust-tasks/screens/VtaAgentHome.tsx -> hcp/hcpFlag',
@@ -296,7 +297,7 @@ describe('ConnectedAgents words', () => {
       'screens/agents/AgentDetailsScreen.tsx -> actWait',
       'screens/agents/AgentDetailsScreen.tsx -> actionLine',
       'screens/agents/AgentDetailsScreen.tsx -> actions',
-      // T3: the details' P1 lines and "Answers other people", and 7.16's first entrance, the details' "Your
+      // The details' P1 lines and "Answers other people", and Delete memory's first entrance, the details' "Your
       // memories": all P1, given only with the rooms switch on.
       'screens/agents/AgentDetailsScreen.tsx -> agentRoomsFlag',
       'screens/agents/AgentDetailsScreen.tsx -> chat/useAgentChat',
@@ -329,7 +330,7 @@ describe('ConnectedAgents words', () => {
       'screens/agents/AgentMemoriesScreen.tsx -> screens/MemoriesListView',
       'screens/agents/AgentNoVta.tsx -> screens/AgentPrerequisiteView',
       'screens/agents/AiAgentsScreen.tsx -> ConnectedAgentsProvider',
-      // T3: the list's "Answers other people" line, only with the rooms switch on.
+      // The list's "Answers other people" line, only with the rooms switch on.
       // IN-1283: what is open says so to a code that arrives meanwhile (agentCode.ts).
       'screens/agents/AiAgentsScreen.tsx -> agentCodeHooks',
       'screens/agents/AiAgentsScreen.tsx -> agentRoomsFlag',
@@ -340,8 +341,8 @@ describe('ConnectedAgents words', () => {
       'screens/agents/AiAgentsScreen.tsx -> components/agentStyle',
       // HCP only where the VTA serves it (Alberto, 2026-12-02): the tab asks the lane, not the flag.
       'screens/agents/AiAgentsScreen.tsx -> hcp/useHcpLane',
-      // The filled-in pairing command on the connect form and the scan view's paste step, a stopgap until D63
-      // (Alberto 12-02): the screens read it with usePairCommand for the row's Share. TODO(D63): remove.
+      // The filled-in pairing command on the connect form and the scan view's paste step, a stopgap until
+      // sign-in style pairing: the screens read it with usePairCommand for the row's Share. TODO: remove.
       'screens/agents/AiAgentsScreen.tsx -> pairCommand',
       'screens/agents/AiAgentsScreen.tsx -> removals',
       'screens/agents/AiAgentsScreen.tsx -> screens/AgentListView',
@@ -352,7 +353,7 @@ describe('ConnectedAgents words', () => {
       'screens/agents/ConnectAgentScreen.tsx -> agentCodeHooks',
       'screens/agents/ConnectAgentScreen.tsx -> chat/useAgentChat',
       'screens/agents/ConnectAgentScreen.tsx -> components/AgentActionNotice',
-      // The pairing command, as for AiAgentsScreen above. TODO(D63): remove.
+      // The pairing command, as for AiAgentsScreen above. TODO: remove.
       'screens/agents/ConnectAgentScreen.tsx -> pairCommand',
       'screens/agents/ConnectAgentScreen.tsx -> pairing',
       'screens/agents/ConnectAgentScreen.tsx -> removals',
@@ -389,7 +390,7 @@ describe('ConnectedAgents words', () => {
       'screens/agents/HcpNoticePoll.tsx -> hcp/hooks',
       'screens/agents/HcpWhatItSawScreen.tsx -> hcp/hooks',
       'screens/agents/HcpWhatItSawScreen.tsx -> hcp/screens/HcpWhatItSawView',
-      // Q11 piece 2: the linked views over made-up example records, opened only from Developer options. It reads no
+      // The linked views over made-up example records, opened only from Developer options. It reads no
       // store and revokes nothing.
       'screens/agents/LinkedAgentsPreviewScreen.tsx -> components/AgentMark',
       'screens/agents/LinkedAgentsPreviewScreen.tsx -> components/agentStyle',
@@ -398,9 +399,9 @@ describe('ConnectedAgents words', () => {
       'screens/agents/LinkedAgentsPreviewScreen.tsx -> linked/screens/LinkedAgentDetailsView',
       'screens/agents/LinkedAgentsPreviewScreen.tsx -> linked/screens/LinkedAgentRow',
       'screens/agents/LinkedAgentsPreviewScreen.tsx -> linked/screens/LinkedRevokeSheet',
-      // A memory's items (step 7.31 part 2), and "Add to my profile" (§3.19): drawn only where the VTA serves HCP, and
+      // A memory's items, and "Add to my profile": drawn only where the VTA serves HCP, and
       // sent only through "Add a note"'s own save; what this phone added this session reads "On your profile". Its
-      // "Add a memory", Edit and Delete sheets (step 7.31 part 3).
+      // "Add a memory", Edit and Delete sheets.
       'screens/agents/MemoryItemsScreen.tsx -> ConnectedAgentsProvider',
       'screens/agents/MemoryItemsScreen.tsx -> addedToProfile',
       'screens/agents/MemoryItemsScreen.tsx -> hcp/hooks',
@@ -794,7 +795,7 @@ describe('MemoryAccessNotice', () => {
     expect(tree.queryByText('ConnectedAgents.LostAccessTo')).toBeNull()
     fireEvent.press(tree.getByTestId(id('MemoryAccessRestore')))
     expect(onRestore).toHaveBeenCalledTimes(1)
-    // Revoke is step 7.10's: no button until it is passed in.
+    // Revoke: no button until it is passed in.
     expect(tree.queryByTestId(id('MemoryAccessRevoke'))).toBeNull()
   })
 

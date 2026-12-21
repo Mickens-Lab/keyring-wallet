@@ -1,5 +1,5 @@
 /**
- * The memories list, edit and delete on HCP (step 7.29, C10, T16) as the person's Management Client: Keyring sends
+ * The memories list, edit and delete on HCP as the person's Management Client: Keyring sends
  * `hcp/export`, `hcp/entries/get`, `revise` and `withdraw` to its own VTA through the same {@link HcpVtaPort} every
  * other HCP task uses, so they are signed by the manager identity as the Management Client's own request, and carry
  * NO `accessToken`. Measured live (VTI 3ae5defd, 2026-12-02), see

@@ -12,13 +12,11 @@ import { accessRequestDisplayHandler } from './display'
 /**
  * The Approver, as a demo profile.
  *
- * R5's registry proven end to end on a genuinely new Trust Task type: one
+ * The open Trust Task registry proven end to end on a genuinely new type: one
  * wallet asks a connected contact for access to something concrete, the
  * other wallet renders the request and answers, and the signed decision
  * travels back over the same connection — riding an EXISTING VRC
- * relationship rather than a new identity mechanism. See the companion doc
- * (docs/plans/reference-app-sdk-packaging/2026-09-06-agent.md) for why this
- * scenario and this Type URI.
+ * relationship rather than a new identity mechanism.
  *
  * UI placement: the demo's trigger + inbox render per-contact, on that
  * contact's Contact Details screen, via
@@ -44,10 +42,8 @@ import { accessRequestDisplayHandler } from './display'
  * but this fork's actual tab navigation (`TabStack.tsx`,
  * `initialRouteName={TabStacks.ContactStack}`) never routes to that stack at
  * all — `Home.tsx` is unreachable dead code in this build, not a bug in this
- * profile. The very first e2e run against it (see the companion doc) hung
- * waiting for a button that could never appear, which is exactly how "read
- * the code, don't assume" earned its place in this plan's own running list of
- * overestimates (2026-09-04-bm.md). Because `Home.tsx` stays unreachable, a
+ * profile. The very first e2e run against it hung
+ * waiting for a button that could never appear. Because `Home.tsx` stays unreachable, a
  * person elsewhere in the app has no organic way to learn an access request
  * arrived once the trigger+inbox moved off the always-visible Wallet tab —
  * `ApproverGlobalListener`, registered on the new
@@ -57,8 +53,7 @@ import { accessRequestDisplayHandler } from './display'
  * When BOTH profiles are installed and a build needs to demo just one of
  * them, the `ACTIVE_DEMO_PROFILE` env var (wired in `demo-profiles/index.ts`
  * / `App.tsx`) selects a single active profile rather than registering all
- * of them — this is the "at least a minimal way to choose which is active"
- * requirement D asked for.
+ * of them — a minimal way to choose which one is active.
  */
 export const approverProfile: DemoProfile = {
   id: 'approver',
@@ -73,7 +68,7 @@ export const approverProfile: DemoProfile = {
     registerTrustTaskDisplay(container)
     trustTaskDisplayRegistry.register(accessRequestDisplayHandler)
 
-    // 2. The engine-side registration (R5): registerTrustTask({ spec,
+    // 2. The engine-side registration: registerTrustTask({ spec,
     //    orchestration, renderer }) — here split into registerApproverTaskType
     //    (engine) and the display registration above, called together at
     //    profile-registration time. See ceremony.ts for why they aren't one

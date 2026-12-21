@@ -152,8 +152,8 @@ export const SHARED_CONNECT_TRIGGER_FLOW: TriggerFlow = {
 }
 
 /**
- * Agent connect's P0 fallback (docs/plans/agent-connect-plan.md §3.2): the agent's session shows its throwaway
- * `did:key` `K_t` as `_from`. The type URI is Keyring's proposal (ledger AC-16), not registered; read only behind
+ * Agent connect's P0 fallback: the agent's session shows its throwaway
+ * `did:key` `K_t` as `_from`. The type URI is Keyring's proposal, not registered; read only behind
  * the agent-connect developer flag.
  */
 export const AGENT_CONNECT_FLOW = `https://${TRIGGER_LINK_HOST}/vti/flow/agent-connect`
@@ -167,7 +167,7 @@ export const AGENT_CONNECT_MAX_LIFETIME_SECONDS = 300
 /**
  * The fallback flow, as this reader takes it: a `did:key` contact, an expiry required and at most 5 minutes ahead,
  * at most 251 bytes, a draft 0.1. Not carried through by the scanner (`implemented: false`): only the connect
- * screen reads it, inside "Connect an agent" (step 7.7). The VTA's own `auth/oob` link is the sign-in flow and is
+ * screen reads it, inside "Connect an agent". The VTA's own `auth/oob` link is the sign-in flow and is
  * not held to the byte limit here: TODO(0.1(h)) once its length with a real VTA DID is measured.
  */
 export const AGENT_CONNECT_TRIGGER_FLOW: TriggerFlow = {
@@ -183,19 +183,22 @@ export const AGENT_CONNECT_TRIGGER_FLOW: TriggerFlow = {
 }
 
 /**
- * D63 pairing's code (docs/plans/agent-connect-plan/2026-12-01-bam-4.md finding 3): the same flow at 0.2, which adds
- * `_m` (the mediator both sides meet on) and `_n` (the agent's own name). Read only while the D63 developer switch is
+ * Sign-in style pairing's code: the same flow at 0.2, which adds
+ * `_m` (the mediator both sides meet on) and `_n` (the agent's own name). Read only while its developer switch is
  * on; with it off, 0.2 is refused as before.
  */
 export const AGENT_CONNECT_D63_MINOR = 2
 
-/** The agent-connect flow with D63's 0.2 read as well as 0.1. Same limits: 251 bytes, 5 minutes, a `did:key`. */
+/**
+ * The agent-connect flow with sign-in style pairing's 0.2 read as well as 0.1. Same limits: 251 bytes, 5 minutes, a
+ * `did:key`.
+ */
 export const AGENT_CONNECT_D63_TRIGGER_FLOW: TriggerFlow = {
   ...AGENT_CONNECT_TRIGGER_FLOW,
   supported: { '0': [1, AGENT_CONNECT_D63_MINOR] },
 }
 
-/** The most of `_n` kept, in characters (bam-5 R10). */
+/** The most of `_n` kept, in characters. */
 export const AGENT_NAME_MAX = 20
 
 /** A string's length in UTF-8 bytes, counted without an encoder. */
@@ -280,8 +283,8 @@ export type TriggerAccept = {
    */
   site?: true
   /**
-   * `_m` read to the mediator's host (bam-5 R10), only for an agent-connect 0.2 link. The phone signs in there and names
-   * it in its claim (R11).
+   * `_m` read to the mediator's host, only for an agent-connect 0.2 link. The phone signs in there and names
+   * it in its claim.
    */
   mediator?: string
   /**
@@ -300,7 +303,7 @@ const UI_FOR_REASON: Record<string, TriggerUi> = {
   'unsupported-vid': 'update',
   'unknown-flow': 'update',
   'unsupported-version': 'update',
-  // bam-5 R10: "This code uses a mediator your Keyring doesn't know. Update Keyring."
+  // "This code uses a mediator your Keyring doesn't know. Update Keyring."
   'unknown-mediator': 'update',
   expired: 'expired',
   'no-common-transport': 'unreachable',
@@ -509,7 +512,7 @@ type ParsedType = { uri: string; base: string; path: string; host: string; major
  * The host and path of an absolute `scheme://host/path` URI, read off the string. Never `new URL(...).pathname`:
  * React Native's URL (0.81, Libraries/Blob/URL.js) appends `/` to a URL with no `?` or `#`, so on a phone the
  * pathname of `https://host/vti/flow/shared-connect` is `/vti/flow/shared-connect/` while jest's (Node's) has no
- * trailing `/`. The WP9 live run (2026-11-07) caught a link built that way carrying `_type=…/shared-connect//0.1`.
+ * trailing `/`. A live run (2026-11-07) caught a link built that way carrying `_type=…/shared-connect//0.1`.
  *
  * For Keyring's own flow URIs (a flow's `typeBase`, always lower-case, no userinfo, no port), where it reads what
  * Node's `URL` reads (`host`, `pathname`). The `_type` a link carries is not read here but by `parseType`, with
@@ -686,7 +689,7 @@ export function readTrigger(
     task = { uri: type.uri, major: type.major, minor: type.minor }
   }
 
-  // 8a. D63's members (bam-4 finding 3, bam-5 R10), on an agent-connect 0.2 link only. `_m` must be there: without it
+  // 8a. Sign-in style pairing's members, on an agent-connect 0.2 link only. `_m` must be there: without it
   // the phone has no mediator to meet the agent on. On any other link both stay ignored, as before.
   let d63: { mediator: string; agentName?: string } | undefined
   if (flow?.typeBase === AGENT_CONNECT_FLOW && task?.major === 0 && task.minor === AGENT_CONNECT_D63_MINOR) {
@@ -875,14 +878,14 @@ export function selectService(
 }
 
 /**
- * Shared-connect reaches the inviter over TSP first, then DIDComm v2 (plan §2,
- * design 7). One constant, so flipping the preference is one edit.
+ * Shared-connect reaches the inviter over TSP first, then DIDComm v2.
+ * One constant, so flipping the preference is one edit.
  */
 export const SHARED_CONNECT_CARRIAGE_PREFERENCE: string[] = ['tsp', 'didcomm']
 
 /**
  * The service spellings read as each binding. TSP has no agreed spelling
- * across stacks (companion §2.1): Keyring and the VTA write `TSPTransport`
+ * across stacks: Keyring and the VTA write `TSPTransport`
  * with a string endpoint (a mediator DID or URL), the TSP reference writes
  * `tsp` with a `{uri}` object. `dm` is numalgo 2's abbreviation of
  * `DIDCommMessaging`. Matched on type, never on id.

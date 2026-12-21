@@ -1,5 +1,5 @@
 /**
- * "Who approves": the people who approve for this person on their agent (trusted-approver plan §4 step 3), and the
+ * "Who approves": the people who approve for this person on their agent, and the
  * people this person approves for.
  *
  * A contact who said yes to an offer (approverRole.ts) waits here until the person adds them: adding writes the one
@@ -96,7 +96,7 @@ export const TrustedApproversIds = {
   accepted: (connectionId: string) => `TrustedApproverAccepted_${connectionId}`,
   add: (connectionId: string) => `TrustedApproverAdd_${connectionId}`,
   notNow: (connectionId: string) => `TrustedApproverNotNow_${connectionId}`,
-  // "Set aside (n)" (Alberto, 278.19; cf's D2): the yeses "Not now" kept, each still addable or forgotten.
+  // "Set aside (n)": the yeses "Not now" kept, each still addable or forgotten.
   setAside: 'TrustedApproversSetAside',
   setAsideOpen: 'TrustedApproversSetAsideOpen',
   setAsideRow: (connectionId: string) => `TrustedApproverSetAside_${connectionId}`,
@@ -1664,7 +1664,7 @@ const VtaTrustedApprovers: React.FC = () => {
                 rowWaiting(did)
               )
             )}
-            {/* "Set aside (n)", at the end of My approvers (cf's D2): the yeses "Not now" kept. Closed, one row; open,
+            {/* "Set aside (n)", at the end of My approvers: the yeses "Not now" kept. Closed, one row; open,
             a row per person, each opening their page (what was checked, what they would approve, Add and Forget).
             Nothing is sent to them. */}
             {aside.length > 0 ? (

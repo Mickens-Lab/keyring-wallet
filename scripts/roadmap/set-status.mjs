@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Moves roadmap cards forward when a release carries them (docs/plans/public-roadmap-plan.md §8, "PRs and
-// releases"). The release flows call it with the PRs a build contains; each PR's `Refs` cards move to Testing,
+// Moves roadmap cards forward when a release carries them.
+// The release flows call it with the PRs a build contains; each PR's `Refs` cards move to Testing,
 // and "Shipped in" gets the release number the first time. A card is never moved back, and a card already
 // past the target is left alone. A card already at the target keeps its status but still gets a missing "Shipped
 // in": it may have been moved by hand, or the text write may have failed on an earlier run. Running it twice

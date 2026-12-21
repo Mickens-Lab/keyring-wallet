@@ -1,5 +1,5 @@
 /**
- * Claim your agent (own_agent_subtask.md §1, §7): a person with only a phone
+ * Claim your agent: a person with only a phone
  * and an agent host's website makes an agent and owns it from Keyring.
  *
  * The steps follow the host's own wizard: the agent's address first (the
@@ -218,7 +218,7 @@ const VtaCreateAgent: React.FC = () => {
   const refusalLine = (reason: DeviceRefusalReason, code?: string) =>
     t(`CreateAgent.Device.${reason}`, { code: code ?? '' })
 
-  /** Backup, last turn: this phone approves the other phone's code (plan §4). */
+  /** Backup, last turn: this phone approves the other phone's code. */
   // The other device's name on this agent (IN-123): a plain default by the
   // kind of code until the person types their own.
   const [deviceName, setDeviceName] = useState<string | undefined>()

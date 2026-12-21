@@ -1,5 +1,5 @@
 /**
- * Witness ceremony tests — wallet side of §9 step 5. A fake witness answers
+ * Witness ceremony tests — wallet side. A fake witness answers
  * through the same inbound seam the real dispatch uses
  * (resolveWitnessResponse), so the ceremony's thread correlation, proof
  * gates, and the VWC's task binding (§4.9.1 taskContext + §4.9.3
@@ -404,8 +404,8 @@ describe('runWitnessSession', () => {
     })
   })
 
-  // VSC migration plan §6 V3: D6 (subject binding) and D8 (predicate
-  // acceptance), against the real digest primitives (taskDigestMultibase,
+  // The VSC migration: subject binding and predicate
+  // acceptance, against the real digest primitives (taskDigestMultibase,
   // digestBytesEqual) and the real @bifold/dtg-vocab accept-list — not
   // mocked, so a real mismatch is what actually fails these tests, not an
   // assertion that trusts its own fixture.
@@ -448,8 +448,8 @@ describe('runWitnessSession', () => {
      * fallback (matching cred-spec pin 94af2d8's top-level placement, and
      * WitnessTaskSessions.placeTaskContext/placeTaskDigestMultibase's actual
      * vsc-shape emission). Keeping both here isn't required for THIS
-     * fixture's own read anymore, but does still matter for D8's real
-     * @bifold/dtg-vocab accept-list check below, which expects D4's
+     * fixture's own read anymore, but does still matter for predicate acceptance's real
+     * @bifold/dtg-vocab accept-list check below, which expects the
      * top-level placement independent of this ceremony's own dual-read.
      */
     function withVsc(vsc: Record<string, unknown>) {

@@ -1,6 +1,6 @@
 /**
  * The trigger-link reader and service selection for the shared-connect flow
- * (relationship over TSP, plan WP1 and WP2): a `did:peer` contact behind a
+ * (relationship over TSP): a `did:peer` contact behind a
  * developer flag, and the TSP / DIDComm service spellings.
  */
 import { setSharedConnectEnabled, setSharedConnectLabelEnabled } from '../module/sharedConnectFlag'

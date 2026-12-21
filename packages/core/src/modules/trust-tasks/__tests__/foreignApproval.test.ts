@@ -1,5 +1,5 @@
 /**
- * Approving for someone else's agent (trusted-approver plan §9, T2). Jordan's phone said yes to being Sam's approver;
+ * Approving for someone else's agent. Jordan's phone said yes to being Sam's approver;
  * Sam's agent now asks it about a task. Shown only from an agent this phone approves for, checked against THAT agent;
  * the decision goes to that agent, signed and sealed as this phone's manager DID; and only that agent's own reply,
  * threaded to the decision and proven, answers it.

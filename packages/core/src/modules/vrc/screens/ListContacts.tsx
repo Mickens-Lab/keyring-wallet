@@ -46,7 +46,7 @@ import ExchangesInFlight from '../components/ExchangesInFlight'
 import { useContactLinks } from '../contacts/useContactLinks'
 import type { ContactCardProps } from '../../../types/contact-card'
 
-/** One of the owner's AI agents, as the contacts list draws it (§3.14, frame 25). */
+/** One of the owner's AI agents, as the contacts list draws it. */
 type AgentContactRow = { agentId: string; name: string; handle: string }
 
 const isAgentRow = (item: ContactCredentialDetails | AgentContactRow): item is AgentContactRow => 'agentId' in item
@@ -113,7 +113,7 @@ const ListContacts: React.FC = () => {
   )
 
   // Helper function to check if any of this contact's VWCs confirmed locality
-  // (BLE co-presence) — locality-plan.md §8.2/§9.1. Any confirmed VWC is
+  // (BLE co-presence). Any confirmed VWC is
   // enough, same "any, not all" rule as hasWitnessCredential above.
   const hasLocalityConfirmed = useCallback(
     (contactIssuerId: string): boolean => {
@@ -345,7 +345,7 @@ const ListContacts: React.FC = () => {
   }
 
   // An agent opens its chat here, as from Messages, so Back is this list. With no agent chat to open, its details in My
-  // Agent, over that stack's own screens (§3.14).
+  // Agent, over that stack's own screens.
   const openAgent = (agent: AgentContactRow, chat: boolean) => {
     if (chat) return navigation.navigate(Screens.AgentChat, { agentId: agent.agentId, name: agent.name })
     return (navigation as unknown as StackNavigationProp<RootStackParams>).navigate(Stacks.TabStack, {
@@ -415,7 +415,7 @@ export default ListContacts
  * One contact, with its hardware verification from the facts every screen
  * shares (contacts/useContactFacts): verified once, not again here and again on
  * the contact's page. While evidence the contact carries is checked, the card
- * may hold the badge's place (UI-smoothness plan, Phase 4).
+ * may hold the badge's place.
  */
 const ContactRow: React.FC<{
   Card: React.FC<ContactCardProps>

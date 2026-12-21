@@ -1,5 +1,5 @@
 /**
- * The Developer rows for state-verified approvers (trusted-approver plan, stage 2, S1): each shows only while the
+ * The Developer rows for state-verified approvers: each shows only while the
  * switches above it hold, remote offs included, read live from bifold. "State-verified approvers" needs trusted
  * approvers; "Trust the test state (K0)" needs both; the three K0 actions need the test-state setting too.
  */

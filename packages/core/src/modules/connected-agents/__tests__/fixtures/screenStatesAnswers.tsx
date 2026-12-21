@@ -1,8 +1,8 @@
 /**
- * "Answers other people" and the P1 lines in the details and the list (step 7.14; canvas frames 12 to 16), drawn from
+ * "Answers other people" and the P1 lines in the details and the list, drawn from
  * props for the screen catalogue: e2e/lib/agent-connect-screens.answers.json lists them. Views only: the props are
- * shaped as the seam gives `useAnswersOthers` and the record's `handle`, `persona` and `actNames` (backlog 3 Section B),
- * and nothing here is reachable from the app. Made-up names only, as the canvas draws them.
+ * shaped as the seam gives `useAnswersOthers` and the record's `handle`, `persona` and `actNames`,
+ * and nothing here is reachable from the app. Made-up names only.
  */
 import React from 'react'
 
@@ -51,7 +51,7 @@ const COUNTS = {
   [HEALTH.id]: { count: 1240, lastChange: '26 November', rose: 830, failed: false },
 }
 
-/** The details as frame 16 draws them: added to a room as "Ada", the access names as the frame lists them. */
+/** The details: added to a room as "Ada", with its access names. */
 export const detailsRooms = () => (
   <AgentDetailsView
     agent={detailsAgent()}

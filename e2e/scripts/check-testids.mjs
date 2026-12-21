@@ -559,7 +559,7 @@ export const manifestDrift = (synced, upstream) => {
   return { ok: !changed, added: added.sort(), removed: removed.sort(), changed }
 }
 
-/** The manifest's path: packages/core is a workspace of this repository (Phase 2 of the fold; bifold/packages/core between
+/** The manifest's path: packages/core is a workspace of this repository (since the move; bifold/packages/core between
  * the fold and the move, the pinned submodule's packages/core before). */
 export const FOLDED_MANIFEST = 'packages/core/testids.json'
 
@@ -567,7 +567,7 @@ export const FOLDED_MANIFEST = 'packages/core/testids.json'
  * packages/core/testids.json as this repository carries it, read from the WORKING TREE: the file sync-testids.sh copies,
  * and in CI the same bytes as HEAD's, so an uncommitted regeneration is checked as what the sync will copy. (While the
  * framework was the bifold submodule this read the manifest at the pinned commit and never the submodule's working
- * tree, which could sit anywhere; the fold made the file part of this tree, and Phase 2 put it at packages/core.)
+ * tree, which could sit anywhere; the fold made the file part of this tree, and the move put it at packages/core.)
  * `sha` is the tree id of packages/core at HEAD, a label for the message; `{ skipped }` when the file cannot be read
  * here, never a silent pass (CI fails on a skip).
  */

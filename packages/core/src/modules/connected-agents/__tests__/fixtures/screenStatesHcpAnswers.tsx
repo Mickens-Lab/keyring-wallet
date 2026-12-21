@@ -1,5 +1,5 @@
 /**
- * "Answers other people" on an HCP agent (step 7.29, C5; backlog 4 part 11), drawn from props for the screen
+ * "Answers other people" on an HCP agent, drawn from props for the screen
  * catalogue (screenCatalogue.test.tsx), one per entry of e2e/lib/agent-connect-screens.hcp-answers.json. Each view is
  * the real view model's (`hcpAnswersView`), and each change answer is one `changeHcpAnswers` can give. Test support,
  * not a test.

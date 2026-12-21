@@ -11,7 +11,7 @@ export interface RevokeAgentSheetProps {
   /** The name the owner gave the agent. */
   name: string
   /**
-   * Whether the agent was added to any room. Without rooms (all of P0) the body is §6's no-room form, ""<name>" will
+   * Whether the agent was added to any room. Without rooms (all of P0) the body is the no-room form, ""<name>" will
    * stop chatting with you and lose access to your memory. Past messages stay. You can connect it again later."; with
    * rooms it also names the 4-hour tail of a room permission already held.
    */
@@ -26,7 +26,7 @@ export interface RevokeAgentSheetProps {
   onKeep: () => void
 }
 
-// Canvas frame 19 (docs/plans/agent-connect-plan/canvas/19-revoke.png), drawn at 2x: 16 pt sides, a 22 pt title, a
+// The design: 16 pt sides, a 22 pt title, a
 // 17 pt body, and two full-width 52 pt buttons, "Revoke" filled in the danger red and "Keep" outlined in Keyring's
 // purple.
 // The name is shown as typed: i18next's default escaping would print "Maya's tutor" as "Maya&#39;s tutor".
@@ -45,13 +45,13 @@ const styles = StyleSheet.create({
 })
 
 /**
- * The Revoke sheet (§6 mockup 17, canvas frame 19; §3.9): "Revoke "<name>"?", a body that names the agent again and
+ * The Revoke sheet: "Revoke "<name>"?", a body that names the agent again and
  * says what stops (so the person sees which agent they are cutting) and that it can be connected again, what remains
  * after it, and "Revoke" /
- * "Keep". A view: "Revoke" calls `onRevoke`, and when the revoke is not confirmed the sheet shows §6's Revoke
+ * "Keep". A view: "Revoke" calls `onRevoke`, and when the revoke is not confirmed the sheet shows the Revoke
  * incomplete or Revoke not confirmed line with "Try again". The contents only: the agent details present it in their
  * bottom sheet. It never says the revoke is immediate: a room permission already held can work for up to 4 hours
- * (§3.9, step 7.10). P0 has no "Also delete what it remembered" row: the canvas draws it for P2 (step 7.18).
+ * . P0 has no "Also delete what it remembered" row: the design has it for P2.
  */
 const RevokeAgentSheet: React.FC<RevokeAgentSheetProps> = ({ name, hasRooms, onRevoke, onKeep }) => {
   const { t } = useTranslation()
@@ -71,7 +71,7 @@ const RevokeAgentSheet: React.FC<RevokeAgentSheetProps> = ({ name, hasRooms, onR
       const result = await onRevoke()
       if (mounted.current) setOutcome(result)
     } catch {
-      // No record, or one that has no revoke (§3.10's states): nothing was sent, and the sheet stays as it was.
+      // No record, or one in a state that has no revoke: nothing was sent, and the sheet stays as it was.
     } finally {
       if (mounted.current) setBusy(false)
     }

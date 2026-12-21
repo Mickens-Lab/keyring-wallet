@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Whether tonight's nightly runs the link legs (linkwait, linkfail, pnmlink). W1 of
-// docs/plans/farm-test-footprint-plan.md (IN-560): they leave the nightly's fixed list and run only when
+// Whether tonight's nightly runs the link legs (linkwait, linkfail, pnmlink).
+// They leave the nightly's fixed list and run only when
 //   (a) a change touches linking: a path rule on last night's pin to tonight's, packages/ paths included (changed.mjs
 //       maps diffs only through testIDs, so VtaClient.ts and vtaAgent.ts come back "unmapped");
 //   (b) a runner VTA's or pnm's version changed: the VTA's `info.version` from <url>/openapi.json, and the sha256 of

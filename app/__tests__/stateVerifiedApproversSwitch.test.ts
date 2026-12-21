@@ -1,6 +1,6 @@
 /**
- * The state-verified approvers switch and the "Trust the test state (K0)" setting (trusted-approver plan, stage 2,
- * S1): Developer settings turn each on, off by default; a toggle saves it under its own key; on load the saved choice
+ * The state-verified approvers switch and the "Trust the test state (K0)" setting:
+ * Developer settings turn each on, off by default; a toggle saves it under its own key; on load the saved choice
  * wins. Turning either off for everyone is bifold's remote offs (STATE_VERIFIED_APPROVERS_REMOTE_OFF,
  * TRUSTED_APPROVERS_REMOTE_OFF, SEDI_KERI_REMOTE_OFF), and they must beat a saved "on". So these rows use bifold's
  * real switches, not mocks, and read them the way every screen does, through is…Enabled().

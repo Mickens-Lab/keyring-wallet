@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Phase 2 of the openvtc interop harness (docs/plans/openvtc-interop-harness-plan.md):
+// Phase 2 of the openvtc interop harness:
 // the mirror of Phase 1 — a Keyring build as VETTER, the real openvtc TUI as
 // APPLICANT, every step asserted on both sides and at the community. The gate
 // runs it from e2e/gate/legs/p2.sh.

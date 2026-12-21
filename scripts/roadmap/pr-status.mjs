@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Moves a roadmap card to "In progress" when a pull request that refers to it opens
-// (docs/plans/public-roadmap-plan.md §8, "PRs and releases"). A PR names its cards with `Refs #N` or
+// Moves a roadmap card to "In progress" when a pull request that refers to it opens.
+// A PR names its cards with `Refs #N` or
 // `Refs owner/repo#N`, never `Closes`. Only a card in Requested, Under review or Planned moves: one already in
 // progress, testing or shipped is never moved back. It writes no text anywhere, so nothing here needs the scan.
 //

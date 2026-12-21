@@ -362,7 +362,7 @@ export interface WakeChannel {
 
 /**
  * Tell the agent how to wake this phone: the handle a push gateway gave for its
- * push token (docs/plans/push-notifications-plan.md §4.4). The agent records
+ * push token. The agent records
  * it, computes who may wake the phone (itself, plus any suggested trigger it
  * accepts) and provisions the gateway; that last step is best effort on the
  * agent's side and never reported here (vta-service `trust_tasks/device.rs`,
@@ -382,7 +382,7 @@ export async function setThisDeviceWake(
 /**
  * Stop the agent waking this phone: `set-wake` with no handle clears the
  * channel. Sent before this phone unlinks, since the gateway has no unregister
- * and the agent's disable and wipe leave a wake channel in place (plan §8).
+ * and the agent's disable and wipe leave a wake channel in place.
  */
 export async function clearThisDeviceWake(port: AgentDevicePort): Promise<WakeChannel> {
   return toWakeChannel(await port.task(AGENT_DEVICE_TASK.setWake, {}))

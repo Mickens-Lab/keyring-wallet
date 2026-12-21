@@ -1,5 +1,5 @@
 /**
- * The TSP 1.0 probe's policy (cutover plan §6.2 and its approval changes):
+ * The TSP 1.0 probe's policy:
  * at most one probe per peer per hour whatever the outcome, a day's back-off
  * after a probe the peer ignored while answering otherwise, "inconclusive"
  * when the peer answered nothing at all, and the TSP 1.0 record carrying its

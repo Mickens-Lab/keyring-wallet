@@ -1,20 +1,20 @@
 /**
  * The agent VDC: the owner's DTG Verifiable Delegation Credential for an AI agent they connected, and the agent's
- * acceptance of it (docs/plans/agent-connect-plan.md §3.4).
+ * acceptance of it.
  *
  * Read against the DTG Credentials specification at `trustoverip/dtgwg-cred-spec` `3fbaeb6` (upstream `main`,
  * 2026-11-24), `spec/body.md`: "Base Structure", "Context Versions", "Digest Encoding", "VDC (Verifiable Delegation
  * Credential)" and "Delegation Edges". `scripts/openvtc/PINS.json` pins that commit since #1042.
  *
  * What it is here: a record of whose agent this is, never presented in room operations, and carrying no authority
- * (the ACL entry is the authority, §3.3). So this module builds, checks and re-issues; it signs and verifies proofs
+ * (the ACL entry is the authority). So this module builds, checks and re-issues; it signs and verifies proofs
  * only through what it is given:
  *
  * - the signer: the grant is signed as the persona by the owner's VTA with `keys/sign-document/0.1` and the persona's
- *   `signingKeyId` (step 0.1(f), measured on VTA 0.84.0 and 0.87.0): {@link vtaVdcSigner}. The answer is the credential
+ *   `signingKeyId` (measured on VTA 0.84.0 and 0.87.0): {@link vtaVdcSigner}. The answer is the credential
  *   as sent with a `DataIntegrityProof` (`eddsa-jcs-2022`, `assertionMethod`) added. The acceptance is the agent's own.
  * - the verifier: `@bifold/trust-tasks`' `verifyDocumentProof` checks `eddsa-jcs-2022` against an expected controller.
- *   It needs the agent to resolve the persona's DID, so it is wired by the connect screens (step 7.7).
+ *   It needs the agent to resolve the persona's DID, so it is wired by the connect screens.
  *
  * Pure apart from those two: no storage, and no network but the signing task its port sends.
  *
@@ -31,12 +31,12 @@ export const DTG_CONTEXT_V1 = 'https://registry.trustoverip.org/dtg/context/v1'
 export const VDC_CONTEXT = [W3C_VC_V2_CONTEXT, DTG_CONTEXT_V1] as const
 export const VDC_TYPE = ['VerifiableCredential', 'DTGCredential', 'DelegationCredential'] as const
 
-/** A VDC lives at most this long (§3.4). */
+/** A VDC lives at most this long. */
 export const VDC_MAX_VALIDITY_MS = 7 * 24 * 60 * 60 * 1000
-/** A grant is re-issued once this little of it remains (§3.4). */
+/** A grant is re-issued once this little of it remains. */
 export const VDC_REISSUE_WITHIN_MS = 48 * 60 * 60 * 1000
 
-/** The Keyring-defined scope strings (§3.4), opaque and compared for exact equality. */
+/** The Keyring-defined scope strings, opaque and compared for exact equality. */
 export const AGENT_VDC_SCOPE = {
   chat: 'keyring.agent.chat',
   memory: 'keyring.agent.memory',
@@ -73,7 +73,7 @@ export type VdcProofVerifier = (credential: Record<string, unknown>, expectedCon
  */
 const iso = (ms: number) => new Date(Math.floor(ms / 1000) * 1000).toISOString().replace(/\.000Z$/, 'Z')
 
-/** The grant's scope (§3.4): chat always; memory when a memory context is set; room-present once a room is added. */
+/** The grant's scope: chat always; memory when a memory context is set; room-present once a room is added. */
 export function vdcScopeFor(options: { memory: boolean; roomAdded: boolean }): string[] {
   return [
     AGENT_VDC_SCOPE.chat,
@@ -83,7 +83,7 @@ export function vdcScopeFor(options: { memory: boolean; roomAdded: boolean }): s
 }
 
 /**
- * The grant's scope for a record (backlog 3, fb-P1c): memory when it is bound to a memory, room-present once it has
+ * The grant's scope for a record: memory when it is bound to a memory, room-present once it has
  * been added to a room. Every grant Keyring issues for a record takes its scope from here.
  */
 export function vdcScopeOf(record: Pick<AgentConnection, 'memoryContexts' | 'rooms'>): string[] {
@@ -98,7 +98,7 @@ export function grantScopeOf(grant: Record<string, unknown> | undefined): string
 }
 
 /**
- * The grant, unsigned (§3.4): issued by the owner's persona to the agent's lasting key `K_a`, `directed`, valid
+ * The grant, unsigned: issued by the owner's persona to the agent's lasting key `K_a`, `directed`, valid
  * from `now` until the earlier of 7 days later and the ACL entry's expiry. No `credentialStatus` in P0 (expiry alone
  * bounds it), no `maxDepth` (absent: no re-delegation), no `salt` (context `v1`).
  */
@@ -128,7 +128,7 @@ export function buildVdcGrant(options: {
 }
 
 /**
- * The acceptance, unsigned (§3.4, Delegation Edges): issued by the agent `K_a` to the persona, `directed`, with the
+ * The acceptance, unsigned (Delegation Edges): issued by the agent `K_a` to the persona, `directed`, with the
  * grant's `validUntil` and `accepts` = the grant's digest (JCS without `proof`, SHA-256, multihash, base58btc:
  * Digest Encoding, the same four steps as `taskDigestMultibase`), and no `scope`.
  */
@@ -170,7 +170,7 @@ export type VdcProblem =
 
 const isDate = (value: unknown): value is string => typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
-/** Why a credential is not a VDC grant or acceptance as §3.4 builds them, or undefined. Proofs are not checked here. */
+/** Why a credential is not a VDC grant or acceptance as built here, or undefined. Proofs are not checked here. */
 export function vdcShapeProblem(value: unknown, role: 'grant' | 'acceptance'): VdcProblem | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return 'not-an-object'
   const vc = value as Record<string, unknown>
@@ -201,13 +201,13 @@ export function vdcShapeProblem(value: unknown, role: 'grant' | 'acceptance'): V
 export type VdcPairCheck = { ok: true } | { ok: false; reason: VdcProblem }
 
 /**
- * Verify a grant and its acceptance as a pair (§3.4, Delegation Edges): each is a VDC of its role; the grant's issuer
+ * Verify a grant and its acceptance as a pair (Delegation Edges): each is a VDC of its role; the grant's issuer
  * is the connection's `ownerPersonaDid` and its subject `K_a`, the acceptance's the other way round; both run to the
  * same `validUntil`, at most 7 days after the grant's `validFrom` and not after the entry's expiry; the acceptance's
  * `accepts` is the grant's digest, compared as decoded bytes; and each proof verifies under its issuer.
  *
  * Expiry is not judged here: a lapsed pair still verifies, and is re-issued ({@link shouldReissueVdc}). A connection
- * stays `active` while its pair verifies and its entry was present at the last reconcile (§3.4).
+ * stays `active` while its pair verifies and its entry was present at the last reconcile.
  */
 export async function verifyVdcPair(options: {
   grant: unknown
@@ -241,13 +241,13 @@ export async function verifyVdcPair(options: {
   return { ok: true }
 }
 
-/** An agent connection's state, as far as re-issuing its VDC is concerned (§3.11). */
+/** An agent connection's state, as far as re-issuing its VDC is concerned. */
 export type VdcConnectionState = 'pairing' | 'active' | 'expired' | 'revoking' | 'revoked' | 'notFinished'
 
 /**
- * Whether to re-issue the grant now (§3.4): when 48 hours or less remain (or it has lapsed), only for an `active`
- * connection whose entry is confirmed present (`device/list` by `deviceId`, §3.9), never for `revoking`, `revoked`
- * or `expired`. When to ask (app start, opening the agent list or details, Extend) is the connect screens', step 7.7.
+ * Whether to re-issue the grant now: when 48 hours or less remain (or it has lapsed), only for an `active`
+ * connection whose entry is confirmed present (`device/list` by `deviceId`), never for `revoking`, `revoked`
+ * or `expired`. When to ask (app start, opening the agent list or details, Extend) is the connect screens'.
  */
 export function shouldReissueVdc(options: {
   state: VdcConnectionState
@@ -263,7 +263,7 @@ export function shouldReissueVdc(options: {
 }
 
 /**
- * The connection's state after its VDC lapsed with the phone offline (§3.4): unchanged. A lapsed VDC is replaced at
+ * The connection's state after its VDC lapsed with the phone offline: unchanged. A lapsed VDC is replaced at
  * the next opportunity; it is the entry, not the VDC, that ends a connection.
  */
 export function stateAfterVdcLapse(state: VdcConnectionState): VdcConnectionState {
@@ -281,7 +281,7 @@ export async function issueVdc(unsigned: UnsignedVdc, signer: VdcSigner): Promis
   return signed
 }
 
-/** The task that signs a document as a DID whose key the VTA holds (step 0.1(f)). Keyring knows one version of it. */
+/** The task that signs a document as a DID whose key the VTA holds. Keyring knows one version of it. */
 export const KEYS_SIGN_DOCUMENT_TASK = 'https://trusttasks.org/spec/keys/sign-document/0.1'
 
 /** What {@link vtaVdcSigner} needs of the VTA client: `VtaClient.task`. */
@@ -290,7 +290,7 @@ export interface VdcSignPort {
 }
 
 /**
- * The grant's signer: the owner's VTA signs it as the persona with `keys/sign-document/0.1` (step 0.1(f)). `keyId` is the
+ * The grant's signer: the owner's VTA signs it as the persona with `keys/sign-document/0.1`. `keyId` is the
  * persona's `signingKeyId`, the VTA's keyId for it, as minting and the DID list give it (the persona record's
  * `vtaKeyIds.signing`; `<persona DID>#key-0` only for a freshly minted did:webvh). The answer must name that key,
  * be signed as the credential's own `issuer`, and carry a proof; {@link issueVdc} then refuses an answer whose claims

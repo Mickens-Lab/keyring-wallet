@@ -1,5 +1,5 @@
 /**
- * The list and details hooks for one agent, one row (plan §11 Q11; 2026-12-01-bam-3.md section 4.2, test T26):
+ * The list and details hooks for one agent, one row:
  * `useAiAgentsList` draws a linked pair once with the switch on and twice with it off, and says when a read failed;
  * `useLinkedAgent` gives both halves and their one status, which says `revoked` only when both ended.
  *

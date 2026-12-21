@@ -1,6 +1,6 @@
 import { VtiMediatorSession, type VtiClientIdentity, type VtiMediatorEndpoints } from '../module/VtiMediatorTransport'
 
-// message-protection-plan M1. After it drops a live push, the mediator sends a
+// After it drops a live push, the mediator sends a
 // Pickup 3.0 `status` carrying the inbox's live `message_count` (tdk-rs #830).
 // It answers nothing we sent, so it has no `thid`. This transport used to drop
 // every pickup frame on arrival, which left a missed message waiting for the

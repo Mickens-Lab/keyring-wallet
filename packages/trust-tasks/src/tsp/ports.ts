@@ -8,8 +8,7 @@
  * TypeScript port of `tsp-reference/ref-09-tsp-core-ports/ports.mjs` and
  * `ref-11-vidresolver-port/ports.mjs`, proven there against a raw-key
  * reference adapter, a real Askar-backed adapter (`ref-10`), and a real
- * Credo-backed `VidResolver` (`ref-11`) — see
- * `docs/plans/openvtc-integration-plan/2026-09-02-bam.md`. This package owns
+ * Credo-backed `VidResolver` (`ref-11`). This package owns
  * the port TYPES and the port-based envelope orchestration (`./direct`);
  * `@bifold/credo-tsp-adapter` owns the concrete Askar-backed implementations,
  * keeping this package's zero-Credo/Askar/RN-imports contract intact.

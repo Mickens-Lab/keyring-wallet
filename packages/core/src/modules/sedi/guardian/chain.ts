@@ -1,5 +1,5 @@
 /**
- * Stage 2 S1 (trusted-approver plan): verify a state-issued SEDI Guardian credential, and the Social Authorization a
+ * Stage 2 S1: verify a state-issued SEDI Guardian credential, and the Social Authorization a
  * guardian issues from it (S2). A TypeScript port of ref-21's guardian.mjs.
  *
  * What keripy does not check, and so what this adds (keripy 7143832, 2.1.0-dev1): its IPEX grant handler accepts a

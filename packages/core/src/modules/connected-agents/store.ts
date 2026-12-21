@@ -1,5 +1,5 @@
 /**
- * Where the connected-agents logic keeps its state (docs/plans/agent-connect-plan.md §3.11, §3.2 step 5, §7.2):
+ * Where the connected-agents logic keeps its state:
  * one `AgentConnection` record per agent, the lockout's wrong-number times, and the request ids already used. All are
  * Credo generic records through `keyedRecords`, as the VTI stores keep theirs, so concurrent writers of one key queue
  * and a duplicate heals on the next read.
@@ -21,7 +21,7 @@ const SPENT = 'spent-request'
 
 /**
  * The `AgentConnection` records, one per agent, keyed by `id`: the agent's FIRST key, stable for the record's life.
- * `agentDid` is its CURRENT key, which step 7.10's reconcile records after a rotation (§3.9); look a record up by `id`,
+ * `agentDid` is its CURRENT key, which Revoke's reconcile records after a rotation; look a record up by `id`,
  * and address the VTA by `agentDid`.
  *
  * **One lock per record.** `put`, `update`, `upsert` and `remove` all queue on the same lock for a record's `id`, so a
@@ -30,7 +30,7 @@ const SPENT = 'spent-request'
  *
  * **What the lock enforces, and what it does not:** an `update` or `upsert` cannot change `id` (it throws). Every other
  * field is the callback's to keep: the callback's type, `(record) => AgentConnection`, accepts any record, so a caller
- * that may change only some fields (7.10's reconcile: `agentDid` and `keyChanged`) must spread the record it is given
+ * that may change only some fields (Revoke's reconcile: `agentDid` and `keyChanged`) must spread the record it is given
  * and set only those. `handle`, `chatDid` and `chatConnectionId` in particular are not protected by the store.
  */
 export class AgentConnectionStore {
@@ -51,7 +51,7 @@ export class AgentConnectionStore {
 
   /**
    * Read, change and write one record as a single step, so two writers cannot lose each other's change (the driver's
-   * VDC grant and step 7.10's reconcile both write records at app start). Undefined when there is no record. A change
+   * VDC grant and Revoke's reconcile both write records at app start). Undefined when there is no record. A change
    * that returns the very record it was given writes nothing (compared by reference, as in `upsert`).
    */
   public update(
@@ -69,7 +69,7 @@ export class AgentConnectionStore {
    * The comparison is by reference, not by value: a callback that returns a copy (`{ ...current }`) with nothing
    * changed still writes. A caller that decides to keep a record as it is (the driver's leftover, finding a connected
    * agent there) returns `current` itself to write nothing, and a caller comparing outcomes compares against the object
-   * it returned. A caller that always changes something (7.10's reconcile stamps `lastReconciledAt` on every record)
+   * it returned. A caller that always changes something (Revoke's reconcile stamps `lastReconciledAt` on every record)
    * has no unchanged case, and must not return `current` to skip that write.
    */
   public upsert(
@@ -105,7 +105,7 @@ export class AgentConnectionStore {
   }
 }
 
-/** The lockout's wrong-number times (§3.2 step 5), kept apart from any connection record, surviving a restart. */
+/** The lockout's wrong-number times, kept apart from any connection record, surviving a restart. */
 export class KeyedLockoutStore implements LockoutStore {
   public constructor(private readonly agent: Agent) {}
 
@@ -120,7 +120,7 @@ export class KeyedLockoutStore implements LockoutStore {
 }
 
 /**
- * The request ids Keyring has used (§7.2: never claim one twice). An id is kept until a day after its `until`, long
+ * The request ids Keyring has used (never claim one twice). An id is kept until a day after its `until`, long
  * after the VTA itself would refuse it, then dropped on the next `add`.
  */
 export class KeyedSpentRequestStore implements SpentRequestStore {

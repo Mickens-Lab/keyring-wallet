@@ -281,7 +281,7 @@ jobs:
         run: yarn test
 
       # The framework's platform-neutral module graph, evaluated out of a Metro bundle with the bundle's own resolution
-      # and lazily, as the device evaluates it (scripts/ci/bundle-evaluates.mjs says why: Phase 2's first Test build
+      # and lazily, as the device evaluates it (scripts/ci/bundle-evaluates.mjs says why: the first one-tree Test build
       # crashed at the first lazy require of @bifold/trust-tasks while every jest suite was green).
       - name: Bundle evaluates
         run: |

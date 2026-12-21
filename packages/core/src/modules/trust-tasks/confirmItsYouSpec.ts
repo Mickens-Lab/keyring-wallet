@@ -11,7 +11,7 @@
  * is turned away as it arrives ({@link isOtherVersion}), and is not kept.
  *
  * Minted under the private authority Keyring's own types use (`keyring.appliedtechnologylab.org`, as
- * `approver/role-offer/0.1` and the continuity check are), per trust_tasks_subtask.md §1 point 5.
+ * `approver/role-offer/0.1` and the continuity check are).
  *
  * Both legs are signed under the sender's relationship DID and verified under the one the relationship established;
  * neither is read without that proof.

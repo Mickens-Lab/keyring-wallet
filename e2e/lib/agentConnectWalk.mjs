@@ -1,9 +1,9 @@
 /**
- * Step 7.11's emulator walk of agent connect, the pure half: which catalogue states a running app can reach, how, and
- * the pairs file the dated companion is written from (docs/plans/agent-connect-plan.md §7.11; backlog 2, Part R5).
+ * The emulator walk of agent connect, the pure half: which catalogue states a running app can reach, how, and
+ * the pairs file the dated companion is written from.
  *
  * The screen catalogue (e2e/lib/agent-connect-screens*.json) says what each state looks like: its marker testID, its
- * words, its canvas frame. It does not say how to get there in a running app, so this file does, per state:
+ * words, its frame. It does not say how to get there in a running app, so this file does, per state:
  * - a route: the taps from the app's home to the state's screen, then the manifest's own steps;
  * - or the reason it is not reached here: what it needs that a single emulator with the lab VTA does not have.
  *
@@ -14,9 +14,8 @@
  * from #1126 (the developer switches). No device has walked them yet; the first run is its own step, one heavy run at a
  * time on the shared Mac.
  *
- * The P1 routes (step 7.17, L19; backlog 4 part 12) are WRITTEN, NOT YET RUN (2026-11-30), from the source at
- * feat/agent-connect bdf797191 (#1204, the P1 views wired; #1177, the "Agents in rooms (P1)" switch). Running them is
- * the lab's row L19.
+ * The P1 routes are WRITTEN, NOT YET RUN (2026-11-30), from the source at
+ * feat/agent-connect bdf797191 (#1204, the P1 views wired; #1177, the "Agents in rooms (P1)" switch).
  *
  * @module e2e/lib/agentConnectWalk
  */
@@ -27,11 +26,11 @@ export const BASE_MANIFEST = "agent-connect-screens.json";
 const MANIFEST = /^agent-connect-screens(\..+)?\.json$/;
 
 /**
- * The P1 walk (plan §7.17, "the screens of §6 marked P1 walked and screenshotted as step 10a does"; the P1 lab sheet's
- * row L19; backlog 4, part 12). Its routes run only with WALK_P1=1, on the P1 lab below; without it each P1 state is
+ * The P1 walk: the screens marked P1, walked and screenshotted.
+ * Its routes run only with WALK_P1=1, on the P1 lab below; without it each P1 state is
  * listed as not reached, with what it needs, and the P0 walk is as it was.
  *
- * The lab lane sets the lab up (the sheet's "Lab setup"); the walk checks none of it and a state whose given is missing
+ * The lab is set up before the walk; the walk checks none of it and a state whose given is missing
  * ends at its route's first wait, recorded with the reason. The rooms' routes and givens (a lab room found by its
  * label, room info, the members tab, the composer) went with the rooms.
  */
@@ -53,7 +52,7 @@ export function readManifests(dir, read = (f) => readFileSync(join(dir, f), "utf
  * Each ends on the screen its name says.
  */
 export const ROUTES = {
-  // The My Agent tab opens on "AI agents" with the switch on (R2, step 7.8).
+  // The My Agent tab opens on "AI agents" with the switch on.
   aiAgents: [{ tap: "MyAgent" }, { wait: "AgentList" }],
   // "Connect an agent", then the form once the guard has checked the VTA (ConnectAgentChecking passes on its own).
   connectForm: [{ route: "aiAgents" }, { tap: "AgentListConnect" }, { wait: "ConnectAgentForm" }],
@@ -68,7 +67,7 @@ export const ROUTES = {
   // Settings: the tab bar's Settings, as openDeveloperScreen reaches it.
   settings: [{ tap: "Settings" }, { wait: "MyVtaRow" }],
 
-  // P1 (step 7.17, L19; backlog 4 part 12). Each needs the P1 lab of P1_GIVEN and the walk run with WALK_P1=1.
+  // P1. Each needs the P1 lab of P1_GIVEN and the walk run with WALK_P1=1.
   // The agent's details: its row on "AI agents", picked by its name (AgentRowOpen's label is "<name>, AI agent").
   agentDetails: [
     { route: "aiAgents" },
@@ -98,7 +97,7 @@ export const NEEDS = {
  * administered by the phone, is assumed for every route: without it the form shows the not-an-administrator end.
  */
 export const REACH = {
-  // agent-connect-screens.json (step 7.7)
+  // agent-connect-screens.json
   "connect-name": { route: "connectForm" },
   "connect-checking": { needs: "transient" },
   "connect-not-administrator": { needs: "failure", note: "a phone whose VTA session is not a full administrator" },
@@ -138,37 +137,37 @@ export const REACH = {
   "revoke-no-rooms": { needs: "agent" },
   "revoke-unreachable": { needs: "failure" },
   "revoke-not-confirmed": { needs: "failure" },
-  // agent-connect-screens.delete.json (step 7.16, P1): reached since backlog 4 part 1, with the P1 switch on, from the
+  // agent-connect-screens.delete.json: reached, with the P1 switch on, from the
   // agent details and from "My VTA"'s home ("Your memories"). Their routes are not written yet, so they are listed as
   // "no route written".
-  // agent-connect-screens.u5-acting-as.json (finding 18)
+  // agent-connect-screens.u5-acting-as.json
   "connect-acting-as": { needs: "personas" },
   "connect-acting-as-chosen": { needs: "personas" },
 
-  // P1 (step 7.17, L19). A route marked `p1` runs only with WALK_P1=1, its `given` (keys of P1_GIVEN) set up by the lab.
-  // agent-connect-screens.answers.json (step 7.14, frames 12 to 16)
-  // "Answers other people" as the agent's details draw it: frame 14 draws it on the agent's sheet in a room, removed.
+  // P1. A route marked `p1` runs only with WALK_P1=1, its `given` (keys of P1_GIVEN) set up by the lab.
+  // agent-connect-screens.answers.json
+  // "Answers other people" as the agent's details draw it; the agent's sheet in a room was removed.
   "answers-off": { route: "agentDetails", p1: true, given: ["agent"] },
   "answers-on-confirm": { route: "answersConfirm", p1: true, given: ["agent"] },
   "agent-details-rooms": { route: "agentDetails", p1: true, given: ["agent"] },
   "agent-list-answers": { route: "aiAgents", p1: true, given: ["agent"] },
   "answers-not-offered": { needs: "failure", note: "the plugin's hook check failed (D23); fb answers offered today" },
   "answers-pending": { needs: "failure", note: "the agent unreachable when the setting changes, so the change waits unsent" },
-  // agent-connect-screens.members.json (step 7.14, frames 14, 39 and 40): the agent's identity sheet
+  // agent-connect-screens.members.json: the agent's identity sheet
   "agent-sheet-own": { needs: "noWayIn" },
   "other-agent-verified": { needs: "noWayIn" },
   "other-agent-unknown": { needs: "noWayIn" },
-  // agent-connect-screens.mention.json (step 7.14)
+  // agent-connect-screens.mention.json
   "agent-chat-mention": { needs: "pluginReport" },
   "agent-chat-mention-replied": { needs: "pluginReport" },
-  // agent-connect-screens.rooms.json (step 7.13, frame 36): "What it remembers"
+  // agent-connect-screens.rooms.json: "What it remembers"
   "what-it-remembers": { needs: "noWayIn" },
   "what-it-remembers-none": { needs: "noWayIn" },
 };
 
 /**
- * App screens the walk visits that no manifest lists. Step 7.11 asks for every screen in the app, and a screen not in
- * §6's catalogue is listed as such, with its frame where one exists.
+ * App screens the walk visits that no manifest lists. The walk covers every screen in the app, and a screen not in
+ * the catalogue is listed as such, with its frame where one exists.
  */
 export const EXTRAS = [
   { id: "ai-agents-empty", route: "aiAgents", marker: "AgentList", frame: null, why: "the list with no agent yet: frame 12 draws agents" },

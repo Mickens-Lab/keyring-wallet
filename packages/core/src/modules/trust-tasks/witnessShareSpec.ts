@@ -1,6 +1,6 @@
 /**
- * `vrc/relationships/witness-share/0.1` — LOCAL spec staging (subtask §9
- * step 7). The third relationship task: after a witnessed exchange, each
+ * `vrc/relationships/witness-share/0.1` — LOCAL spec staging.
+ * The third relationship task: after a witnessed exchange, each
  * party ships the counterparty its presentation bundle — the VWC wrapped in
  * a signed VP plus the retained outcome-evidence pair — so the peer can
  * verify the witnessing (cred-spec Outcome Interpretability pairing) and

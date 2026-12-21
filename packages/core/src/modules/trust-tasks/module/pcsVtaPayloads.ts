@@ -3,8 +3,8 @@
  *
  * Hidden vetting is proved by the user's VTA, not by this app: the agent
  * derives a per-application PCS key, holds it, and builds the proof, while
- * Keyring carries messages between the agent, the vetters and the community
- * (`docs/plans/zero-knowledge-plan.md` D4). These are the payloads of the five
+ * Keyring carries messages between the agent, the vetters and the community.
+ * These are the payloads of the five
  * tasks the applicant's side needs; the other seven `vta/pcs/*` tasks belong to
  * a vetter and are not built here.
  *

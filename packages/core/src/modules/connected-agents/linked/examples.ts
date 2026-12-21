@@ -1,6 +1,6 @@
 /**
- * Example records for the linked agents preview (plan §11 Q11; docs/plans/agent-connect-plan/2026-12-01-bam-3.md
- * sections 1.2 and 4.2). They let the owner see the linked views on a phone before the partner's plugin sends real
+ * Example records for the linked agents preview. They let the owner see the linked views on a phone before the
+ * partner's plugin sends real
  * links. Every name starts with "Example:", and every key is a made-up `did:key` that is not a real key. Nothing here
  * is stored, sent or revoked.
  *

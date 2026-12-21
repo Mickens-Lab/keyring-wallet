@@ -7,7 +7,7 @@
 // nightly, and on dispatch (.github/workflows/framework-full.yml).
 //
 // The framework's packages are packages/* of this repository, workspaces of the one
-// install at its root beside the app (docs/plans/single-codebase-plan.md, Phase 2):
+// install at its root beside the app:
 // the diff is the whole repository's, and the rules below say which of its paths
 // reach a framework suite (the root install does; app/, e2e/ and the wallet's own
 // scripts do not).
@@ -349,7 +349,7 @@ const summary = (text) => process.env.GITHUB_STEP_SUMMARY && appendFileSync(proc
 
 /**
  * The PR's changes as this script's rules read them, with the empty-diff guard. The diff is the whole repository's,
- * from its root (since Phase 2 of the fold the framework's packages are workspaces of it; before, this script ran
+ * from its root (since the move to packages/ the framework's packages are workspaces of it; before, this script ran
  * under bifold/ with a --relative diff, and a guard that compared that filtered list with GitHub's whole-PR count
  * failed every wallet-only PR until the fold's review caught it). A change the rules read as wallet-only is "no
  * framework suite to run", not a failure; an EMPTY diff while GitHub lists files is a broken checkout, and refused.

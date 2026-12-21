@@ -1,6 +1,6 @@
 /**
  * The vocabulary guard, promoted from a rung demonstration to a standing
- * check (locality-plan.md §10.3 item 13; the property itself was first
+ * check (the property itself was first
  * proven in tsp-reference/ref-06p-locality-binding act 6). Imports the REAL
  * `@bifold/vrc-contexts` document — not a parallel copy — so a term dropped
  * from the actual context that ships turns this suite red.
@@ -114,9 +114,8 @@ describe('the real @bifold/vrc-contexts witnessed-exchange context — locality 
 })
 
 /**
- * The VSC members added for the WD02->VSC migration (docs/plans/
- * vsc-migration-plan.md §6 V2). A2's finding (Alberto's 2026-09-17 review):
- * a quad-*count* guard is not sufficient, because an unresolved/misdefined
+ * The VSC members added for the WD02->VSC migration.
+ * A quad-*count* guard is not sufficient, because an unresolved/misdefined
  * term is not always the zero-quads failure the tests above check for — it
  * can instead sign *the wrong absolute IRI* at a nonzero count. These tests
  * assert the exact expanded IRI each member canonicalizes to, via

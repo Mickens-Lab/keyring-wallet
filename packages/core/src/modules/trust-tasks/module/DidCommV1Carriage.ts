@@ -3,8 +3,7 @@
  * over Credo's DIDComm v1 stack: the binding-0.2 `~attach` carriage
  * (`TrustTaskMessage`) on an existing connection.
  *
- * Extracted so the send path and inbound registration have one seam
- * (openvtc-integration-plan.md review A1 / trust_tasks_subtask.md §9 step 1):
+ * Extracted so the send path and inbound registration have one seam:
  * `ceremony.ts` depends on this port's shape, not on `DidCommMessageSender`
  * directly, so a later carriage (TSP, DIDComm v2) implements the same
  * interface without touching the task model or its call sites.

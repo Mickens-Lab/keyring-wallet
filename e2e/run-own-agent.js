@@ -1,5 +1,5 @@
 /**
- * Own my agent — the OFFLINE TWIN run (own_agent_subtask.md §1, §4, §8).
+ * Own my agent — the OFFLINE TWIN run.
  *
  * The Farm is replaced by a dedicated lab VTA (scripts/openvtc/own-agent-twin,
  * default `carol`) whose admin is whatever DID the phone shows — admitted with
@@ -28,10 +28,10 @@
  * one. The app moves on by itself once the agent admits a code, so the admit
  * and connect checks accept a phone that is already past them.
  *
- * The screens of §7 do not exist yet. Where a new screen's testID is not on the
+ * The new screens do not exist yet. Where a new screen's testID is not on the
  * phone, the step drives today's "Link without a QR code" machinery instead and
- * says so; each such place carries a `TODO(own-agent §7)` naming the future
- * testIDs (docs/plans/keyring-on-the-vta-farm/2026-09-25-uiux.md, "Test IDs").
+ * says so; each such place carries a `TODO(own-agent)` naming the future
+ * testIDs.
  *
  * Usage (lab stack up, twin up — see scripts/openvtc/own-agent-twin/README.md):
  *
@@ -279,7 +279,7 @@ async function readyPhone(d, name) {
  * build has them, else today's "Link without a QR code". Returns the key shown.
  */
 async function addressThenCode(d, { owner }) {
-  // TODO(own-agent §7): owner path = AgentCreate → AgentCreateIntro →
+  // TODO(own-agent): owner path = AgentCreate → AgentCreateIntro →
   //   AgentCreateContinue → AgentCreateAddress (+ AgentCreatePasteAddress /
   //   AgentCreateScanAddress) → AgentCreateAddressContinue → AgentCreateOwnerCode
   //   → AgentCreateShowCode → AgentCreateOwnerDid. Errors: AgentCreateError.
@@ -303,7 +303,7 @@ async function addressThenCode(d, { owner }) {
     if (await existsTestId(d, "AgentCreateAddressContinue", 1000)) await tapTestId(d, "AgentCreateAddressContinue", 15000);
     if (await existsTestId(d, "AgentCreateError", 3000)) throw new Error(`address refused: ${await textOf(d, "AgentCreateError")}`);
     await waitForTestId(d, "AgentCreateOwnerCode", 60000);
-    await handleBiometricConfirmIfPresent(d); // making the code asks for Face ID (§3)
+    await handleBiometricConfirmIfPresent(d); // making the code asks for Face ID
     if (!(await existsTestId(d, "AgentCreateOwnerDid", 2000))) {
       const show = await scrollToTestId(d, "AgentCreateShowCode", 4).catch(() => undefined);
       if (show) await show.click();
@@ -343,7 +343,7 @@ async function addressThenCode(d, { owner }) {
     return shown;
   }
   console.log(`[e2e] ${owner ? "owner" : "backup"}: ${owner ? "no AgentCreate on this build — " : ""}today's "Link without a QR code"`);
-  // TODO(own-agent §7): backup path = LinkYourAgentButton ("I already have one
+  // TODO(own-agent): backup path = LinkYourAgentButton ("I already have one
   //   — link it") → Link without a QR code → scan the owner's AgentBackupAddressQr.
   //   A simulator cannot scan another screen, so the harness pastes the same
   //   address the QR carries.
@@ -373,7 +373,7 @@ async function addressThenCode(d, { owner }) {
 
 /** "It's online — connect" / "I've been added": sign in, swap, until linked. */
 async function connect(d, who) {
-  // TODO(own-agent §7): AgentCreateConnect → AgentCreateProgress with
+  // TODO(own-agent): AgentCreateConnect → AgentCreateProgress with
   //   AgentCreateStep_signIn / _owner / _ready → AgentBackup (step 5).
   //   "Not admitted yet" is AgentCreateError; fail fast on it.
   // With auto-detect (AgentCreateWaiting) the screen moves on by itself once
@@ -493,7 +493,7 @@ try {
     await readyPhone(backup, "Backup");
 
     // 4 — the owner shows the agent's address; the backup brings it and shows its code.
-    // TODO(own-agent §7): owner: AgentBackup → AgentBackupPhone → AgentBackupAddressQr.
+    // TODO(own-agent): owner: AgentBackup → AgentBackupPhone → AgentBackupAddressQr.
     if (await existsTestId(owner, "AgentBackupPhone", 2000)) {
       await tapTestId(owner, "AgentBackupPhone", 15000);
       await waitForTestId(owner, "AgentBackupAddressQr", 15000);
@@ -516,14 +516,14 @@ try {
     step("backupLink", { backupTemp: `${backupTemp.slice(0, 32)}…` });
 
     // 5 — the owner phone grants it (acl/grant/0.1: admin, no contexts).
-    // TODO(own-agent §7): AgentBackupScanCode (scan or paste) → Face ID → AgentBackupAdded.
+    // TODO(own-agent): AgentBackupScanCode (scan or paste) → Face ID → AgentBackupAdded.
     if (BACKUP_GRANT === "harness") {
       console.log("[e2e] E2E_BACKUP_GRANT=harness: the HARNESS grants the backup in place of the owner phone — this proves nothing about the app's grant");
       execFileSync(path.resolve(here, "../scripts/openvtc/pnm-locked"), ["--vta", twin.TWIN_SLUG, "acl", "create", "--did", backupTemp, "--role", "admin", "--label", "backup-harness-standin"], { stdio: "inherit" });
       step("ownerGrants", { by: "harness stand-in" });
     } else if ((await existsTestId(owner, "AgentBackupNext", 2000)) || (await existsTestId(owner, "AgentBackupCodeInput", 2000))) {
       if (await existsTestId(owner, "AgentBackupNext", 1000)) await tapTestId(owner, "AgentBackupNext", 15000);
-      // A simulator cannot scan the other phone: paste its code (the screen offers paste, §7 step 5.3).
+      // A simulator cannot scan the other phone: paste its code (the screen offers paste).
       await (await waitForTestId(owner, "AgentBackupCodeInput", 15000)).setValue(backupTemp);
       if (OWNER_PLATFORM === "ios") {
         await keyboardUp(owner, "own-agent-05b-backup-code-keyboard", "AgentBackupAdd");

@@ -1,5 +1,5 @@
 /**
- * Keys stay in the agent (new-phone-new-device-plan.md §C, §D, §E): a lost
+ * Keys stay in the agent: a lost
  * phone's two steps, a signing step while the agent is away, and the one-time
  * notice on a phone that used to keep its own copies.
  */

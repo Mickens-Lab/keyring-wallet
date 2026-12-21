@@ -1,5 +1,4 @@
-// Which member of C the p1 leg's own run added, for its cleanup (p1.sh, lib.sh c_members_remove). W5 of
-// docs/plans/farm-test-footprint-plan.md, narrowed on ac's review of #873.
+// Which member of C the p1 leg's own run added, for its cleanup (p1.sh, lib.sh c_members_remove).
 //
 // p1 cannot name its applicant directly: the TUI vets it without printing the applicant's DID, Keyring's screen is not
 // read for it, and the community's member record names no vetter (vtc-service routes/members/read.rs MemberResponse,

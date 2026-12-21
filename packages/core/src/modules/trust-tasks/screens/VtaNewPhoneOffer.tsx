@@ -1,6 +1,6 @@
 /**
- * The one-time offer after a new phone links (new-phone-new-device-plan.md
- * §B): the agent's other registered phones, each with Keep and Remove as
+ * The one-time offer after a new phone links:
+ * the agent's other registered phones, each with Keep and Remove as
  * equal choices, then on to the agent. It never holds the person up: with no
  * other phone, or a list the agent won't give, it goes straight on. My
  * devices stays the place to change this later.

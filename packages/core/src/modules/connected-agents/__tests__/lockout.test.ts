@@ -1,5 +1,5 @@
 /**
- * Keyring's lockout on "Connect an agent" (plan §3.2 step 5, §3.10, §7.2).
+ * Keyring's lockout on "Connect an agent".
  */
 import { LOCKOUT_DURATION_MS, LockoutStore, PairingLockout, lockoutState } from '../lockout'
 

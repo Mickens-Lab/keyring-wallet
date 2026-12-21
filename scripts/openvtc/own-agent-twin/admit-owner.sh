@@ -4,8 +4,8 @@
 #
 #   ./admit-owner.sh <did> [label]          label defaults to farm-admin-did
 #
-# What the Farm grants a pasted Admin DID is not documented (own_agent_subtask.md
-# §2, measurement M2). Upstream's guide pairs that paste with
+# What the Farm grants a pasted Admin DID is not documented.
+# Upstream's guide pairs that paste with
 #
 #   vta import-did --did <X> --role admin
 #

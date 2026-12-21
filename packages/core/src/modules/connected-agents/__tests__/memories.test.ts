@@ -1,5 +1,5 @@
 /**
- * Memories for agent connect (plan §3.15, §2.6, §7.7). The count's every request and every answer the fake VTA gives
+ * Memories for agent connect. The count's every request and every answer the fake VTA gives
  * are validated against `vta/memory/list/0.3`'s own schema at the pin (`fixtures/memory-list-0.3`,
  * `dtgwg-trust-tasks-tf` 2a66a0351), so neither side can take a shape the VTA would not.
  */

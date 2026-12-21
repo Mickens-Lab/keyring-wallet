@@ -263,13 +263,13 @@ export {
 } from './modules/chat'
 export type { ChatEvent, ChatEventType, ChatEventRole, ChatEventKey, ChatMessageIds } from './modules/chat'
 export { EnforcementCheckCard, EnforcementCheckIds } from './modules/trust-tasks'
-// The agent-connect developer switches, for the app's Developer settings and its start-up apply (backlog 2, R4). In
+// The agent-connect developer switches, for the app's Developer settings and its start-up apply. In
 // every build, store builds included, and off by default (Alberto, 2026-11-30).
 export const setAgentConnectEnabled = (enabled: boolean): void => setAgentConnectFlag(enabled)
 export { setHcpEnabled } from './modules/connected-agents/hcp/hcpFlag'
 export { isD63PairingEnabled, setD63PairingEnabled } from './modules/connected-agents/d63Flag'
 export { isOpenIdLinksEnabled, OPENID_LINKS_OFF, setOpenIdLinksEnabled } from './modules/openid/openIdLinksFlag'
-// P1's rooms switch, for the Developer screen's "Agents in rooms (P1)" row and the start-up apply (backlog 3, B3-Z).
+// P1's rooms switch, for the Developer screen's "Agents in rooms (P1)" row and the start-up apply.
 // In every build too, off by default; it reads on only while agent connect is on.
 export const setAgentRoomsEnabled = (enabled: boolean): void => setAgentRoomsFlag(enabled)
 export {

@@ -1,5 +1,5 @@
 /**
- * The member-badges screens (docs/plans/member-badges-plan.md, What we build 2), on a2's real hooks over the fake
+ * The member-badges screens, on the real hooks over the fake
  * service: the Badges section on the community screen (offers with Accept and Decline, held badges, kudos), the badge
  * detail, and the badges row on another member's card. A community that doesn't serve badges, a wall the community
  * hides, a card opened by DID, and the release kill each show nothing. A badge is never called verified.

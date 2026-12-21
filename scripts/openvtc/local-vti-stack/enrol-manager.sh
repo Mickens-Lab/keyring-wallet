@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Enrol a phone as the manager of a local VTA — the stand-in for the enrolment
-# QR the plan proposes to a farm (§9 request 2). Upstream does this as a paste
+# QR proposed to a farm. Upstream does this as a paste
 # between two terminals; a farm console would do it behind a scanned link (see
 # enrol-page/ for the QR version of exactly that). Here it is one command, and
 # it is deliberately the ONLY thing that touches the VTA on the phone's behalf:

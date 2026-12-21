@@ -1,6 +1,6 @@
 /**
- * The handle a connected AI agent is mentioned by in a room (`@notes-helper-7f3k`), as
- * docs/plans/agent-connect-plan.md §3.6 defines it: `<slug>-<suffix>`.
+ * The handle a connected AI agent is mentioned by in a room (`@notes-helper-7f3k`):
+ * `<slug>-<suffix>`.
  *
  * - `slug`: the agent's name lower-cased, each space as `-`, every character outside `a-z0-9-` dropped, at most
  *   32 characters. A name that leaves nothing (say, one written only in another script) gives `agent`.
@@ -9,13 +9,13 @@
  *
  * If the handle is already taken by another of the owner's agents, the suffix grows to 6 characters. If that is
  * taken too, no handle is given: the pairing fails with `handle-collision` (two of one owner's agents whose DIDs
- * agree in their first 30 bits; open in the plan, §3.6).
+ * agree in their first 30 bits).
  *
- * The handle is fixed when pairing confirms the entry (§3.2 step 10) and stored, so a later key change does not
+ * The handle is fixed when pairing confirms the entry and stored, so a later key change does not
  * move it. It is not secret and not an identity.
  *
  * The plugin derives and matches the same handles. The cases it must agree on are in `vectors/handle.json`,
- * shared with it byte for byte (plan §7.2; the plugin's matching tests are step 7.15).
+ * shared with it byte for byte.
  *
  * Pure: no storage, no network.
  *
@@ -56,7 +56,7 @@ export function base32Lower(bytes: Uint8Array): string {
   return out
 }
 
-/** The slug of an agent's name (§3.6). */
+/** The slug of an agent's name. */
 export function handleSlug(name: string): string {
   const slug = name
     .toLowerCase()

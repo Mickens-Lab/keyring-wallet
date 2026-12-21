@@ -1,5 +1,5 @@
 /**
- * Agent connect, the HCP new memory as a view (backlog Section C, U3; canvas frame 51). A view only: nothing here
+ * Agent connect, the HCP new memory as a view. A view only: nothing here
  * saves a memory.
  */
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'

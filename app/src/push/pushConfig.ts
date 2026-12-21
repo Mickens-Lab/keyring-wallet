@@ -1,7 +1,7 @@
 /**
  * Keyring's `enablePushNotifications` for bifold's push framework: the
- * onboarding permission screen and the Settings switch (push notifications plan
- * §4.1, steps 1.4 and 1.6; the framework is reused, not removed). Bifold shows
+ * onboarding permission screen and the Settings switch
+ * (the framework is reused, not removed). Bifold shows
  * neither screen unless the app supplies this configuration, and Keyring
  * supplies it only in a build that names a push gateway (`PUSH_GATEWAY_URL`):
  * a tester's build has no configuration, so no prompt, no switch and no

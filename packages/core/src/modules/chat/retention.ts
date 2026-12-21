@@ -1,5 +1,5 @@
 /**
- * "Keep messages" (rich-messaging-plan.md §4.6): a global limit on how long chat messages stay on this phone, as in
+ * "Keep messages": a global limit on how long chat messages stay on this phone, as in
  * Signal. Forever is the default, so nothing is deleted unless the person chooses a shorter period. A sweep deletes
  * older messages for good, each with its reactions and media file (history.ts).
  *

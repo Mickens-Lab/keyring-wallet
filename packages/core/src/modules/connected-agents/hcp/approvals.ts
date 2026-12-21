@@ -1,5 +1,5 @@
 /**
- * Finding the consent request the person's VTA sends for an HCP grant (step 7.27 track C, part 2, steps 2 to 4).
+ * Finding the consent request the person's VTA sends for an HCP grant.
  *
  * The VTA holds the CLI's `hcp/grants/request` and sends Keyring a `task-consent/request/0.1` over it, which arrives
  * as a {@link VtiApproval} in `vtaAgent`'s state, as every consent request does. This file reads them; it never

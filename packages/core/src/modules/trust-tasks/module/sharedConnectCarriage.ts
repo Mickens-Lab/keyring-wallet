@@ -1,6 +1,6 @@
 /**
  * sharedConnectCarriage — how an encounter's documents travel with no Credo
- * connection (plan WP5 and WP14).
+ * connection.
  *
  * Both carriages run on a `VtiMediatorSession` logged in as the encounter DID
  * (one session per DID: the mediator binds the cleartext sender to the
@@ -81,7 +81,7 @@ async function defaultOpenSession(options: EncounterCarriageOptions, handlers: S
   }) as EncounterRelaySession
 }
 
-/** TSP with relationship forming (WP5). */
+/** TSP with relationship forming. */
 export function createTspEncounterCarriage(options: EncounterCarriageOptions): EncounterCarriage {
   const { agent, encounter, mediator } = options
   const logger = agent.config.logger
@@ -146,7 +146,7 @@ export function createTspEncounterCarriage(options: EncounterCarriageOptions): E
   }
 }
 
-/** DIDComm v2 with no connection (WP14). */
+/** DIDComm v2 with no connection. */
 export function createDidCommEncounterCarriage(options: EncounterCarriageOptions): EncounterCarriage {
   const { agent, encounter } = options
   let session: EncounterRelaySession | undefined

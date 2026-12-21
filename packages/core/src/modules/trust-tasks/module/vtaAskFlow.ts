@@ -1,6 +1,6 @@
 /**
- * The "which VTA?" code: a site that wants to ask a person's VTA for something (the HCP test site, step W9 of
- * docs/plans/agent-connect-plan/2026-12-03-bam-2.md) shows this code first, so the person does not have to paste
+ * The "which VTA?" code: a site that wants to ask a person's VTA for something (the HCP test site)
+ * shows this code first, so the person does not have to paste
  * their VTA's address. Keyring reads it, asks "Tell <site> which VTA to ask?", and on Yes sends the site the
  * address of the VTA this phone is linked to (vtaAsk.ts).
  *

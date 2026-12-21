@@ -1,5 +1,5 @@
 /**
- * A badge in the Wallet (docs/plans/member-badges-plan.md, Wallet): an Open Badges credential the member's community
+ * A badge in the Wallet: an Open Badges credential the member's community
  * gave them, drawn as a badge, not a pass. It is round-pictured and light, so it never reads as the community's
  * membership, role or state pass (CommunityPass, coloured by the community). Its face: the picture (or the card's own
  * mark), "Badge", the badge's name, the community as its giver, and when it was earned. Pressed, its details open over

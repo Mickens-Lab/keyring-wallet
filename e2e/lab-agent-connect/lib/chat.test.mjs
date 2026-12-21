@@ -1,4 +1,4 @@
-// The lab leg's chat row (plan D51): the granter the pairing declares, and the step that starts the plugin's serve.
+// The lab leg's chat row: the granter the pairing declares, and the step that starts the plugin's serve.
 // Node built-ins only: runs in CI's e2e step with no install.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

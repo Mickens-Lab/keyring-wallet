@@ -1,6 +1,6 @@
 /**
- * What is known of a pairing as a whole, whatever row or record stands for it at the moment (plan §3.2 step 10,
- * §3.10): whether the owner ended it, or a confirmation claimed it.
+ * What is known of a pairing as a whole, whatever row or record stands for it at the moment:
+ * whether the owner ended it, or a confirmation claimed it.
  *
  * A pairing's rows change: its waiting row is under the key the entry was made for, a row made to name a moved entry
  * is under another, and the connected record under a third id. A fact kept on one of them is lost when that row is

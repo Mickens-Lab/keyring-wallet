@@ -8,8 +8,8 @@
 // answer is "use the full gate" (exit 2). Exit 0 with a selection; 1 when nothing changed maps to any leg.
 //
 //   changed.mjs --files a,b,…            paths from the wallet root (packages/core/src/…, app/src/…)
-//   changed.mjs --range <a>..<b>          the wallet range; the framework is at packages/ in this repository (Phase 2 of
-//                                         docs/plans/single-codebase-plan.md), so its paths arrive in the same diff. A
+//   changed.mjs --range <a>..<b>          the wallet range; the framework is at packages/ in this repository,
+//                                         so its paths arrive in the same diff. A
 //                                         range with an end from before the move (bifold/ a tree, or the submodule's
 //                                         gitlink) reads as "all of the framework moved": the full gate, never nothing
 //   [--json]

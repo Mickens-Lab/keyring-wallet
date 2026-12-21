@@ -1,5 +1,5 @@
 /**
- * Keyring's own lockout on "Connect an agent" (docs/plans/agent-connect-plan.md §3.2 step 5, §3.10):
+ * Keyring's own lockout on "Connect an agent":
  *
  * - three wrong numbers within 60 minutes lock the flow for 15 minutes;
  * - a wrong number made after the lock ends, while three or more are still inside the last 60 minutes, locks it

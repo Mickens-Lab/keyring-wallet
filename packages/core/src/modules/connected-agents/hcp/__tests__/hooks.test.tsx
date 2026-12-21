@@ -1,5 +1,5 @@
 /**
- * The HCP hooks (backlog 2, fb-W1) over fake ports and a real `HcpConnectionStore` on in-memory records: the list
+ * The HCP hooks over fake ports and a real `HcpConnectionStore` on in-memory records: the list
  * reconciles first, the approve flow records before and after the approval, leaving before Approve cancels, and the
  * actions reach the VTA port.
  */

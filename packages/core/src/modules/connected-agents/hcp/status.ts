@@ -1,5 +1,5 @@
 /**
- * The status line of an HCP connection (step 7.27 track C, part 3, "The record (C2)"): copy keys and parameters,
+ * The status line of an HCP connection: copy keys and parameters,
  * with times as ISO-8601 instants. Formatting a time is the screen's job.
  *
  * @module connected-agents/hcp/status

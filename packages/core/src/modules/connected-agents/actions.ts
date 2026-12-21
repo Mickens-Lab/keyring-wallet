@@ -1,12 +1,12 @@
 /**
- * Step 7.7's actions on a connected agent (docs/plans/agent-connect-plan.md §3.15 items 4 and 5, §3.10, §7.7): change
+ * The actions on a connected agent: change
  * its memories, restore drifted access, finish a pending memory, extend a temporary agent, and remove one that has
- * ended. Revoke is step 7.10's (`revokeAgentConnection`), not here: Remove takes it as a port, and until step 7.10 is
- * on the branch, Remove of an agent the VTA still lists fails with `revokeUnavailable` and drops nothing.
+ * ended. Revoke (`revokeAgentConnection`) is not here: Remove takes it as a port, and without that port
+ * Remove of an agent the VTA still lists fails with `revokeUnavailable` and drops nothing.
  *
  * Every write to the agent's entry is computed from the entry as read just before it, never from the record, and the
- * entry is read back after it: the VTA, not the call, decides what was applied (§3.15 item 4, "read back after each").
- * Every write to the record goes through the store's one lock per record (`update`), since step 7.10's reconcile and
+ * entry is read back after it: the VTA, not the call, decides what was applied.
+ * Every write to the record goes through the store's one lock per record (`update`), since Revoke's reconcile and
  * the driver write the same records.
  *
  * The owner's decisions are the screens': the biometric before a widening and an extension, the confirmation before a
@@ -30,7 +30,7 @@ import { belongsToOtherVta } from './revoke'
 import type { AgentConnection } from './types'
 import { buildVdcGrant, issueVdc, vdcScopeOf, vtaVdcSigner, type VdcSignPort } from './vdc'
 
-/** Why an action did not do what was asked. Each is a fact for the screen to word (§6), not words. */
+/** Why an action did not do what was asked. Each is a fact for the screen to word, not words. */
 export type ActionFailure =
   /** No record with that id. */
   | 'noRecord'
@@ -48,7 +48,7 @@ export type ActionFailure =
   /** The write was sent, and the entry read back does not show it. */
   | 'notApplied'
   /**
-   * A change of memories whose memories the entry read back shows as asked, and whose capability change (D61's
+   * A change of memories whose memories the entry read back shows as asked, and whose capability change (the
    * `memory-write`, given with a first memory or taken back with the last) it does not: the write landed in part, or
    * was sent in two and the second failed. The record takes what the VTA lists, memories and capabilities, so it never
    * says less than the entry holds and the memory shown is the one the VTA applies. A take-back left so is finished by
@@ -59,9 +59,9 @@ export type ActionFailure =
   | 'lastMemory'
   /** The entry was extended, and the new VDC could not be issued: the record keeps its old one. */
   | 'vdc'
-  /** The VTA still lists the entry, and step 7.10's revoke is not here to remove it. */
+  /** The VTA still lists the entry, and Revoke is not here to remove it. */
   | 'revokeUnavailable'
-  /** Step 7.10's revoke ran, and a full listing does not show the entry gone. */
+  /** Revoke ran, and a full listing does not show the entry gone. */
   | 'revokeNotConfirmed'
   /**
    * An unfinished pairing's Remove asks the VTA by the record's key alone (never by its device, whose entries may be a
@@ -74,7 +74,7 @@ export type ActionFailure =
 
 export type ActionResult = { ok: true } | { ok: false; code: ActionFailure }
 
-/** Step 7.10's revoke of one agent's entry, as Remove needs it: `gone` only when a full listing no longer shows it. */
+/** Revoke of one agent's entry, as Remove needs it: `gone` only when a full listing no longer shows it. */
 /** The records the actions read and write: the driver's, and dropping one (`AgentConnectionStore.remove`). */
 export type ActionRecords = ConnectionRecords & { remove(id: string): Promise<void> }
 
@@ -86,16 +86,16 @@ export type ActionPorts = {
   vtaDid?: string
   access: AgentAccessPort
   connections: ActionRecords
-  /** `keys/sign-document/0.1` on the owner's VTA, for Extend's new VDC (step 7.3). */
+  /** `keys/sign-document/0.1` on the owner's VTA, for Extend's new VDC. */
   vdcSign: VdcSignPort
   signingKeyIdOf?: SigningKeyIdOf
-  /** Step 7.10's revoke (#1077). Absent until it is on the branch. */
+  /** Revoke (#1077). Without it, Remove of an entry the VTA still lists fails with `revokeUnavailable`. */
   revokeEntry?: RevokeEntryPort
   /** What is known of each pairing as a whole (`pairingFacts.ts`), shared with the driver. Absent: nothing is kept. */
   pairings?: PairingFacts
   /**
-   * The persona contexts of the agent's rooms, which its entry may hold (§3.15 item 5). Default: the record's
-   * `rooms[].personaContext` (`roomContextsOf`, fb-P1c).
+   * The persona contexts of the agent's rooms, which its entry may hold. Default: the record's
+   * `rooms[].personaContext` (`roomContextsOf`).
    */
   roomContextsOf?: (record: AgentConnection) => readonly string[]
   /**
@@ -133,13 +133,13 @@ export function heldContexts(entry: AccessEntry): string[] {
   return entry.act?.stated === 'contexts' ? [...(entry.act.contexts ?? [])] : []
 }
 
-/** The agent's own contexts (§3.3: `keyring-agent-…`, made for an agent connected with no memory): never a memory. */
+/** The agent's own contexts (`keyring-agent-…`, made for an agent connected with no memory): never a memory. */
 export function ownContextsOf(record: AgentConnection): string[] {
   return record.contexts.filter((c) => c.startsWith(AGENT_CONTEXT_PREFIX) && !record.memoryContexts.includes(c))
 }
 
 /**
- * The contexts the record's entry may hold besides its memories: the agent's own context (a memoryless agent's, §3.3),
+ * The contexts the record's entry may hold besides its memories: the agent's own context (a memoryless agent's),
  * which is any bound context that is not a memory, and the persona contexts of its rooms.
  */
 export function allowedBesideMemories(record: AgentConnection, rooms: readonly string[] = []): string[] {
@@ -147,7 +147,7 @@ export function allowedBesideMemories(record: AgentConnection, rooms: readonly s
 }
 
 /**
- * The agent's entry, found by its device when it registered and by its current key (§3.9: `agentDid`), as the
+ * The agent's entry, found by its device when it registered and by its current key (`agentDid`), as the
  * carriage finds it. Undefined when the VTA lists none, or listed only part of the access list.
  */
 async function entryOf(access: AgentAccessPort, record: AgentConnection): Promise<AccessEntry | undefined> {
@@ -165,7 +165,7 @@ async function entryOf(access: AgentAccessPort, record: AgentConnection): Promis
 export class AgentActions {
   public constructor(private readonly ports: ActionPorts) {}
 
-  /** Add one memory (§3.15 item 4, D34). The screen has named every room and taken the biometric decision. */
+  /** Add one memory. The screen has named every room and taken the biometric decision. */
   public widen(id: string, memoryId: string): Promise<ActionResult> {
     return this.changeMemories(id, (held) => (held.includes(memoryId) ? held : [...held, memoryId]), {
       add: [memoryId],
@@ -173,13 +173,13 @@ export class AgentActions {
     })
   }
 
-  /** Remove one memory (§3.15 item 4): `acl/revoke` 0.3 `{kind: "act"}`, sent to the VTA at once. */
+  /** Remove one memory: `acl/revoke` 0.3 `{kind: "act"}`, sent to the VTA at once. */
   public narrow(id: string, memoryId: string): Promise<ActionResult> {
     return this.changeMemories(id, (held) => held.filter((c) => c !== memoryId), { add: [], remove: [memoryId] })
   }
 
   /**
-   * Narrow a drifted entry back to what the owner bound (§3.15 item 5: "Restore", one confirmation): its memories,
+   * Narrow a drifted entry back to what the owner bound ("Restore", one confirmation): its memories,
    * the agent's own context and its rooms' persona contexts. A bound memory the entry lost is not re-added here;
    * that is a widening, with its own decision.
    */
@@ -211,7 +211,7 @@ export class AgentActions {
   }
 
   /**
-   * Finish a memory the one-context grant has not reached yet (§7.5, "Try again"): bounded to the memories the owner
+   * Finish a memory the one-context grant has not reached yet: bounded to the memories the owner
    * still has chosen, so a memory removed since is never re-added.
    */
   public async retryPending(id: string): Promise<ActionResult> {
@@ -239,11 +239,11 @@ export class AgentActions {
   }
 
   /**
-   * Extend a temporary agent that has not expired (§7.7): `expiresAt` 4 hours ahead with `acl/update` 0.3, then a new
-   * VDC issued and stored at once through `issueVdc` (its delivery to the agent is the chat's, §7.9, #1060 finding 8).
+   * Extend a temporary agent that has not expired: `expiresAt` 4 hours ahead with `acl/update` 0.3, then a new
+   * VDC issued and stored at once through `issueVdc` (its delivery to the agent is the chat's, #1060 finding 8).
    * The screen has re-asked in the Extend sheet and through the phone's lock. An expired agent is offered "Connect again" instead,
    * never Extend: at VTA 0.87.2 the VTA does not delete an expired entry, it keeps it listed and refuses its sign-in,
-   * so `acl/update` would succeed and revive it (d3's measurement, `entryLive`). The record's status and the listed
+   * so `acl/update` would succeed and revive it (a measurement, `entryLive`). The record's status and the listed
    * entry's own `expiresAt` must both say it has not ended; an entry already expired is `expired`, and nothing is sent.
    */
   public async extend(id: string): Promise<ActionResult> {
@@ -294,8 +294,8 @@ export class AgentActions {
   }
 
   /**
-   * Remove an agent that has ended (§3.10, §7.7): "Expired", "Access ended", "Revoked" or "Not finished". A connected
-   * agent is not removed here: that is Revoke (step 7.10).
+   * Remove an agent that has ended: "Expired", "Access ended", "Revoked" or "Not finished". A connected
+   * agent is not removed here: that is Revoke.
    *
    * - **Revoked, expired or access ended: this phone's record alone.** No VTA is asked and nothing is revoked. One
    *   plugin on one computer keeps its device, and can keep its key, across pairings, so the entries the VTA lists for
@@ -396,8 +396,8 @@ export class AgentActions {
   }
 
   /**
-   * Remove every unfinished pairing at least 10 minutes old (§3.10: "removes it on its own after 10 minutes if still
-   * unrotated"). Best effort: one that cannot be removed now stays listed, with "Remove", and is tried again next time.
+   * Remove every unfinished pairing at least 10 minutes old.
+   * Best effort: one that cannot be removed now stays listed, with "Remove", and is tried again next time.
    * Answers the ids removed.
    */
   public async sweepNotFinished(): Promise<string[]> {
@@ -414,7 +414,7 @@ export class AgentActions {
   }
 
   /**
-   * Finish every take-back of `memory-write` that landed only in part (D61, `capabilitiesNotApplied`): an agent this
+   * Finish every take-back of `memory-write` that landed only in part (`capabilitiesNotApplied`): an agent this
    * phone records with no memory, connected and not expired, whose record still lists `memory-read` and
    * `memory-write`. Each is the same change of memories with nothing added or removed, so the rule is the one above,
    * computed from the entry as the VTA lists it now, and it only narrows. Then, for a record whose last memory was
@@ -451,7 +451,7 @@ export class AgentActions {
 
   /**
    * Clear the agent's own context once its last memory is gone (Alberto's third follow-up, 2026-12-01). While it had a
-   * memory it held `memory-write` (D61), and so could write into its own context, which it keeps; what it wrote there
+   * memory it held `memory-write`, and so could write into its own context, which it keeps; what it wrote there
    * is not a memory the owner chose, and is not kept. Done only once the VTA lists the agent's entry with its
    * capabilities and no `memory-write` among them, or the entry's own expiry has passed (`entryLive`): never while the
    * agent could write again. Each own context is listed in full first (`vta/memory/list/0.3`, `includeValues: false`,
@@ -534,7 +534,7 @@ export class AgentActions {
       const to = target(held)
       if (to.length === 0) return fail('lastMemory')
       const same = to.length === held.length && to.every((c) => held.includes(c))
-      // An agent with no memory lists `memory-read` and not `memory-write` (`NO_MEMORY_CAPABILITIES`, D61).
+      // An agent with no memory lists `memory-read` and not `memory-write` (`NO_MEMORY_CAPABILITIES`).
       // - The owner's approved change that gives such an agent its first memory also gives it exactly `memory-write`,
       //   in the same write, so it can read and change that memory as the sheet says. "Such an agent" is one this
       //   phone records with no memory: an entry that lists `memory-read` alone for another reason is not widened.

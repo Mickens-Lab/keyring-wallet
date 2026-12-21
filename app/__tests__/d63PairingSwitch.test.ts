@@ -1,6 +1,6 @@
 /**
- * The D63 pairing switch on load: its Developer toggle saves it, and the app's state loader must read the saved
- * choice back and hand it to bifold. Before this, the loader never read it, so D63 turned off again at every start.
+ * The sign-in style pairing switch on load: its Developer toggle saves it, and the app's state loader must read the
+ * saved choice back and hand it to bifold. Before this, the loader never read it, so it turned off at every start.
  * These rows use bifold's real switch, not a mock, and read it the way the scanned-link router does, through
  * isD63PairingEnabled().
  */

@@ -1,5 +1,5 @@
 /**
- * My Agent — S1, S3 and S4 of `community_vetting_subtask.md` §7.1, which are
+ * My Agent:
  * one screen read at three moments: before an agent is connected, while it is
  * connecting, and once it is.
  *
@@ -98,8 +98,7 @@ const MyAgent: React.FC<MyAgentProps> = ({ config }) => {
   //
   // Before paint (a layout effect), and with nothing of this panel drawn while
   // linked (below): a focus effect ran after paint, so the old panel showed
-  // "Connected", the host and the DIDs for a frame, then slid away
-  // (UI-smoothness plan, Phase 1c).
+  // "Connected", the host and the DIDs for a frame, then slid away.
   const linked = vta.link.kind === 'linked'
   const isFocused = useIsFocused()
   useLayoutEffect(() => {
@@ -109,11 +108,11 @@ const MyAgent: React.FC<MyAgentProps> = ({ config }) => {
   const mediatorDid = config?.mediatorDid
   // The phone's community — not one a link is only showing.
   const communityDid = useChosenCommunityDid(config?.communityDid)
-  // The agent the person linked by QR (plan §5.1) wins over the one a build
+  // The agent the person linked by QR wins over the one a build
   // bakes in; the baked one stays for builds and runners that predate linking.
   const vtaDid = useVtaDid(config?.vtaDid)
 
-  // What the wallet holds towards communities (§2.4 B): the persona its VTA
+  // What the wallet holds towards communities: the persona its VTA
   // minted for this community, the invitations it was handed, the memberships
   // it earned. Read from the stores; refreshed after anything that writes.
   const [persona, setPersona] = useState<VtiPersona>()

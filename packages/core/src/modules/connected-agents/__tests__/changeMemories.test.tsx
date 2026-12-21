@@ -1,5 +1,5 @@
 /**
- * Agent connect, "Change memories" as a view (plan §6; §3.15 step 4, D34; canvas frames K20 and K20b) in its P0
+ * Agent connect, "Change memories" as a view in its P0
  * no-room form: ticking a memory asks first and takes the phone's face or fingerprint check; unticking asks once;
  * nothing changes until the person answers. A view only: nothing reaches it yet.
  */

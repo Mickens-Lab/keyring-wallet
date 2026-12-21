@@ -2,13 +2,10 @@
  * `approver/access-request/0.1` — the Approver demo's own Trust Task type.
  *
  * Minted under a private authority we control
- * (`keyring.appliedtechnologylab.org`, the same host
- * docs/plans/reference-app-sdk-packaging/2026-09-01-al.md §6b's R13 names as
- * the lab's documentation address), per
- * docs/plans/openvtc-integration-plan/trust_tasks_subtask.md §1 point 5:
- * "Private specs are first-class (§6.5). Publishing under an authority we
- * control is fully conforming... The only constraint is that we must not use
- * the `trust-task*` reserved slug prefix or the `trusttasks.org` authority."
+ * (`keyring.appliedtechnologylab.org`, the lab's documentation address).
+ * Private specs are first-class: publishing under an authority we control is
+ * fully conforming. The only constraint is that we must not use the
+ * `trust-task*` reserved slug prefix or the `trusttasks.org` authority.
  * Neither constraint is violated: the slug is `approver/access-request`, and
  * the authority is ours.
  *
@@ -20,12 +17,11 @@
  * this is a demo-owned type, not one staged for upstream submission, so
  * there is no `@openvtc/trust-tasks` codegen step for it. The schema is ALSO
  * checked in as `payload.schema.json` alongside this file (schema-as-data and
- * schema-as-file, kept identical by hand — trust_tasks_subtask.md §1 point 4
- * expects a `payload.schema.json`; `PAYLOAD_SCHEMA` here is what the running
+ * schema-as-file, kept identical by hand — a `payload.schema.json` is
+ * expected beside a spec; `PAYLOAD_SCHEMA` here is what the running
  * app actually validates against, since TS types are erased at runtime).
  *
- * The scenario (docs/plans/reference-app-sdk-packaging/2026-09-06-agent.md
- * records why this one): one contact asks another, over an ALREADY
+ * The scenario: one contact asks another, over an ALREADY
  * ESTABLISHED VRC relationship, for access to something concrete — "may I
  * see your event photo album" is the demo's own worked example. `resource`
  * and `reason` are human-readable, free-text description a person reads

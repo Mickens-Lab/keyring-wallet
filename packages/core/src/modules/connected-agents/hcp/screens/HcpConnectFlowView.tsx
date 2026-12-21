@@ -138,8 +138,8 @@ const Waiting: React.FC<{ onTryAgain?: () => void }> = ({ onTryAgain }) => {
 }
 
 /**
- * The HCP approve flow (`hcp/approveFlow.ts`), one view per state (backlog Section C, U1). The number step and Done
- * reuse the base path's views; only Approve is HCP's own (frame 50). A view only: it draws the state it is given and
+ * The HCP approve flow (`hcp/approveFlow.ts`), one view per state. The number step and Done
+ * reuse the base path's views; only Approve is HCP's own. A view only: it draws the state it is given and
  * calls back, and never runs the flow itself.
  */
 const HcpConnectFlowView: React.FC<HcpConnectFlowViewProps> = ({

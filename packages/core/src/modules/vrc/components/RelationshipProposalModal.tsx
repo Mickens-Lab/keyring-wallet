@@ -111,9 +111,9 @@ const RelationshipProposalModal: React.FC = () => {
         <SafeAreaView style={styles.safeAreaView} edges={['bottom']}>
           <ScrollView bounces={false} contentContainerStyle={styles.container}>
             {prompt.sharedConnect ? (
-              // Someone scanned this phone's shared-connect code (WP9). The request carries no name, so the sheet
+              // Someone scanned this phone's shared-connect code. The request carries no name, so the sheet
               // says plainly that Keyring can't tell who this is: the same honesty as the scanner's "Is this name
-              // checked?". Only the address prefix is shown; nothing the other side wrote (WP12).
+              // checked?". Only the address prefix is shown; nothing the other side wrote.
               <View testID={testIdWithKey('ProposalSharedConnect')}>
                 <ThemedText variant="headingThree" style={styles.title}>
                   {t('SharedConnectInvite.ConsentTitle')}

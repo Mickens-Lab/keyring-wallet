@@ -1,5 +1,5 @@
 /**
- * The words on a device row (new-phone-new-device-plan.md §B): when it was
+ * The words on a device row: when it was
  * last seen, what it is, and where a removal stands.
  */
 import { speak } from '../../../../__tests__/helpers/appLanguage'

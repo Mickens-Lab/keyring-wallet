@@ -1,5 +1,5 @@
 /**
- * The developer switch for agent connect (docs/plans/agent-connect-plan.md). Off unless a developer turns it on:
+ * The developer switch for agent connect. Off unless a developer turns it on:
  * with it off, the `agent-connect` trigger flow is unknown to the reader and its links are answered exactly as any
  * flow this build does not know ("This code needs a newer version of the app."), and no connect screen is offered.
  *

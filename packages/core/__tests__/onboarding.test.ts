@@ -20,7 +20,7 @@ describe('generateOnboardingWorkflowSteps: the R-Card task', () => {
   })
 
   test('is complete once at least one profile exists in state.rCard.profiles, even if didSetupRCard is false', () => {
-    // This is the exact scenario Phase 2's data model shift could regress:
+    // This is the exact scenario the multi-profile data model shift could regress:
     // a profile synced in from Credo (or staged pre-agent) before the
     // onboarding flag itself gets set should still count as "done".
     const template = buildRCardTemplate({ firstName: 'A', lastName: 'B', email: '', organization: '' })

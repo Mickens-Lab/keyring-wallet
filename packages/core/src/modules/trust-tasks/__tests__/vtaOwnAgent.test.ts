@@ -1,5 +1,5 @@
 /**
- * Owning an agent from the phone (own_agent_subtask.md §2–§4, Phase 1): the
+ * Owning an agent from the phone: the
  * device list, adding a backup phone, removing a device, and the create flow's
  * one new check.
  *

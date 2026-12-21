@@ -1,8 +1,8 @@
 /**
- * Agent connect, step 7.13: "What it remembers" (canvas frame 36), drawn from props for the screen catalogue
+ * Agent connect: "What it remembers", drawn from props for the screen catalogue
  * (screenCatalogue.test.tsx): e2e/lib/agent-connect-screens.rooms.json lists the states. Test support, not a test.
- * Room info's "Agents in this room" and the add flow (frames 34, 35 and 37), which this file also drew, are removed
- * with the rooms, and no screen opens this sheet now. Made-up names only, as the canvas draws them.
+ * Room info's "Agents in this room" and the add flow, which this file also drew, are removed
+ * with the rooms, and no screen opens this sheet now. Made-up names only.
  */
 import React from 'react'
 

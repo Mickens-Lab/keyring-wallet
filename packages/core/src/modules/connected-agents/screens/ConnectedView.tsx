@@ -89,12 +89,12 @@ export interface ConnectedViewProps {
    */
   untilLine?: string
   /**
-   * "Open chat", once the chat exists (step 7.9). Until then, left out, and the main action is "See details"
-   * (#1060, P-e). TODO(#1060 P-e): remove the "See details" path when 7.9 passes this in.
+   * "Open chat", once the chat exists. Until then, left out, and the main action is "See details"
+   * (#1060, P-e). TODO(#1060 P-e): remove the "See details" path when the agent chat passes this in.
    */
   onOpenChat?: () => void
   onSeeDetails: () => void
-  /** "Keep it connected": offered only from step 7.28, and only while the agent is temporary (D42). Left out, no button. */
+  /** "Keep it connected": offered only while the agent is temporary. Left out, no button. */
   onKeepConnected?: () => void
   /**
    * The line "Keep it connected"'s last outcome left (ac's #1122 obligation 1), from the logic's
@@ -116,7 +116,7 @@ export interface ConnectedViewProps {
 }
 
 /**
- * Done (§6 "Done"; canvas frame 5b): the robot with a tick, "<name> is connected.", the mark "AI agent", "Connected
+ * Done: the robot with a tick, "<name> is connected.", the mark "AI agent", "Connected
  * until <time>.", the main action (a site: the globe and "Website" in place of the robot and "AI agent"), and "Keep it connected" as a secondary one, never pre-selected and only when
  * offered.
  */

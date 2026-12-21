@@ -102,7 +102,7 @@ describe("the phone's own vetter standing", () => {
  * signing under the dead one produced statements the community discounted while
  * the vetter's own screens said nothing (keyring-test, 2026-09-22).
  */
-// UI-smoothness plan, Phase 3: a vetter's desk waited for the status list on every visit with nothing kept.
+// A vetter's desk waited for the status list on every visit with nothing kept.
 describe("the phone's own vetter standing, read locally", () => {
   const withId = (g: VtiHeldCredential, id: string) =>
     ({ ...g, credential: { ...g.credential, id } }) as VtiHeldCredential

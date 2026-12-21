@@ -218,7 +218,7 @@ test('--part reads "i/n" and refuses anything else', () => {
   for (const bad of ['0/4', '5/4', '2', 'a/b', '2/4/1']) assert.throws(() => parsePart(bad), /--part/, bad)
 })
 
-// The change reading since Phase 2 of the fold: one diff, the whole repository's from its root (the former --relative
+// The change reading since the move to packages/: one diff, the whole repository's from its root (the former --relative
 // list under bifold/ is gone with that directory), and the empty-diff guard reads that same list. A fake git answers
 // each call from a table and records the arguments.
 const fakeGit = (answers) => {

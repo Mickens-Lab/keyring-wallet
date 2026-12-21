@@ -1,5 +1,5 @@
 /**
- * One reading per community, kept in a store every screen reads (UI-smoothness plan, Phase 2). The journey lived in
+ * One reading per community, kept in a store every screen reads. The journey lived in
  * each screen's own state: a screen that mounted started from nothing (the join screens showed a non-member's page
  * until the read came back), two screens could disagree, and with tabs unmounted on blur a change that landed
  * elsewhere was not read until the screen came back — and showed the state before it first.
@@ -298,7 +298,7 @@ describe('one journey per community, shared and kept', () => {
       expect(readFailed(result.current.journey, 'join')).toBe(false)
     })
 
-    // Phase 2b: a read that did not ask, started while one that asks was out, read the record before the answer was
+    // A read that did not ask, started while one that asks was out, read the record before the answer was
     // stored and landed after it — a request the community said it never got shown as "Sent" again.
     it('a read that does not ask waits for one that asks, and reads what it stored', async () => {
       let stored = 'sent'
@@ -324,7 +324,7 @@ describe('one journey per community, shared and kept', () => {
       expect(join).toHaveBeenLastCalledWith(agent, COMMUNITY, { poll: false })
     })
 
-    // Phase 2b: the join waited for the vetter grant's status-list fetch (a network read) before any of it landed.
+    // The join waited for the vetter grant's status-list fetch (a network read) before any of it landed.
     it('the join lands as soon as it is read, not when a slow part is', async () => {
       const { r } = readers(() => stateOf('member'))
       r.vetterGrant = () => new Promise(() => undefined)

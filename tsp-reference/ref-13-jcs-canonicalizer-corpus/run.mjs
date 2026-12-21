@@ -1,8 +1,7 @@
 // ref-13 — T1: does @bifold/trust-tasks's JCS canonicalizer (the `canonicalize`
 // npm package) agree with @openvtc/trust-tasks's own (`canonicalJson`)?
 //
-// docs/plans/reference-app-sdk-packaging/2026-09-01-al.md §1, "Remediation,
-// phased", T1: "prove or disprove the divergence, before changing any code."
+// The aim: prove or disprove the divergence, before changing any code.
 // This is a corpus diff, not a migration — see README.md for the full
 // framing and the version-gap finding this run surfaces.
 //
@@ -115,7 +114,7 @@ if (divergences.length > 0) {
 
 // --quiet is used by the bottom-up ladder runner (`for d in ref-*/; do (cd
 // "$d" && npm run -s check); done`), which greps for a leading FAIL/pass line.
-// Only a divergence in the plan's REQUIRED four categories fails the rung —
+// Only a divergence in the REQUIRED four categories fails the rung —
 // the appended bonus case is deliberately left in as a documented, non-gating
 // finding (see README.md).
 if (requiredDivergent > 0) {

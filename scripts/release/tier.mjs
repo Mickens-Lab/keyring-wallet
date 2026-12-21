@@ -11,7 +11,7 @@
 //
 //   tier.mjs --files a,b,…           paths from the wallet root (packages/…, app/…)
 //   tier.mjs --range <a>..<b>        the wallet range; the framework's paths are packages/… in it since the move
-//                                    (Phase 2 of docs/plans/single-codebase-plan.md). A range with an end from before
+//                                    A range with an end from before
 //                                    the move (bifold/ a tree, or the submodule's gitlink) grades store: see changedFiles
 //   [--json]                         prints {tier, reasons: {file: rule}, flags: [{flag, policy, files}], held,
 //                                    strict, unchecked}
@@ -96,7 +96,7 @@ export const RULES = [
   // only: a manifest there (package.json) still reads store, by the rule below.
   ['none', "the app's tooling (app/scripts: the OTA publisher, the ledger refresh)", /^app\/scripts\/[^/]+\.(mjs|cjs|js)$/],
   ['none', 'server-side package (not in the app)', /^packages\/(witness-server|mediator-server|vrc-reference|vrc-shared)\//],
-  // The framework's old place. Since the move (Phase 2 of the single-codebase plan) nothing lives under bifold/, so a
+  // The framework's old place. Since the move to packages/ nothing lives under bifold/, so a
   // path there is from before it, and a range reaching back that far cannot be graded file by file (the whole tree
   // moved): store, named, never ota. The marker changedFiles adds for such a range is graded by its own rule below.
   ['store', 'a bifold/… path (the framework lives at packages/ since the move; a range from before it cannot be graded)', /^bifold(\/|$)/],

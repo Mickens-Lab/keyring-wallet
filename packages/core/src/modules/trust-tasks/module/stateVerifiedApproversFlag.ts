@@ -1,5 +1,5 @@
 /**
- * The switch for state-verified approvers (trusted-approver plan, stage 2, S1): an approver's Guardian credential,
+ * The switch for state-verified approvers: an approver's Guardian credential,
  * issued by a state, checked on the phone of the person they approve for. Off unless the app turns it on from its
  * developer settings at start-up, like setTrustedApproversEnabled (trustedApproversFlag.ts).
  *

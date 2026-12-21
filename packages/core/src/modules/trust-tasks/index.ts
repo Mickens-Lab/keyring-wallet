@@ -2,7 +2,7 @@
  * Trust Tasks module — the wallet's seam onto the Trust Tasks framework
  * (documents, §7.2 consumption, binding-0.2 carriage, outcome-evidence
  * retention). See the reference evidence in `tsp-reference/` (rungs
- * ref-06v1c, ref-06w4, ref-06x) and the plan's Phase D gate.
+ * ref-06v1c, ref-06w4, ref-06x).
  *
  * @module trust-tasks
  */
@@ -97,9 +97,7 @@ export {
   type DtgV1WritingMode,
 } from './module/dtgV1Writing'
 
-// R5 — the open type→handler registry and its render/approve-deny scaffold.
-// See docs/plans/reference-app-sdk-packaging.md and its 2026-09-01-al.md /
-// 2026-09-06-agent.md companions.
+// The open type→handler registry and its render/approve-deny scaffold.
 export { TrustTaskRegistry, trustTaskRegistry } from './registry'
 export type {
   TrustTaskRegistration,

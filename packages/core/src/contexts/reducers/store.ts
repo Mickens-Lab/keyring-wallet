@@ -436,7 +436,7 @@ export const reducer = <S extends State>(state: S, action: ReducerAction<Dispatc
       return newState
     }
     case PreferencesDispatchAction.USE_LOCALITY_CONFIRMATION: {
-      // Default true (locality-plan.md §8.1) — deliberately NOT the `?? false`
+      // Default true — deliberately NOT the `?? false`
       // pattern used above, which is fine there only because that flag's
       // AsyncStorage read path also defaults false; this one's must default
       // true everywhere or it repeats keyring-bifold#38.
@@ -455,8 +455,8 @@ export const reducer = <S extends State>(state: S, action: ReducerAction<Dispatc
       return newState
     }
     case PreferencesDispatchAction.MARK_LOCALITY_PREFLIGHT_SEEN: {
-      // One-way: the witness-connect pre-flight sheet (§8.4 row 2, §10.3
-      // item 8) fires at most once per install, whichever way the user
+      // One-way: the witness-connect pre-flight sheet
+      // fires at most once per install, whichever way the user
       // answers it — there is no un-seeing it.
       const preferences = {
         ...state.preferences,

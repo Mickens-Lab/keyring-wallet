@@ -15,8 +15,8 @@
  *   text), so the envelope's copy is the agent's exact copy.
  *   Decided in the brief: the values come from the presentation, never from the phone's own copy, so the envelope says
  *   exactly what the agent was shown.
- * - `readEnvelope` accepts only this `type` and `version` and answers the item's state for frame 46. The fourth state
- *   frame 46 draws, `changed` (ruling 6), is the reconcile's (K23-d): it compares a digest of what Keyring wrote, which
+ * - `readEnvelope` accepts only this `type` and `version` and answers the item's state for a memory's list. The fourth
+ *   state it draws, `changed` (ruling 6), is the reconcile's (K23-d): it compares a digest of what Keyring wrote, which
  *   an envelope cannot carry about itself.
  * - `markRevoked` makes ruling 4's marker: no presentation, no claim value.
  *
@@ -42,7 +42,7 @@ export const ENVELOPE_TYPE = 'keyring/credential-copy'
 /** The one envelope version this module writes and reads. */
 export const ENVELOPE_VERSION = 1
 
-/** `vta/memory/put/0.3`'s cap on a value: 64 KiB of UTF-8 text (§3.15, "Memory is a text store"). */
+/** `vta/memory/put/0.3`'s cap on a value: 64 KiB of UTF-8 text. */
 export const MEMORY_VALUE_MAX_BYTES = 65_536
 
 /** The two formats `vault/credentials/present/0.1` presents (the brief's fact 3). */
@@ -110,7 +110,7 @@ export class EnvelopePresentationError extends Error {
   }
 }
 
-/** What frame 46 draws for an item it can read (`changed` is the reconcile's, see the module header). */
+/** What a memory's list draws for an item it can read (`changed` is the reconcile's, see the module header). */
 export type EnvelopeState = 'valid' | MarkReason
 
 export type ReadResult =

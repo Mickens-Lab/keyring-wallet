@@ -47,8 +47,7 @@ import {
 } from './ceremony'
 
 // The demo's one fixed scenario — every request this profile ever sends asks
-// for the same resource (docs/plans/reference-app-sdk-packaging/2026-09-06-agent.md's
-// own worked example). Named here, rather than inlined at the call site, so
+// for the same resource. Named here, rather than inlined at the call site, so
 // the "Last decision" line below can say what was actually decided rather
 // than just approved/denied in the abstract.
 const REQUEST_RESOURCE = "the shared photo album 'Family 2026'"

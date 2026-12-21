@@ -3,7 +3,7 @@
  *
  * jest runs on Node, whose `URL` is WHATWG. The app runs React Native's own `URL` class (0.81,
  * Libraries/Blob/URL.js), which appends `/` to a URL with no `?` or `#`, so the `pathname` of
- * `https://link.trustoverip.org/vti/flow/shared-connect` is `/vti/flow/shared-connect/` on a phone. The WP9 live run
+ * `https://link.trustoverip.org/vti/flow/shared-connect` is `/vti/flow/shared-connect/` on a phone. A live run
  * (2026-11-07, Android emulator) read a code Keyring showed: its link carried `_type=/vti/flow/shared-connect//0.1`,
  * which Keyring's own reader then takes as an unknown flow ("update the app"). Every test here passed under Node's URL
  * before the fix; these run the same code with React Native's class installed as the global, as the app has it.

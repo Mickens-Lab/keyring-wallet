@@ -1,4 +1,4 @@
-/** Resolving the inviter's `_from` and choosing a carriage (plan WP2), against fake documents and a fake agent. */
+/** Resolving the inviter's `_from` and choosing a carriage, against fake documents and a fake agent. */
 import { didToNumAlgo4DidDocument, type Agent } from '@credo-ts/core'
 import { ed25519, x25519 } from '@noble/curves/ed25519.js'
 import { sha256 } from '@noble/hashes/sha2.js'

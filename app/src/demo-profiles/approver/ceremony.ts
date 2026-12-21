@@ -4,7 +4,7 @@
  * counterparty's wallet render it and answer, and send the signed decision
  * back.
  *
- * This is the concrete instance of R5's registry proving out on a NEW task
+ * This is the concrete instance of the open registry proving out on a NEW task
  * type end to end — nothing here touches `ceremony.ts`; every hook it needs
  * (dispatch, generic approve/deny scaffolding, signing, discovery
  * advertisement) comes from what `@bifold/core`'s trust-tasks module already
@@ -72,7 +72,7 @@ async function approverProofPolicy(agent: Agent, context: InboundContext) {
 }
 
 /**
- * Register the access-request task type into the open registry (R5). Call
+ * Register the access-request task type into the open registry. Call
  * once, from `ApproverProfile.register()` — before any document of this type
  * can arrive, matching how the Approver demo profile is applied to the
  * container at app boot.

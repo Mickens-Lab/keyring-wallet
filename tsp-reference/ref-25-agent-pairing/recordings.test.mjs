@@ -148,7 +148,7 @@ test("2.6, the floor's three builds: none serves any auth/oob task", () => {
 test("2.6, the floor's three builds, the cases: 14 of step 0.1; none can run on 0.79.0; 0.84.0 and 0.87.0 agree on every case", () => {
   const names = Object.keys(cases["0.87.0"]);
   for (const version of VERSIONS) assert.deepEqual(Object.keys(cases[version]), names, `${version} records the same cases, in the same order`);
-  // Every case but the one for step 7.5 and the one for Brendan's Q7 belongs to step 0.1.
+  // Every case but `pairing-readback` and `own-entry` belongs to step 0.1.
   const notStep01 = ["pairing-readback", "own-entry"];
   for (const name of notStep01) assert.ok(names.includes(name), `the recordings carry ${name}`);
   assert.equal(names.filter((name) => !notStep01.includes(name)).length, 14);

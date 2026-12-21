@@ -1,5 +1,5 @@
 /**
- * Which profile a Join as step has chosen, derived in render (UI-smoothness plan, Phase 5). It was copied into state
+ * Which profile a Join as step has chosen, derived in render. It was copied into state
  * by an effect that also re-ran on every render (the options were a new list each time): a deleted chosen profile
  * left nothing chosen, and the first frame after profiles arrived had none.
  */

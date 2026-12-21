@@ -1,9 +1,9 @@
 /**
- * The strings of "Answers on" (step 7.29, C5), in the shape of `../copy.ts`: here, not in the localization files,
+ * The strings of "Answers on", in the shape of `../copy.ts`: here, not in the localization files,
  * which are not this work's. View models return these keys and parameters, never text.
  *
- * The row and its turn-on confirmation are plan §6's own words for "Answers other people" (7.14), kept per companion
- * finding 6. Everything else is PROPOSED, because on the HCP path Off cannot be undone in P1 where the base path's
+ * The row and its turn-on confirmation are the agreed copy's own words for "Answers other people".
+ * Everything else is PROPOSED, because on the HCP path Off cannot be undone in P1 where the base path's
  * Off can. Every French and Portuguese string is PROPOSED: each needs a native reader's approval before it moves into
  * the localization files.
  *
@@ -92,7 +92,7 @@ export const ANSWERS_COPY: Record<AnswersCopyKey, { en: string; fr: string; ptBr
     ptBr: 'Manter desativado',
     source: 'plan §6',
   },
-  // Departs from plan §6 ("Turning it off needs no confirmation"): on the HCP path an Off cannot be undone in P1.
+  // Unlike the agreed copy ("Turning it off needs no confirmation"): on the HCP path an Off cannot be undone in P1.
   AnswersOffConfirm: {
     en: 'Turn off answers for "{{name}}"? You can\'t turn them back on for this connection yet.',
     fr: 'Désactiver les réponses de « {{name}} » ? Vous ne pourrez pas encore les réactiver pour cette connexion.',

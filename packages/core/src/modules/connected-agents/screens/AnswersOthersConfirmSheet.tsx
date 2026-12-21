@@ -26,7 +26,7 @@ export interface AnswersOthersConfirmSheetProps {
 /** Names are shown as typed: i18next's escaping would print an apostrophe as &#39; (as the agent list does). */
 const RAW = { interpolation: { escapeValue: false } }
 
-// Canvas frame 15 (docs/plans/agent-connect-plan/canvas/15-answers-on.png), drawn like frame 23's sheet: a 22 pt
+// Drawn like the Delete memory sheet: a 22 pt
 // title, the body in the amber warning box with its triangle, then "Keep it off" filled in Keyring's purple above "Turn
 // on" outlined in it. Keeping it off is the filled, first choice.
 const styles = StyleSheet.create({
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
 })
 
 /**
- * Asked before "Answers other people" is turned on (§3.13, §6; step 7.14; canvas frame 15): "Let "<name>" answer other
+ * Asked before "Answers other people" is turned on: "Let "<name>" answer other
  * people?", why it matters, then "Keep it off" / "Turn on". The contents only: the caller presents it in a bottom sheet.
  * "Turn on" calls `onTurnOn` once while it runs, and both buttons are disabled until it answers.
  *

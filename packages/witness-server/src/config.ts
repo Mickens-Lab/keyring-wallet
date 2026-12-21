@@ -23,7 +23,7 @@ export interface WitnessServerConfig {
   /**
    * DIDComm versions served: ['v1'] (default) or ['v1','v2'] — WITNESS_DIDCOMM_VERSIONS=v1,v2.
    * With v2 the witness also publishes an out-of-band/2.0 invitation and accepts the
-   * Trust Task envelope on v2 connections (didcomm_v2_subtask.md V2 step 4).
+   * Trust Task envelope on v2 connections.
    */
   didcommVersions: Array<'v1' | 'v2'>
 
@@ -177,7 +177,7 @@ export interface WitnessServerConfig {
   localityVerificationRequired: boolean
 
   /**
-   * The Trust Tasks ceremony's locality policy (locality-plan.md §8.2) —
+   * The Trust Tasks ceremony's locality policy —
    * distinct from `localityVerificationRequired` above, which gates the
    * LEGACY basic-message ceremony's (never-wired-to-real-hardware) proof
    * check and is left alone.
@@ -185,27 +185,27 @@ export interface WitnessServerConfig {
    *   off      — no locality leg on this witness at all.
    *   offered  — attempt it; annotate the outcome either way. DEFAULT.
    *   required — refuse to issue a VWC without a confirmed observation;
-   *              published via discovery's `requiredExt` (§8.2).
+   *              published via discovery's `requiredExt`.
    *
    * `offered`, not `required`, is the default: locality fails for boring
    * reasons (Bluetooth off, permission denied, a phone at the far end of a
    * hall), and gating punishes the honest majority for a control the
-   * dishonest minority isn't blocked by anyway (§8.2).
+   * dishonest minority isn't blocked by anyway.
    */
   localityPolicy: 'off' | 'offered' | 'required'
 
   /**
    * The witness's claim about itself for the VWC's `localityVenue` member —
-   * unverified in v1 (§11-Q4). Only meaningful when `localityPolicy` !== 'off'.
+   * unverified in v1. Only meaningful when `localityPolicy` !== 'off'.
    */
   localityVenueClaim?: string
 
   /**
-   * VSC migration (docs/plans/vsc-migration-plan.md §6 V4): which VWC wire
+   * VSC migration: which VWC wire
    * shape this witness emits.
    *   wd02 — the legacy, pre-migration WitnessCredential shape.
-   *   vsc  — the WD 0.4.0 dtg:witnessed StatementCredential shape (D1-D8,
-   *          plan §3). DEFAULT as of plan §9 Q1: pre-production, no fleet to
+   *   vsc  — the WD 0.4.0 dtg:witnessed StatementCredential shape.
+   *          DEFAULT: pre-production, no fleet to
    *          migrate (VWCs expire after 7 days), no real community depends
    *          on the legacy shape yet — only the ecosystem's unmodified
    *          default personhood.rego (checking the literal "WitnessCredential"
@@ -317,13 +317,13 @@ export function loadConfig(): WitnessServerConfig {
   // Locality Verification Configuration
   const localityVerificationRequired = process.env.WITNESS_LOCALITY_REQUIRED !== 'false' // Default: true (required)
 
-  // Trust Tasks locality policy (locality-plan.md §8.2) — off | offered | required, default offered.
+  // Trust Tasks locality policy — off | offered | required, default offered.
   const rawLocalityPolicy = process.env.WITNESS_LOCALITY_POLICY
   const localityPolicy: WitnessServerConfig['localityPolicy'] =
     rawLocalityPolicy === 'off' || rawLocalityPolicy === 'required' ? rawLocalityPolicy : 'offered'
   const localityVenueClaim = process.env.WITNESS_LOCALITY_VENUE_CLAIM
 
-  // VSC migration (plan §6 V4, Q1) — wd02 | vsc, default vsc. Flipped from the
+  // VSC migration — wd02 | vsc, default vsc. Flipped from the
   // original wd02 default once pre-production made the flip low-risk (no
   // fleet to migrate — every VWC expires after 7 days — and no real
   // community's personhood policy depends on the legacy shape yet, only

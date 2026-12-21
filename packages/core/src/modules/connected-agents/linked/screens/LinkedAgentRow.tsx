@@ -49,7 +49,7 @@ export interface LinkedAgentRowProps {
 }
 
 /**
- * One card for an agent linked both ways (plan §11 Q11; 2026-12-01-bam-3.md section 4.2): its name, ONE status chip
+ * One card for an agent linked both ways: its name, ONE status chip
  * (connected, expired, revoke not finished, revoked), and the actions that status allows. While a Revoke is not
  * finished, a line says which half has not ended, with "Try again". It never says "Revoked" until both halves ended.
  * A view: it reads no store and revokes nothing.

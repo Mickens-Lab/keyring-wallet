@@ -1,6 +1,6 @@
 #!/bin/sh
-# PreToolUse, agent-connect step 0.3(f): while the turn-trust marker says "other", deny every tool
-# but the plugin's own reply. A stand-in for the plugin's hook of plan §3.13 item 1.
+# PreToolUse: while the turn-trust marker says "other", deny every tool
+# but the plugin's own reply. A stand-in for the plugin's hook.
 ST="${PROBE_STATE:-$(dirname "$0")/state}"
 mkdir -p "$ST"
 in=$(cat)

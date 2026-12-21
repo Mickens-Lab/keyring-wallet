@@ -1,5 +1,5 @@
 /**
- * A memory's screen, read only, and the "Add to my profile?" sheet (plan §3.19, §6; step 7.31 part 2). The test
+ * A memory's screen, read only, and the "Add to my profile?" sheet. The test
  * translation answers the key (`__mocks__/react-i18next.ts`), so the views are checked by key and testID.
  *
  * - The memory: its items' words, "Nothing saved here yet." when empty, "Couldn't load what's saved here. Try again."

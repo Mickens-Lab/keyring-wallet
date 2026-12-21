@@ -1,6 +1,6 @@
 /**
  * An approver's state Guardian card, carried to the phone of the person they approve for and checked there
- * (trusted-approver plan, stage 2, S1). Jordan says yes to approving for Sam; if Jordan's phone holds a Guardian card,
+ * . Jordan says yes to approving for Sam; if Jordan's phone holds a Guardian card,
  * it sends the chain after the yes (approver/guardian-evidence/0.1, signed under its relationship DID). Sam's phone
  * checks it with sedi/guardian's verifyGuardian against the State roots this build trusts (sedi/guardian/stateRoots)
  * and this phone's ward (its own ward code when the card names it, else the ward set: {@link wardToCheck}), keeps the card and the verdict on the offer's record, and checks it again each
@@ -1423,7 +1423,7 @@ async function demoRootsBeside(agent: Pick<Agent, 'genericRecords'>): Promise<Re
     // root's AID named only as a reference inside `creds` or `tels` gives no name. This is PRESENCE in a carried KEL,
     // not proof the card is anchored at that root; it only labels a box on a Developer-gated demo screen, and the
     // screen shows it only beside a card that checked up to a revocation or whose live fetch failed, never beside
-    // any other refusal. Making it structural (one helper with websRootsFor) is backlog (ac, 11-12).
+    // any other refusal. Making it structural (one helper with websRootsFor) is left for later.
     const kels = JSON.stringify(guardian.evidence.kels)
     const root = roots.find((r) => kels.includes(r.aid))
     if (root) named[beside] = root

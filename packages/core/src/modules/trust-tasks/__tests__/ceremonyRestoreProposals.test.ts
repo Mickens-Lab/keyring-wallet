@@ -418,7 +418,7 @@ describe('asked proposes are forgotten once answered', () => {
   })
 })
 
-// UI-smoothness plan, Phase 4: Accept closed the sheet at once, and nothing showed until about six awaits later. It
+// Accept closed the sheet at once, and nothing showed until about six awaits later. It
 // now says "preparing" the moment the person accepts; every way on that does not deliver ends the flow, so a failed
 // Accept never leaves the overlay preparing.
 describe('the overlay from the moment the person accepts', () => {

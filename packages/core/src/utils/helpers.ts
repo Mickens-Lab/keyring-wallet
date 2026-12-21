@@ -1324,7 +1324,7 @@ export const connectFromScanOrDeepLink = async (
   // needing no mediator — routed before the transport wait below.
   if (keyringAgentLinkKind(uri)) {
     try {
-      // The My Agent tab, or "My VTA" under Settings with agent connect on (agent-connect plan §7.8).
+      // The My Agent tab, or "My VTA" under Settings with agent connect on.
       await routeKeyringAgentLink(uri, agent, (destination) => {
         const { name, params } = myAgentLinkRoute(destination)
         navigation.navigate(name as any, params)

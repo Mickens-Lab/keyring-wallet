@@ -1,6 +1,6 @@
 /**
  * "I was invited" — the person hands the community's admin who to invite, then
- * waits for the invitation and joins (UI/UX plan, TestFlight report #3).
+ * waits for the invitation and joins (TestFlight report #3).
  *
  * An invitation is issued to a subject DID, and there is no invitation by
  * reference yet (VTI-32), so the admin needs this phone's identity for the

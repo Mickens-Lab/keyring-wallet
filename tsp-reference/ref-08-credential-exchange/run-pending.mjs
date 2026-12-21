@@ -1,7 +1,7 @@
 /**
  * ref-08 phase 3 — the defer -> pending-list -> pending-approve -> present
- * half of credential-exchange/query (trust_tasks_subtask.md §9 step 4's
- * remaining "still open" item). Phases 1-2 (run.mjs, run-messaging.mjs)
+ * half of credential-exchange/query.
+ * Phases 1-2 (run.mjs, run-messaging.mjs)
  * proved REST auth and the not-found fast path (nothing held could ever
  * match); this rung mints a held credential, receives it into a fresh VTA,
  * queries it from a not-pre-trusted verifier over DIDComm, then acts as the

@@ -184,7 +184,7 @@ describe('parseChatEvent', () => {
       expect(result.ok && result.event.type === 'message' && result.event.attachments?.[0]).toHaveProperty('base64')
     })
 
-    // The message still arrives and says so; only the attachment is refused (§4.3, §5).
+    // The message still arrives and says so; only the attachment is refused.
     it.each([
       ['dimensions other than the bytes’', { width: 6 }, 'dimension-mismatch'],
       ['an unsupported type', { mediaType: 'image/heic' }, 'unsupported-type'],

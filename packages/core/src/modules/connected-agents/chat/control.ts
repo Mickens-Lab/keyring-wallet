@@ -1,9 +1,9 @@
 /**
- * The agent chat's control messages and the VDC acceptance (plan §3.4, §3.9, §7.9; backlog 2, fb-C3).
+ * The agent chat's control messages and the VDC acceptance.
  *
  * The six control types of the vectors (`connected-agents/vectors/control-messages.json`, version 1), and the mention
- * report of its own vector (`vectors/mention-report.json`, backlog 3 B2), each signed and checked as an envelope
- * (`./envelope.ts`, fb-C2) and carried by the chat carrier (`./carrier.ts`, fb-C1):
+ * report of its own vector (`vectors/mention-report.json`), each signed and checked as an envelope
+ * (`./envelope.ts`) and carried by the chat carrier (`./carrier.ts`):
  *
  * | Type | Direction | What Keyring does |
  * |---|---|---|
@@ -38,7 +38,7 @@
  * anything acts. An act that throws releases the id and the carrier withholds the acknowledgement, leaving the message
  * at the mediator for the next drain; a refusal returns and keeps it spent.
  *
- * - **The acceptance** (step 7.9, the release gate's condition): `verifyVdcPair({ grant, acceptance, ownerPersonaDid,
+ * - **The acceptance** (the release gate's condition): `verifyVdcPair({ grant, acceptance, ownerPersonaDid,
  *   agentDid, entryExpiresAt, verify })` against the stored grant. On `ok` the acceptance is stored with
  *   `store.update`, only while the record still holds that same grant. **Decided in the brief:** a refused acceptance is
  *   recorded as its reason ({@link AgentControl.lastAcceptanceRefusal}) and leaves the record as it was.
@@ -46,7 +46,7 @@
  *   `lastReplyAt` (a refused acceptance writes nothing on the record). Each is the document's `issuedAt`, never later than the receiver's now and never
  *   moved back, so a heartbeat drained late from the mediator's queue does not read as fresh. {@link connectionState}
  *   is `notConnected` when neither came within 20 minutes (the plugin beats every 10).
- * - **The mention report** (backlog 3 B2 = (a); `./mentionReport.ts`): its payload is read by `parseMentionReport`. A
+ * - **The mention report** (`./mentionReport.ts`): its payload is read by `parseMentionReport`. A
  *   refused one is a `mentionReportRefused` receipt, spent like a refused acceptance: nothing is handed on, stored or
  *   drawn, and the record is left as it was. A report read `ok` goes to the listeners of
  *   {@link AgentControl.onMentionReport} (the chat service, which keeps it) and counts as a reply. With none listening
@@ -55,9 +55,9 @@
  *   report is: refused, a `suggestNoteRefused` receipt and nothing else; read `ok`, to the listeners of
  *   {@link AgentControl.onSuggestNote} (the chat service, which keeps it as a card), and it counts as a reply. Nothing
  *   is written to the profile here: only the person's "Add" on the card does that.
- * - **Chat** (`keyring/chat/1.0`) is handed to the listeners of {@link AgentControl.onChat} (fb-C4's hook). With none
+ * - **Chat** (`keyring/chat/1.0`) is handed to the listeners of {@link AgentControl.onChat} (the chat). With none
  *   listening it throws, so the message stays queued, as the carrier does with no handler.
- * - **The HCP binding** (plan §11 Q11; plugin #98, `./hcpBinding.ts`): read by `readHcpBinding` against the envelope's
+ * - **The HCP binding** (plugin #98, `./hcpBinding.ts`): read by `readHcpBinding` against the envelope's
  *   issuer (the record's `agentDid`, already checked as the envelope's signer), its `issuedAt`, and the record's VTA,
  *   with the HCP key's proof verified as that key. Read `ok`, it is stored on the record as `hcpBinding` (the HCP
  *   `did:key` and when it was bound), with `store.update`, only while the record is `active` under that same key and
@@ -66,17 +66,17 @@
  * - A type that only goes to an agent (settings, room offer, revoked, grant) arriving here is `notForKeyring`, and
  *   nothing acts.
  *
- * `lastHeartbeatAt` and `lastReplyAt` are written onto the agent's record beside §3.11's members ({@link ChatLiveness});
+ * `lastHeartbeatAt` and `lastReplyAt` are written onto the agent's record beside its members ({@link ChatLiveness});
  * `types.ts` is not this part's to edit, so they are declared here, and every other writer spreads the record and keeps
  * them.
  *
- * **Who calls it (not wired here; fb-C3 writes no existing file).** One `AgentControl` per app, built beside the
- * carrier and started with the connected-agents services (fb-W1's `ConnectedAgentsRoot` / `connectedAgentsServices`),
+ * **Who calls it (not wired here).** One `AgentControl` per app, built beside the
+ * carrier and started with the connected-agents services (`ConnectedAgentsRoot` / `connectedAgentsServices`),
  * stopped with them:
- * - `tellAgent` is `useRevokeDeps()`'s `tellAgent` (fb-W1's hook, in `ConnectedAgentsProvider.tsx`);
+ * - `tellAgent` is `useRevokeDeps()`'s `tellAgent` (the hook in `ConnectedAgentsProvider.tsx`);
  * - `sendVdcGrant(id)` must run after the driver stores a connection's grant (`driver.ts`) and after each re-issue
  *   (`reissueDueGrants`, `vdcReissue.ts`, for every id in its `reissued`);
- * - `sendSettings(id)` after each change of `answersOthers` (`setAnswersOthers`, fb-P1e) and on an app-language change
+ * - `sendSettings(id)` after each change of `answersOthers` (`setAnswersOthers`) and on an app-language change
  *   (`useSettingsLocale`);
  * - `resendPending()`, the repair: `services.reconcile`, as its own step, after `reconcileAgents` (fb-P1e);
  * - `sendCredentialRemoved`: the credential reconcile (`credentials/reconcile.ts`, 7.23 K23-d), through
@@ -143,7 +143,7 @@ const LAST_SENT = 'last-sent'
 const ACCEPTANCE_REFUSAL = 'acceptance-refusal'
 
 /**
- * The acceptance's type, spelled out: the release gate (`__tests__/releaseGate.test.ts`) counts step 7.9 as wired only
+ * The acceptance's type, spelled out: the release gate (`__tests__/releaseGate.test.ts`) counts it as wired only
  * in a file whose code (not its comments) names this type and calls `verifyVdcPair`. A test holds it equal to
  * `ENVELOPE_TYPE.vdcAcceptance`.
  */
@@ -152,7 +152,7 @@ export const VDC_ACCEPTANCE_TYPE = 'keyring/agent/vdc-acceptance/1.0'
 export { isSettingsLocale, SETTINGS_LOCALES, type SettingsLocale, settingsLocaleOf } from './settingsLocale'
 
 /**
- * The tag a chat event Keyring itself sent carries (7.23 ruling 5's interim, frame 47); its value is the line's kind.
+ * The tag a chat event Keyring itself sent carries (7.23 ruling 5's interim); its value is the line's kind.
  * `messageRows.ts` reads it (`isKeyringLine`), so the line is drawn as Keyring's, not as the owner's bubble.
  */
 export const KEYRING_LINE_TAG = 'agentKeyringLine'
@@ -203,7 +203,7 @@ export const settingsMemories = (record: Pick<AgentConnection, 'memoryContexts' 
   return record.memoryContexts.filter((c) => isAgentMemoryId(c) && !roomPersonas.has(c))
 }
 
-/** What the chat adds to an agent's record (§3.11 has `lastSeenAt`; the brief names these two). ISO instants. */
+/** What the chat adds to an agent's record (the brief names these two). ISO instants. */
 export type ChatLiveness = {
   /** The `issuedAt` of the newest heartbeat accepted, capped at its receipt. */
   lastHeartbeatAt?: string
@@ -213,7 +213,7 @@ export type ChatLiveness = {
 
 export type LiveAgentConnection = AgentConnection & ChatLiveness
 
-/** Whether the agent has been heard from lately: §6's "Not connected right now" is `notConnected`. */
+/** Whether the agent has been heard from lately: the screens' "Not connected right now" is `notConnected`. */
 export type ChatConnectionState = 'connected' | 'notConnected'
 
 /**
@@ -303,7 +303,7 @@ export type ControlReceipt =
   | { result: 'hcpBindingRefused'; agentId: string; reason: HcpBindingRefusal | 'notActive' | 'older' }
   | { result: 'notForKeyring'; agentId: string; type: string }
 
-/** A `keyring/chat/1.0` envelope from an agent, checked; for fb-C4. */
+/** A `keyring/chat/1.0` envelope from an agent, checked; for the chat service. */
 export type AgentChatEnvelope = { agentId: string; record: LiveAgentConnection; envelope: SignedEnvelope }
 export type AgentChatListener = (message: AgentChatEnvelope) => void | Promise<void>
 export type ControlListener = (receipt: ControlReceipt) => void
@@ -384,7 +384,7 @@ export class AgentControl {
     this.unsubscribe = undefined
   }
 
-  /** Hand every checked chat envelope to `listener` (fb-C4). Returns the unsubscribe. */
+  /** Hand every checked chat envelope to `listener`. Returns the unsubscribe. */
   public onChat(listener: AgentChatListener): () => void {
     this.chatListeners.add(listener)
     return () => {
@@ -408,7 +408,7 @@ export class AgentControl {
     }
   }
 
-  /** Every inbound message's {@link ControlReceipt}, refusals included (fb-C4 reads `versionMismatch` here). */
+  /** Every inbound message's {@link ControlReceipt}, refusals included (the chat reads `versionMismatch` here). */
   public onReceipt(listener: ControlListener): () => void {
     this.listeners.add(listener)
     return () => {
@@ -549,7 +549,7 @@ export class AgentControl {
     })
   }
 
-  /** The acceptance (step 7.9): verified as a pair with the stored grant; stored on `ok`, else recorded as refused. */
+  /** The acceptance: verified as a pair with the stored grant; stored on `ok`, else recorded as refused. */
   private async acceptance(record: AgentConnection, envelope: SignedEnvelope): Promise<ControlReceipt> {
     const refuse = async (reason: AcceptanceRefusalReason): Promise<ControlReceipt> => {
       const refusal: AcceptanceRefusal = { agentId: record.id, envelopeId: envelope.id, reason, at: iso(this.now) }
@@ -587,7 +587,7 @@ export class AgentControl {
   }
 
   /**
-   * The HCP binding (plan §11 Q11): read against the envelope's issuer and `issuedAt` and the record's VTA, the HCP key's
+   * The HCP binding: read against the envelope's issuer and `issuedAt` and the record's VTA, the HCP key's
    * proof verified as that key; on `ok`, stored on the record unless the record already holds a newer one.
    */
   private async hcpBinding(record: AgentConnection, envelope: SignedEnvelope, nowMs: number): Promise<ControlReceipt> {
@@ -632,7 +632,7 @@ export class AgentControl {
 
   /**
    * Sign an envelope of `type` from the record's `chatDid` (made if absent, never announced) to its `agentDid`, and
-   * hand it to the carrier. `id` is kept on a resend. Used by the sends below and by fb-C4's chat.
+   * hand it to the carrier. `id` is kept on a resend. Used by the sends below and by the chat service.
    * `ownersMessage`: the owner's own chat message, which only the chat sends (`AgentChatService`): it goes once the
    * introduction is sent.
    */
@@ -674,7 +674,7 @@ export class AgentControl {
   }
 
   /**
-   * `keyring/agent/settings/1.0` (fb-P1e): the whole state, never a delta. Every send carries `answersOthers` and the
+   * `keyring/agent/settings/1.0`: the whole state, never a delta. Every send carries `answersOthers` and the
    * handle as the record holds them now, and `locale`, always: the one given, else the one last intended, else `en`.
    * After each change of the setting, and on an app-language change.
    *
@@ -719,7 +719,7 @@ export class AgentControl {
    * A state type to the agent, stamped at least one second after the last of its type sent to it, so the agent's
    * "newest wins" never takes it for older. One at a time per agent and type.
    *
-   * No caller since fb-P1e: both state types now go through an intent ({@link sendWithIntent} with `stamped`). Left
+   * No caller now: both state types go through an intent ({@link sendWithIntent} with `stamped`). Left
    * for a separate tidy-up.
    */
   private sendState(

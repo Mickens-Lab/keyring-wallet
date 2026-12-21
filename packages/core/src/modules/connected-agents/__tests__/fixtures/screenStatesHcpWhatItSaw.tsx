@@ -1,5 +1,5 @@
 /**
- * "What <name> saw" on the HCP lane (step 7.29, C4; backlog 4 part 11), drawn from props for the screen catalogue
+ * "What <name> saw" on the HCP lane, drawn from props for the screen catalogue
  * (screenCatalogue.test.tsx), one per entry of e2e/lib/agent-connect-screens.hcp-what-it-saw.json. Each view is the
  * real view model's (`hcpWhatItSawView`) over sample reads, so a drawing cannot show what the model never gives. Test
  * support, not a test.
@@ -20,10 +20,10 @@ export const WHAT_IT_SAW_NOW = new Date('2026-11-27T11:50:00.000Z')
 /** The fixtures' time format: the hour and minute of the instant, in UTC. */
 export const formatSampleTime = (iso: string) => iso.slice(11, 16)
 
-// Sample data, as frame 53 draws it: made-up names and ids only.
+// Sample data: made-up names and ids only.
 export const WHAT_IT_SAW_AGENT = { name: 'Notes helper', grantIds: ['urn:uuid:3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b'] }
 const GRANT = WHAT_IT_SAW_AGENT.grantIds[0]
-// The D44 IRIs as the VTA sends them (kebab-case `<name>`; VTI 1cb1ab7f0a's golden reads `task-execution/1`).
+// The purpose IRIs as the VTA sends them (kebab-case `<name>`; VTI 1cb1ab7f0a's golden reads `task-execution/1`).
 const PERSONALISATION = 'https://registry.trustoverip.org/dtg/purpose/personalisation/1'
 const TASK_EXECUTION = 'https://registry.trustoverip.org/dtg/purpose/task-execution/1'
 
@@ -38,7 +38,7 @@ const event = (n: number, eventType: string, timestamp: string, extra: Partial<H
   ...extra,
 })
 
-/** Oldest first, as the audit log gives them: connected, then two reads (frame 53). */
+/** Oldest first, as the audit log gives them: connected, then two reads. */
 export const WHAT_IT_SAW_EVENTS: HcpAuditEvent[] = [
   event(1, 'grant.issued', '2026-11-27T11:05:00.000Z'),
   event(2, 'context.read', '2026-11-27T11:20:00.000Z', {
@@ -51,7 +51,7 @@ export const WHAT_IT_SAW_EVENTS: HcpAuditEvent[] = [
   }),
 ]
 
-/** Then revoked, and told (the rows frame 53's note names). */
+/** Then revoked, and told. */
 const REVOKED_EVENTS: HcpAuditEvent[] = [
   ...WHAT_IT_SAW_EVENTS,
   event(4, 'grant.revoked', '2026-11-27T11:48:00.000Z'),

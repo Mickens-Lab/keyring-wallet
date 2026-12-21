@@ -1,5 +1,5 @@
 /**
- * Keep it connected's question (plan §6, step 7.28, D42; canvas frame 5c), as a view: the containers open it only while
+ * Keep it connected's question, as a view: the containers open it only while
  * the agent is temporary and pass the phone's face or fingerprint check as `confirm`, the one biometric of the flow
  * (the act itself takes none). Sheet → "Keep connected" → one biometric → the act; "Not now" sends nothing.
  */
@@ -40,7 +40,7 @@ describe('KeepConnectedSheet', () => {
     expect(tree.getByText('ConnectedAgents.KeepConnectedBody')).toBeTruthy()
     expect(tree.getByText('ConnectedAgents.KeepConnectedConfirm')).toBeTruthy()
     expect(tree.getByText('Global.NotNow')).toBeTruthy()
-    // Settled words (§6 quotes them), so none is listed as proposed.
+    // Settled words, so none is listed as proposed.
     for (const key of ['KeepConnectedTitle', 'KeepConnectedBody', 'KeepConnectedConfirm']) {
       expect([key, key in PROPOSED_COPY]).toEqual([key, false])
       expect([key, typeof (en.ConnectedAgents as Record<string, string>)[key]]).toEqual([key, 'string'])

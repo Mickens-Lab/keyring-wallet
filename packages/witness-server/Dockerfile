@@ -5,8 +5,8 @@ WORKDIR /usr/src/app
 # Enable Corepack to use the correct Yarn version
 RUN corepack enable
 
-# The root manifests of the repository (the witness is one workspace of the one install at its root since Phase 2
-# of docs/plans/single-codebase-plan.md), yarn's patches, and the framework's shared tsconfig under packages/.
+# The root manifests of the repository (the witness is one workspace of the one install at its root),
+# yarn's patches, and the framework's shared tsconfig under packages/.
 COPY package.json yarn.lock .yarnrc.yml ./
 COPY .yarn/patches ./.yarn/patches
 COPY packages/tsconfig-base.json ./packages/tsconfig-base.json

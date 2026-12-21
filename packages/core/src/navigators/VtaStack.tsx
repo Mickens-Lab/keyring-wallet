@@ -1,12 +1,12 @@
 /**
- * The VTA's own screens (agent-connect plan §6 "Where the screens sit", §7.8; D20, D26), as one list that two stacks
+ * The VTA's own screens, as one list that two stacks
  * register:
  *
  * - `MyAgentStack`, with the agent-connect switch off: the My Agent tab exactly as it was.
  * - `VtaStack`, with it on: the same screens, moved under Settings as "My VTA" (`Screens.MyVta` in `SettingStack`),
  *   while the My Agent tab opens on the AI agents.
  *
- * One difference in the moved stack, by §7.8 and D20: the VTA's home, titled "My Agent" in the tab (now the AI agents'
+ * One difference in the moved stack: the VTA's home, titled "My Agent" in the tab (now the AI agents'
  * tab), is titled "My VTA" there (`VTA_TITLE_KEYS`). The other VTA screens carry their own titles ("My VTA", "Link your
  * VTA", "Set up your VTA", 2026-12-02), which the moved stack keeps. Everything else is the same names, options and
  * order.
@@ -75,7 +75,7 @@ export type VtaScreensDeps = {
 }
 
 /**
- * The title keys that still call the VTA "My Agent": "My VTA" in the moved stack (§7.8, D20). Only the home's: since
+ * The title keys that still call the VTA "My Agent": "My VTA" in the moved stack. Only the home's: since
  * 2026-12-02 Screens.VtaAgent, Screens.VtaLink and Screens.VtaClaim read "My VTA", "Link your VTA" and "Set up your
  * VTA" themselves, and mapping them here would put "My VTA" over the last two.
  */
@@ -245,9 +245,9 @@ export function vtaScreens(
   )
 }
 
-/** "Your memories" (step 7.16) in the moved stack, inside the agent-connect services as in `MyAgentStack`. */
+/** "Your memories" in the moved stack, inside the agent-connect services as in `MyAgentStack`. */
 const AgentMemories = inConnectedAgentsRoot(AgentMemoriesScreen)
-/** One memory, opened from a row of "Your memories" (step 7.31 part 2), in the same root. */
+/** One memory, opened from a row of "Your memories", in the same root. */
 const MemoryItems = inConnectedAgentsRoot(MemoryItemsScreen)
 /** "Your profile" (12-05) in the moved stack, and the HCP screens it opens, inside the agent-connect services too. */
 const YourProfile = inConnectedAgentsRoot(YourProfileScreen)
@@ -260,13 +260,13 @@ interface VtaStackProps {
 }
 
 /**
- * "My VTA" (§7.8, frame 20): today's VTA screens under Settings, registered with the agent-connect switch on. It lands
+ * "My VTA": today's VTA screens under Settings, registered with the agent-connect switch on. It lands
  * where the My Agent tab landed before (`agentHomeScreen`): a linked phone on the agent home.
  *
  * Requests is left out: it is the My Agent tab's, where the tab's badge counts what waits (`requestsRoute`).
  *
- * After them, "Your memories" (plan §7.16; backlog 4 part 1): the memories are the VTA's, so its home opens the list
- * here, the second of the plan's two entrances (the agent details are the first). This stack is mounted only with the
+ * After them, "Your memories": the memories are the VTA's, so its home opens the list
+ * here, the second of its two entrances (the agent details are the first). This stack is mounted only with the
  * switch on, so the screen is never registered with it off.
  *
  * With the HCP switch on, "Your profile" (12-05) too, as in the My Agent tab, with the screens it opens (a new note, what

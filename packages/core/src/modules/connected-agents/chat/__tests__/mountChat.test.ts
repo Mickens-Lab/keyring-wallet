@@ -1,5 +1,5 @@
 /**
- * The agent chat, built and run as one (backlog 3, fb-C5): the control starts before the chat (whose start resends a
+ * The agent chat, built and run as one: the control starts before the chat (whose start resends a
  * crash's `sending` messages), the teardown runs the other way, and nothing built here announces `chatDid`: a real
  * carrier, control and service over a fake mediator session.
  */

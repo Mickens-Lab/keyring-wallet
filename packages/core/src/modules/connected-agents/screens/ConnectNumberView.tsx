@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   bar: { padding: 16, gap: 10, borderTopWidth: 1, borderTopColor: '#E7E7E9' },
 })
 
-/** The digit cells, as typed: also drawn, red, under the wrong-number notice (§6). Not focusable themselves. */
+/** The digit cells, as typed: also drawn, red, under the wrong-number notice. Not focusable themselves. */
 export const DigitCells: React.FC<{ value: string; cells: number; wrong?: boolean; current?: number }> = ({
   value,
   cells,
@@ -56,10 +56,10 @@ export const DigitCells: React.FC<{ value: string; cells: number; wrong?: boolea
 )
 
 export interface ConnectNumberViewProps {
-  /** Sends the digits once (`enterNumber`); the view then holds, since there is one try (§6). */
+  /** Sends the digits once (`enterNumber`); the view then holds, since there is one try. */
   onSubmit: (digits: string) => void
   onCancel: () => void
-  /** The cell count. One constant, MATCH_NUMBER_DIGITS (the plan's Q8: two today). */
+  /** The cell count. One constant, MATCH_NUMBER_DIGITS (two today). */
   cells?: number
   /**
    * The step's title. Left out, the base pairing's "Enter the number from your terminal" (`ConnectedAgents.NumberTitle`);
@@ -73,7 +73,7 @@ export interface ConnectNumberViewProps {
 }
 
 /**
- * "Enter the number from your terminal" (§6 "Number step"; canvas frame 3): a cell per digit over one numeric field
+ * "Enter the number from your terminal": a cell per digit over one numeric field
  * labelled "Number from your terminal", each digit announced as it is typed, "Continue" once every cell is filled,
  * and "Cancel". The number is never shown by Keyring: the person types what their terminal shows. Those are the base
  * pairing's words; the memory-access connect passes its own title, body and label, true for a site and a terminal alike.

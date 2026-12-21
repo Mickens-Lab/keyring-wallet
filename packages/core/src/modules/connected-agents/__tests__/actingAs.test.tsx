@@ -1,5 +1,5 @@
 /**
- * Agent connect, "Acting as" (finding 18, §7.7; canvas frame 58): the row that asks which of the owner's personas an
+ * Agent connect, "Acting as": the row that asks which of the owner's personas an
  * agent acts for, drawn only with more than one, and the connect form's "Continue" waiting for that choice. Views only:
  * the persona list comes from the logic's `usePersonas()` in a later part, as a prop.
  */

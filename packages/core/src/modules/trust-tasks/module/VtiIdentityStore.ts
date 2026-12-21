@@ -1,14 +1,13 @@
 /**
  * VtiIdentityStore — the identities this wallet holds towards the VTI world,
- * kept behind an interface so the two architectures the plan weighed (the phone
+ * kept behind an interface so two architectures (the phone
  * as its own agent, or the phone managing a VTA) and the two stores a phone
  * might use (Credo's records, a hardware-backed one later) stay swappable.
  *
  * Two kinds of identity live here:
  *
  *   - the **manager** identity a phone presents to *its* VTA — one per VTA,
- *     minted once and enrolled on the VTA's access list (§2.4 B of
- *     `community_vetting_subtask.md`);
+ *     minted once and enrolled on the VTA's access list;
  *   - a **persona** per community — a `did:webvh` the VTA minted and holds the
  *     keys for; the phone keeps only the DID and the VTA's key ids, plus the
  *     KMS ids of any key it has borrowed.

@@ -732,7 +732,7 @@ describe('a document the agent completed is sent as it is', () => {
   })
 })
 
-// Rooms fix 2 (rooms-slow, 11-05): a sign-in waited a fixed 2 s after its socket opened (2.002-2.030 s on 35 of 36
+// A sign-in waited a fixed 2 s after its socket opened (2.002-2.030 s on 35 of 36
 // sign-ins, 277.12), several in a row at launch. Answers reach their asks by thread; the one reply the wait kept from
 // being mistaken for a fresh answer — no thread, no time, flushed from the mediator's backlog — is held back by type
 // for VTI_BACKLOG_GRACE_MS instead, and nothing else waits.
@@ -828,7 +828,7 @@ describe('signing in: no fixed wait, and a stale reply naming no thread answers 
   })
 })
 
-// Rooms fix 3 (rooms-slow, 11-05): an identity whose mediator is down (QmPv211, 503) or whose agent is gone (QmT6Jb)
+// An identity whose mediator is down (QmPv211, 503) or whose agent is gone (QmT6Jb)
 // took 10-26 s per sign-in, retried every 30 s from launch by background callers, and every other sign-in queued
 // behind each try. After a failure, a background sign-in leaves that identity alone for a while, kept across launches;
 // the person's own steps always try.
@@ -1116,7 +1116,7 @@ describe('one sign-in cannot hold the turn: a time limit, a late socket closed, 
   })
 })
 
-// Sessions phase B (rooms-slow §8b): an identity the shared session is not signed in as asks over its own session, its
+// An identity the shared session is not signed in as asks over its own session, its
 // listener, so nothing waits on a sign-in or a hold of the shared session.
 describe('an ask as an identity, over its own session', () => {
   type SentAs = Sent & { from: string; body: Sent['body'] & { issuer: string; proof?: { signer: string } } }

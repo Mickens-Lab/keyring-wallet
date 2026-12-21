@@ -3,16 +3,16 @@
  * public `pack`/`unpack` of this package, and the one place the wire
  * revision is decided.
  *
- * **Pack one revision, read both** (`tsp_rev3_subtask.md` §2.1, adopted from
+ * **Pack one revision, read both** (adopted from
  * upstream unchanged). `unpack` dispatches on the version marker every
  * message carries — readable without keys, at a fixed offset, before anything
  * else is parsed — and hands a Rev 2 message to the frozen Rev 2 codec and a
  * Rev 3 message to the Rev 3 one. `pack` has nothing to dispatch on: an
  * outbound message has no field saying what the peer can read, so which
- * packer is wired is a property of a build (§2.3), fixed here through
+ * packer is wired is a property of a build, fixed here through
  * {@link createTspCodec} and never chosen per message. The revision a peer
  * was observed to speak comes back on {@link UnpackedMessage.revision} for the
- * caller to record and surface (§2.2); nothing in this package feeds it back
+ * caller to record and surface; nothing in this package feeds it back
  * into what it packs.
  *
  * The reference rungs and the Rev 2 fixtures keep both packers reachable
@@ -80,7 +80,7 @@ export interface PeekedRevision {
   major: number
   minor: number
   /** Whether MINOR is one this implementation has seen. A MAJOR 0 message
-   *  with an unfamiliar MINOR is still read as Rev 3 (§3.5): MINOR never
+   *  with an unfamiliar MINOR is still read as Rev 3: MINOR never
    *  refuses a message. */
   recognised: boolean
 }
@@ -194,7 +194,7 @@ export interface TspCodec {
 }
 
 /**
- * The build-time wiring choice (§2.3): construct the codec once, at the
+ * The build-time wiring choice: construct the codec once, at the
  * registration that owns it, with the revision that build packs. `unpack` is
  * the same dual reader whichever packer is chosen.
  */

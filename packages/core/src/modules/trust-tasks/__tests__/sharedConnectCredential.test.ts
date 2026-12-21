@@ -1,4 +1,4 @@
-/** Verifying a received VRC by the suite its proof names (plan WP8). */
+/** Verifying a received VRC by the suite its proof names. */
 const mockVerifyDocumentProof = jest.fn()
 jest.mock('../documentProof', () => ({
   ...jest.requireActual('../documentProof'),

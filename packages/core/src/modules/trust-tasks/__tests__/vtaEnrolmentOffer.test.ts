@@ -10,7 +10,7 @@ import {
 } from '@bifold/trust-tasks'
 
 // The enrolment offer is what a phone scans or pastes to link to its agent
-// (plan §5.1). The lab page and the phone derive the code both screens show
+// . The lab page and the phone derive the code both screens show
 // independently, so the code is pinned to the page's own test vector.
 
 const offer: EnrolmentOffer = {

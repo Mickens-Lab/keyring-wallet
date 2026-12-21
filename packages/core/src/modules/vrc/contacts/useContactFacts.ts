@@ -2,8 +2,8 @@
  * What this phone knows about a contact, read once and kept: the name and photo
  * from their contact card (or a legacy VRC's issuer), and whether their hardware
  * evidence verifies. Every screen reads the same facts, and each fact is
- * `Known`: not read yet is not "no name" or "not verified" (UI-smoothness plan,
- * Phase 4). A contact's name read as absent may say "Unnamed contact"; one not
+ * `Known`: not read yet is not "no name" or "not verified".
+ * A contact's name read as absent may say "Unnamed contact"; one not
  * read yet says nothing until it is.
  *
  * The name and photo come from one read of the relationship records, beside the

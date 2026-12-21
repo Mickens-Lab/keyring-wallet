@@ -1,5 +1,5 @@
 /**
- * The audit read of "What my agent saw" (C4; backlog brief, section B part 3, "The reads"): Keyring, as Management
+ * The audit read of "What my agent saw": Keyring, as Management
  * Client, sends `hcp/audit/read/0.1` `{ client, limit }` (with `eventType` and `from` when a caller narrows the read,
  * as the grant-id lookup and the revoke notice do) through the HCP port and follows `nextCursor` until it is
  * absent or {@link HCP_AUDIT_MAX_EVENTS} events have been read.

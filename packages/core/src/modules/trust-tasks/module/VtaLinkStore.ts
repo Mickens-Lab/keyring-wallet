@@ -2,10 +2,10 @@
  * VtaLinkStore — which agent this phone is linked to.
  *
  * Linking is something the person does once, by scanning an enrolment offer
- * (plan §5.1), so the agent is no longer fixed per build: the link record
+ * , so the agent is no longer fixed per build: the link record
  * names it. Only what survives a restart is kept here — the agent, its label,
  * when the phone was linked. Whether the agent is reachable right now is live
- * state and belongs to the controller, never to this record (plan §4.2).
+ * state and belongs to the controller, never to this record.
  *
  * @module trust-tasks/module/VtaLinkStore
  */

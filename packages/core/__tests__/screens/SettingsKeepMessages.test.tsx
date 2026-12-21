@@ -1,5 +1,5 @@
 /**
- * Keep messages in Settings (rich-messaging-plan.md §4.6): Forever until the person chooses otherwise, and a shorter
+ * Keep messages in Settings: Forever until the person chooses otherwise, and a shorter
  * period, which deletes messages for good, only after they confirm it.
  */
 import { act, fireEvent, render } from '@testing-library/react-native'

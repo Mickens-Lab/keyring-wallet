@@ -1,6 +1,6 @@
 /**
  * The person's notes on their profile, read as "Your profile" reads them (the HCP management port's `list()`, which
- * answers every entry not withdrawn), and which items of a memory are already on the profile (§3.19, the bridge).
+ * answers every entry not withdrawn), and which items of a memory are already on the profile.
  *
  * - {@link useProfileNotes}: the notes, read once when mounted and again on `read()`. It needs the HCP ports, so it runs
  *   only where `ConnectedAgentsRoot` mounts them (HCP on, which the HCP lane being `'hcp'` implies).

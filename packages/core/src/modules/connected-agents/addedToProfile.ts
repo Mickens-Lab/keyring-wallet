@@ -4,7 +4,7 @@ import { DeviceEventEmitter } from 'react-native'
 import { WALLET_LOCKED_EVENT } from '../../utils/walletLocked'
 
 /**
- * What this phone added to the profile from a memory, this app session (§3.19, the bridge): per memory context id,
+ * What this phone added to the profile from a memory, this app session: per memory context id,
  * the keys of the items whose "Add to my profile" came back added. The memory's screen shows such an item as "On your
  * profile" instead of offering it again.
  *

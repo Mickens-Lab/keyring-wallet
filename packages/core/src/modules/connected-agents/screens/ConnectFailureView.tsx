@@ -19,7 +19,7 @@ export interface ConnectFailureViewProps {
   end: ConnectEnd
   /** For "locked": the minutes left. */
   minutesLeft?: number
-  /** For "wrong-number": the digits as typed, kept in their cells under the notice (§6); there is no second try. */
+  /** For "wrong-number": the digits as typed, kept in their cells under the notice; there is no second try. */
   typed?: string
   /** For "wrong-number": how many cells (MATCH_NUMBER_DIGITS). */
   cells?: number
@@ -27,8 +27,8 @@ export interface ConnectFailureViewProps {
 }
 
 /**
- * How a connect ends when it does not connect (§6 "Failure, ..."; canvas frames 4, 18 and K23): one notice naming
- * what happened, and "Close". Nothing on it offers a retry: a code is spent or gone, and the plan's one try is one.
+ * How a connect ends when it does not connect: one notice naming
+ * what happened, and "Close". Nothing on it offers a retry: a code is spent or gone, and the one try is one.
  */
 const ConnectFailureView: React.FC<ConnectFailureViewProps> = ({ end, minutesLeft, typed, cells, onClose }) => {
   const { t } = useTranslation()

@@ -69,7 +69,7 @@ describe('the relationship request sheet', () => {
   })
 })
 
-// Someone scanned this phone's shared-connect code (WP9): the request carries no name, so the sheet says Keyring
+// Someone scanned this phone's shared-connect code: the request carries no name, so the sheet says Keyring
 // can't tell who it is and shows only the address prefix. The answer goes back under the encounter's key.
 describe('the request from someone who scanned a shared-connect code', () => {
   const prompt = {

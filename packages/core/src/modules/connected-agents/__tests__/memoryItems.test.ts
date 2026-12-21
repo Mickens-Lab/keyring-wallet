@@ -1,5 +1,5 @@
 /**
- * A memory's items, read only, and the rule for "Add to my profile" (plan §3.19, step 7.31 part 2). Every request and
+ * A memory's items, read only, and the rule for "Add to my profile". Every request and
  * answer the fake VTA gives is validated against `vta/memory/list/0.3`'s own schema at the pin
  * (`fixtures/memory-list-0.3`), as the count's suite does, so neither side can take a shape the VTA would not.
  */

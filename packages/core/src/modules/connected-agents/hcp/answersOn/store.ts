@@ -1,5 +1,5 @@
 /**
- * What Keyring knows of the "Answers on" directives it set (step 7.29, C5). The provider cannot be asked which
+ * What Keyring knows of the "Answers on" directives it set. The provider cannot be asked which
  * directives are set (`directives/list` is P2), so Keyring keeps its own record per connection ("Decided here"):
  * generic keyed records, `recordType: 'keyring/hcp-answers'`, keyed by the connection's `id` (the client's VID). No
  * record means `off`. A record is written only after the provider answered success (`./view.ts`).

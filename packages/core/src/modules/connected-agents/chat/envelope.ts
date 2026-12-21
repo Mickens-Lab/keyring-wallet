@@ -1,11 +1,11 @@
 /**
- * Signed chat and control envelopes between Keyring and its agent (plan §7.9, Step 6; backlog 2, fb-C2).
+ * Signed chat and control envelopes between Keyring and its agent.
  *
  * Every document the chat carries, a chat event or a control message, is one envelope: `type`, `id` (`urn:uuid:`),
  * `issuer`, `recipient`, `issuedAt` and a `payload` carrying `version`, with a `DataIntegrityProof`
  * (`eddsa-jcs-2022`, `proofPurpose: 'assertionMethod'`) by the issuer's key, made and checked with trust-tasks'
  * `signDocumentProof` and `verifyDocumentProof`. The receiver's rules are exactly the `rules` of the vectors
- * (`connected-agents/vectors/control-messages.json`, version 1), plus the version rule of §7.9:
+ * (`connected-agents/vectors/control-messages.json`, version 1), plus the version rule:
  *
  *  - **proof:** by the expected issuer's key, and the `issuer` member is that issuer;
  *  - **recipient:** the receiver's own chat identity, no other;
@@ -46,7 +46,7 @@ export const ENVELOPE_TYPE = {
   chat: 'keyring/chat/1.0',
   settings: 'keyring/agent/settings/1.0',
   /**
-   * 1.1 adds the optional `roomName` (WO-67, A1); 1.2 the optional `recordMembers`, the room profile's listing as this
+   * 1.1 adds the optional `roomName`; 1.2 the optional `recordMembers`, the room profile's listing as this
    * phone reads it (the agent cannot read it with `room-present` alone). An older offer, without them, reads the same by
    * the minor rule.
    */
@@ -60,12 +60,12 @@ export const ENVELOPE_TYPE = {
    * `at` stays the one needed member. Either minor is read by the minor rule; this one is for sending and for tests.
    */
   heartbeat11: 'keyring/agent/heartbeat/1.1',
-  /** The agent's report of a mention by someone else (backlog 3 B2 = (a); `vectors/mention-report.json`). */
+  /** The agent's report of a mention by someone else (`vectors/mention-report.json`). */
   mentionReport: 'keyring/agent/mention-report/1.0',
   /** The agent's suggestion of a note about the person, shown as a card, added only on the person's tap (plugin #110). */
   suggestNote: 'keyring/agent/suggest-note/1.0',
   /**
-   * The agent's chat identity and its HCP identity named as one agent (plan §11 Q11; plugin PR #98,
+   * The agent's chat identity and its HCP identity named as one agent (plugin PR #98,
    * `vectors/hcp-binding.json`).
    */
   hcpBinding: 'keyring/agent/hcp-binding/1.0',
@@ -121,7 +121,7 @@ export interface SignedEnvelope extends UnsignedEnvelope {
 
 /**
  * Why an envelope was refused. The first seven are the vectors' refusal names (`older-state` there is `olderState`
- * here), `versionMismatch` is §7.9's version rule. Two more, not in the brief's list, so no case shares a code with
+ * here), `versionMismatch` is the version rule above. Two more, not in the brief's list, so no case shares a code with
  * another (recorded in the PR): `malformed`, a document missing an envelope member or one its type needs at Keyring's
  * own version; and `unknownType`, a type of Keyring's major that this Keyring does not know, which a later minor may
  * add and the receiver ignores.
@@ -278,7 +278,7 @@ export async function verifyEnvelope(agent: Agent, doc: unknown, expect: Envelop
   return { result: 'ok', envelope }
 }
 
-/** The version rule (§7.9): the type's and the payload's major are Keyring's, and the members it needs are there. */
+/** The version rule: the type's and the payload's major are Keyring's, and the members it needs are there. */
 function checkVersion(envelope: SignedEnvelope): EnvelopeCheck | undefined {
   const typeVersion = parseVersion(envelope.type.slice(envelope.type.lastIndexOf('/') + 1))
   const payloadVersion = parseVersion(envelope.payload.version)

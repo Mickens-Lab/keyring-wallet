@@ -16,7 +16,7 @@ const DONE_TEXT = '#1F4A1A'
 /** Names are shown as typed: i18next's escaping would print an apostrophe as &#39; (as the agent list does). */
 const RAW = { interpolation: { escapeValue: false } }
 
-// As the HCP sheet (hcp/screens/HcpRevokeSheet, canvas frame 54): 16 pt sides, a 22 pt title, a 17 pt body, and two
+// As the HCP sheet (hcp/screens/HcpRevokeSheet): 16 pt sides, a 22 pt title, a 17 pt body, and two
 // full-width 52 pt buttons, "Revoke" filled in the danger red and "Keep" outlined in Keyring's purple.
 const styles = StyleSheet.create({
   sheet: { gap: 16, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16 },
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
   revokeText: { fontFamily: 'SourceSans3-Bold', fontSize: 18, color: '#FFFFFF' },
   keep: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: AGENT_COLORS.primary },
   keepText: { fontFamily: 'SourceSans3-Bold', fontSize: 18, color: AGENT_COLORS.primary },
-  // The green of HcpNoticeLine's "told" (canvas frame 55): both halves ended.
+  // The green of HcpNoticeLine's "told": both halves ended.
   done: {
     flexDirection: 'row',
     gap: 12,
@@ -64,7 +64,7 @@ export interface LinkedRevokeSheetProps {
 }
 
 /**
- * One Revoke for both halves of an agent linked both ways (plan §11 Q11; 2026-12-01-bam-3.md sections 1.2 and 4.2):
+ * One Revoke for both halves of an agent linked both ways:
  * "Revoke "<name>"?", a line that says both halves end, "Revoke" and "Keep". The contents only: the caller presents
  * it in a bottom sheet.
  *

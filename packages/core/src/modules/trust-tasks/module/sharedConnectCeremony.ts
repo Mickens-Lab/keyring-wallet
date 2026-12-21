@@ -1,9 +1,9 @@
 /**
  * sharedConnectCeremony — the document-level pieces of the shared-connect
- * sequence that need no connection (plan WP7): the challenge-shaped
+ * sequence that need no connection: the challenge-shaped
  * `propose.id`, the `ceremony` member every step carries, and the proof.
  *
- * Six documents travel (the plan's table): 1 `propose` (scanner), 2
+ * Six documents travel: 1 `propose` (scanner), 2
  * `propose#response` (inviter), 3 `issue` (inviter), 4 `issue#response`
  * receipt (scanner), 5 `issue` (scanner), 6 `issue#response` receipt (inviter).
  * All carry `threadId` equal to the `propose` id and a `ceremony` member whose
@@ -14,7 +14,7 @@
  * KMS for the signature. The `ceremony` member is `{enactment, step}`, `step` a
  * string naming the request and its response (registry framework 0.5/0.6:
  * `step` is a string, and `definition` requires `definitionDigest`), so no
- * `definition` is sent until a published one has a digest (plan D7).
+ * `definition` is sent until a published one has a digest.
  *
  * @module trust-tasks/module/sharedConnectCeremony
  */
@@ -25,7 +25,7 @@ import { signDocumentProof } from '../documentProof'
 
 import { SHARED_CONNECT_PROOF_SIGNER } from './sharedConnectDecisions'
 
-/** The six steps, numbered as in the plan's table. */
+/** The six steps, numbered as the six documents above. */
 export type SharedConnectStep = 1 | 2 | 3 | 4 | 5 | 6
 
 /**
@@ -124,7 +124,7 @@ export function proofSignerFor(document: Record<string, unknown>, relationshipDi
 
 /**
  * The DIDs whose proof an inbound document may carry: either key is accepted
- * inbound (plan D3), the issuer VID or the relationship DID if one is known.
+ * inbound, the issuer VID or the relationship DID if one is known.
  */
 export function acceptableProofSigners(document: Record<string, unknown>, relationshipDid?: string): string[] {
   return [String(document.issuer), ...(relationshipDid ? [relationshipDid] : [])]

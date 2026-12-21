@@ -1,5 +1,5 @@
 /**
- * The agent chat's route (plan §7.9; backlog 2 R3): `AgentChatView` over fb-C4's `useAgentChat(agentId)`, registered
+ * The agent chat's route: `AgentChatView` over `useAgentChat(agentId)`, registered
  * in MessageStack, ContactStack and MyAgentStack with the developer switch on. The header is the stack's, as a contact
  * chat's is (run 1 on 283, F3): `AgentChatHeaderTitle` (the robot, the name, "AI agent", "Belongs to {owner}") as its
  * title and a Details button on its right, each opening the agent's details. Every stack with the chat registers the
@@ -9,7 +9,7 @@
  * A container only: it reads the hook and passes props.
  * - Each message the person sent carries the hook's delivery state, and "Try again" is the hook's `retry`.
  * - A message the agent sent with no text (a photo or a file, not carried in P0) shows `Chat.UnsupportedAttachment`.
- * - The agent's mention reports (backlog 3 T5) pass through as the hook gives them; the view draws each as its own line.
+ * - The agent's mention reports pass through as the hook gives them; the view draws each as its own line.
  * - "Belongs to {owner}": `useAgentOwnerName` (F6), from the phone's records and personas; left out with none.
  * - The agent's suggested notes (plugin #110) pass through as the hook gives them. Whether one can be added is the
  *   HCP lane (`useHcpLane`, the gate "Notes about you" is drawn under): `hcp` offers "Add", `base` says the profile is

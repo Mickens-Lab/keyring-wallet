@@ -9,8 +9,8 @@
  * 2. at submission the applicant sends **one proof** over what is held, and the
  *    community counts distinct vouchers from the proof.
  *
- * **The proof is built by the user's VTA, not by this phone** (the parent plan's
- * D4, and `keyring_implementation_subtask.md` §0): the agent derives a
+ * **The proof is built by the user's VTA, not by this phone**:
+ * the agent derives a
  * per-application PCS key, holds it, verifies each attestation and builds the
  * proof. This module is Keyring's part — which steps are dispatched in what
  * order, the small record that lets a half-finished application be found again,
@@ -20,7 +20,7 @@
  * device**: the agent is the source of truth, and `refreshHiddenApplication`
  * re-reads it rather than rebuilding local state. The earlier phone-side prover
  * (`@bifold/react-native-pcs`, on `feat/hidden-vetting-mode`) is parked, not
- * deleted — §0.2 says why, and the measured rungs are kept as evidence in case
+ * deleted — the measured rungs are kept as evidence in case
  * upstream later accepts a device-built proof.
  *
  * @module trust-tasks/module/hiddenVetting
@@ -70,7 +70,7 @@ const APPLICANT_ROLES = ['admin', 'initiator']
  * Why a hidden criterion cannot be used, when it cannot.
  *
  * Codes, not sentences: the wording is UI/UX's. Precedence is suite, then agent
- * version, then capability (§0.1) — `pcs-applicant` cannot exist on a pre-0.60
+ * version, then capability — `pcs-applicant` cannot exist on a pre-0.60
  * agent, so "update your agent" is the step that actually unblocks, and saying
  * "this phone is not allowed" first would send the person to the wrong place.
  */
@@ -95,7 +95,7 @@ export type HiddenVettingUsable =
  * approver through the mediator (`trust_tasks/consent_request.rs`, read at
  * `vta-service-v0.60.0`). Probing to decorate a list would therefore wake an
  * approver — who may not be this user — because a screen rendered. After a tap
- * it is a prompt belonging to an action the person took. §0.1, and there is a
+ * it is a prompt belonging to an action the person took. There is a
  * regression test that rendering the join ways dispatches nothing.
  */
 export async function hiddenVettingUsable(client: VtaClient, published: unknown): Promise<HiddenVettingUsable> {

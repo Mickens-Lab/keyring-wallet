@@ -25,9 +25,9 @@ export const installedDemoProfiles: readonly DemoProfile[] = [tradingCardProfile
  * overlap today (see `approver/ApproverProfile.ts`'s own comment on why it
  * deliberately avoided `COMPONENT_CONTACT_CARD`).
  *
- * Even with no collision today, requirement D (see this repo's packaging
- * plan) asks for "at least a minimal way to choose which is active for a
- * given e2e run" — an env var is explicitly called out as sufficient, a full
+ * Even with no collision today, an e2e run needs
+ * at least a minimal way to choose which profile is active for a
+ * given run — an env var is sufficient for that, a full
  * picker UI is later work. `ACTIVE_DEMO_PROFILE` (react-native-config, so
  * `app/.env`'s `ACTIVE_DEMO_PROFILE=trading-card` or `=approver`) selects a
  * single profile by id; unset (the default) registers every installed

@@ -391,7 +391,7 @@ describe('I was invited', () => {
   })
 
   // Whose identity it is is listed after the standing is read: until it was, another agent's membership showed as
-  // this agent's ("You joined"), then went (UI-smoothness plan, Phase 5).
+  // this agent's ("You joined"), then went.
   test("another agent's membership is never shown as this agent's while whose it is is read", async () => {
     mockReadJoinState.mockResolvedValue({ kind: 'member', membership: { communityDid } })
     const theirs: Rec = {

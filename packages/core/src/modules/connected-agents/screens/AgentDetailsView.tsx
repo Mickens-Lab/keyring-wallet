@@ -17,7 +17,7 @@ import MemoryAccessNotice, { NoticeMemory } from '../components/MemoryAccessNoti
 import { AgentRowData, rowActions } from './AgentListView'
 import type { HostClaim } from '../hostClaim'
 
-/** One memory's count, read once when the details open (§3.15, step 7.7); never on a timer. */
+/** One memory's count, read once when the details open; never on a timer. */
 export type MemoryCountData = {
   count?: number
   /** The last change, formatted for this phone. */
@@ -74,26 +74,26 @@ export interface AgentDetailsViewProps {
   /** Remove is running (IN-1281): its button says "Removing…", and it and "Connect again" cannot be pressed. */
   removing?: boolean
   onConnectAgain: () => void
-  /** "Message": left out until the chat exists (step 7.9). */
+  /** "Message": left out until the chat exists. */
   onMessage?: () => void
-  /** "Keep it connected": left out until step 7.28, and only for a temporary agent. */
+  /** "Keep it connected": drawn only when given, and only for a temporary agent. */
   onKeepConnected?: () => void
-  /** "Revoke": left out until step 7.10 wires the revoke sheet (#1060 P-f). */
+  /** "Revoke": drawn only when given (#1060 P-f). */
   onRevoke?: () => void
   /**
-   * "Your memories" (step 7.16; canvas frame 57): a group of its own right after the memories group, one row with the
+   * "Your memories": a group of its own right after the memories group, one row with the
    * helper "All the memories on your VTA, for every agent." under its label, that opens the memories list. Not inside
-   * the memories group, so it does not read as this agent's list (plan §6; Keyring's room-copy brief, item 2).
-   * P1 (plan §7.0): the caller gives it only when `isAgentRoomsEnabled()`. Left out, the details are as before.
+   * the memories group, so it does not read as this agent's list (Keyring's room-copy brief, item 2).
+   * P1: the caller gives it only when `isAgentRoomsEnabled()`. Left out, the details are as before.
    */
   onOpenMemories?: () => void
-  // P1 (step 7.14; canvas frame 16). The caller gives each only when `isAgentRoomsEnabled()`; with all four left out,
+  // P1. The caller gives each only when `isAgentRoomsEnabled()`; with all four left out,
   // the details are as in P0.
   /** The agent's handle, from its record (`useAgentConnection(id)`): "Mention it as @<handle>." under the owner. */
   handle?: string
-  /** The name of the persona whose rooms the agent can use; absent while it has been added to no room (ruling 6). */
+  /** The name of the persona whose rooms the agent can use; absent while it has been added to no room. */
   persona?: string
-  /** Every context in the entry's `act`, by name, so the persona's context shows (PLAN:1361). Drawn with `persona`. */
+  /** Every context in the entry's `act`, by name, so the persona's context shows. Drawn with `persona`. */
   actNames?: string[]
   /** "Answers other people": `useAnswersOthers(id)`'s state with the caller's handlers (a base-path agent only). */
   answersOthers?: AnswersOthersRowProps
@@ -162,13 +162,12 @@ const styles = StyleSheet.create({
 })
 
 /**
- * An agent's details (§6 "Agent bottom sheet and agent details"; canvas frame 11 in its no-room form, frame 11d for
- * the counts). The header title is the agent's name, set by the navigator (§6, #1060 finding 9).
+ * An agent's details. The header title is the agent's name, set by the navigator (#1060 finding 9).
  *
- * The P1 lines (step 7.14; frame 16) are drawn only from their props: "Mention it as" with `handle`, "Answers other
+ * The P1 lines are drawn only from their props: "Mention it as" with `handle`, "Answers other
  * people" with `answersOthers`, and with `persona` the room form of the access lines: "Can use memory <names> in every
- * room it is in." from `actNames`, and one "It can use every open room you're in as <persona>." in place of §6's
- * per-room "Can read all of <room>" lines (ruling 6). Without `persona` the no-room form is drawn: "in every room it is
+ * room it is in." from `actNames`, and one "It can use every open room you're in as <persona>." in place of
+ * per-room "Can read all of <room>" lines. Without `persona` the no-room form is drawn: "in every room it is
  * in" is never said of an agent in no room, where it would claim rooms that do not exist. "Add a credential" is step
  * 7.23 and is left out.
  */
@@ -206,7 +205,7 @@ const AgentDetailsView: React.FC<AgentDetailsViewProps> = ({
   // loaded), and a line naming none is not drawn.
   const known = (list: string[]) => list.filter((name) => name !== '')
   const names = known(agent.memories.map((m) => m.name)).join(', ')
-  // The room form's access line names every context the entry can use, the persona's included (PLAN:1361). Without
+  // The room form's access line names every context the entry can use, the persona's included. Without
   // `actNames` it falls back to the bound memories, which are part of `act`.
   const roomNames = known(actNames ?? agent.memories.map((m) => m.name)).join(', ')
   // The listing failed and no name is known: one line says so, with "Try again", where the access line goes.
@@ -433,7 +432,7 @@ const AgentDetailsView: React.FC<AgentDetailsViewProps> = ({
             <ThemedText style={styles.small}>
               {t('ConnectedAgents.PendingMemory', { memory: memory.name, ...RAW })}
             </ThemedText>
-            {/* §6 keeps "Try again" after a failed retry; only a retry the logic says is gone or no longer offered
+            {/* "Try again" stays after a failed retry; only a retry the logic says is gone or no longer offered
                 leaves a line, and then the retry is spent. */}
             {actionLines.retryPending ? null : (
               <TouchableOpacity

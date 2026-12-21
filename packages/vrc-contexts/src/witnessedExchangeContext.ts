@@ -24,16 +24,16 @@ export const WITNESSED_EXCHANGE_CONTEXT_DOCUMENT = {
     WitnessedCredential: 'https://trustoverip.org/credentials/witnessed-exchange#WitnessedCredential',
     WitnessCredential: 'https://trustoverip.org/credentials/witnessed-exchange#WitnessCredential',
     // NOT updated to the real DTG registry namespace (registry.trustoverip.org)
-    // as part of the VSC migration (docs/plans/vsc-migration-plan.md): DTGCredential
+    // as part of the VSC migration: DTGCredential
     // is the shared type of every DTG credential, not just the VWC/VSC, so changing
     // its IRI here would affect canonicalization of every already-issued VRC/VMC/etc,
     // a far wider blast radius than this migration's scope. Flagged for a separate
     // decision, not fixed here.
     DTGCredential: 'https://www.firstperson.network/dtg#DTGCredential',
-    // StatementCredential (plan D1): the VSC's one concrete type, replacing
+    // StatementCredential: the VSC's one concrete type, replacing
     // WitnessCredential/EndorsementCredential. New term, real DTG registry
-    // vocabulary namespace (settled in @bifold/dtg-vocab's src/namespace.ts,
-    // V1) — nothing has issued under this type yet, so no legacy blast radius.
+    // vocabulary namespace (settled in @bifold/dtg-vocab's src/namespace.ts)
+    // — nothing has issued under this type yet, so no legacy blast radius.
     StatementCredential: 'https://registry.trustoverip.org/dtg/credentials#StatementCredential',
 
     // issuerScope (cred-spec #68, merged 2026-09-28): a top-level, REQUIRED
@@ -44,7 +44,7 @@ export const WITNESSED_EXCHANGE_CONTEXT_DOCUMENT = {
     // form and does not track this new requirement.
     issuerScope: 'https://registry.trustoverip.org/dtg/credentials#issuerScope',
 
-    // VSC predicate (plan D2): an absolute IRI naming the statement's meaning,
+    // VSC predicate: an absolute IRI naming the statement's meaning,
     // e.g. one of @bifold/dtg-vocab's PREDICATE_WITNESSED/PREDICATE_ENDORSES.
     // @type: @id so the value itself is treated as an IRI, never expanded as
     // a nested node — cred-spec's Predicate Handling matches it byte-exact,
@@ -55,7 +55,7 @@ export const WITNESSED_EXCHANGE_CONTEXT_DOCUMENT = {
       '@id': 'https://registry.trustoverip.org/dtg/credentials#predicate',
       '@type': '@id',
     },
-    // VSC object (plan D2, D3): what the statement says about the subject.
+    // VSC object: what the statement says about the subject.
     // Scopes only `value` (@type: @json, an opaque canonicalized literal for
     // a structured payload) — `id` already has its context-wide `@id` alias,
     // and `digestMultibase` MUST NOT be redefined here: the base
@@ -94,7 +94,7 @@ export const WITNESSED_EXCHANGE_CONTEXT_DOCUMENT = {
     // additional credentialSubject member by cred-spec's §Predicate Profiles
     // point 5 ("a verifier MUST ignore additional members a profile does not
     // define"); hoisted as a sibling of witnessContext, not nested inside it,
-    // same reasoning as hardwareAttestationIncluded/locality* below (§3.5:
+    // same reasoning as hardwareAttestationIncluded/locality* below (it
     // avoids future DTG-registry schema collision inside witnessContext, and
     // nesting costs BBS-2023 selective-disclosure granularity).
     witnessName: 'https://trustoverip.org/credentials/witnessed-exchange#witnessName',
@@ -182,7 +182,7 @@ export const WITNESSED_EXCHANGE_CONTEXT_DOCUMENT = {
       '@container': '@set',
     },
 
-    // Locality (docs/plans/locality-plan.md §7.1) — flat locality* members,
+    // Locality — flat locality* members,
     // sibling to witnessContext.method (never nested: bbs-2023 discloses at
     // the RDF-quad level, and a nested object is a blank node whose path
     // must be revealed before disclosing anything under it). MANDATORY, not

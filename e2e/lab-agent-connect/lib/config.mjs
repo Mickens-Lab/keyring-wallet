@@ -66,8 +66,8 @@ export function configProblems(config) {
  * - LAB_AVD: another AVD of the lab's own (never a gate's: guards.mjs);
  * - LAB_PLUGIN_SRC: the plugin checkout (default: the config's, under the lab home; cloned there at the pin if absent);
  * - LAB_APK, LAB_APP_ID, LAB_APP_COMMIT: the Test build to install, its bundle id when not the default, and its commit;
- * - LAB_COMPANION_DIR, LAB_RUN_INITIALS: where the run companion is written (default: docs/plans/agent-connect-plan/
- *   in this checkout) and whose initials name it (default: from git's user.name);
+ * - LAB_COMPANION_DIR, LAB_RUN_INITIALS: where the run companion is written (default: the run
+ *   directory) and whose initials name it (default: from git's user.name);
  * - LAB_COMMUNITY, LAB_STACK_DIR: the P1 hook (p1.mjs), off until LAB_COMMUNITY names the local lab community by its
  *   VTC DID; LAB_STACK_DIR is that community's stack directory;
  * - GATE_HOME: where the gate's run lock lives (the gate's own variable);
@@ -75,7 +75,7 @@ export function configProblems(config) {
  *   lock.busyFile, which is null: no machine path is in the config);
  * - LAB_FARM_RUN: on a farm target, the runner's name, set for one run once the plan owner has said yes to it; it can
  *   only refuse (target.mjs, farmRunProblems), never pick the target;
- * - LAB_GRANTER_DID: the agent's granter to declare at pair (`--granter-did`, plan D51), when the lab cannot read the
+ * - LAB_GRANTER_DID: the agent's granter to declare at pair (`--granter-did`), when the lab cannot read the
  *   phone's administrator DID itself (a farm target); a declared lab deviation (chat.mjs);
  * - LAB_CHAT=1, LAB_CHAT_WAIT_MIN: the chat step starts the plugin's serve and waits that long (default 5 min) for
  *   Keyring's introduction (chat.mjs); off, it is skipped as a known gap;

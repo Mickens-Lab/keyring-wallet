@@ -1,5 +1,5 @@
 /**
- * TSP Rev 3 — the cutover `tsp_rev3_subtask.md` R3–R6 describe, checked the
+ * TSP Rev 3 — the cutover, checked the
  * three ways that matter:
  *
  *  1. against the **specification's own Appendix A vectors** (fixture
@@ -11,11 +11,11 @@
  *     AAD boundary, signature input and HPKE-Base derivation;
  *  2. against the real `@openvtc/vti-tsp-js` 0.3.0 packer/unpacker in both
  *     directions, with raw keys on its side and ports on ours;
- *  3. for the properties the plan makes acceptance criteria: the send path
- *     never consults `KeyAgreement.agree()` (§2.4, R3); a Rev 2 message is
+ *  3. for the properties that are acceptance criteria: the send path
+ *     never consults `KeyAgreement.agree()`; a Rev 2 message is
  *     read and reported as Rev 2 rather than failing in the ciphertext
- *     selector (R6); a tampered frame is refused (R4); and the demux boundary
- *     at 4095 quadlets is asserted, not printed (§3.3, R1).
+ *     selector; a tampered frame is refused; and the demux boundary
+ *     at 4095 quadlets is asserted, not printed.
  */
 import { cesr, unpack as upstreamUnpack, pack as upstreamPack } from '@openvtc/vti-tsp-js'
 import { ed25519, x25519 } from '@noble/curves/ed25519.js'
@@ -275,7 +275,7 @@ describe('TSP Rev 3 — the mediator ingress classifier and the 4095-quadlet bou
     expect(atLimitText.startsWith('-E')).toBe(true)
     expect(pastLimitText.startsWith('--E')).toBe(true)
 
-    // The classifier the plan measured against: `text.startsWith("-E")` alone
+    // `text.startsWith("-E")` alone as the classifier
     // misroutes the long form. Both predicates here accept both.
     expect(pastLimitText.startsWith('-E')).toBe(false)
     expect(tsp.isTspFrameText(atLimitText)).toBe(true)

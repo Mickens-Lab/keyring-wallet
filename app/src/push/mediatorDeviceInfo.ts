@@ -1,6 +1,5 @@
 /**
- * Telling the mediator how to ring this phone when a message waits for it
- * (peer message notifications plan §3, step 5).
+ * Telling the mediator how to ring this phone when a message waits for it.
  *
  * The Keyring mediator (didcomm-mediator-credo) keeps one "device token" per
  * connection, set with Aries RFC 0734 `set-device-info`, and posts it to its

@@ -1,6 +1,6 @@
 /**
- * The phone's half of D63 pairing (pairClaim), held to the shared vectors of #1603: the messages it builds, how it reads
- * the agent's verdicts, the number it sends, how it names a DID, and how it reads a link's mediator.
+ * The phone's half of sign-in style pairing (pairClaim), held to the shared vectors of #1603: the messages it builds,
+ * how it reads the agent's verdicts, the number it sends, how it names a DID, and how it reads a link's mediator.
  */
 import { readFileSync } from 'fs'
 import { join } from 'path'

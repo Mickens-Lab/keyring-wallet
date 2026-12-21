@@ -1,4 +1,4 @@
-/** Whether the framework pipeline takes shared-connect documents carrying a `ceremony` member (plan WP7, was UNVERIFIED). */
+/** Whether the framework pipeline takes shared-connect documents carrying a `ceremony` member. */
 import * as issue from '@openvtc/trust-tasks/vrc/relationships/issue/0.1/payload'
 import * as propose from '@openvtc/trust-tasks/vrc/relationships/propose/0.1/payload'
 

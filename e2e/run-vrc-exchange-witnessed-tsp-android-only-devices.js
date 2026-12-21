@@ -11,10 +11,8 @@
  * The wallet-to-WITNESS protocol (session-request/session-challenge/VP
  * submission) is a separate channel — plain DIDComm basic messages
  * (witnessed-vrc-manager.ts) — and is unaffected by this flag; only the
- * peer-to-peer VRC exchange itself moves onto TSP. See
- * docs/plans/openvtc-integration-plan/2026-09-02-bam.md for the TSP scope
- * correction this rests on (wallet-to-wallet only, not an ecosystem-interop
- * claim).
+ * peer-to-peer VRC exchange itself moves onto TSP (wallet-to-wallet only,
+ * not an ecosystem-interop claim).
  *
  * Two PHYSICAL phones are required, not emulators: the whole point of this
  * test is hardware-attested witnessing (TEE-backed keys + BiometricPrompt on

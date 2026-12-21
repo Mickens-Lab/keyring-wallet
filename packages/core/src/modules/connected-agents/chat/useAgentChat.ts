@@ -1,8 +1,8 @@
 /**
- * The agent chat (plan §3.5, §7.9; backlog 2, fb-C4): `useAgentChat(agentId)` for the agent chat view, over fb-C3's
+ * The agent chat: `useAgentChat(agentId)` for the agent chat view, over the
  * control (`./control.ts`), which signs, carries and checks every document.
  *
- * **Where the events live (fb-C1's decision).** An agent chat's events are `modules/chat/` events, stored as
+ * **Where the events live.** An agent chat's events are `modules/chat/` events, stored as
  * `ChatEventRecord`s under the record's `chatConnectionId` (`agent-chat:<record id>`) through the chat module's own
  * repository, so its storage, its fold (replies and reactions) and `mergeByTime` run unchanged. Only the send differs:
  * the event goes as the payload of a `keyring/chat/1.0` envelope through {@link AgentControl.sendEnvelope}, not as a
@@ -15,32 +15,32 @@
  * - `sent`: at the mediator;
  * - `paced` (503 `e.p.limits.queue.peer`): waits for the `Retry-After` and is resent then, with the same envelope id,
  *   in order, and so is every message sent meanwhile;
- * - `refused` (`closedMediator`, or the carrier's `refused`: a refusal with no case of its own, fb-P1a): the mediator
- *   refused it. A refusal spends the action (backlog 2's common rule):
+ * - `refused` (`closedMediator`, or the carrier's `refused`: a refusal with no case of its own): the mediator
+ *   refused it. A refusal spends the action:
  *   it is never resent and {@link AgentChatService.retry} does not offer it;
  * - `notSent` (`unreachable`, including a session that stopped before the send settled, or the send failed before
  *   the carrier): offered again through `retry`, same envelope id. One that waits for the agent is also sent by itself.
  * A message left `sending` (a crash between the record and the send) is sent by itself too, in its place among those left
  * (`resume`), with its envelope id; a copy the agent already had is `repeated` there and does nothing.
  *
- * **The stop at 20 (§3.5, VTI-Q36).** The agent answers only while its session runs; the mediator queues at most 50 per
+ * **The stop at 20 (VTI-Q36).** The agent answers only while its session runs; the mediator queues at most 50 per
  * sender. `unanswered` counts the messages at the mediator (`sending` or `sent`) since the agent's last event; at 20,
  * `stopped` is true and nothing more is sent, not even a reaction or a paced message, until the agent sends something
  * ("Waiting for your session" is the view's). A paced message waiting does not count: it is not at the mediator.
  *
- * **`state`**, by precedence: `versionMismatch` (the agent's last document was refused for another major, fb-C2, and
+ * **`state`**, by precedence: `versionMismatch` (the agent's last document was refused for another major, and
  * nothing it sent has been accepted since: nothing is sent either; held for the app's session, so after a restart it
  * shows again at the agent's next document), `waiting` (stopped at 20), `notConnected` (no
- * heartbeat or reply for 20 minutes, fb-C3's `connectionState`), else `connected`.
+ * heartbeat or reply for 20 minutes, the control's `connectionState`), else `connected`.
  *
  * **`quietGrace`**: an agent never heard from is `notConnected` from the moment it is paired, though it may be running.
  * The view's "hasn't answered yet" strip waits while `quietGrace` is true: for the pairing's first 2 minutes
  * ({@link CHAT_STRIP_GRACE_MS}), or less once a message the person sent has waited at the mediator for more than a
  * minute ({@link CHAT_STRIP_UNANSWERED_MS}). Once the agent has been heard from, it is false, as before.
  *
- * **Who mounts it (not wired here; fb-C4 writes no existing file).** One {@link AgentChatService} per app, built with
- * fb-C3's `AgentControl` and started after it, mounted with {@link AgentChatProvider} where both the agent chat screen
- * (R3) and `Messages.tsx` (for `useAgentMessageRows`) are below it: fb-W1's `ConnectedAgentsRoot`, or above it, at the
+ * **Who mounts it (not wired here).** One {@link AgentChatService} per app, built with
+ * the `AgentControl` and started after it, mounted with {@link AgentChatProvider} where both the agent chat screen
+ * and `Messages.tsx` (for `useAgentMessageRows`) are below it: `ConnectedAgentsRoot`, or above it, at the
  * app's root. `start()` is the repair that sends what is left (a crash's `sending` messages, the paced ones and those that
  * wait): it must run once the control has started.
  *
@@ -88,7 +88,7 @@ export const LOG_PREFIX = '[ConnectedAgents:AgentChat]'
 /** A message that waited is sent by itself for this long after it was written: a day. */
 export const HELD_MESSAGE_MAX_AGE_MS = 24 * 60 * 60 * 1000
 
-/** Messages at the mediator with no reply before Keyring stops sending (§3.5; the mediator's own cap is 50). */
+/** Messages at the mediator with no reply before Keyring stops sending (the mediator's own cap is 50). */
 export const AGENT_CHAT_STOP_AFTER = 20
 
 /** The tags an agent chat's sent event carries: its delivery and the envelope id it travels in. */
@@ -146,7 +146,7 @@ export interface AgentChatMessage {
 }
 
 /**
- * A mention report as the view draws it (backlog 3 B2 = (a), T5): its own line in the chat, by Keyring, never a
+ * A mention report as the view draws it: its own line in the chat, by Keyring, never a
  * message and never from the member. `id` is the envelope id; `at` when this phone took it.
  */
 export interface AgentChatMentionReport extends MentionReport {
@@ -218,7 +218,7 @@ export interface AgentChatServiceDeps {
   clearTimer?: (timer: unknown) => void
 }
 
-/** The chat's connection id for `record`: as fb-C1 makes it, whether or not it is written yet. */
+/** The chat's connection id for `record`: as `chatIdentity.ts` makes it, whether or not it is written yet. */
 export const chatConnectionOf = (record: Pick<AgentConnection, 'id' | 'chatConnectionId'>): string =>
   record.chatConnectionId ?? agentChatConnectionId(record.id)
 
@@ -388,7 +388,7 @@ function eventOf(record: ChatEventRecord): Record<string, unknown> {
 }
 
 /**
- * Every agent chat on this phone: sending (the record first, then the envelope), receiving (fb-C3's checked chat
+ * Every agent chat on this phone: sending (the record first, then the envelope), receiving (the control's checked chat
  * envelopes, stored as the chat module stores a received event), the stop at 20, pacing and the version state.
  */
 export class AgentChatService {
@@ -461,7 +461,7 @@ export class AgentChatService {
           // Anything else it sent was read at Keyring's major.
           this.mismatched.delete(receipt.agentId)
         }
-        // A receipt comes once fb-C3 has acted, so a heartbeat's or a reply's liveness is on the record by now: the
+        // A receipt comes once the control acted, so a heartbeat's or a reply's liveness is on the record by now: the
         // hooks read it again. A refusal changes nothing on the record; only the version state may have moved.
         if (receipt.result !== 'refused' || before !== this.mismatched.has(receipt.agentId)) this.changed()
       }),
@@ -739,9 +739,9 @@ export class AgentChatService {
   // ---- receiving -------------------------------------------------------------------------------------------------
 
   /**
-   * A checked `keyring/chat/1.0` envelope from the agent (fb-C3): its payload parsed as a `keyring.chat/1` event and
+   * A checked `keyring/chat/1.0` envelope from the agent: its payload parsed as a `keyring.chat/1` event and
    * stored as received under the chat's connection id. A duplicate, an event id this phone sent, an unparseable event
-   * and a timer change (not in P0) are dropped. A store failure throws, so fb-C3 releases the id and the carrier
+   * and a timer change (not in P0) are dropped. A store failure throws, so the control releases the id and the carrier
    * leaves the message queued. A reply lifts the stop at 20, so what is left goes again.
    */
   public async receive({ agentId, record, envelope }: AgentChatEnvelope): Promise<void> {
@@ -821,7 +821,7 @@ export class AgentChatService {
   }
 
   /**
-   * A mention report from the agent, its envelope checked and its payload read (fb-C3, `parseMentionReport`): kept,
+   * A mention report from the agent, its envelope checked and its payload read (`parseMentionReport`): kept,
    * never as a chat event, so it is not a message, has no sender, and neither lifts nor counts toward the stop at 20
    * (it answers nothing the owner sent). A store failure throws, so the control releases the id and the carrier leaves
    * the report queued.
@@ -891,7 +891,7 @@ const noSubscribe = () => () => undefined
 export interface UseAgentChat {
   /** Undefined until the chat's events have been read (unknown is not empty). */
   messages?: AgentChatMessage[]
-  /** The agent's mention reports, oldest first: undefined until read. Drawn as Keyring's own lines (T5). */
+  /** The agent's mention reports, oldest first: undefined until read. Drawn as Keyring's own lines. */
   reports?: AgentChatMentionReport[]
   /** The agent's suggested notes, oldest first: undefined until read. Drawn as cards in the chat. */
   suggestions?: AgentChatSuggestion[]
@@ -921,7 +921,7 @@ export interface UseAgentChat {
   retry(eventId: string): Promise<AgentChatSendResult>
 }
 
-/** One agent's chat, for the agent chat view (R3). Must be below {@link AgentChatProvider}. */
+/** One agent's chat, for the agent chat view. Must be below {@link AgentChatProvider}. */
 export function useAgentChat(agentId: string): UseAgentChat {
   const chat = useAgentChatService()
   if (!chat) throw new Error('useAgentChat must be used inside an AgentChatProvider')

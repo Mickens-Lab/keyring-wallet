@@ -1,5 +1,5 @@
 /**
- * Deleting a memory (docs/plans/agent-connect-plan.md §3.15 "Deleting a memory", step 7.16), the logic only.
+ * Deleting a memory, the logic only.
  *
  * `vta/contexts/delete/1.2` removes the context and everything in it, the items too, and removes or narrows every ACL
  * entry that names it. Its confirmation counter and preview count sub-contexts, keys, DIDs, ACL entries and templates
@@ -12,7 +12,7 @@
  * `memoryContexts` or `contexts` loses it from both, whether or not its entry still names the memory (a drifted record
  * would otherwise keep offering a memory that is gone). The records come from one `store.list()`, not from the entries;
  * each affected record is written once, by one `store.update(record.id, r => ({ ...r, ... }))` that spreads the record
- * read under the store's lock and changes only those two members. No record is removed: step 7.10's reconcile owns
+ * read under the store's lock and changes only those two members. No record is removed: Revoke's reconcile owns
  * that, for an agent whose only context it was. A write that fails is counted in `recordsNotUpdated`, never hidden.
  *
  * **Held, never waited on.** An approval rule on `vta/contexts/delete` can hold the call; a held call throws, and the
@@ -51,7 +51,7 @@ export interface DeleteMemoryPorts {
 /** An agent the delete removes the memory from: its subject and the name to show ('' when there is none). */
 export type DeleteMemoryAgent = { subject: string; name: string }
 
-/** What the confirmation shows (§3.15): the item count, whether it is above the warning, and the agents bound to it. */
+/** What the confirmation shows: the item count, whether it is above the warning, and the agents bound to it. */
 export type DeletePreview =
   | { ok: true; count: MemoryCount; overWarning: boolean; agents: DeleteMemoryAgent[] }
   | { ok: false; code: 'unreachable' }
@@ -81,7 +81,7 @@ function listsMemory(record: AgentConnection, memoryId: string): boolean {
 }
 
 /**
- * The confirmation's facts (§3.15, step 7.16): the memory's live items, counted here because the VTA's preview does
+ * The confirmation's facts: the memory's live items, counted here because the VTA's preview does
  * not count them; whether the count is above memories' `MEMORY_COUNT_WARNING`, as `countNotice` decides it; and the
  * agents whose entry's `act` names the id, each by its record's name, else the entry's label, else ''. Sends no delete.
  * A listing or a count that fails is `unreachable`.
@@ -105,7 +105,7 @@ export async function previewDelete(ports: DeleteMemoryPorts, memoryId: string):
 }
 
 /**
- * Delete the memory, after the owner confirmed the preview (§3.15: `force` only after that confirmation). `confirmed`
+ * Delete the memory, after the owner confirmed the preview (`force` only after that confirmation). `confirmed`
  * is the literal `true`, so no caller can pass an unconfirmed delete; a value that is not `true` at run time throws
  * before anything is sent. The bound entries are listed first (only to prove the VTA answers), and the
  * records with them (one `store.list()`: a store that cannot be read now could not be cleaned afterwards), then
@@ -114,7 +114,7 @@ export async function previewDelete(ports: DeleteMemoryPorts, memoryId: string):
  *
  * Once the VTA has deleted it, every record listing the id in `memoryContexts` or `contexts` loses it from both, read
  * again under the store's lock. A record that cannot be written is counted in `recordsNotUpdated` and left for the
- * reconcile (§3.9 step 5, "Lost access"): the memory is gone, so the answer stays `ok`.
+ * reconcile: the memory is gone, so the answer stays `ok`.
  */
 export async function deleteMemory(
   ports: DeleteMemoryPorts,

@@ -1,5 +1,5 @@
 /**
- * Community badge credentials (member-badges plan, the Wallet part): a badge
+ * Community badge credentials: a badge
  * a community issues is told apart, kept only for a current member of that
  * community, kept once however often it is renewed, and shown in the Wallet
  * as a card of its own — never fetched over the network, and never touching

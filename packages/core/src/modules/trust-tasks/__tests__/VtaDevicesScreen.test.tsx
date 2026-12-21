@@ -1,5 +1,5 @@
 /**
- * My devices (own_agent_subtask.md §4; new-phone-new-device-plan.md §B): this
+ * My devices: this
  * phone and the others that run the agent, each with its name, what it is and
  * when it was last seen; "Remove this phone" on the others, Rename on this
  * one. Removing a phone cuts its access and asks it to erase its copy; it

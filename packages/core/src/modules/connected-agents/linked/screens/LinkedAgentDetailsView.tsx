@@ -81,7 +81,7 @@ export interface LinkedAgentDetailsViewProps {
 }
 
 /**
- * The details of an agent linked both ways (plan §11 Q11; 2026-12-01-bam-3.md section 4.2): its name, the one status,
+ * The details of an agent linked both ways: its name, the one status,
  * and both halves' own lines side by side. The agent-connect half: the memories it can use and the rooms it is in.
  * The HCP half: what it can read about you, "What it saw", and the notice line once its grant ended. While a Revoke
  * is not finished, a line for each half that has not ended, and "Try again". A view: it reads no store and revokes

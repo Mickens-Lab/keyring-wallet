@@ -153,7 +153,7 @@ try {
 
   await Promise.all([
     // Wallet A attaches a photo during R-Card onboarding — the avatar/image
-    // field the trading-card profile's plan calls out (photo, name plate).
+    // field the trading-card profile uses (photo, name plate).
     completeOnboarding(a, { firstName: "Alice", lastName: "Anderson", photo: true }),
     completeOnboarding(b, { firstName: "Bob", lastName: "Baker" }),
   ]);

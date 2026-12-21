@@ -1,6 +1,6 @@
 /**
  * vtaLinkMachine — the one state every screen reads about this phone and its
- * agent (plan §4.2).
+ * agent.
  *
  *   notLinked ─scan─▶ confirming ─confirm─▶ submitting ─code─▶ awaitingGrant
  *       ▲                  │ cancel             │ failed           │ granted
@@ -13,7 +13,7 @@
  *   and names where it has got to: hostStage creating → connecting →
  *   signingIn(try n of 24), each with the time it began (VtaLink shows it).
  *
- *   without a QR (plan §5.1 fallback): notLinked ─keyShown─▶ showingKey
+ *   without a QR: notLinked ─keyShown─▶ showingKey
  *   ─granted─▶ linking — the admin pastes the key into their own console.
  *
  *   an earlier link's key swap still unsettled for this agent: notLinked /

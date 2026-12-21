@@ -1,7 +1,7 @@
 /**
  * `copy.ts` held to the brief's "Copy" table for C5: every key present (and the two buttons added beyond it), the
- * plan §6 English verbatim, the three languages non-empty and distinct with the same placeholders, the refusal
- * offering no retry, and none of the words plan §6's copy rules forbid.
+ * agreed English verbatim, the three languages non-empty and distinct with the same placeholders, the refusal
+ * offering no retry, and none of the words the copy rules forbid.
  */
 import { hcpPlaceholders } from '../../copy'
 import { ANSWERS_COPY, ANSWERS_REFUSAL_KEYS, type AnswersCopyKey, answersText } from '../copy'

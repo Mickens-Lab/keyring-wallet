@@ -279,7 +279,7 @@ jobs:
         run: |
           echo "🔍 Verifying react-native-attestation package..."
 
-          # The package bundles from source since Phase 2 of the fold (no build step): its entry must exist
+          # The package bundles from source (no build step): its entry must exist
           if [ -f "packages/react-native-attestation/src/index.ts" ]; then
             echo "✅ Source entry: OK (src/index.ts exists)"
           else
@@ -396,7 +396,7 @@ jobs:
           VTI_PERSONA_BASE_URL: ${{ vars.VTI_PERSONA_BASE_URL }}
           # Push notifications: off unless this repository variable names the
           # push gateway. Unset is what testers get: no prompt, no Settings
-          # switch, nothing registered (docs/plans/push-notifications-plan.md).
+          # switch, nothing registered.
           PUSH_GATEWAY_URL: ${{ vars.PUSH_GATEWAY_URL }}
           # The Firebase project the gateway's FCM key belongs to. Android's
           # push tokens are only usable when the app's google-services.json
@@ -439,8 +439,7 @@ jobs:
           echo "Push notifications (Android): ${push}"
           echo "- Push notifications (Android): **${push}**" >>"$GITHUB_STEP_SUMMARY"
 
-      # Over-the-air JS updates (docs/plans/release-cadence-and-testing-strategy/
-      # ota_updates_subtask.md): off unless the repository variable
+      # Over-the-air JS updates: off unless the repository variable
       # OTA_UPDATE_URL names the update server (set from build 267 on; unset, the
       # app never contacts an update server). When set, the build also carries
       # the loader's public key and channel (repository variables; both public)
@@ -847,7 +846,7 @@ jobs:
         run: |
           echo "🔍 Verifying react-native-attestation package..."
 
-          # The package bundles from source since Phase 2 of the fold (no build step): its entry must exist
+          # The package bundles from source (no build step): its entry must exist
           if [ -f "packages/react-native-attestation/src/index.ts" ]; then
             echo "✅ Source entry: OK (src/index.ts exists)"
           else
@@ -974,7 +973,7 @@ jobs:
           VTI_PERSONA_BASE_URL: ${{ vars.VTI_PERSONA_BASE_URL }}
           # Push notifications: off unless this repository variable names the
           # push gateway. Unset is what testers get: no prompt, no Settings
-          # switch, nothing registered (docs/plans/push-notifications-plan.md).
+          # switch, nothing registered.
           PUSH_GATEWAY_URL: ${{ vars.PUSH_GATEWAY_URL }}
         run: |
           echo "MEDIATOR_URL=${MEDIATOR_URL}" >.env
@@ -1007,8 +1006,7 @@ jobs:
           echo "Push notifications (iOS): ${push}"
           echo "- Push notifications (iOS): **${push}**" >>"$GITHUB_STEP_SUMMARY"
 
-      # Over-the-air JS updates (docs/plans/release-cadence-and-testing-strategy/
-      # ota_updates_subtask.md): off unless the repository variable
+      # Over-the-air JS updates: off unless the repository variable
       # OTA_UPDATE_URL names the update server (set from build 267 on; unset, the
       # app never contacts an update server). When set, the build also carries
       # the loader's public key and channel (repository variables; both public)

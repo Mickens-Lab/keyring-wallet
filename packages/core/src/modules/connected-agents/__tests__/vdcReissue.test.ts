@@ -1,5 +1,5 @@
 /**
- * The VDC re-issue policy (backlog fb-3, plan §3.4): an `active` record whose entry was read as listed and whose grant
+ * The VDC re-issue policy: an `active` record whose entry was read as listed and whose grant
  * has 48 hours or less left gets a new grant, signed as its persona, scoped as at pairing, ending at the entry's
  * expiry for a temporary agent and 7 days ahead for a persistent one. Records with no grant, and temporary ones already
  * expired, are skipped; a throw is `failed` and the next record still runs.

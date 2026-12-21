@@ -427,9 +427,9 @@ export class WitnessService {
 
     this.registerMessageHandlers()
 
-    // The locality sensor (plan §5.6: the witness IS its own sensor). Best
+    // The locality sensor (the witness IS its own sensor). Best
     // effort — a witness with no BLE adapter, or one where BlueZ isn't
-    // reachable, still runs; it just never confirms locality (§7.1's
+    // reachable, still runs; it just never confirms locality (the
     // `windowLost`/absent path, not a crash).
     if (this.config.localityPolicy !== 'off') {
       // Two radio stacks, one wire protocol: BlueZ over D-Bus (`node-ble`,
@@ -2535,9 +2535,7 @@ export class WitnessService {
    * `taskContext` REQUIRED for `vsc` shape, and there is nothing citable here
    * to put in it — emitting one would assert a Trust Task document exists
    * when it does not. So this dialect stays `wd02` permanently, not as an
-   * oversight: see `docs/plans/vsc-migration-plan/2026-09-29-bm.md` G26 for
-   * the investigation that reached this conclusion, and the plan's own §3.1
-   * paragraph on this dialect.
+   * oversight.
    */
   private buildWitnessCredential(
     sessionData: SessionData,

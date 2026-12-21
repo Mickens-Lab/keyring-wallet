@@ -1,5 +1,5 @@
 /**
- * Agent connect's VTA client additions (docs/plans/agent-connect-plan.md §3.3, §3.9, §3.15, step 7.4): an agent's
+ * Agent connect's VTA client additions: an agent's
  * entry written at `acl/grant` 0.3, its contexts narrowed through `acl/revoke` 0.3 and widened through `acl/update`
  * 0.3, never stepping down to 0.1 or 0.2, and `device/list` read to its last page.
  *

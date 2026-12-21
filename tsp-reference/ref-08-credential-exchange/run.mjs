@@ -1,6 +1,6 @@
 /**
  * ref-08 — credential-exchange/{query,present,pending/*} against a real,
- * locally-provisioned vta-service (trust_tasks_subtask.md §9 step 4).
+ * locally-provisioned vta-service.
  *
  * Phase 1 (this rung, so far): the DID-auth handshake every REST call needs —
  * POST /auth/challenge, then a holder eddsa-jcs-2022-signed

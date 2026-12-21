@@ -1,6 +1,6 @@
 /**
- * An OpenID proof request waits for the wallet's credentials before it says what can be sent (UI-smoothness plan,
- * Phase 5). The credentials were held as an empty list while they were read, so the request first showed as one
+ * An OpenID proof request waits for the wallet's credentials before it says what can be sent.
+ * The credentials were held as an empty list while they were read, so the request first showed as one
  * this wallet could not answer (only "Dismiss"), then gained Send and Decline. The person's choice of another
  * credential was also copied into state by an effect, so a read again put the first credential back.
  *

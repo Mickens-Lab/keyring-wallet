@@ -78,7 +78,7 @@ export class WitnessCredentialHandler implements CredentialDisplayHandler {
     }
 
     // 3. Locality — three states, never collapsed into a boolean
-    // (locality-plan.md §7.1 rule 5, §10.3 item 11): confirmed (venue-scale,
+    // : confirmed (venue-scale,
     // never "verified together"), declined-or-interrupted (with a reason,
     // read differently — a choice vs. "try again"), or nothing at all when
     // this witness doesn't do locality (the honest read of total absence).
@@ -159,9 +159,9 @@ export class WitnessCredentialHandler implements CredentialDisplayHandler {
    * boolean. Reads the flat `locality*` members first (current shape);
    * falls back to the old nested `witnessContext.localityVerification` only
    * for VWCs issued before that shape existed. Absence of BOTH means this
-   * witness doesn't do locality at all, and renders nothing (§7.1 rule 5 —
+   * witness doesn't do locality at all, and renders nothing —
    * the only signal for "not offered" is total absence, so this method
-   * returns null rather than a field saying "not offered").
+   * returns null rather than a field saying "not offered".
    */
   private getLocalityField(witnessContext: any): Attribute | null {
     if ('localityConfirmed' in witnessContext) {
@@ -187,7 +187,7 @@ export class WitnessCredentialHandler implements CredentialDisplayHandler {
     return null
   }
 
-  /** `declinedByHolder` (a choice) reads differently to a holder than `windowLost` (try again, not suspicious) — plan §7.1 rule 5. */
+  /** `declinedByHolder` (a choice) reads differently to a holder than `windowLost` (try again, not suspicious). */
   private formatDeclineReason(reason: unknown): string {
     if (reason === 'windowLost') return 'Witness.VWC.LocalityInterrupted'
     return 'Witness.VWC.LocalityDeclined'

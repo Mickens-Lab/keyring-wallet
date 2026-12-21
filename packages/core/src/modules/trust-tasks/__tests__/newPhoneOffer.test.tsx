@@ -1,6 +1,6 @@
 /**
- * The one-time offer on a newly linked phone (new-phone-new-device-plan.md
- * §B): the person's other phones, each with Keep and Remove as equal choices.
+ * The one-time offer on a newly linked phone:
+ * the person's other phones, each with Keep and Remove as equal choices.
  * Nothing is preselected and nothing is removed without a press.
  */
 import { act, fireEvent, render, within } from '@testing-library/react-native'

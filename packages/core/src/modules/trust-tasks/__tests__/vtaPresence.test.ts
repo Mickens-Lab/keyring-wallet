@@ -1,5 +1,5 @@
 /**
- * The phone telling its agent it is still here (#10, plan part F): register
+ * The phone telling its agent it is still here (#10): register
  * once, a heartbeat every five minutes, and a word — once — when another
  * device starts acting as the same agent.
  */

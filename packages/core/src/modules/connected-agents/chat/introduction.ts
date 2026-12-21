@@ -1,5 +1,5 @@
 /**
- * The introduction: Keyring's first document to an agent (§11 Q7, decided 2026-11-28 by Alberto: option 3).
+ * The introduction: Keyring's first document to an agent.
  *
  * The agent cannot learn Keyring's chat identity from its own ACL entry, so Keyring tells it, in a document signed by
  * the administrator key that granted the agent's entry: the entry's granter (acl-entry 0.3 `delegatedBy`, else

@@ -1,6 +1,6 @@
 /**
- * The pairing machine (plan §3.2, §3.10, §7.2) with every dependency faked: the clock, the resolver, the
- * `auth/oob` transport (a fake until VTI serves `deviceEnrol`, ledger AC-36; the real one is step 7.5), the
+ * The pairing machine with every dependency faked: the clock, the resolver, the
+ * `auth/oob` transport (a fake until VTI serves `deviceEnrol`, ledger AC-36; the real one is the carriage's), the
  * VTA's listing, the spent-request store and the lockout's store.
  */
 import { LOCKOUT_THRESHOLD, LockoutStore, PairingLockout } from '../lockout'
@@ -261,7 +261,7 @@ describe('the auth/oob path, step by step', () => {
     })
     expect((await t.machine.approve()).phase).toBe('awaitingEnrolment')
 
-    // the entry of §3.3, temporary for 4 hours from the approval
+    // the entry, temporary for 4 hours from the approval
     expect(t.transport.grants).toEqual([
       {
         role: 'application',
@@ -500,8 +500,8 @@ describe('refusals from the VTA (§3.10)', () => {
     expect(await t.machine.scan(oobLink())).toEqual(expected)
   })
 
-  // A grant that got no answer may have been written: the entry it may have made is named for removal (al-8,
-  // finding 4), unlike a refusal, which wrote none.
+  // A grant that got no answer may have been written: the entry it may have made is named for removal,
+  // unlike a refusal, which wrote none.
   it('grant unreachable: the entry it may have made is named for removal', async () => {
     const t = setup()
     await toApproval(t)

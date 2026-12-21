@@ -1,9 +1,9 @@
 /**
- * The shared pairing vectors (D63; bam-4 findings 2, 3, 6, 7 and 8, bam-5 R1 to R11), read by Keyring before any
+ * The shared pairing vectors, read by Keyring before any
  * pairing code exists: `vectors/pairing.json`, `vectors/fingerprint.json` and `vectors/mediators.json`, written by
  * `scripts/agent-connect/pairing_vectors.py` and copied unchanged into the plugin's fixtures.
  *
- * This reads each case with the rules the plan states, in the plan's order, and holds every case to its recorded
+ * This reads each case with the pairing's rules, in their order, and holds every case to its recorded
  * outcome. Proofs are checked with Keyring's own `verifyDocumentProof`. The phone's pairing code, when it comes, is held
  * to these same files.
  */
@@ -78,7 +78,7 @@ const verifier = { dids: { resolveDidDocument: async (did: string) => DidKey.fro
 const PREFIX = 'keyring/agent/'
 const CODES = ['numberMismatch', 'expired', 'claimed', 'pinMismatch']
 const RESULTS = ['waiting', 'proceed', 'refused']
-/** A full DID with no fragment, query or whitespace (R5). */
+/** A full DID with no fragment, query or whitespace. */
 const FULL_DID = /^did:[a-z0-9]+:[^\s#?]+$/
 /** RFC 3339 UTC, to the second, as the vectors write it. */
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
@@ -93,7 +93,7 @@ const kindOf = (doc: Doc) => doc.type.slice(PREFIX.length).replace(/\/[^/]+$/, '
 const typeVersion = (doc: Doc) => doc.type.slice(doc.type.lastIndexOf('/') + 1)
 const all = [...pairing.valid, ...pairing.refuse, ...pairing.verdicts]
 
-/** R6: exactly the row's members at 1.0; a higher minor ignores the members this reader does not know. */
+/** Exactly the row's members at 1.0; a higher minor ignores the members this reader does not know. */
 function schemaProblem(doc: Doc): string | undefined {
   const kind = kindOf(doc)
   const p = doc.payload
@@ -133,8 +133,8 @@ async function proofHolds(doc: Doc): Promise<boolean> {
 
 /**
  * One case, read as its receiver reads it. The agent: proof and schema, the issuer is the recorded claimant, the
- * recipient, the request id and K_t (bam-4 finding 2 step 6), then a claim's own members. The phone: the proof, the
- * issuer is the link's _from, the recipient, the request id, the schema (bam-5 R9).
+ * recipient, the request id and K_t, then a claim's own members. The phone: the proof, the
+ * issuer is the link's _from, the recipient, the request id, the schema.
  */
 async function outcome(c: { receiver: Receiver; document: Doc }): Promise<'accept' | Reason> {
   const { document: doc, receiver } = c
@@ -270,7 +270,7 @@ function base32(bytes: Buffer): string {
   return out
 }
 
-/** bam-4 finding 8, from its words: a did:web or did:webvh by its host, else the fingerprint. */
+/** The name shown for a DID: a did:web or did:webvh by its host, else the fingerprint. */
 function shownName(did: string): string {
   const web = /^did:(web|webvh):(.+)$/.exec(did)
   if (web) {
@@ -297,7 +297,7 @@ describe('vectors/fingerprint.json, read by Keyring', () => {
   })
 })
 
-/** bam-5 R10: a value with a dot is a host; without one, a registry id of 1 to 4 lowercase letters or digits. */
+/** The mediator: a value with a dot is a host; without one, a registry id of 1 to 4 lowercase letters or digits. */
 function readMediator(m: string): { outcome: 'host' | 'unknownId' | 'malformed'; host?: string } {
   if (m.includes('.'))
     return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(m) ? { outcome: 'host', host: m } : { outcome: 'malformed' }

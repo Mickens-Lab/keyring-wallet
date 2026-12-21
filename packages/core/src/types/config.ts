@@ -77,14 +77,14 @@ export interface Config {
   vti?: {
     mediatorDid?: string
     communityDid?: string
-    /** The personal VTA this phone manages (§2.4 B). Enrolment binds a phone to it. */
+    /** The personal VTA this phone manages. Enrolment binds a phone to it. */
     vtaDid?: string
     /** Where a persona minted serverlessly is served from — the VTA's own host. */
     personaBaseUrl?: string
     /**
      * What the peer leg (applicant ↔ vetter) puts on the mediator socket:
-     * DIDComm v2 plaintexts, or TSP Rev 3 frames. A build-time choice
-     * (`tsp_rev3_subtask.md` §2.3), never a user setting; a wallet reads
+     * DIDComm v2 plaintexts, or TSP Rev 3 frames. A build-time choice,
+     * never a user setting; a wallet reads
      * both regardless. Defaults to DIDComm.
      */
     peerLeg?: 'didcomm' | 'tsp'

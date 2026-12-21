@@ -1,5 +1,5 @@
 /**
- * The grant's signer (plan §3.4, step 7.3, measured in step 0.1(f)): `keys/sign-document/0.1` with the persona's
+ * The grant's signer: `keys/sign-document/0.1` with the persona's
  * `signingKeyId`. Every request it sends, and every answer the fake VTA gives, is validated against the
  * specification's own schema at the pin (`fixtures/keys-sign-document-0.1`, `dtgwg-trust-tasks-tf` 2a66a0351), so
  * neither side can take a shape the VTA would not. A refusal the fake throws is not a payload and is not checked.

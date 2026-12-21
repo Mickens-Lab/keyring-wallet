@@ -1,5 +1,5 @@
 /**
- * The "Show a code" switch (shared-connect as the inviter, plan WP9):
+ * The "Show a code" switch (shared-connect as the inviter):
  * Developer settings turns on showing a shared-connect code for someone else
  * to scan. It is on by default from 278.6, a toggle saves it, and on load the
  * saved choice wins — "off" included, so the default cannot override someone

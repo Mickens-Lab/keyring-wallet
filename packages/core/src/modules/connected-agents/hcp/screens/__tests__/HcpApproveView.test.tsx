@@ -1,5 +1,5 @@
 /**
- * Agent connect, the HCP approve flow as views (backlog Section C, U1; canvas frame 50): HcpApproveView with its face
+ * Agent connect, the HCP approve flow as views: HcpApproveView with its face
  * or fingerprint check, HcpConnectFlowView's one view per state, the HCP copy's language, and the catalogue's HCP word
  * source. Views only: nothing here runs the flow.
  */

@@ -1,5 +1,5 @@
 /**
- * The developer switch for the HCP demo (step 7.27 track C, part 1). Off unless a developer turns it on, and on
+ * The developer switch for the HCP demo. Off unless a developer turns it on, and on
  * only together with agent connect: `isHcpEnabled()` needs both. With both required, the release gate that watches
  * the agent-connect setter (`../__tests__/releaseGate.test.ts`) protects the HCP code with no change.
  *

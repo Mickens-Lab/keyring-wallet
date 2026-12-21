@@ -1,4 +1,4 @@
-/** A shared-connect link through the scanner's router (plan WP1): behind the developer flag, to its own screen. */
+/** A shared-connect link through the scanner's router: behind the developer flag, to its own screen. */
 import { Screens } from '../../../types/navigators'
 import { setSharedConnectEnabled } from '../module/sharedConnectFlag'
 import {

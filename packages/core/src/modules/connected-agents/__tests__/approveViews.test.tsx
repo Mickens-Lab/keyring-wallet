@@ -1,5 +1,5 @@
 /**
- * Agent connect, the second half of the connect flow as views (plan §6 "Approve", "Done"; canvas frames 5 and 5b):
+ * Agent connect, the second half of the connect flow as views:
  * Approve with HCP's checklist on the base path and its face-or-fingerprint check, the wait while the agent enrols,
  * and Done. Views only: the routes and hooks are wired in a later PR.
  */
@@ -184,7 +184,7 @@ describe('ConnectedView', () => {
     expect(tree.queryByTestId(id('ConnectOpenChat'))).toBeNull()
     fireEvent.press(tree.getByTestId(id('ConnectSeeDetails')))
     expect(onSeeDetails).toHaveBeenCalledTimes(1)
-    // "Keep it connected" is not offered until step 7.28 passes it in.
+    // "Keep it connected" is not offered until it is passed in.
     expect(tree.queryByTestId(id('ConnectKeepConnected'))).toBeNull()
   })
 

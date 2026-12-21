@@ -1,6 +1,6 @@
 /**
  * `copy.ts` held to the brief's "Copy" table: every key present and no other, the three languages non-empty and
- * distinct, the same placeholder names in all three, and none of the words plan §6's copy rules forbid.
+ * distinct, the same placeholder names in all three, and none of the words the copy rules forbid.
  */
 import { HCP_COPY, HCP_REFUSAL_KEYS, type HcpCopyKey, hcpPlaceholders, hcpText } from '../copy'
 
@@ -51,7 +51,7 @@ const KEYS: HcpCopyKey[] = [
   'ApproveDeclined',
   'ApproveAnsweredElsewhere',
   'ApproveCancelled',
-  // Added for backlog 2, track 5: nothing was disclosed under the grant, so "Revoked." alone.
+  // Nothing was disclosed under the grant, so "Revoked." alone.
   'RevokeNothingDisclosed',
   // Added for the VTI hcp.md §5.1 contract: the request names no purpose, so the purposes approving allows.
   'ApproveAllowsPurposes',
@@ -157,8 +157,8 @@ describe('HCP_COPY', () => {
     expect(HCP_COPY.MemoryNotSaved.source).toBe('PROPOSED')
   })
 
-  // C7: companion finding 6's copy for Approve (`07-approve`, Keyring's own lines), Agent list (`10-agent-list`), New
-  // memory (`03-new-memory`) and Revoke (`17-revoke`) and its after-states, verbatim, with each placeholder named.
+  // The agreed copy for Approve (Keyring's own lines), Agent list, New
+  // memory and Revoke and its after-states, verbatim, with each placeholder named.
   it.each([
     ['ApproveTitle', 'Connect "{{name}}"?'],
     ['ApproveOwnTerminal', 'Only continue if you ran the command in your own terminal just now.'],

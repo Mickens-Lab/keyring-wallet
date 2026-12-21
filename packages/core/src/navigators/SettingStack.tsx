@@ -282,7 +282,7 @@ const SettingStack: React.FC = () => {
             ...ScreenOptionsDictionary[Screens.MyProfiles],
           }}
         />
-        {/* "My VTA" (§7.8, frame 20): the VTA's screens, moved here from the My Agent tab with agent connect on. Its
+        {/* "My VTA": the VTA's screens, moved here from the My Agent tab with agent connect on. Its
             own stack draws the headers (the first one with this stack's back), so this one draws none. */}
         {agentConnect ? (
           <Stack.Screen
@@ -295,7 +295,7 @@ const SettingStack: React.FC = () => {
             }}
           />
         ) : null}
-        {/* The linked agent views over example data (plan §11 Q11). Only the Developer options screen opens it. */}
+        {/* The linked agent views over example data. Only the Developer options screen opens it. */}
         <Stack.Screen
           name={Screens.LinkedAgentsPreview}
           component={LinkedAgentsPreviewScreen}

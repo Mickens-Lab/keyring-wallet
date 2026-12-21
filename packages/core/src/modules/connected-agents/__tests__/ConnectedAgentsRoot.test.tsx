@@ -1,7 +1,7 @@
 /**
- * `ConnectedAgentsRoot` (backlog 2, fb-W1): nothing with the flag off or with no administered VTA; with both, the
- * services for that VTA, mounted, reconciled once; the HCP ports only with `isHcpEnabled()`. The agent chat (backlog
- * 3, fb-C5): built and mounted only with the flag and the build both on, started, and stopped on unmount.
+ * `ConnectedAgentsRoot`: nothing with the flag off or with no administered VTA; with both, the
+ * services for that VTA, mounted, reconciled once; the HCP ports only with `isHcpEnabled()`. The agent chat:
+ * built and mounted only with the flag and the build both on, started, and stopped on unmount.
  */
 import type { Agent } from '@credo-ts/core'
 import { act, render, renderHook } from '@testing-library/react-native'
@@ -98,7 +98,7 @@ jest.mock('../hcp/hooks', () => {
   return { ...actual, hcpPorts: jest.fn(actual.hcpPorts) }
 })
 
-// fb-C5: the chat's builder and the two constructors it calls, spied, each still the real thing.
+// The chat's builder and the two constructors it calls, spied, each still the real thing.
 jest.mock('../chat/mountChat', () => {
   const actual = jest.requireActual('../chat/mountChat')
   return { ...actual, createAgentChat: jest.fn(actual.createAgentChat) }

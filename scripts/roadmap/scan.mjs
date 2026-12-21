@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The public roadmap's privacy scan (docs/plans/public-roadmap-plan.md §7.1). Every text the roadmap automation is
+// The public roadmap's privacy scan. Every text the roadmap automation is
 // about to write to a public issue (title, body, labels, comments, sub-issue titles, branch and PR text) goes through
 // scanItem() first, and nothing is written unless the verdict is "clean". Creating an issue in a public repository is
 // publication, and GitHub keeps edit history, so this runs before the write, never after.

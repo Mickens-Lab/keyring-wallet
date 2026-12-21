@@ -1,5 +1,5 @@
 /**
- * A pairing outlives its screen (plan §3.10, §6 "leaving the screen cancels nothing"): once the grant has landed the
+ * A pairing outlives its screen (leaving the screen cancels nothing): once the grant has landed the
  * VTA holds an entry, so the phone keeps a row for it from that moment. If the screen is left, the app locks or it is
  * restarted, a reconcile takes the pairing up from that row: inside its ten minutes it is finished; past them, or
  * once ended, the row is made to name the entry where it now is, so that Remove and the sweep reach it.

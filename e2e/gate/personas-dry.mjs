@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Gate-minted personas old enough to retire: a DRY LIST, printed for Alberto to read. It deletes nothing and calls no
-// agent (W5 of docs/plans/farm-test-footprint-plan.md, IN-560). A persona is listed only when:
+// Gate-minted personas old enough to retire: a DRY LIST, printed for a maintainer to read. It deletes nothing and
+// calls no
+// agent. A persona is listed only when:
 //   - a gate run's own logs name it in full (--runs: the runs folders), so only what the gate minted can appear;
 //   - no fixture names it (--fixtures: the env files, which hold every seated vetter, TUI persona, runner and
 //     community DID), and it is not an agent's own DID (a name ending -vta or -vtc, a mediator, a community host);

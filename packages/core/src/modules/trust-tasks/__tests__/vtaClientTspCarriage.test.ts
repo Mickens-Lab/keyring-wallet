@@ -1,5 +1,5 @@
 /**
- * B4 of the TSP 1.0 bridge on the agent (VTA) leg (cutover plan §6.2): the
+ * B4 of the TSP 1.0 bridge on the agent (VTA) leg: the
  * background probe, and the fallback from TSP 1.0 to DIDComm mid-session.
  *
  * The carriage rule itself is `tspCapability.test.ts`; here `chooseCarriage`

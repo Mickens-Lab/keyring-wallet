@@ -419,7 +419,7 @@ describe('pollHcpNotice', () => {
   })
 })
 
-/** Backlog 2, track 5: the summary read by our grant, one rule per case, each with its control. */
+/** The summary read by our grant, one rule per case, each with its control. */
 describe('pollHcpNotice: the summary read by our grant', () => {
   const at = REVOKED_AT + 10 * SECOND
   const answer = (value: unknown) => fakeVta({ summaries: [async () => value] })
@@ -637,7 +637,7 @@ describe('pollHcpNotice: the summary read by our grant', () => {
 })
 
 /**
- * The "Telling…" rule (prep note §1): the notice read from the audit log by our grant. One test per row of its state
+ * The "Telling…" rule: the notice read from the audit log by our grant. One test per row of its state
  * table (rows 1–13), each with its control. The fake log answers like a VTA: it filters by `eventType` and `from`, and
  * leaves the grant to Keyring.
  */

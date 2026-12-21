@@ -1,5 +1,5 @@
 /**
- * "What my agent saw" (C4; backlog brief, section B part 3, "The view"): what one agent read and what happened to
+ * "What my agent saw": what one agent read and what happened to
  * its grant, from the audit read and the summary read, as a view model. Copy keys and parameters only, with times as
  * ISO-8601 instants and labels as label keys: formatting a time and choosing the language are the screen's job
  * ({@link hcpWhatItSawText} is for tests and for whoever moves the copy into the localization files).
@@ -122,7 +122,7 @@ const failureOf = (failure: HcpCallFailure): Failure =>
 const EVENT_ROWS: Record<string, (event: HcpAuditEvent) => GrantEventKey> = {
   'grant.issued': () => 'WhatItSawConnected',
   'grant.revoked': () => 'WhatItSawRevoked',
-  // TODO: WhatItSawNotTold's words are proposed (PROPOSED_COPY, WO-24); not in the plan yet.
+  // TODO: WhatItSawNotTold's words are proposed (PROPOSED_COPY, WO-24); not settled yet.
   'revocation.notified': (event) => (event.outcome === 'delivered' ? 'WhatItSawTold' : 'WhatItSawNotTold'),
 }
 

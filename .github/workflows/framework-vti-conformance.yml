@@ -1,7 +1,7 @@
 name: Framework VTI conformance
 
-# Ported from the former keyring-bifold repository's vti-conformance.yaml at the fold (its files are packages/* since Phase 2)
-# (docs/plans/single-codebase-plan.md, Phase 3). The checkers it used to fetch from the
+# Ported from the former keyring-bifold repository's vti-conformance.yaml at the fold (its files are packages/* now).
+# The checkers it used to fetch from the
 # wallet repository are this repository's scripts/openvtc, so nothing is cloned.
 
 # Upstream's own code judges what Keyring produces, on every PR that touches

@@ -1,5 +1,5 @@
 /**
- * "Show a code" is a route of the Connect stack (plan WP9), reached from the QR sheet's button. With the real
+ * "Show a code" is a route of the Connect stack, reached from the QR sheet's button. With the real
  * navigators: the route is registered, and its screen runs the invite hook only while the inviter switch is on.
  */
 import { render } from '@testing-library/react-native'

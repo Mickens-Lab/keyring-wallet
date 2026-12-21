@@ -1,5 +1,5 @@
 /**
- * One AI agent (agent-connect plan §3.15, §7.7, §7.10; backlog 2 R1): `AgentDetailsView` over the agent-connect hooks,
+ * One AI agent: `AgentDetailsView` over the agent-connect hooks,
  * with "Change memories" as an inline sheet, Extend as Approve again, and Revoke through `RevokeAgentSheet`.
  *
  * A container only: it reads hooks and passes props. Its pieces that the agent list shares (the row data, the
@@ -135,7 +135,7 @@ export function retryPendingTitle(
 }
 
 /**
- * "Keep it connected" (§7.28, D42): before the act, the owner is told what it means (the sheet's own words,
+ * "Keep it connected": before the act, the owner is told what it means (the sheet's own words,
  * `KeepConnectedTitle` and `KeepConnectedBody`) and confirms on the phone ({@link askOwnerQuietly}; the prompt carries the
  * sheet's title). HCP 2.0-draft-3 6.1.4: "Before the act, the Authorizing Principal MUST be told what persistent
  * access means". True only when it was confirmed; closing it leaves the agent temporary, as "Not now" does.
@@ -174,7 +174,7 @@ const keepStyles = StyleSheet.create({
 })
 
 /**
- * "Keep it connected" (§7.28, D42; canvas 5c) as a sheet, for the details and the Connected screen alike: the UI lane's
+ * "Keep it connected" as a sheet, for the details and the Connected screen alike:
  * `KeepConnectedSheet`, given the owner's confirmation as its `confirm` ({@link askKeepConnected}; the act takes none). Only on
  * a confirmed check does `actions.keepConnected` run. On success the sheet closes. A result that did not fully happen
  * is drawn on the sheet as its line, in place of "Keep connected", and handed to `onLine`. A throw, or a rejection
@@ -234,7 +234,7 @@ export const AgentKeepConnectedSheet: React.FC<{
 }
 
 /**
- * Step 7.10's Revoke on one agent, as a sheet. "Revoke" runs `revokeAgentConnection(deps, agentId)` and its outcome
+ * Revoke on one agent, as a sheet. "Revoke" runs `revokeAgentConnection(deps, agentId)` and its outcome
  * passes to the sheet as it is; on `revoked` the caller is told at once (`onRevoked`) and the sheet closes, otherwise
  * it stays and says why, with "Try again".
  */
@@ -265,7 +265,7 @@ export const AgentRevokeSheet: React.FC<{
 }
 
 /**
- * Extend (§7.7), as a sheet of its own (the accepted-wording brief of 2026-12-01): `ExtendSheet` says what Extend
+ * Extend, as a sheet of its own (the accepted-wording brief of 2026-12-01): `ExtendSheet` says what Extend
  * does, the owner confirms on the phone ({@link askOwnerQuietly}), and only then `actions.extend` runs. The grant runs
  * 4 hours from now, as Extend sets it. Then the sheet closes; a result that did not fully happen is handed to
  * `onLine` for the screen that opened the sheet. "Not now" sends nothing.
@@ -312,7 +312,7 @@ export const AgentExtendSheet: React.FC<{
   )
 }
 
-/** "Change memories" (§3.15 item 5), inline: widening asks the owner's confirmation first (D34), and each change re-reads. */
+/** "Change memories", inline: widening asks the owner's confirmation first, and each change re-reads. */
 const ChangeMemoriesSheet: React.FC<{ agent: ListedAgent; onChanged: () => void; onClose: () => void }> = ({
   agent,
   onChanged,
@@ -350,7 +350,7 @@ const ChangeMemoriesSheet: React.FC<{ agent: ListedAgent; onChanged: () => void;
   )
 }
 
-/** The details' P1 props (backlog 3 T3), given only with `isAgentRoomsEnabled()`. */
+/** The details' P1 props, given only with `isAgentRoomsEnabled()`. */
 type AgentDetailsP1 = Pick<
   React.ComponentProps<typeof AgentDetailsView>,
   'handle' | 'persona' | 'actNames' | 'answersOthers'
@@ -364,13 +364,13 @@ const answersStyles = StyleSheet.create({
 })
 
 /**
- * "Answers other people" (step 7.14; backlog 3 T3) for one agent: `useAnswersOthers(agentId)` as the row's props, and
+ * "Answers other people" for one agent: `useAnswersOthers(agentId)` as the row's props, and
  * its confirmation sheet. Mounted only with `isAgentRoomsEnabled()`, so with the switch off nothing here is asked and
  * the details are the tip's; its hooks are called unconditionally inside it.
  *
  * - Turning it on opens `AnswersOthersConfirmSheet`; only its "Turn on" calls `set(true)`, and the sheet then closes.
  *   "Keep it off" closes it and sends nothing.
- * - Turning it off calls `set(false)` at once (PLAN:1041).
+ * - Turning it off calls `set(false)` at once.
  * - A `set` that throws is `'notSaved'`, so the row says "This setting wasn't changed." and never nothing. `notSaved`
  *   holds until the next change, which clears it as its `set` starts. The switch stays at the hook's `value`.
  */
@@ -533,11 +533,11 @@ const AgentDetailsScreen: React.FC<AgentDetailsScreenProps> = ({ navigation, rou
   const { t } = useTranslation()
   const { agent, refresh, persona, actNames } = useAgentConnection(agentId)
   const ownerName = useAgentOwnerName(agentId)
-  // P1's lines (backlog 3 T3) only with the rooms switch: with it off, no new prop is passed at all.
+  // P1's lines only with the rooms switch: with it off, no new prop is passed at all.
   const rooms = isAgentRoomsEnabled()
   const actions = useAgentActions()
   const keepConnectedOffered = useKeepConnectedOffered(agentId)
-  // "Message" only while the chat service is mounted (fb-C4's AgentChatProvider): never a button to a chat that isn't.
+  // "Message" only while the chat service is mounted (AgentChatProvider): never a button to a chat that isn't.
   const chat = useAgentChatService()
   // The agent's own profile access (12-05), only where the VTA serves HCP: elsewhere no HCP hook is called.
   const hcpServed = useHcpLane() === 'hcp'
@@ -563,7 +563,7 @@ const AgentDetailsScreen: React.FC<AgentDetailsScreenProps> = ({ navigation, rou
     setSheet(next)
   }, [])
   useEffect(() => navigation.addListener('focus', () => setRetryCheck(undefined)), [navigation])
-  // "Your memories" is P1 (plan §7.0 and §7.16): offered only with the rooms tier's switch on, read once at mount.
+  // "Your memories" is P1: offered only with the rooms tier's switch on, read once at mount.
   const [memoriesList] = useState(isAgentRoomsEnabled)
   // Each action's line, kept for this visit: a re-read never brings back the control a line spent.
   const [lines, setLines] = useState<Partial<Record<AgentActionName, AgentActionLine>>>({})
@@ -724,7 +724,7 @@ const AgentDetailsScreen: React.FC<AgentDetailsScreenProps> = ({ navigation, rou
       }
       onKeepConnected={keepConnectedOffered ? () => openSheet('keepConnected') : undefined}
       onRevoke={() => openSheet('revoke')}
-      // "Your memories" (§7.16, P1, the first of its two entrances): every memory, not only this agent's.
+      // "Your memories" (P1, the first of its two entrances): every memory, not only this agent's.
       onOpenMemories={memoriesList ? () => openInAgentsTab(tabNavigation, Screens.AgentMemories) : undefined}
     />
   )

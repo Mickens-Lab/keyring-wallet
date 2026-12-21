@@ -1,6 +1,6 @@
 /**
  * The Contacts list reads each contact's hardware verification from the facts every screen shares
- * (contacts/useContactFacts), not from its own check started at false (UI-smoothness plan, Phase 4). While a
+ * (contacts/useContactFacts), not from its own check started at false. While a
  * contact's evidence is checked, the row holds the badge's place; once verified, the badge.
  */
 import { act, render, waitFor } from '@testing-library/react-native'

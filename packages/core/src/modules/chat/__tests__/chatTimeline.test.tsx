@@ -1,5 +1,5 @@
 /**
- * The read side of keyring/chat (rich-messaging-plan.md §5, B3a): every chat event read once and kept current, a
+ * The read side of keyring/chat: every chat event read once and kept current, a
  * chat's events folded in order, and what counts as unread. Against a fake repository and event bus, so no
  * agent runs here.
  */

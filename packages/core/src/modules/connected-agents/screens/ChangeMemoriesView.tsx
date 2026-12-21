@@ -33,7 +33,7 @@ export interface ChangeMemoriesViewProps {
   /** The memories the agent can use now (ids). */
   current: string[]
   onCreateMemory: (name: string) => Promise<CreateMemoryResult>
-  /** The phone's face or fingerprint check; true only when it passed. Widening asks it first (D34). */
+  /** The phone's face or fingerprint check; true only when it passed. Widening asks it first. */
   confirm: () => Promise<OwnerAnswer>
   onWiden: (memoryId: string) => Promise<MemoryChangeResult>
   onNarrow: (memoryId: string) => Promise<MemoryChangeResult>
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
 })
 
 /**
- * "Change memories" (§6; §3.15 step 4, D34; canvas frames K20 and K20b), in its P0 no-room form: the same picker as
+ * "Change memories", in its P0 no-room form: the same picker as
  * the connect step, showing what the agent can use now. Ticking a memory asks first: "Let "<name>" use "<memory>"?",
  * "It will be able to read and change it.", and "Allow" takes the phone's face or fingerprint check. Unticking asks
  * once: "Stop "<name>" using "<memory>"?", with "Stop using" and "Keep". Nothing changes until the person answers, and
@@ -133,7 +133,7 @@ const ChangeMemoriesView: React.FC<ChangeMemoriesViewProps> = ({
     if (line) return
     setWorking(true)
     try {
-      // Only widening takes the face or fingerprint check (D34): it gives the agent more. Narrowing only takes access
+      // Only widening takes the face or fingerprint check: it gives the agent more. Narrowing only takes access
       // away, so one confirmation is enough, by design; do not make the two match.
       if (ask.kind === 'widen') {
         setCheck(undefined)

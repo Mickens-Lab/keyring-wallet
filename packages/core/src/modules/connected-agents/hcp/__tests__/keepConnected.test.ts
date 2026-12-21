@@ -1,5 +1,5 @@
 /**
- * "Keep it connected" on the HCP path (companion 2026-12-01-bam-1.md §3, T9 and T10), over a real
+ * "Keep it connected" on the HCP path (T9 and T10 below), over a real
  * `HcpConnectionStore` and intent store on in-memory records, a fake VTA port and a fake H1 wire call.
  *
  * T9 (H1 absent): the VTA's discovery listing does not name the act, so `supported()` is false and nothing is offered

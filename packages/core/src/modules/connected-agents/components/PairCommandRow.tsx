@@ -6,7 +6,7 @@
  * command, and the command that starts the agent in the folder where the plugin was added; no command is drawn on the
  * screen. Without a command (not
  * linked, or a value that is not shell-safe, `pairCommand.ts`) the row has no Share, and the link stands. A stopgap
- * until D63: TODO(D63): remove with `pairCommand.ts`.
+ * until sign-in style pairing: TODO: remove with `pairCommand.ts`.
  *
  * @module connected-agents/components/PairCommandRow
  */

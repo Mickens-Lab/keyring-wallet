@@ -1,6 +1,6 @@
 /**
  * "Show my code": this phone shows a shared-connect code for someone else to
- * scan (relationship over TSP, docs/plans/relationship-over-tsp-plan.md WP9,
+ * scan (relationship over TSP,
  * Keyring as the inviter). Reached from the QR Code Exchange sheet, only while
  * the inviter switch is on (`isSharedConnectInviteEnabled`).
  *
@@ -14,7 +14,7 @@
  *  - connecting, connected, expired, failed (declined, relay, send, unknown),
  *    cancelled.
  *
- * Nothing the other person sent is shown here (WP12): the request carries no
+ * Nothing the other person sent is shown here: the request carries no
  * name in this version, and the modal shows only their address prefix.
  *
  * The time left is one interval, running only while the code can still be
@@ -137,7 +137,7 @@ export const SharedConnectInviteView: React.FC<{
         quiet: { textAlign: 'center', color: ColorPalette.grayscale.mediumGrey },
         // The box's height is fixed: QRRenderer grows to fill whatever room it is given (flexGrow: 1, plus a
         // margin of QR_RENDERER_MARGIN above and below), and inside this screen's scroll that was the screen's whole height,
-        // which pushed the time left, Copy link and Share out of sight on Android (WP9 live run, 11-07).
+        // which pushed the time left, Copy link and Share out of sight on Android (seen in a live run).
         qr: {
           alignSelf: 'center',
           backgroundColor: ColorPalette.grayscale.white,

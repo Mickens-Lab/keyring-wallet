@@ -59,7 +59,7 @@ export function resultLine(tag, out) {
 }
 
 /**
- * Where the pair driver finds the agent's granter, to declare at `pair --granter-did` (plan D51; chat.mjs): LAB_GRANTER_DID
+ * Where the pair driver finds the agent's granter, to declare at `pair --granter-did` (chat.mjs): LAB_GRANTER_DID
  * when set; else, on the local target, the lab VTA's administrator seed and loopback URL, to read the phone's
  * administrator DID from `acl/list`. A farm target has no seed here, so it declares one only when LAB_GRANTER_DID is set.
  */
@@ -169,7 +169,7 @@ export function walkEnv(s, ctx) {
 
 /**
  * Where the run companion goes: LAB_COMPANION_DIR, else the run directory, so a run writes nothing into the checkout
- * unless asked (LAB_COMPANION_DIR=docs/plans/agent-connect-plan writes it beside the plan).
+ * unless asked.
  */
 export const companionDir = (s, runDir) => s.companion?.dir || runDir;
 

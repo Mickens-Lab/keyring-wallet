@@ -1,5 +1,5 @@
 /**
- * Persona keys held in memory only (#10, plan part C).
+ * Persona keys held in memory only (#10).
  *
  * The agent holds every persona's keys; this phone fetches a copy of each when
  * a session with the agent opens, and must not keep it past that. The agent

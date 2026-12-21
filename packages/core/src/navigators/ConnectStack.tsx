@@ -14,7 +14,7 @@ import { testIdWithKey } from '../utils/testable'
 import { useDefaultStackOptions } from './defaultStackOptions'
 import { TOKENS, useServices } from '../container-api'
 
-// "Show a code" (shared-connect as the inviter, plan WP9): the screen runs the invite hook only while its switch is on.
+// "Show a code" (shared-connect as the inviter): the screen runs the invite hook only while its switch is on.
 const SharedConnectInvite = makeSharedConnectInviteScreen(useSharedConnectInvite)
 
 const ConnectStack: React.FC = () => {

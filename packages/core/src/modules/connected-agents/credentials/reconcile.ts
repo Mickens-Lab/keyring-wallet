@@ -17,7 +17,7 @@
  * 3. **Not removed: the item's digest** (ruling 6's interim). The item read back with `memoryGet`; a value whose digest
  *    is not the record's (or no item at all) is `changed`, recorded as `changedAt` and never overwritten. The same
  *    value again clears it.
- * 4. **Telling the agent** (ruling 5's interim): for each intent whose record is marked, one chat line with §6's words
+ * 4. **Telling the agent** (ruling 5's interim): for each intent whose record is marked, one chat line of fixed words
  *    through `AgentControl.sendCredentialRemoved`, whose own intent the chat's `resendPending` sends again. Once the
  *    control has taken it, this intent is removed. With no control bound yet, it waits for the next reconcile.
  *
@@ -34,7 +34,7 @@
  *   reads the marker under the same key.
  * - The intent key carries the memory as well as the item key the brief names, so one credential in two of an agent's
  *   memories is two lines, each naming its memory.
- * - The chat line for an expired credential is PROPOSED English (ruling 7): §6 words only the revoked one.
+ * - The chat line for an expired credential is PROPOSED English (ruling 7): the agreed copy has only the revoked one.
  * - The query is never sent with an empty filter (K23-d-Q). vta 0.87.2 (`bf35b6787`, vta-vault `query.rs` `search`)
  *   refuses one before any read (the 0.1 bundle's `filterRequired`), and the query has no per-id filter. The services
  *   ask it with `AGENT_CARD_QUERIES`' filters ({@link GIVEN_STATUS_FILTERS}), each with `includeArchived` and

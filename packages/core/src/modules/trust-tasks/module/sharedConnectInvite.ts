@@ -1,5 +1,5 @@
 /**
- * sharedConnectInvite — Keyring as the INVITER of a shared-connect code (relationship-over-tsp plan WP9, §2.8).
+ * sharedConnectInvite — Keyring as the INVITER of a shared-connect code.
  *
  * The phone mints a fresh `did:peer:2` for one code, logs in to the inviter relay as that DID, and shows
  *
@@ -10,13 +10,13 @@
  * order, and each is opened, checked and either acted on or dropped. A drop is silent: no error document, no
  * accept, no nack and no distinct teardown; the TSP binding (§6) owes an unsolicited sender no reply path.
  *
- * The standing rule for a `propose` (§2.8, {@link proposeStanding}): its recipient is this code's live encounter
+ * The standing rule for a `propose` ({@link proposeStanding}): its recipient is this code's live encounter
  * VID, its enactment is the code's `_id`, the code has not expired, its proof verifies under its issuer, its sender
  * formed a relationship with this code first, and nothing has been accepted on the code before. Every condition is
  * evaluated, after the same work (open, proof check), whatever the outcome: a failing code is not answered faster or
  * differently from a valid but spent one, because neither is answered at all.
  *
- * The bounds (§2.8's spam guard, decided 2026-11-07), all in the persisted record:
+ * The bounds (the spam guard), all in the persisted record:
  *  - relationships: invites are answered for at most {@link SHARED_CONNECT_INVITE_MAX_INVITES} distinct scanners;
  *  - acceptances: one propose is accepted. A scanner re-sending uses no slot: its invite is answered again, and the
  *    same propose (same sender, same id) is the same acceptance;
@@ -32,7 +32,7 @@
  * Accepted proposals and the documents after them go to an attached {@link InviterCeremony} (the inverse ceremony,
  * a separate change); without one, an accepted propose leaves the code `proposed`.
  *
- * Nothing here logs the link, a label or any counterparty text: DID prefixes and outcome codes only (WP12).
+ * Nothing here logs the link, a label or any counterparty text: DID prefixes and outcome codes only.
  *
  * @module trust-tasks/module/sharedConnectInvite
  */
@@ -203,7 +203,7 @@ export interface StandingInput {
 }
 
 /**
- * §2.8, for a `propose` that arrived at a code: `accept` it (the first), answer it `again` (the same propose from the
+ * For a `propose` that arrived at a code: `accept` it (the first), answer it `again` (the same propose from the
  * same scanner, re-sent), or `drop` it. Every condition is evaluated; none short-circuits another.
  */
 export function proposeStanding(input: StandingInput): StandingVerdict {

@@ -1,5 +1,5 @@
 /**
- * Verify-only did:webs (DBI plan Phase 2; keri-holder plan S4): see ./README.md for what it checks and what it does not.
+ * Verify-only did:webs: see ./README.md for what it checks and what it does not.
  *
  * @module sedi/webs
  */

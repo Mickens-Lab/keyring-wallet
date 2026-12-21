@@ -1,13 +1,12 @@
 /**
  * The generic render/approve-deny surface R5 asks for: "a UI anywhere...
  * that renders an arbitrary incoming Trust Task's payload and lets a person
- * approve/deny it with a signed response" (2026-09-01-al.md §1). Built once,
+ * approve/deny it with a signed response". Built once,
  * here, so any registered task type rides it rather than each demo inventing
  * its own approval screen.
  *
- * Deliberately a CARD component, not a navigator screen/route: R5's scope
- * (docs/plans/reference-app-sdk-packaging/2026-09-03-bm.md) explicitly
- * defers "a full picker UI" to later work, and adding a new stack route
+ * Deliberately a CARD component, not a navigator screen/route: a full
+ * picker UI is deferred to later work, and adding a new stack route
  * would mean touching the app's navigator — shared code a demo profile
  * shouldn't need to edit. A profile embeds this card wherever it wants the
  * prompt to surface (the Approver demo profile embeds it in a

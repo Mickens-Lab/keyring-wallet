@@ -30,7 +30,7 @@
 #      activates rooms-lab-policy.rego: the default with `private` allowed. It
 #      stays active, so the lab's members may then create private rooms too.
 #   2. The `agents` setting is not the room-record member the sheet names. No VTI
-#      record carries an `agents` member (VTI-Q31, plan §3.8), so nothing can be
+#      record carries an `agents` member (VTI-Q31), so nothing can be
 #      written there. The lab records it in three places instead:
 #        - in rooms.json;
 #        - as a tag (`agents-allowed`, `agents-notallowed`, `agents-notstated`),

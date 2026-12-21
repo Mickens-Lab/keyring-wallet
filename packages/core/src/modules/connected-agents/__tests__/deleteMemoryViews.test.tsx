@@ -1,5 +1,5 @@
 /**
- * Step 7.16's views (docs/plans/agent-connect-plan.md §3.15 "Deleting a memory"; canvas frames 57 and 23): the
+ * The Delete memory views: the
  * memories list, whose "Delete" only reports the id, and the delete sheet, which shows the preview's facts, sends
  * nothing until "Delete" is pressed and then only once while it is open, and says what the delete came to. A held
  * delete never offers to try again, in any language.

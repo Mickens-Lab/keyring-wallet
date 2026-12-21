@@ -1,5 +1,5 @@
 /**
- * The local interop rung (plan WP13, local half): the scanner's session and
+ * The local interop rung: the scanner's session and
  * TSP carriage against a scripted fake inviter, over real TSP 1.0 frames
  * with real keys and the real codec. Proofs and credential signing are
  * stubbed (they need a KMS); everything else, relationship forming first, the

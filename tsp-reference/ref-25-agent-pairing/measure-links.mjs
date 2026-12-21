@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// measure-links.mjs: step 0.1(h). The size of the two pairing links and their QR codes.
+// measure-links.mjs: the size of the two pairing links and their QR codes.
 //
 //   node measure-links.mjs <the VTA's DID> [more DIDs]
-//   node measure-links.mjs --scopes        the fallback link with each scope the plan's contract names
+//   node measure-links.mjs --scopes        the fallback link with each scope combination measured
 //
 // Prints, for each DID, the auth/oob link built the way the pinned producer builds it, and once the fallback's
 // agent-connect link for a fresh did:key with the widest scope an agent can ask for.

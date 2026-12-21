@@ -1,7 +1,7 @@
 /**
  * VtaClient — the phone as the manager of a personal VTA.
  *
- * Under §2.4 B of `community_vetting_subtask.md` every Keyring user has a VTA
+ * Every Keyring user has a VTA
  * of their own, and Keyring is its manager the way upstream's terminal client
  * and browser plugin are: it enrols once, then asks the agent to mint personas,
  * releases their keys for the moments the phone must act as one, and answers
@@ -250,9 +250,9 @@ export const VTA_TASK = {
   vaultUpsert04: 'https://trusttasks.org/spec/vault/upsert/0.4',
   vaultSignTrustTask: 'https://trusttasks.org/spec/vault/sign-trust-task/0.1',
   vaultSignTrustTask02: 'https://trusttasks.org/spec/vault/sign-trust-task/0.2',
-  // Step 7.23 (giving a credential to an agent's memory, plan §3.15 "Task versions the memory work uses"): each pinned
+  // Giving a credential to an agent's memory: each pinned
   // to one version, never laddered. put and delete 0.3 and get 0.2 are the highest vta 0.87.2 serves; an agent that
-  // answers `unsupportedVersion` is refused, never asked another version (VtaClient's step 7.23 calls, memoryPut on).
+  // answers `unsupportedVersion` is refused, never asked another version (VtaClient's memory calls, memoryPut on).
   memoryPut03: 'https://trusttasks.org/spec/vta/memory/put/0.3',
   memoryGet02: 'https://trusttasks.org/spec/vta/memory/get/0.2',
   memoryDelete03: 'https://trusttasks.org/spec/vta/memory/delete/0.3',
@@ -530,7 +530,7 @@ export interface VtaAclEntry {
   capabilityScope?: { stated: 'ceiling' } | { stated: 'none' } | { stated: 'listed'; capabilities: string[] }
   /**
    * The key scope, as stated (`acl/_shared` 0.2 and later: `all`, `none` or `listed`). Absent on a 0.1 entry, which
-   * carries none. An agent's entry states `none` when paired (agent connect, §3.3); a room add lists the persona's
+   * carries none. An agent's entry states `none` when paired (agent connect); a room add lists the persona's
    * signing key (rule A). For `listed`, `keys` holds the key ids named: the VTA's key record ids, matched exactly, the
    * ids a `keys/sign` request names. Read through {@link keyScopeAllows}.
    */
@@ -717,10 +717,10 @@ export function parseAclEntries(raw: unknown): VtaAclEntry[] {
 }
 
 /**
- * Agent connect (docs/plans/agent-connect-plan.md §3.3, §3.9, step 7.4): the access-list writes an AI agent's entry
+ * Agent connect: the access-list writes an AI agent's entry
  * needs, at `acl/_shared` 0.3 only. 0.1 and 0.2 have no `purposes` member (and 0.1 no listed capabilities), so an
  * entry written there grants every purpose but `modelTraining`: wider than the owner chose. A VTA that serves no 0.3
- * (vta-service 0.79.0 serves acl 0.2 only; 0.84.0 and 0.87.0 serve 0.3, as step 7.1 measured) is refused with this
+ * (vta-service 0.79.0 serves acl 0.2 only; 0.84.0 and 0.87.0 serve 0.3, as measured) is refused with this
  * error, never asked an older version.
  */
 export class AgentAccessUnsupportedError extends Error {
@@ -730,10 +730,10 @@ export class AgentAccessUnsupportedError extends Error {
   }
 }
 
-/** The purpose an agent is never granted (§3.3). */
+/** The purpose an agent is never granted. */
 const MODEL_TRAINING = 'modelTraining'
 
-/** An AI agent's entry as Keyring writes it (§3.3). */
+/** An AI agent's entry as Keyring writes it. */
 export type AgentGrant = {
   subject: string
   /** The memories it is bound to, by exact context path (at least one). */
@@ -762,7 +762,7 @@ export function capabilityScopeOf(capabilities: readonly string[]) {
   return { scope: 'listed' as const, grants: [...new Set(capabilities)].map((capability) => ({ capability })) }
 }
 
-/** The `acl/grant/0.3` payload for an agent's entry (§3.3): `application`, the named contexts, no keys. */
+/** The `acl/grant/0.3` payload for an agent's entry: `application`, the named contexts, no keys. */
 export function agentGrantPayload(grant: AgentGrant): Record<string, unknown> {
   if (grant.contexts.length === 0) throw new Error(`${LOG_PREFIX} an agent's entry names at least one context`)
   if (grant.purposes.length === 0) throw new Error(`${LOG_PREFIX} an agent's entry lists at least one purpose`)
@@ -790,10 +790,10 @@ export type AgentAccessChange = {
   /** The capability set wanted, replacing the entry's (either way). */
   capabilities?: readonly string[]
   /**
-   * A new expiry (ISO 8601) for a temporary agent, sent as `acl/update` 0.3's `expiresAt` (Extend, §7.7). Only a time:
-   * the null that would make the entry permanent is a separate act (step 7.28), never sent from here. The schema says
-   * why: an explicit null is "a privilege increase, which a consumer SHOULD gate at least as strictly as the original
-   * grant" (`specs/acl/update/0.3/payload.schema.json`, trust-tasks at `2a66a0351`).
+   * A new expiry (ISO 8601) for a temporary agent, sent as `acl/update` 0.3's `expiresAt` (Extend). Only a time: the
+   * null that would make the entry permanent is a separate act ("Keep it connected"), never sent from here. The
+   * schema says why: an explicit null is "a privilege increase, which a consumer SHOULD gate at least as strictly as
+   * the original grant" (`specs/acl/update/0.3/payload.schema.json`, trust-tasks at `2a66a0351`).
    */
   expiresAt?: string
   /**
@@ -1290,8 +1290,8 @@ export const REPLIES_STALLED_STEPS_MS = [30_000, 60_000, 120_000, 300_000] as co
 /**
  * Whether a VTA task only reads: a type whose last segment before the version
  * is `whoami`, `list`, `show`, `status` or `get`. Only such a task is sent
- * again over DIDComm after a TSP 1.0 ask went unanswered (cutover plan §6.2,
- * change 2); anything else could run twice. Unversioned types do not match.
+ * again over DIDComm after a TSP 1.0 ask went unanswered;
+ * anything else could run twice. Unversioned types do not match.
  * The slash before the verb is load-bearing: it keeps `auth/revoke-session`,
  * `keys/export-secret` and the like out.
  */
@@ -1497,7 +1497,7 @@ export class VtaClient {
   private lastStrikeAt = 0
   /** The manager's TSP identity, when this build and this wallet can supply one. */
   private tsp?: TspSessionIdentity
-  /** §4.2's per-peer decision, taken once per session. */
+  /** The per-peer carriage decision, taken once per session. */
   private readonly carriageByPeer = new Map<string, Carriage>()
   /** Whether the VTA has been greeted (§7.2.2) this session; cleared by an ask over TSP that got no answer. */
   private greeted = false
@@ -1845,7 +1845,7 @@ export class VtaClient {
     this.mediator ??= await resolveVtaMediator(this.agent, this.vtaDid)
     this.identity = await vtiClientIdentityFromDid(this.agent, did)
     // Best effort: a wallet whose manager key cannot back TSP ports simply
-    // stays on DIDComm, and §4.2 says so rather than failing the connect.
+    // stays on DIDComm rather than failing the connect.
     // A temporary did:key stays on DIDComm: TSP delivery to a just-granted
     // key is not exercised upstream either (the VTA plugin leads with DIDComm
     // for its ephemeral did:key), and the key lasts only until the swap.
@@ -1885,7 +1885,7 @@ export class VtaClient {
             onTspFrame: async (bytes: Uint8Array) => {
               const opened = await unpackTrustTaskFromPeer(this.tsp as TspSessionIdentity, bytes, did)
               if (!opened) return
-              // What the agent writes in decides how later sessions speak to it (§6.2, row 3).
+              // What the agent writes in decides how later sessions speak to it.
               await this.peerRevisions
                 .observe(opened.unpacked.sender, opened.unpacked.revision, tsp.peekRevision(bytes).minor)
                 .catch(() => undefined)
@@ -1956,7 +1956,7 @@ export class VtaClient {
     this.probeWaiter = undefined
   }
 
-  /** Start the background probe of this VTA (cutover plan §6.2), unless one is running. */
+  /** Start the background probe of this VTA, unless one is running. */
   private startProbe(serviceId?: string): void {
     if (this.probing) return
     this.probing = this.probe(serviceId).finally(() => {
@@ -2383,7 +2383,7 @@ export class VtaClient {
       let overTsp = false
       // Nothing sent, or a send that failed, leaves no reply waiting.
       try {
-        // §4.2 on the VTA leg: read what the VTA advertises and speak TSP when it
+        // The carriage choice on the VTA leg: read what the VTA advertises and speak TSP when it
         // offers it and this wallet can introduce itself. A VTA built without the
         // `tsp` feature advertises nothing, and this stays on DIDComm.
         const carriage = await chooseCarriage(
@@ -2413,7 +2413,7 @@ export class VtaClient {
             this.greeted = true
             this.agent.config.logger.info(`${LOG_PREFIX} greeted ${this.vtaDid} with an XRFI invite`)
           }
-          // To an upstream service TSP means TSP 1.0 (cutover plan §6.2).
+          // To an upstream service TSP means TSP 1.0.
           const packed = await packTrustTaskForPeer(this.tsp, did, this.vtaDid, document, 'v1')
           await session.sendTspFrame(packed.bytes)
           this.agent.config.logger.info(
@@ -2491,7 +2491,7 @@ export class VtaClient {
               `${LOG_PREFIX} no answer over TSP; greeting ${this.vtaDid} again on the next ask`
             )
         }
-        // Cutover plan §6.2, change 2: a TSP 1.0 ask that went unanswered moves
+        // A TSP 1.0 ask that went unanswered moves
         // the rest of this session to DIDComm and marks the record stale, so
         // the next session decides afresh. A read is asked once more over
         // DIDComm; a write is not, since a repeat could run it twice.
@@ -2980,7 +2980,7 @@ export class VtaClient {
   }
 
   /**
-   * Write an AI agent's entry (§3.3): `acl/grant/0.3` with role `application`, the named contexts, `listed`
+   * Write an AI agent's entry: `acl/grant/0.3` with role `application`, the named contexts, `listed`
    * capabilities (or none), no keys and `listed` purposes. Sent at 0.3 only; a VTA that serves no 0.3 is refused
    * with {@link AgentAccessUnsupportedError} and nothing is written. Answers the entry the VTA now holds.
    */
@@ -2993,7 +2993,7 @@ export class VtaClient {
   }
 
   /**
-   * Change an agent's contexts, capabilities or key scope (§3.15 "Change memories", §3.6 a room add): the writes of
+   * Change an agent's contexts, capabilities or key scope ("Change memories", a room add): the writes of
    * {@link agentAccessWrites}, narrowing first, at 0.3 only. Answers the entry after the last write.
    *
    * Not atomic. If a later write fails after the narrowing landed, the call throws and the entry is left narrowed.
@@ -3049,7 +3049,7 @@ export class VtaClient {
   /**
    * The agent's device bindings (`device/list`, every page, disabled and wiped ones included), of one service kind
    * when asked. `complete` is false when the listing could not be read to its end: an absent device is then not
-   * proof of anything (§3.9).
+   * proof of anything.
    */
   async devicesByKind(
     serviceKind?: 'aiAgent' | 'mediator' | 'daemon'
@@ -3082,7 +3082,7 @@ export class VtaClient {
   }
 
   /**
-   * Every access-list entry that is the agent's (§3.9): the one whose device has this `deviceId` (under whatever key
+   * Every access-list entry that is the agent's: the one whose device has this `deviceId` (under whatever key
    * it moved to with `acl/swap-key`), and any whose subject is the stored DID. Both listings are read to their end;
    * `complete` is false if either was not, so "no match" is only an answer when it is true.
    */
@@ -3100,7 +3100,7 @@ export class VtaClient {
   /**
    * Every access-list entry, each with the id and kind of the device its subject authenticates as. Both listings are
    * read to their end; `complete` is false if either was not, so nothing is decided from a part of the list. For the
-   * pairing's re-list (plan §3.2 step 10): after the agent's key swap, the entry is under a key Keyring was never
+   * pairing's re-list: after the agent's key swap, the entry is under a key Keyring was never
    * told, and is found among all of them by what the grant's own answer said of it.
    */
   async listAgentEntries(): Promise<{
@@ -3269,10 +3269,10 @@ export class VtaClient {
   }
 
   /**
-   * Create a context. Sent by this phone about itself (agent connect's memories, plan §3.15), so a create held for
+   * Create a context. Sent by this phone about itself (agent connect's memories), so a create held for
    * consent is refused at once rather than waited on: `vta/contexts/create` is a task an approval rule can hold, and
    * the approver the rule names may be this phone, so the wait could never end (approvalRules.ts, PHONE_SENDS). A
-   * held create fails; whether the owner can hold it at all is the 7.7 plan's question.
+   * held create fails; whether the owner can hold it at all is not decided here.
    */
   createContext(id: string, name: string) {
     return this.task<VtaContext>(VTA_TASK.contextsCreate, { id, name }, undefined, {}, undefined, {
@@ -3281,7 +3281,7 @@ export class VtaClient {
   }
 
   /*
-   * Step 7.23's calls (plan §3.15, "Credential values"; the 7.23 brief's K23-a), made by the owner's unrestricted
+   * Step 7.23's calls (the 7.23 brief's K23-a), made by the owner's unrestricted
    * administrator session. Each is pinned to one version and is never stepped down: a VTA that answers
    * `unsupportedVersion` is refused like any other refusal. A refusal reaches the caller as the VtiRefusal the VTA's
    * answer is (`vtaTaskRefusal`), its code (`vault/credentials/present:wouldOverDisclose`,
@@ -3299,7 +3299,7 @@ export class VtaClient {
    * only over that version (0: only where no live item is); without it, it applies whatever is there. Answers the
    * version the write took.
    *
-   * Names no `purpose`: purposes bind reads by the agent's entry (§3.3), and Keyring's own write naming one would record
+   * Names no `purpose`: purposes bind reads by the agent's entry, and Keyring's own write naming one would record
    * a use that did not happen (the 7.23 brief, K23-a, "Decided here").
    */
   async memoryPut(item: {
@@ -3314,7 +3314,7 @@ export class VtaClient {
       value: item.value,
       ...(item.expectedVersion !== undefined ? { expectedVersion: item.expectedVersion } : {}),
     }
-    // version-pinned: §3.15 names vta/memory/put/0.3; an older one is never asked
+    // version-pinned: vta/memory/put/0.3 is the one version used; an older one is never asked
     const answer = await this.task<unknown>(VTA_TASK.memoryPut03, payload, undefined, {}, undefined, {
       waitForConsent: false,
     })
@@ -3329,7 +3329,7 @@ export class VtaClient {
    */
   async memoryGet(item: { contextId: string; key: string }): Promise<VtaMemoryItem | undefined> {
     const answer = await this.task<unknown>(
-      // version-pinned: §3.15 names vta/memory/get/0.2; an older one is never asked
+      // version-pinned: vta/memory/get/0.2 is the one version used; an older one is never asked
       VTA_TASK.memoryGet02,
       { contextId: item.contextId, keys: [item.key] },
       undefined,
@@ -3353,7 +3353,7 @@ export class VtaClient {
   /** `vta/memory/delete/0.3`: forget the item under `key` (the VTA keeps a tombstone). Answers whether one was there. */
   async memoryDelete(item: { contextId: string; key: string }): Promise<{ existed: boolean }> {
     const answer = await this.task<unknown>(
-      // version-pinned: §3.15 names vta/memory/delete/0.3; an older one is never asked
+      // version-pinned: vta/memory/delete/0.3 is the one version used; an older one is never asked
       VTA_TASK.memoryDelete03,
       { contextId: item.contextId, key: item.key },
       undefined,
@@ -3611,7 +3611,7 @@ export class VtaClient {
         )
     const borrowed = await this.borrowKey(minted.kaKeyId)
     // The signing key too: a vetting card, an eligibility presentation and a
-    // vetting statement are all signed as the persona (D19).
+    // vetting statement are all signed as the persona.
     const signing = await this.borrowKey(minted.signingKeyId)
     const persona: VtiPersona = {
       communityDid: options.communityDid,
@@ -3733,7 +3733,7 @@ export class VtaClient {
           }
         )
       : await this.task<VtaExportedKey>(VTA_TASK.keysExportSecret, { keyId: vtaKeyId })
-    // Held in memory only (#10, plan part C), under an id that is the same every
+    // Held in memory only (#10), under an id that is the same every
     // session, so a persona's record keeps naming it across restarts.
     const into = { backend: EPHEMERAL_KMS_BACKEND, keyId: inMemoryKeyId(this.vtaDid, vtaKeyId) }
     return { ...(await importVtaKey(this.agent, exported, into)), publicKeyMultibase: exported.publicKeyMultibase }
@@ -3840,7 +3840,7 @@ export class VtaClient {
   // Hidden vetting (PCS): the applicant's five tasks.
   //
   // The agent holds the per-application PCS key and builds the proof; this
-  // client only carries messages (zero-knowledge-plan D4). The other seven
+  // client only carries messages. The other seven
   // `vta/pcs/*` tasks belong to a vetter and are not here.
   // ---------------------------------------------------------------------------
 

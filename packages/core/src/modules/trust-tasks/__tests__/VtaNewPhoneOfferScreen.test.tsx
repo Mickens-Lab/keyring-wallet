@@ -1,6 +1,6 @@
 /**
- * The one-time offer after a new phone links (new-phone-new-device-plan.md
- * §B), as a screen: the agent's other phones with Keep and Remove, then on to
+ * The one-time offer after a new phone links,
+ * as a screen: the agent's other phones with Keep and Remove, then on to
  * the agent. With no other phone there is nothing to offer, and it moves on.
  */
 import { useNavigation } from '@react-navigation/native'

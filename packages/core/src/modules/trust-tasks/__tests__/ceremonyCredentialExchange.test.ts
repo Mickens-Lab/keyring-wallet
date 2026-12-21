@@ -1,6 +1,6 @@
 /**
- * Ceremony tests — `credential-exchange/{query,present}` (subtask §9 step 4,
- * happy path only; `pending/*` defer-for-consent is out of scope here).
+ * Ceremony tests — `credential-exchange/{query,present}`
+ * (happy path only; `pending/*` defer-for-consent is out of scope here).
  *
  * A verifier's `credential-exchange/query` carries a bare DCQL query, no
  * `#response` variant exists, and the wallet's answer is a SEPARATE

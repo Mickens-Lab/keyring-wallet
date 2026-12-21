@@ -1,5 +1,5 @@
 /**
- * "AI agents" (agent-connect plan §3.15 item 4, §7.7; backlog 2 R1): `AgentListView` over `useAgentConnections()` and
+ * "AI agents": `AgentListView` over `useAgentConnections()` and
  * `useAgentActions()`. A container only: it reads hooks and passes props.
  *
  * - Open goes to the details; Connect, and Connect again (with the expired agent's id), to "Connect an agent".
@@ -94,7 +94,7 @@ type Sheet = { kind: 'extend' | 'revoke'; id: string } | undefined
 type ListedAgents = ReturnType<typeof useAgentConnections>['agents']
 
 /**
- * Each listed agent's "Answers other people" line (step 7.14; backlog 3 T3, frame 12): the record's `answersOthers &&
+ * Each listed agent's "Answers other people" line: the record's `answersOthers &&
  * offered`, so the list never says "On" where the details say "Off". Mounted only with `isAgentRoomsEnabled()`, so with
  * the switch off nothing here is asked and the list is the tip's; its hooks are called unconditionally inside it.
  *
@@ -318,7 +318,7 @@ const BaseAgentList: React.FC<AiAgentsScreenProps & HcpLaneListProps> = ({ navig
       },
     ])
 
-  // P1's list line (backlog 3 T3) only with the rooms switch: with it off, the rows are the tip's.
+  // P1's list line only with the rooms switch: with it off, the rows are the tip's.
   const rooms = isAgentRoomsEnabled()
   const list = (answersOthers?: Readonly<Record<string, boolean>>) => (
     <AgentListView

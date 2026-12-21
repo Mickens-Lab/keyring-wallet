@@ -1,6 +1,5 @@
 /**
- * Witnessed VRC exchange over DIDComm v2, Android emulator + iOS simulator
- * (didcomm_v2_subtask.md C14, witnessed variant):
+ * Witnessed VRC exchange over DIDComm v2, Android emulator + iOS simulator:
  *   witness-server started (direct HTTP via tunnel; v1 only by default, see
  *   WITNESS_LEG) → fresh install + onboarding on both devices → the
  *   "DIDComm v2" and "wallet mailbox" developer settings confirmed on (both

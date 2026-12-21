@@ -1,7 +1,7 @@
 /**
  * Trust Tasks module tests — the reference-rung checks (ref-06v1c / ref-06w4)
- * ported into bifold's suite, per the plan's Phase D gate acceptance
- * criterion. Same assertions, same published 0.9 pipeline; transport identity
+ * ported into bifold's suite.
+ * Same assertions, same published 0.9 pipeline; transport identity
  * stubbed exactly as the rungs stub it (the carriage itself is proven
  * separately by the rungs and, later, e2e).
  */

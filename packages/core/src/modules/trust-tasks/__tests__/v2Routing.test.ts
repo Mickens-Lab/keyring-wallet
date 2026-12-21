@@ -1,6 +1,6 @@
 /**
  * v2Routing: how a v2 invitation is accepted, and what is left of the Coordinate Mediation 2.0 client (retired:
- * the Affinidi mediator has none; the wallet mailbox replaces it, didcomm_v2_subtask.md §7.2).
+ * the Affinidi mediator has none; the wallet mailbox replaces it).
  */
 import { DidCommMediationState } from '@credo-ts/didcomm'
 

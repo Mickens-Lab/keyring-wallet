@@ -12,7 +12,7 @@ module.exports = {
     // this tree carries nested copies under the @credo-ts packages. @bifold/trust-tasks'
     // v2 envelope registers Expose renames that Credo's JsonTransformer must see, so every
     // import of class-transformer has to land on one copy (Metro does the same via its
-    // singleton list; see didcomm_v2_subtask.md C10).
+    // singleton list).
     '^class-transformer$': '<rootDir>/node_modules/class-transformer',
     // credo 0.7's mdoc code imports @verifiables/request-converter, whose exports map has
     // only `import`/`types` conditions; jest (CJS) cannot resolve it without a mapping.

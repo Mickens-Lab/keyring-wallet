@@ -1,5 +1,5 @@
 // p1-exit.test.mjs: the P1 run's rows, its room file, its command line and its run, offline, against the in-memory
-// lab (fake-lab.mjs). The in-memory lab models what the plan asks of a VTA and a room host, and says nothing about
+// lab (fake-lab.mjs). The in-memory lab models what the rows ask of a VTA and a room host, and says nothing about
 // any real one. Every folder a test makes is removed when the test ends.
 
 import assert from "node:assert/strict";

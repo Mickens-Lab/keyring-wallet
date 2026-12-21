@@ -99,7 +99,7 @@ export function publicUrlProblems(settings) {
 
 /**
  * Why a phone cannot reach the lab: a Test build is a release build and refuses cleartext, so both public URLs are
- * needed for a phone (companion 2026-11-28-al-2, findings 5 and 6). The plugin alone does not need them. On a farm
+ * needed for a phone. The plugin alone does not need them. On a farm
  * target the phone reaches the runner at its own https hosts, and the lab's are not used.
  */
 export function phoneReachProblems(settings) {

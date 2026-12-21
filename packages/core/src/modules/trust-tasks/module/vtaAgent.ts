@@ -141,7 +141,7 @@ export interface ApprovalRulesState {
   canChange: boolean
 }
 
-/** Who approves for this person, as the agent holds it (trusted-approver plan §4). */
+/** Who approves for this person, as the agent holds it. */
 export interface TrustedApproversState {
   view: TrustedApproversView
   /** The row's version, as read or as written. */
@@ -221,11 +221,11 @@ export interface VtaAgentState {
   error?: string
   /**
    * Whether this phone is linked to an agent, and how that link is doing
-   * right now — the one state the agent screens read (plan §4.2). `status`
+   * right now — the one state the agent screens read. `status`
    * above stays for the screens that predate linking.
    */
   link: VtaLinkState
-  /** Whether the first-link introduction has been seen (plan §4.1). */
+  /** Whether the first-link introduction has been seen. */
   introSeen: boolean
   /**
    * Reconnecting stopped after {@link MAX_RECONNECT_TRIES} tries in a row: the
@@ -287,7 +287,7 @@ export interface VtaAgentState {
   /**
    * An unlink is under way: the current agent is being forgotten and the next
    * (if any) brought up. Between the two the link reads "not linked" for a
-   * moment, which is not a phone with no agent (UI-smoothness plan, Phase 1).
+   * moment, which is not a phone with no agent.
    */
   unlinking?: boolean
   /**
@@ -322,7 +322,7 @@ export interface VtaAgentState {
 /**
  * One device that runs the agent: an admin row of its access list. `thisPhone`
  * marks this phone's own key. Every admin row is shown — a backup added from
- * this phone is an equal of it (plan §4, D3).
+ * this phone is an equal of it.
  */
 /** What a request card needs to name a device: as My devices names it. */
 export interface KnownDevice {
@@ -393,7 +393,7 @@ export interface VtaAgentDeps {
   grantConnectDeadlineMs?: number
   /**
    * Ask the person to confirm an owner act now — biometrics or passcode, not
-   * only the app unlock (plan §3). Owner acts go ahead only on `ok: true`.
+   * only the app unlock. Owner acts go ahead only on `ok: true`.
    * Unset, every owner act refuses with {@link OwnerCheckNotConfigured}.
    */
   confirmOwner?: ConfirmOwner
@@ -409,7 +409,7 @@ export interface VtaAgentDeps {
   deviceListDeadlineMs?: number
   /**
    * Whether this phone has a screen lock or biometrics, so an owner key made
-   * on it is protected (plan §3). Unset, "Create my agent" refuses with
+   * on it is protected. Unset, "Create my agent" refuses with
    * {@link OwnerCheckNotConfigured}.
    */
   deviceCanOwn?: DeviceCanOwn
@@ -766,7 +766,7 @@ function withSwapReason(failure: VtaLinkFailure, error: unknown): VtaLinkFailure
 /**
  * The agent change under way, if any: a switch, an unlink, or an add. While
  * one runs the link passes through "not linked", and a screen shows the change
- * rather than "Link your agent" (UI-smoothness plan, Phase 1).
+ * rather than "Link your agent".
  */
 export function agentTransition(
   state: Pick<VtaAgentState, 'link' | 'switchingTo' | 'unlinking' | 'addingAgent'>
@@ -841,7 +841,7 @@ export class VtaAgentController {
   }
   /** The VTA whose client an unlock just retired; its replacement opens quietly. */
   private handedOver?: string
-  /** Identities whose keys moved into memory in this run; their stored copies go at the next (plan part E). */
+  /** Identities whose keys moved into memory in this run; their stored copies go at the next. */
   private readonly switchedThisRun = new Set<string>()
   /** Agents whose name is being read, or was read, in this app run. */
   private namesAsked = new Set<string>()
@@ -2509,7 +2509,7 @@ export class VtaAgentController {
   }
 
   /**
-   * Linking without a QR (plan §5.1 fallback): the person names their agent,
+   * Linking without a QR: the person names their agent,
    * the phone mints its temporary key and shows it, and the admin pastes it
    * into their own console — upstream's Grant access form, or the Farm's
    * admin-DID step. Nothing is submitted anywhere by the phone.
@@ -2699,7 +2699,7 @@ export class VtaAgentController {
   }
 
   /**
-   * "Create my agent" (own_agent_subtask.md §1): the person created the agent
+   * "Create my agent": the person created the agent
    * on the Farm and brought its address here; the phone makes its owner code
    * — today's temporary key — for the Farm's Admin DID box. It is the manual
    * link from here on (`showingKey`, then `checkManualGrant`, then the swap
@@ -2909,7 +2909,7 @@ export class VtaAgentController {
     }
   }
 
-  /** The linked agent's address, for the QR a backup phone scans (plan §4); undefined before a link. */
+  /** The linked agent's address, for the QR a backup phone scans; undefined before a link. */
   agentAddress(): string | undefined {
     const link = this.state.link
     return link.kind === 'linked' ? link.vtaDid : undefined
@@ -2930,7 +2930,7 @@ export class VtaAgentController {
   }
 
   /**
-   * Make another device a full administrator of this agent (plan §4): the
+   * Make another device a full administrator of this agent: the
    * backup phone's code, scanned or pasted. Refuses this phone's own code and
    * anything that is not a DID before asking anyone; then asks the person to
    * confirm ({@link OwnerNotConfirmed} if not, nothing sent); then sends
@@ -3264,8 +3264,8 @@ export class VtaAgentController {
   }
 
   /**
-   * Set who approves for this person and for what (trusted-approver plan §4
-   * step 3), on the row as the agent holds it now: read, change only the
+   * Set who approves for this person and for what,
+   * on the row as the agent holds it now: read, change only the
    * trusted rules, write against the version read, and on a clash read and
    * apply once more, as {@link setApprovalRule} does. Empty `approvers` or
    * `keys` removes them. Asks the person to confirm first; nothing is sent
@@ -3352,7 +3352,7 @@ export class VtaAgentController {
 
   /**
    * Tell this phone's agent how to wake it: the handle a push gateway gave for
-   * its push token (push notifications plan §4.4). The agent provisions the
+   * its push token. The agent provisions the
    * gateway itself; the phone signs nothing there.
    */
   async setThisDeviceWake(
@@ -3364,7 +3364,7 @@ export class VtaAgentController {
     return this.wakeOutcome(setThisDeviceWake(this.wakePort(client), wake, opts))
   }
 
-  /** Stop this phone's agent waking it: sent before the phone unlinks (plan §8). */
+  /** Stop this phone's agent waking it: sent before the phone unlinks. */
   async clearThisDeviceWake(agent: Agent): Promise<WakeChannel> {
     const client = await this.signedIn(agent, this.linkedAgent())
     return this.wakeOutcome(clearThisDeviceWake(this.wakePort(client)))
@@ -3463,7 +3463,7 @@ export class VtaAgentController {
 
   /**
    * With a session open, fetch into memory the keys of every identity this
-   * phone holds through that agent (#10, plan part C): memory is empty after a
+   * phone holds through that agent (#10): memory is empty after a
    * restart or a lock, and nothing signs as a persona until its keys are back.
    * Never throws; an identity whose keys cannot be fetched is tried again at
    * the next session, or when it is next used.
@@ -3486,7 +3486,7 @@ export class VtaAgentController {
 
   private async holdPersonaKeys(agent: Agent, vtaDid: string): Promise<void> {
     // An install from before memory-only custody moves its stored copies first
-    // (plan part E); a persona whose agent will not hand its keys over keeps
+    // ; a persona whose agent will not hand its keys over keeps
     // its stored copy and moves at a later session.
     try {
       const client = this.client(agent, vtaDid)
@@ -4285,7 +4285,7 @@ export class VtaAgentController {
    * `ConsentRequest::verify` does: its proof, its signer is its issuer, that
    * issuer is the agent it arrived through, it is addressed to this phone, and
    * it has not expired (consentCheck.ts). A request that does not pass is not
-   * shown (pnm_cnm_subtask §4.2); the reason is in the log.
+   * shown; the reason is in the log.
    */
   private async passesCheck(
     agent: Agent,

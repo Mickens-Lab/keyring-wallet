@@ -1,5 +1,5 @@
 /**
- * Backlog 3 T3's wiring (step 7.14; canvas frames 12 to 16): what R1's containers pass to the P1 views. The hooks are
+ * The wiring of "Answers other people": what the containers pass to the P1 views. The hooks are
  * mocked (`ConnectedAgentsProvider`), as in `agentRoutes.test.tsx`, and the switches are the real ones, so what is
  * under test is which props each container gives and what its handlers call; the views' own words are
  * `connected-agents/__tests__/answersOthers.test.tsx`'s.

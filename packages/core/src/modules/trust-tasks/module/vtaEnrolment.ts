@@ -1,5 +1,5 @@
 /**
- * vtaEnrolment — the phone's half of linking to an agent by QR (plan §5.1).
+ * vtaEnrolment — the phone's half of linking to an agent by QR.
  *
  * The admin's page shows an enrolment offer; the phone scans or pastes it,
  * mints a temporary manager key, and submits that key to the offer's URL with
@@ -9,7 +9,7 @@
  * next steps (`vtaAgent`), not this module's.
  *
  * The exchange is ours, run against a lab page, and is the worked example we
- * hand upstream (plan §9, U-1…U-3). The key is minted exactly as every other
+ * hand upstream. The key is minted exactly as every other
  * client DID is (`createVtiClientDid`), so it names its mediator by DID and
  * stays reachable as an approver after the rotation.
  *

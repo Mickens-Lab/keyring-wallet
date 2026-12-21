@@ -9,7 +9,7 @@
  *
  * or by a link that already names it: a vetter's ticket (`community=`) or an
  * invitation (its issuer). The build's `VTI_COMMUNITY_DID` is at most a
- * suggestion when no link has named one (UI/UX plan, dynamic community).
+ * suggestion when no link has named one.
  *
  * The chosen community is held here, app-wide, so every screen of a join —
  * I want to join, I was invited, vetting — works on the same one. It is kept

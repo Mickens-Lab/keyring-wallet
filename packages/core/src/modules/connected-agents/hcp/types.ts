@@ -1,5 +1,5 @@
 /**
- * The HCP demo's types and task URIs (step 7.27 track C). Hand-written: Keyring has no `hcp/*` types package. The
+ * The HCP demo's types and task URIs. Hand-written: Keyring has no `hcp/*` types package. The
  * `detail` shapes are those the VTA puts on the effects of the consent request it sends for an HCP grant: the V0
  * contract published in VTI `docs/05-design-notes/hcp.md` §5.1.
  *
@@ -249,7 +249,7 @@ export type HcpConnection = {
    */
   auditStep1?: HcpAuditStep1
   /**
-   * The agent-connect record this connection is linked to, once a verified link joined them (plan §11 Q11;
+   * The agent-connect record this connection is linked to, once a verified link joined them (see
    * `../linked/rows.ts`). `agentId` is that record's `id`, never its `agentDid`, so a key swap does not break the
    * link. Absent on every connection that is not linked, so older records read as before.
    */

@@ -1,7 +1,7 @@
 /**
- * The sheets of a memory's screen (§3.19, §6; step 7.31 part 3): "Add a memory" and Edit ({@link MemoryItemEditSheet})
+ * The sheets of a memory's screen: "Add a memory" and Edit ({@link MemoryItemEditSheet})
  * and "Delete this memory?" ({@link MemoryItemDeleteSheet}). The contents only: the caller presents them, and makes
- * every call through the props. Neither says who wrote an item: that waits on the VTA returning writers (§10 item 28).
+ * every call through the props. Neither says who wrote an item: that waits on the VTA returning writers.
  *
  * @module connected-agents/screens/MemoryItemSheets
  */
@@ -55,7 +55,7 @@ const OUTCOME_WORDS: Record<Exclude<MemoryItemSaveOutcome, 'saved'>, string> = {
   conflict: 'ConnectedAgents.MemoryItemConflict',
 }
 
-// As "Add to my profile?" (canvas frame 51's field, frame 23's sheet): 16 pt sides, a 22 pt title, a 17 pt body, and
+// As "Add to my profile?": 16 pt sides, a 22 pt title, a 17 pt body, and
 // two full-width 52 pt buttons; the save filled in Keyring's purple, the delete in the danger red.
 const styles = StyleSheet.create({
   screen: { flex: 1 },
@@ -111,7 +111,7 @@ export interface MemoryItemEditSheetProps {
 }
 
 /**
- * "Add a memory" (§6) and Edit: the title ("Add a memory", or "Memory" for an edit), the field "What do you want
+ * "Add a memory" and Edit: the title ("Add a memory", or "Memory" for an edit), the field "What do you want
  * remembered?", the lines "Saved in "<memory>"." and "Agents that can use "<memory>" can read it.", the note "Memory is
  * stored as text on your VTA. It is not a place for secrets.", then "Save" and "Cancel".
  *
@@ -244,7 +244,7 @@ export interface MemoryItemDeleteSheetProps {
 }
 
 /**
- * "Delete this memory?" (§6): the body "Agents that use "<memory>" won't be able to read it any more. A copy you added
+ * "Delete this memory?": the body "Agents that use "<memory>" won't be able to read it any more. A copy you added
  * to your profile stays there.", then "Keep" and "Delete". A view: "Delete" calls `onConfirm` once and nothing else
  * here sends anything.
  */

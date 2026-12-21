@@ -1,5 +1,5 @@
 /**
- * The witness ceremony on Trust Tasks — §9 step 5, witness side.
+ * The witness ceremony on Trust Tasks, witness side.
  *
  * Handles the two witness legs of a witnessed relationship exchange, spoken
  * over EITHER of two carriages beside the legacy JSON-over-basicmessage
@@ -75,18 +75,18 @@ import { packTspReply } from './tspReply'
 type Carriage = 'didcomm-v1' | 'didcomm-v2' | 'tsp'
 
 /**
- * VSC migration (docs/plans/vsc-migration-plan.md §6 V4, D4): where
+ * VSC migration: where
  * `taskContext` goes on the credential being issued. `vsc` shape moves it to
  * the top level, sibling of `credentialSubject`. `wd02` shape keeps its
  * current (nested-in-credentialSubject) placement unchanged — that
- * placement is itself a standing WD02-conformance bug (Alberto's 2026-09-17
- * review, finding A5), but fixing wd02's OWN emission is out of scope for
+ * placement is itself a standing WD02-conformance bug,
+ * but fixing wd02's OWN emission is out of scope for
  * this migration; only the read sites got the dual-read fix.
  *
  * Extracted as a pure function specifically so it has direct unit test
  * coverage — `WitnessTaskSessions` as a whole has none (it needs a live
  * Credo agent to exercise meaningfully), so this is the coverage available
- * at this boundary for the one piece of new logic V4 adds here.
+ * at this boundary for the one piece of new logic the migration adds here.
  */
 export function placeTaskContext(
   vwcJson: Record<string, unknown>,
@@ -132,14 +132,14 @@ const LOCALITY_METHOD: LocalityMethod = 'ble-challenge-response/0.1'
 const LOCALITY_WINDOW_SECONDS = 120
 /**
  * Provisional — ref-06p4 measured a real bound's first-fully-caught point
- * at 100ms against a 224.7ms honest-p95 bound on ONE adapter/phone pairing
- * (docs/plans/locality-plan.md §11-Q1). Not yet calibrated against venue
+ * at 100ms against a 224.7ms honest-p95 bound on ONE adapter/phone pairing.
+ * Not yet calibrated against venue
  * hardware; recorded here as a single named constant so replacing it later
  * is a one-line change, not a search-and-replace.
  */
 const PROVISIONAL_RTT_BOUND_MS = 400
 
-/** off: no locality leg. offered: attempt it, annotate either way. required: refuse without a confirmed observation (plan §8.2). */
+/** off: no locality leg. offered: attempt it, annotate either way. required: refuse without a confirmed observation. */
 export type LocalityPolicy = 'off' | 'offered' | 'required'
 
 interface TaskSession {
@@ -152,7 +152,7 @@ interface TaskSession {
   challenge: string
   domain: string
   createdAt: Date
-  /** Kicked off in handleSession, awaited in handleSubmit — the radio phase runs concurrently with VP assembly (plan §5.1). */
+  /** Kicked off in handleSession, awaited in handleSubmit — the radio phase runs concurrently with VP assembly. */
   localityObservation?: Promise<LocalityObservationResult | null>
 }
 
@@ -161,15 +161,15 @@ export interface WitnessTaskHost {
   name: string
   domain: string
   eventName?: string
-  /** off | offered | required (plan §8.2). Defaults to 'off' if omitted. */
+  /** off | offered | required. Defaults to 'off' if omitted. */
   localityPolicy?: LocalityPolicy
-  /** The witness's claim about itself — plan §7.1's `localityVenue`, unverified in v1 (§11-Q4). */
+  /** The witness's claim about itself — the VWC's `localityVenue`, unverified in v1. */
   venueClaim?: string
   localityProvider?: TaskLocalityProvider
   /**
-   * VSC migration (docs/plans/vsc-migration-plan.md §6 V4): which VWC wire
+   * VSC migration: which VWC wire
    * shape `buildVwcJson` produces. Defaults to `'wd02'` if omitted. Needed
-   * here (not only inside `buildVwcJson`) because D4 moves `taskContext` to
+   * here (not only inside `buildVwcJson`) because the migration moves `taskContext` to
    * the credential's top level, sibling of `credentialSubject`, in `vsc`
    * shape — a placement decision this class makes when it attaches
    * `taskContext` after `buildVwcJson` returns, not something `buildVwcJson`
@@ -182,7 +182,7 @@ export interface WitnessTaskHost {
     sessionId: string,
     localityAssertion?: LocalityAssertion
   ): Record<string, unknown>
-  /** The observed VRC's hardware-attestation public key (base64), if any — for the §7.3 step-6 key-match check. */
+  /** The observed VRC's hardware-attestation public key (base64), if any — for the key-match check. */
   vrcHardwareAttestationPublicKey(presentation: Record<string, unknown>): string | undefined
 }
 
@@ -245,7 +245,7 @@ export class WitnessTaskSessions {
         return undefined
       },
     })
-    // binding/didcomm 0.2 — the DIDComm v2 envelope (didcomm_v2_subtask.md C13).
+    // binding/didcomm 0.2 — the DIDComm v2 envelope.
     registry.registerMessageHandler({
       supportedMessages: [TrustTaskEnvelopeV2Message],
       handle: async (context: DidCommInboundMessageContext<TrustTaskEnvelopeV2Message>) => {
@@ -338,7 +338,7 @@ export class WitnessTaskSessions {
   }
 
   /**
-   * trust-task-discovery → this witness's supportedTypes. Plan §8.2: the
+   * trust-task-discovery → this witness's supportedTypes. The
    * witness publishes its locality policy here rather than a wallet
    * discovering it from a refusal. `required` carries the framework's own
    * `requiredExt` entry, which is what makes `handleSession`'s own
@@ -411,7 +411,7 @@ export class WitnessTaskSessions {
             retryable: false,
           })
         }
-        // SPEC.md §7.2's own local-policy clause, per plan §8.2: a
+        // SPEC.md §7.2's own local-policy clause: a
         // `required` policy publishes the expanded supportedTypes entry
         // with `requiredExt` (handled by handleDiscovery above), and THIS
         // check enforces it — the generic runtime has no way to know it.
@@ -440,7 +440,7 @@ export class WitnessTaskSessions {
 
         let responseExt: Record<string, unknown> | undefined
         if (policy !== 'off' && localityOffer?.offered && this.host.localityProvider) {
-          // §4.2: the sensor DID equals the witness DID in phase 1 — a
+          // The sensor DID equals the witness DID today — a
           // single sensor-DID field from the first implementation, so a
           // second sensor later is a deployment change, not a schema one.
           const sensorDid = (await this.host.getIssuer()).did
@@ -580,7 +580,7 @@ export class WitnessTaskSessions {
           const sensorDid = (await this.host.getIssuer()).did
           if (!session.localityObservation) {
             // The party's own session request didn't offer locality (or
-            // offered it with no provider configured) — §7.1's second
+            // offered it with no provider configured) — the second
             // explicit state, a choice, not a failure.
             observation = {
               method: 'none',
@@ -592,7 +592,7 @@ export class WitnessTaskSessions {
           } else {
             const result = await session.localityObservation
             if (!result) {
-              // §5.5: the sensor's own window elapsed with no matching
+              // The sensor's own window elapsed with no matching
               // advert — the app backgrounded, locked, or the ceremony
               // moved on before the radio phase completed.
               observation = {
@@ -628,7 +628,7 @@ export class WitnessTaskSessions {
                 observedAt: new Date().toISOString(),
                 windowSeconds: LOCALITY_WINDOW_SECONDS,
                 confirmed: true,
-                deviceKeyId: result.transcript.devicePublicKey, // artifact side only — never enters the assertion (rule 3)
+                deviceKeyId: result.transcript.devicePublicKey, // artifact side only — never enters the assertion
                 transcriptDigestMultibase: transcriptDigestMultibase(result.transcript),
                 corroboration: { rttMs: result.rttMs, rssiDbm: result.rssiDbm, rttBoundMs: PROVISIONAL_RTT_BOUND_MS },
               }
@@ -636,7 +636,7 @@ export class WitnessTaskSessions {
           }
         }
 
-        // §8.2: `required` refuses to ISSUE without a confirmed observation —
+        // `required` refuses to ISSUE without a confirmed observation —
         // distinct from and in addition to the `handleSession` requiredExt
         // check above, which only enforces that the session request
         // POPULATED the namespace (e.g. `{offered: false}` satisfies it),
@@ -644,8 +644,7 @@ export class WitnessTaskSessions {
         // `required` witness would still issue a VWC carrying
         // `localityConfirmed: false` whenever the observation came back
         // `declinedByHolder`/`windowLost` — exactly the "refuse on failure"
-        // cell §8.3's cross-product table promises and the one this policy
-        // exists to enforce.
+        // case this policy exists to enforce.
         if (policy === 'required' && observation && !observation.confirmed) {
           return runtime.rejectWith(rawDoc, randomUUID(), {
             code: runtime.extendedCode(SUBMIT_TYPE, 'localityRequired'),

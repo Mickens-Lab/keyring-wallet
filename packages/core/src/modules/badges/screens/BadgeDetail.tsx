@@ -1,5 +1,5 @@
 /**
- * One badge (docs/plans/member-badges-plan.md, What we build 2): its picture, its name, the community that gives it,
+ * One badge: its picture, its name, the community that gives it,
  * what it is and how it is earned, as the community describes it (`show`), and when it was earned. Opened from the
  * member's own badges on the community screen, or from a badge on another member's card.
  *

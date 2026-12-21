@@ -1,6 +1,6 @@
 /**
- * "I want to join a community" — Door 2 of the redesigned journey (UI/UX plan,
- * "After You Link"). It starts from what the person wants and hides the
+ * "I want to join a community" — Door 2 of the redesigned journey.
+ * It starts from what the person wants and hides the
  * technical steps:
  *
  *   Which community (from a scanned or pasted link, else the build's
@@ -185,7 +185,7 @@ const VtiJoin: React.FC<VtiJoinProps> = ({ config }) => {
   // module level; "Check now" and coming into view ask the community while a
   // request is open (poll). One source with "newest wins": this screen used to
   // write its own copy from five places with no guard, and could go member →
-  // "Sent for review" → member (UI-smoothness plan, Phase 2b).
+  // "Sent for review" → member.
   const joinReaders = useMemo<Partial<CommunityJourneyReaders>>(
     () => ({
       join: (a, did, { poll, local }) => readJoinState(a, did, { poll, local, mediatorDid: config?.mediatorDid }),
@@ -715,7 +715,7 @@ const VtiJoin: React.FC<VtiJoinProps> = ({ config }) => {
       }
       // Not before the community's manifest and this phone's standing are
       // read: a member saw the ways in, with live Join buttons, and an asks
-      // card filled with defaults, until both came back (Phase 2b). A manifest
+      // card filled with defaults, until both came back. A manifest
       // that could not be read at all (nameRead) goes on to say so, as before.
       // Nor before it is known whose identity holds that standing: another agent's read as this one's, then went.
       if (communityDid && ((!manifest && nameRead !== communityDid) || standing === undefined || !holding.known)) {
@@ -1052,7 +1052,7 @@ const VtiJoin: React.FC<VtiJoinProps> = ({ config }) => {
               {t('Invited.PreparingSlow')}
             </ThemedText>
           ) : null}
-          {/* Joining mints this community's identity: an approver may hold it (mock frame 4). Hidden otherwise. */}
+          {/* Joining mints this community's identity: an approver may hold it. Hidden otherwise. */}
           <ApproverWaitNote />
         </>
       )

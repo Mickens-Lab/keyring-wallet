@@ -1,5 +1,5 @@
 /**
- * What this phone knows about a contact, read once and kept (UI-smoothness plan, Phase 4). Not read yet is not "no
+ * What this phone knows about a contact, read once and kept. Not read yet is not "no
  * name" and not "not verified": a screen shows nothing for a fact until it is known, and never a name or a badge that
  * pops in. The name and photo come from one read of the relationship records (the name cache read them again for
  * each relationship), and hardware evidence is verified once and shared by every screen.

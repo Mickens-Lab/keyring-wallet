@@ -1,17 +1,13 @@
-// ref-06p3 — the §7.3 third-party verification algorithm.
+// ref-06p3 — the third-party verification algorithm.
 //
 // ref-06p proved the binding algebra could be constructed and that forgeries
 // could be rejected at the point they were made. This rung is the other
 // side: a verifier, cold, handed only the four artifacts a holder presents
-// (plan §3) — the VWC, the retained witness/session document, the retained
+// — the VWC, the retained witness/session document, the retained
 // submit#response, and (for the tier-3 check) the raw transcript — and
 // nothing else. No shared state with whoever built the bundle. Does the
-// algorithm §7.3 describes actually catch a tampered input at the step that
+// algorithm actually catch a tampered input at the step that
 // should catch it, and pass a genuine one clean?
-//
-// Design under test: docs/plans/locality-plan.md §7.3 (the eight steps),
-// §7.1 rule 3 (predicate vs. identifier — what step 6 costs to actually
-// check), §9.2 (residuals, priced).
 //
 // Needs: nothing. No radios (that's ref-06p2), no relay (ref-06p4), no
 // platform attestation roots (ref-06p5), no @openvtc/trust-tasks pipeline —
@@ -94,7 +90,7 @@ function verifyDocProof(doc, keyLookup) {
   return { ok: true };
 }
 
-// The device transcript binding — identical to ref-06p §5.3/act 2.
+// The device transcript binding — identical to ref-06p act 2.
 function bindingFor({ taskDigestMultibase, challenge, sensorNonce, sensorDid }) {
   return jcs({ context: "keyring-locality-v1", taskDigestMultibase, challenge, sensorNonce, sensorDid });
 }
@@ -110,10 +106,10 @@ function makeTranscript(hwKey, { taskDigestMultibase, challenge, sensorNonce, se
 
 const NS = "edu.harvard.seas.atl.keyring";
 
-// ------------------------------------------------------- the §7.3 algorithm
-// Eight steps as the plan orders them. 1–7 are mechanical (pass or fail);
-// step 8 is policy and is NOT implemented here — the plan says so
-// explicitly ("the design deliberately does not pretend to make it"). This
+// ------------------------------------------------------------ the algorithm
+// Eight steps, in order. 1–7 are mechanical (pass or fail);
+// step 8 is policy and is NOT implemented here — the design
+// deliberately does not pretend to make that judgement. This
 // rung stops at emitting what a policy would need: pass/fail, the step that
 // failed, and a named residual set.
 
@@ -156,12 +152,12 @@ function step5_transcriptBinding(transcript, sessionDoc, expected, deviceKeyLook
   return { ok: true };
 }
 
-// Tier 3 (plan §7.1 rule 3, §7.3 step 6): the credential carries a PREDICATE,
+// Tier 3: the credential carries a PREDICATE,
 // not the device key id. By default a verifier trusts that predicate — the
 // default show never opens the artifact side. Opening it (openArtifactSide)
-// is the deep check, and it costs exactly what §9.1 says it costs: the
+// is the deep check, and it has a cost: the
 // unlinkability of the show, because now the device's stable key id is in
-// view. Both paths are real code, not a comment, because the plan is making
+// view. Both paths are real code, not a comment, because the design is making
 // a claim about what "trust" vs. "verify" actually buys here.
 function step6_keyMatchesCredentialSigner(vwc, transcript, vrcSignerKeyId, openArtifactSide) {
   if (!openArtifactSide) {
@@ -185,9 +181,9 @@ function step7_hardwareAttestationShape(vwc, transcript) {
   return { ok: true };
 }
 
-// §9.2, priced: what a method's own physics leaves open. Derived from the
-// method a verifier reads, not carried as a disclosable member (§7.1 rule
-// 6) — carrying it would let a holder reveal only the flattering half.
+// What a method's own physics leaves open. Derived from the
+// method a verifier reads, not carried as a disclosable member
+// — carrying it would let a holder reveal only the flattering half.
 const RESIDUALS_BY_METHOD = {
   "ble-challenge-response/0.1": ["rf-relay"],
   "nfc-kiosk/0.1": [],
@@ -196,7 +192,7 @@ function residualsFor(method) {
   return method in RESIDUALS_BY_METHOD ? RESIDUALS_BY_METHOD[method] : ["unknownMethod"];
 }
 
-// §7.1 rule 5: a verifier MUST be able to tell "this witness does not do
+// A verifier MUST be able to tell "this witness does not do
 // locality" (no locality* member at all) apart from "attempted and failed"
 // (localityConfirmed: false, with a reason) apart from "confirmed" — and
 // the ONLY signal for the first is the absence of the members entirely, so
@@ -220,7 +216,7 @@ function verifyWitnessedLocality(bundle, ctx) {
   if (!run(3, () => step3_submitResponseProof(bundle.submitResponse, bundle.vwc, ctx.witnessKeyLookup)).ok)
     return { pass: false, failedAtStep: 3, reason: steps[2].reason, localityOutcome: null, residuals: null, steps };
 
-  // Declined or interrupted: §7.1's second explicit negative. There is no
+  // Declined or interrupted: an explicit negative. There is no
   // transcript to check further — the device never answered on the radio —
   // so steps 4–7 do not run. The document-level checks above (proof,
   // taskContext/taskDigest binding) still apply: even a "we didn't attempt
@@ -244,8 +240,8 @@ function verifyWitnessedLocality(bundle, ctx) {
 
   return {
     pass: true, failedAtStep: null, reason: null, localityOutcome: "confirmed", steps,
-    // Step 8, named but not decided (plan §7.3: "the verifier's judgement,
-    // and the design deliberately does not pretend to make it").
+    // Step 8, named but not decided (it is the verifier's judgement,
+    // and the design deliberately does not pretend to make it).
     residuals: residualsFor(bundle.vwc.witnessContext.localityMethod),
   };
 }
@@ -318,7 +314,7 @@ function buildBundle({
     deviceKeyId: transcript.keyId,
     transcriptDigestMultibase: digestMultibase(transcript),
     corroboration: { rttMs: 180, rssiDbm: -58, rttBoundMs: 400 },
-    residuals: ["rf-relay", "venue-scale-range"], // carried operationally; NOT trusted by the verifier (§7.1 rule 6) — see act 1
+    residuals: ["rf-relay", "venue-scale-range"], // carried operationally; NOT trusted by the verifier — see act 1
     ...observationOverrides,
   };
   const assertion = {
@@ -359,11 +355,11 @@ function buildBundle({
   return { vwc, sessionDoc, submitResponse, transcript, vrcSignerKeyId };
 }
 
-// The second of §7.1's three explicit states: attempted, not confirmed.
+// The second of the three explicit states: attempted, not confirmed.
 // There is no transcript — the device never answered on the radio, so
 // nothing was ever recorded to bind or to lose. `reason` distinguishes a
 // choice (`declinedByHolder`) from an interruption (`windowLost`); either
-// way it is a first-class value, not a shared catch-all (plan §7.1 rule 5).
+// way it is a first-class value, not a shared catch-all.
 function buildDeclinedBundle(reason = "declinedByHolder") {
   const assertion = {
     localityConfirmed: false, localityMethod: "none", localityReason: reason,
@@ -392,7 +388,7 @@ function buildDeclinedBundle(reason = "declinedByHolder") {
   return { vwc, sessionDoc, submitResponse, transcript: null, vrcSignerKeyId: null };
 }
 
-// The first of §7.1's three states: no locality* member anywhere in
+// The first of the three states: no locality* member anywhere in
 // witnessContext — this witness simply does not do locality (policy `off`,
 // or a locality-blind witness). The ONLY signal is total absence; anything
 // else (a `false` flag, a nested object with nothing in it) would blur it

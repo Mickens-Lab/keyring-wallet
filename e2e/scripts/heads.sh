@@ -14,8 +14,8 @@
 #   e2e/scripts/heads.sh            # print, and fail if bifold ≠ the pinned commit
 #   ALLOW_UNPINNED=1 …              # print the gap and warn instead of failing
 #
-# Since the fold (docs/plans/single-codebase-plan.md), the framework is part of
-# this repository, not a submodule, and since Phase 2 of that plan it lives at
+# Since the fold, the framework is part of
+# this repository, not a submodule, and it lives at
 # packages/: there is no pin and no second head, the wallet commit alone scopes
 # a result, and this prints that and exits 0. "bifold" in its line is the id of
 # the packages/ tree (the manifest's and ota-deploy.mjs's name for it). The pin

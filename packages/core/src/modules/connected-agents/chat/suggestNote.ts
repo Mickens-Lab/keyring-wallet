@@ -1,5 +1,5 @@
 /**
- * The agent's suggestion of a note about the person (plugin #110, `suggest_note`; plan §3.19, the bridge): how an agent
+ * The agent's suggestion of a note about the person (plugin #110, `suggest_note`): how an agent
  * asks the person to add something to their profile, without writing anything itself.
  *
  * The plugin sends one `keyring/agent/suggest-note/1.0` per suggestion, as a plain send to the owner's chat DID (as the

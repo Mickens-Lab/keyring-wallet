@@ -1,6 +1,6 @@
 /**
  * sharedConnectInviter — what a shared-connect link's `_from` says about how to
- * reach the inviter (plan WP2).
+ * reach the inviter.
  *
  * `_from` is a `did:peer:2` or a long-form `did:peer:4`: self-certifying, so
  * the agent's own resolver expands it offline and the document it returns is

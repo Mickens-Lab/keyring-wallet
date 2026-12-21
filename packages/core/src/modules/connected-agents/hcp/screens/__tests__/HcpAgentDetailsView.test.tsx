@@ -1,7 +1,7 @@
 /**
- * Agent connect, the HCP agent's details as a view (backlog 5 part 5, HCP-DET; plan §6 "HCP lane screens"): the status,
+ * Agent connect, the HCP agent's details as a view: the status,
  * the revoke's status line, "What <name> remembers" with "New memory" (only when the wiring gives it), no "Answers on"
- * (12-05), "What it saw" (frame 52's label),
+ * (12-05), "What it saw",
  * and Revoke. A view only: nothing here reads the store, revokes or saves.
  */
 import { fireEvent, render, within } from '@testing-library/react-native'

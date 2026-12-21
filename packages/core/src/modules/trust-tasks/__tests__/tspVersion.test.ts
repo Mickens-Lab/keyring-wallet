@@ -1,8 +1,8 @@
 /**
  * The TSP version marker, now owned by `@bifold/trust-tasks` (`tsp/version.ts`)
- * rather than read from `@openvtc/vti-tsp-js` — step B1 of the TSP 1.0 bridge.
+ * rather than read from `@openvtc/vti-tsp-js`.
  *
- * B1 changes no behaviour, and this suite is what proves it:
+ * The move changes no behaviour, and this suite is what proves it:
  *  - the markers are the bytes the specification and both implementations
  *    print (Rev 2 `AAB`, Rev 3 `AAC`, 1.0 `BAA`);
  *  - Rev 3 envelope fields are byte-identical to what tsp-js 0.3.0 wrote, and

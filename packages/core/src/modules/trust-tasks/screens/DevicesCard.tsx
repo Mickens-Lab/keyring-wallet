@@ -1,5 +1,5 @@
 /**
- * The way into My devices (own_agent_subtask.md §4), as a card of its own and
+ * The way into My devices, as a card of its own and
  * not a link inside another: a person looking for "where do I add my other
  * phone" or "remove my lost one" finds it at a glance (decided 2026-09-25,
  * after the first real-device run found the link too easy to miss). Used on

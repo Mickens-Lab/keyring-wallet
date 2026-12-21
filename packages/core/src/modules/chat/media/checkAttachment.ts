@@ -1,6 +1,5 @@
 /**
- * Checking a received inline image (rich-messaging-plan.md §4.3, §4.4, §5
- * "Safety") before anything is written to disk or rendered.
+ * Checking a received inline image before anything is written to disk or rendered.
  *
  * The descriptor is never trusted alone: its `byteCount`, `mediaType`,
  * `width` and `height` must all agree with the bytes, read in JavaScript by
@@ -16,13 +15,13 @@ import { Buffer } from 'buffer'
 
 import { IMAGE_MEDIA_TYPES, ImageHeader, ImageMediaType, readImageHeader, sniffMediaType } from './imageHeader'
 
-/** Largest image in one message, in raw bytes (§4.4). */
+/** Largest image in one message, in raw bytes. */
 export const MAX_IMAGE_BYTES = 256 * 1024
 
-/** Longest side accepted (§5, "Safety"). */
+/** Longest side accepted. */
 export const MAX_IMAGE_SIDE = 4096
 
-/** Largest canvas accepted: 16 megapixels (§5, "Safety"). */
+/** Largest canvas accepted: 16 megapixels. */
 export const MAX_IMAGE_PIXELS = 16_000_000
 
 /**
@@ -36,7 +35,7 @@ export const MAX_ANIMATION_PIXELS = 40_000_000
 /** Longest `id` and `filename` kept from a descriptor; both are display or bookkeeping only. */
 export const MAX_DESCRIPTOR_STRING = 256
 
-/** An inline image as it arrives in a chat event's `attachments` (§4.3). */
+/** An inline image as it arrives in a chat event's `attachments`. */
 export interface ImageAttachmentDescriptor {
   id: string
   mediaType: ImageMediaType

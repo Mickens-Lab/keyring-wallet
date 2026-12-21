@@ -1,5 +1,5 @@
 /**
- * What the "Show a code" screen reads about one code this phone shows (Keyring as the inviter, plan WP9): the
+ * What the "Show a code" screen reads about one code this phone shows (Keyring as the inviter): the
  * contract between the inviter core and the screen, agreed with the screen's lane. Types only.
  *
  * @module trust-tasks/module/sharedConnectInviteTypes
@@ -23,7 +23,7 @@ export type SharedConnectInviteState =
   | 'cancelled'
 
 /**
- * Why a code failed. `exhausted`: the code took as many frames as one code may (§2.8's work budget) and stopped
+ * Why a code failed. `exhausted`: the code took as many frames as one code may (the work budget) and stopped
  * answering. `rejected`: the scanner it accepted sent a proposal that could not be used, and the code's one
  * acceptance is spent on it. Either way a new code is what the person needs.
  */

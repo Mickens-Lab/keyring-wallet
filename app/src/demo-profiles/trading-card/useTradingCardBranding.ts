@@ -28,7 +28,7 @@ const DEFAULT_BRANDING: TradingCardBranding = {
 /**
  * Read the trading card's palette out of the OCA bundle the profile ships.
  *
- * This is the point of R3 in situ: the branding is a plain object registered
+ * The point of shipping the bundle in the app: the branding is a plain object registered
  * on `TOKENS.UTIL_OCA_RESOLVER`, resolved from memory, with no `OCA_URL`, no
  * hosting and no network round trip to fail while someone is watching.
  */

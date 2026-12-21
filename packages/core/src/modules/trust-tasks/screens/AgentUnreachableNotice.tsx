@@ -1,6 +1,6 @@
 /**
  * A step that needs a persona's keys while the agent is away
- * (new-phone-new-device-plan.md §C, "Offline"): the keys stay with the agent
+ * : the keys stay with the agent
  * and this phone borrows them only while the app is open, so a step that
  * signs or decrypts before they are borrowed waits for it. Nothing is
  * queued; the step's own button is disabled while this shows, and it

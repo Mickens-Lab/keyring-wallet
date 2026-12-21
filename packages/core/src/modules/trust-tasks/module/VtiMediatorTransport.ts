@@ -22,8 +22,8 @@
  * {@link tsp.isTspFrameText} tells apart from a DIDComm JWE before either is
  * parsed. A TSP frame is acknowledged like any queued message, by the id the
  * mediator gave it: SHA-256 of the text exactly as delivered. This is how the
- * upstream client frames TSP on the same socket, and it is what
- * `tsp_rev3_subtask.md` §3.3 measured: a classifier that knows only `-E`
+ * upstream client frames TSP on the same socket, and it was
+ * measured: a classifier that knows only `-E`
  * drops every Rev 3 message past ~12 KB.
  *
  * No key ever leaves Askar: every pack goes through Credo's own
@@ -1216,8 +1216,7 @@ export class VtiMediatorSession {
    * live-delivery-change or delivery-request, it answers nothing — it carries
    * no `thid` — so it is told apart by that. Ignoring it, as this transport
    * did, leaves the missed message waiting for the backstop poll; it is the
-   * one signal that makes a longer poll interval safe
-   * (message-protection-plan M1).
+   * one signal that makes a longer poll interval safe.
    *
    * A solicited status keeps its meaning: an empty queue answering our poll.
    */

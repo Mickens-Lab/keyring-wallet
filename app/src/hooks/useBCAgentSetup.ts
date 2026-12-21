@@ -92,8 +92,7 @@ const loadCachedLedgers = async (): Promise<IndyVdrPoolConfig[] | undefined> => 
 // check every 60 s and on each return that closes a dead socket and starts
 // again (utils/livePickup.ts). Live mode was dropped on 2026-08-18 because
 // the mediator then lost pushes into a dead socket; its Postgres pickup queue
-// now requeues them when the live session ends (measured:
-// docs/plans/mediator-migration-plan/2026-10-25-al.md part 7).
+// now requeues them when the live session ends (measured).
 export const configureMessagePickup = async (agent: Agent): Promise<void> => {
   // Stop the pickup credo already started during agent.initialize() before
   // starting ours. Stock initiateMessagePickup SUBSCRIBES A NEW polling

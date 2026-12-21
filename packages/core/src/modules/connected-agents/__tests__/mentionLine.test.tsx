@@ -1,6 +1,6 @@
 /**
- * Backlog 3 Part T5 (open question B2, ruled (a)): the agent's mention report drawn in the agent chat as Keyring's own
- * line, never as a bubble from the member, in the owner's language with part 1's keys (`MentionedYouIn`, plural on
+ * The agent's mention report drawn in the agent chat as Keyring's own
+ * line, never as a bubble from the member, in the owner's language with the keys (`MentionedYouIn`, plural on
  * the count, and `SentFixedReply` when the fixed reply was sent); and the route passing the hook's reports to the view.
  */
 import { fireEvent, render } from '@testing-library/react-native'

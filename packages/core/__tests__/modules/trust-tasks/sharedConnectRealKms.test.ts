@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  *
- * The shared-connect VRC on a real agent (plan WP8): a did:peer relationship DID made the way
+ * The shared-connect VRC on a real agent: a did:peer relationship DID made the way
  * getOrCreateRelationshipDid makes it, the eddsa-jcs-2022 proof signed through the KMS and verified from the
  * DID document, and the signed credential stored as a Credo W3cCredentialRecord and read back.
  *

@@ -66,7 +66,7 @@ export function buildVocabDocument(defs) {
  * context/v1.jsonld: the JSON-LD @context a credential using this
  * vocabulary's shared members (predicate, object, taskContext,
  * witnessContext.*) would need. This mirrors the vocabulary's OWN context —
- * it is NOT what @bifold/vrc-contexts serves the wallet (that is V2's job,
+ * it is NOT what @bifold/vrc-contexts serves the wallet (that is a separate job,
  * wiring this vocabulary into the app's actual verification context).
  */
 export function buildContextDocument() {

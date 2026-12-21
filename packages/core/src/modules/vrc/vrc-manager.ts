@@ -144,7 +144,7 @@ export interface LegacyRelationshipAnnouncement {
 
 /**
  * Parse the legacy relationshipDid announcement out of a basic-message body.
- * Extracted so the dual-accept gate (`trust_tasks_subtask.md` §7.3: a sub-v4
+ * Extracted so the dual-accept gate (a sub-v4
  * peer's announcement must both drive the untouched legacy dance AND suppress
  * the Trust Task dialect) is testable against real wire-format strings —
  * v3-and-below peers only ever speak this format, never the Trust Task one.
@@ -308,7 +308,7 @@ const connectionCredentialOffers = new Map<string, 'pending' | 'offered' | 'fail
 
 /**
  * The shape of a VRC chosen by the path that issues it rather than by the
- * peer's RCE announcement (relationship-over-TSP plan, WP8/decision 4).
+ * peer's RCE announcement.
  * `suite` is informational for the builder (the signature is made by the
  * caller); it is kept here so one object describes the credential end to end.
  */
@@ -933,8 +933,8 @@ async function issueRCardCredential(
     logger.info(`✓ RCard offer sent | Connection: ${connectionId}`)
 
     // Record which of our own profiles was shared with this counterparty, so
-    // our ContactDetails page for them can show it (editable-multi-profile-plan
-    // §4.3). Best-effort: a failure here shouldn't undo an offer already sent.
+    // our ContactDetails page for them can show it.
+    // Best-effort: a failure here shouldn't undo an offer already sent.
     if (connectionRecord.theirDid) {
       try {
         const sharedTemplate = await loadRCardTemplate(agent)
@@ -1090,7 +1090,7 @@ export async function isWitnessingPreferred(): Promise<boolean> {
 }
 
 /**
- * The `useLocalityConfirmation` preference (locality-plan.md §8.1) — default
+ * The `useLocalityConfirmation` preference — default
  * TRUE, matching the store's own default. Deliberately `?? true` here, not
  * `?? false`: the divergence between this read path and the store default
  * is exactly the bug keyring-bifold#38 reports for `useHardwareAttestation`.
@@ -2140,7 +2140,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
             // sessions inside the relationship exchange — see
             // trust-tasks/witnessCeremony.ts), so the legacy witnessed flow
             // must stand down or the pair would be witnessed twice and hold
-            // two VWCs. Known gap, recorded in the plan companion: the task
+            // two VWCs. Known gap: the task
             // dialect does not carry the reporting edge yet, so v4 pairs
             // skip witness-reporting until it does.
             // Use the counterpartyRceVersion parsed from the triggering message
@@ -2378,8 +2378,8 @@ export function setupVrcConnectionHandler(agent: Agent) {
 
               // Auto-accept WitnessCredentials. Pass the full credential (not
               // just its type array) so isWitnessCredential can also check
-              // credentialSubject.predicate for the new VSC shape — AL's
-              // review, finding A14. The separate `isWitnessCredential(types)`
+              // credentialSubject.predicate for the new VSC shape.
+              // The separate `isWitnessCredential(types)`
               // call main had is redundant once the credential is passed; the
               // `types` binding stays because the RelationshipCard check below
               // still uses it.
@@ -2465,8 +2465,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
 
           // Check if this is a WitnessCredential — pass the full credential
           // (not just its type array) so isWitnessCredential can also check
-          // credentialSubject.predicate for the new VSC shape (AL's review,
-          // finding A14).
+          // credentialSubject.predicate for the new VSC shape.
           if (isWitnessCredential(credential)) {
             vwcLogger.info(`✓ Detected WitnessCredential received: ${w3cRecord.id}`)
 
@@ -2751,7 +2750,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
           // authenticated message. VRC invitations send the relationship DID right
           // away; any other v2 invitation we accepted gets a trust ping so the
           // inviter's connection materializes and its own follow-up (the witness
-          // announcement) can reach us (didcomm_v2_subtask.md V2 step 4).
+          // announcement) can reach us.
           if (connectionRecord.didcommVersion === 'v2' && outOfBandRecord.role === DidCommOutOfBandRole.Receiver) {
             try {
               await agent.modules.didcomm.connections.sendPing(connectionRecord.id, { responseRequested: false })
@@ -2824,7 +2823,7 @@ export const createRelationshipInvitation = async (
   const goalCode = mode === 'bidirectional' ? 'relationship.credential.bidirectional' : 'relationship.credential'
   agent.config.logger.info(`[VRC] Creating out-of-band invitation with goalCode: ${goalCode}`)
 
-  // DIDComm v2 (didcomm_v2_subtask.md C12): an Out-of-Band 2.0 invitation on did:peer:2, only when this phone has a
+  // DIDComm v2: an Out-of-Band 2.0 invitation on did:peer:2, only when this phone has a
   // v2 mailbox to route it through (canMintV2Invitation, ceremony.ts says why each condition holds). Otherwise the v1
   // invitation it has always been. Lazy require, like the other ceremony imports in this file: ceremony.ts imports
   // this module's DID helpers, so a static import would be circular.

@@ -66,7 +66,7 @@ const QRCodeExchangeSlider: React.FC<QRCodeExchangeSliderProps> = ({ visible, on
     })
   }, [navigation, dismissThenNavigate])
 
-  // A shared-connect code any wallet app can scan (WP9): only while the inviter switch is on.
+  // A shared-connect code any wallet app can scan: only while the inviter switch is on.
   const goToShowSharedConnectCode = useCallback(() => {
     dismissThenNavigate(() => {
       navigation.navigate(Stacks.ConnectStack as any, { screen: Screens.SharedConnectInvite })

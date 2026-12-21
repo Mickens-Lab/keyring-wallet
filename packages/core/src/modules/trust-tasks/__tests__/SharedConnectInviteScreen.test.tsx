@@ -1,5 +1,5 @@
 /**
- * The "Show a code" screen (plan WP9, Keyring as the inviter), against a fake
+ * The "Show a code" screen (Keyring as the inviter), against a fake
  * invite: what each state shows, that the time left runs only while the code
  * can be scanned and leaves no timer behind, and that Cancel tears the code down
  * before the screen closes.
@@ -160,7 +160,7 @@ describe('the code', () => {
 
   it('keeps the white box around the code as tall as the code and its margins, no taller', () => {
     // On a phone QRRenderer grows to fill the room it is given; an unbounded box took the whole screen and pushed the
-    // time left, Copy link and Share below it (WP9 live run on Android, 11-07). Jest has no layout, so this pins the
+    // time left, Copy link and Share below it (a live run on Android). Jest has no layout, so this pins the
     // box's own height: the code's size (280 at the test window's width) plus QRRenderer's margin above and below.
     const tree = show(invite())
     // The margin as QRRenderer actually renders it, so the box and the code can't drift apart.

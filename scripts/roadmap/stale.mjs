@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// The roadmap's weekly check (docs/plans/public-roadmap-plan.md §8, "Staleness check"). It reads every card on the
+// The roadmap's weekly check. It reads every card on the
 // board and reports, never closes or changes anything:
 //   - In progress or Testing with no activity for 14 days;
 //   - Requested with no maintainer comment within the acknowledgement target;
 //   - Under review with no activity for 30 days;
 //   - a card whose public layer is missing, or whose "Where it stands" line disagrees with its Status.
 // It runs from a maintainer's machine, not as a workflow here: this repository's Actions logs are public, and the
-// internal acknowledgement target (§8.1) is never published. That target comes from the environment for the same
-// reason; without it the reply check is skipped. The other thresholds are provisional (§8).
+// internal acknowledgement target is never published. That target comes from the environment for the same
+// reason; without it the reply check is skipped. The other thresholds are provisional.
 //
 //   ROADMAP_TOKEN=... ROADMAP_PROJECT_ID=PVT_... ROADMAP_ACK_WORKING_DAYS=N node scripts/roadmap/stale.mjs [--now ISO]
 //   Prints a Markdown report; exits 0 whatever it finds, and 1 only when it could not read the board.

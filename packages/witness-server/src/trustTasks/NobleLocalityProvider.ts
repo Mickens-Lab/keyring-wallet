@@ -206,9 +206,9 @@ export class NobleLocalityProvider implements TaskLocalityProvider {
       const waiter: PendingObservation = {
         flatServiceUuid,
         windowDeadline: Date.now() + params.windowSeconds * 1000,
-        // windowLost — §7.1's reason, not a signature failure. An exchange
+        // windowLost, not a signature failure. An exchange
         // already in flight when this fires is left to finish: the window
-        // bounds when the advert must be SEEN (plan §5.5), and the RTT bound
+        // bounds when the advert must be SEEN, and the RTT bound
         // is the exchange's own separate limit.
         timer: setTimeout(() => {
           if (!this.inFlight.has(flatServiceUuid)) settle(null)

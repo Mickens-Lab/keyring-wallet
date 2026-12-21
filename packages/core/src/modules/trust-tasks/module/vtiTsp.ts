@@ -10,8 +10,8 @@
  * Ed25519 key. It rides the same authenticated mediator socket the DIDComm
  * v2 leg uses, as a binary frame (`VtiMediatorSession.sendTspFrame`).
  *
- * **Which carriage the peer leg uses is a build-time choice**
- * (`tsp_rev3_subtask.md` §2.3): {@link setPeerLegCarriage} is called once
+ * **Which carriage the peer leg uses is a build-time choice**:
+ * {@link setPeerLegCarriage} is called once
  * from the app's container setup, from configuration baked into the build,
  * and defaults to DIDComm so an unconfigured build behaves as before. It is
  * not a user setting and it is not negotiated per message. A wallet reads
@@ -167,8 +167,8 @@ export async function packTrustTaskForPeer(
   revision?: tsp.TspRevision
 ): Promise<tsp.PackedMessage> {
   const body = tsp.encodeTrustTaskEnvelope(document)
-  // A reply goes out in the version the peer wrote in (TSP 1.0 cutover plan
-  // §6.1, B3): that is evidence, not a guess. Otherwise the session's codec.
+  // A reply goes out in the version the peer wrote in:
+  // that is evidence, not a guess. Otherwise the session's codec.
   if (revision === 'v1') return tsp.packV1(body, fromDid, toDid, session.identity, session.resolver)
   return session.codec.pack(body, fromDid, toDid, session.identity, session.resolver)
 }
@@ -364,7 +364,7 @@ export async function unpackTrustTaskFromPeer(
 }
 
 // ---------------------------------------------------------------------------
-// The per-peer record (§2.2): what a peer was observed to speak, and since when.
+// The per-peer record: what a peer was observed to speak, and since when.
 // ---------------------------------------------------------------------------
 
 export interface PeerRevisionRecord {
@@ -375,8 +375,8 @@ export interface PeerRevisionRecord {
   firstSeenAt: string
   lastSeenAt: string
   /**
-   * For a TSP 1.0 record only: until when it may decide carriage on its own
-   * (TSP 1.0 cutover plan §6.2, row 3). Written when the frame is recorded, so
+   * For a TSP 1.0 record only: until when it may decide carriage on its own.
+   * Written when the frame is recorded, so
    * a later change to the window cannot silently stretch a record already held.
    */
   expiresAt?: string
@@ -384,7 +384,7 @@ export interface PeerRevisionRecord {
   stale?: boolean
 }
 
-/** How long a TSP 1.0 frame from a peer lets later sessions speak TSP 1.0 to it unprobed (§6.2, row 3). */
+/** How long a TSP 1.0 frame from a peer lets later sessions speak TSP 1.0 to it unprobed. */
 export const V1_RECORD_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 /** Whether `record` still says the peer speaks TSP 1.0: a 1.0 frame, not stale, not past its own expiry. */
@@ -397,7 +397,7 @@ export interface TspPeerRevisionStore {
   get(vid: string): Promise<PeerRevisionRecord | undefined>
   list(): Promise<PeerRevisionRecord[]>
   observe(vid: string, revision: tsp.TspRevision, minor?: number): Promise<PeerRevisionRecord>
-  /** A TSP 1.0 ask to `vid` went unanswered: the record no longer decides carriage (§6.2, change 2). */
+  /** A TSP 1.0 ask to `vid` went unanswered: the record no longer decides carriage. */
   markStale(vid: string): Promise<void>
 }
 
@@ -425,7 +425,7 @@ const RECORD_TYPE = 'keyring/tsp-peer-revision'
 
 /**
  * Survives a restart. Read by the reply rule (answer a peer in the version it
- * wrote in) and, for TSP 1.0, by the per-peer carriage rule (§6.2, row 3).
+ * wrote in) and, for TSP 1.0, by the per-peer carriage rule.
  */
 export class GenericRecordsTspPeerRevisionStore implements TspPeerRevisionStore {
   constructor(private readonly agent: Agent) {}

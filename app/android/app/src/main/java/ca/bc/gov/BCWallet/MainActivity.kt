@@ -21,8 +21,8 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 // restarting the app on the previous bundle, but an update that hangs before its
 // first screen (no error, no content) is never recovered: its own watchdog acts
 // only on a crash marker, and at its deadline it just stops. The app stays blank
-// until the person closes it; only the next launch rolls the bundle back
-// (docs/plans/release-cadence-and-testing-strategy/2026-10-21-al.md). So when the
+// until the person closes it; only the next launch rolls the bundle back.
+// So when the
 // first launch of a downloaded update shows nothing for OTA_WATCHDOG_MS, this
 // fails the launch.
 //

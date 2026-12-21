@@ -297,7 +297,7 @@ describe('WitnessServerConfig', () => {
       }
     })
 
-    // ── WITNESS_CREDENTIAL_SHAPE (VSC migration plan §9 Q1) ────────────────
+    // ── WITNESS_CREDENTIAL_SHAPE ────────────────
 
     it('credentialShape defaults to vsc when WITNESS_CREDENTIAL_SHAPE is not set (pre-production flip, plan §9 Q1)', () => {
       const config = loadConfig()

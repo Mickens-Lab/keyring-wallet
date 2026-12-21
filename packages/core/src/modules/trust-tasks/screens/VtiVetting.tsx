@@ -978,7 +978,7 @@ const VtiVetting: React.FC<VtiVettingProps> = ({ config }) => {
   ) : null
 
   /**
-   * The match code, answered on both phones (plan §5.3–5.4). Sized so the
+   * The match code, answered on both phones. Sized so the
    * answers sit on screen under it: at 56 pt the code wrapped to two lines and
    * "Codes match" fell under the tab bar on a 6.3" phone (402×874 pt).
    */
@@ -1022,8 +1022,8 @@ const VtiVetting: React.FC<VtiVettingProps> = ({ config }) => {
   )
 
   /**
-   * Every signing act asks for the person's face or fingerprint (plan
-   * principle 9). The counterparty is named in words — the sheet shows it
+   * Every signing act asks for the person's face or fingerprint.
+   * The counterparty is named in words — the sheet shows it
    * large, and a DID there was a code where a person belongs (#12).
    */
   const confirmWithBiometrics = async (counterparty: string, act: 'Send' | 'Attest' | 'Apply') => {

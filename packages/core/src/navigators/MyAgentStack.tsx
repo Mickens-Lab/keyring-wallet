@@ -52,7 +52,7 @@ const Requests = inConnectedAgentsRoot(VtaRequests)
 
 /**
  * The My Agent tab. With agent connect's developer switch off, the VTA's screens (`VtaStack.tsx`'s lists), as always.
- * With it on (§7.8), the tab opens on the AI agents, and the VTA's screens move under
+ * With it on, the tab opens on the AI agents, and the VTA's screens move under
  * Settings as "My VTA" (`VtaStack`), all but Requests: the tab's badge counts what waits, so Requests is here, opened
  * from the AI agents' row, a notification and My VTA's card (`requestsRoute`).
  */
@@ -103,7 +103,7 @@ const MyAgentStack: React.FC<MyAgentStackProps> = ({ route, navigation }) => {
       </Stack.Navigator>
     )
 
-  // Agent connect (docs/plans/agent-connect-plan.md §6, §7.8): the AI agents first.
+  // Agent connect: the AI agents first.
   return (
     <Stack.Navigator initialRouteName={Screens.AiAgents} screenOptions={{ ...defaultStackOptions }}>
       <Stack.Screen
@@ -130,7 +130,7 @@ const MyAgentStack: React.FC<MyAgentStackProps> = ({ route, navigation }) => {
         component={AgentMemories}
         options={{ title: t('ConnectedAgents.MemoriesTitle'), ...ScreenOptionsDictionary[Screens.AgentMemories] }}
       />
-      {/* One memory, opened from its row: titled with its name, or "Unnamed memory" (§3.19), never its id. */}
+      {/* One memory, opened from its row: titled with its name, or "Unnamed memory", never its id. */}
       <Stack.Screen
         name={Screens.MemoryItems}
         component={MemoryItems}

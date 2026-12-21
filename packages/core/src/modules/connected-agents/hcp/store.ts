@@ -1,5 +1,5 @@
 /**
- * The record Keyring keeps of an approved HCP grant (step 7.27 track C, part 3, "The record (C2)"): one
+ * The record Keyring keeps of an approved HCP grant: one
  * `HcpConnection` per client, keyed by the client's VID, as a Credo generic record through `keyedRecords`, so
  * concurrent writers of one key queue and a duplicate heals on the next read.
  *

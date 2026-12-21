@@ -10,8 +10,8 @@
  * (the defaults), so the peer exchange routes through their mailboxes, and
  * the witness leg is WITNESS_LEG (v1 by default; on "v2" the witness serves
  * v1+v2, replying on whichever carriage it received) — same reasoning as the
- * plain didcomm-v2 witnessed variant. The BLE co-presence leg (locality-plan.md
- * §8.2/§8.4) is unaffected by which DIDComm version the peer-to-peer exchange
+ * plain didcomm-v2 witnessed variant. The BLE co-presence leg
+ * is unaffected by which DIDComm version the peer-to-peer exchange
  * uses; it's a separate radio round trip between the phones and this
  * machine's Bluetooth adapter.
  *

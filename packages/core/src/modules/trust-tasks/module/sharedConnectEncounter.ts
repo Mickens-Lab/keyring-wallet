@@ -1,18 +1,18 @@
 /**
  * sharedConnectEncounter — the scanner's side of one shared-connect encounter:
  * a fresh peer DID minted for this encounter only, and the record that ties it
- * to the link's challenge (plan WP4).
+ * to the link's challenge.
  *
  * A new DID per encounter keeps two people who scanned different codes from
  * being linked by one identifier. It carries the services the chosen carriage
  * needs: `DIDCommMessaging` (as `createVtiClientDid` mints) and, for TSP, a
  * `TSPTransport` service naming the same mediator. Both name the mediator by
- * its DID, which is the form the VTA and Keyring read (companion §2.1); no
+ * its DID, which is the form the VTA and Keyring read; no
  * single `TSP` spelling is read by every stack, so the spelling is the one
  * constant {@link ENCOUNTER_TSP_SERVICE_TYPE}.
  *
  * The relay session itself (`VtiMediatorSession` as this DID) is opened by the
- * carriage (WP5), not here.
+ * carriage, not here.
  *
  * @module trust-tasks/module/sharedConnectEncounter
  */
@@ -33,8 +33,8 @@ import type { VtiMediatorEndpoints } from './VtiMediatorTransport'
 export const ENCOUNTER_LOG_PREFIX = '[TrustTasks:SharedConnect]'
 
 /**
- * The type the encounter DID's TSP service is written with. Assumption for
- * Alberto (plan Q3 / companion §2.1): `TSPTransport` with a mediator DID, the
+ * The type the encounter DID's TSP service is written with. An assumption:
+ * `TSPTransport` with a mediator DID, the
  * spelling Keyring and the VTA read. The TSP reference reads `tsp` with a
  * `{uri}` endpoint instead; a counterpart vector decides, and this is the one
  * place to change.
@@ -100,7 +100,7 @@ export type EncounterState =
 
 /**
  * One encounter, persisted so it outlives the screen. Holds identifiers only:
- * never the link text, and never the inviter's `_label` (WP12).
+ * never the link text, and never the inviter's `_label`.
  */
 export interface EncounterRecord {
   /** The link's `_id`: the ceremony enactment and the record's key. */
@@ -121,7 +121,7 @@ export interface EncounterRecord {
 const ENCOUNTER_RECORD_TYPE = 'sharedConnect'
 const ENCOUNTER_KIND = 'encounter'
 
-/** The key the ceremony stores use for an encounter: wherever a connection id went, this goes (plan WP6). */
+/** The key the ceremony stores use for an encounter: wherever a connection id went, this goes. */
 export const encounterKey = (enactment: string): string => `enc:${enactment}`
 
 export async function saveEncounter(agent: Agent, record: EncounterRecord): Promise<void> {

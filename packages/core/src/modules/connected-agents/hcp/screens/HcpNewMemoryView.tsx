@@ -14,7 +14,7 @@ import { type HcpAddMemoryResult, HCP_MEMORY_MAX_CHARS, hcpMemoryTextValid } fro
 
 import { useHcpCopy } from './useHcpCopy'
 
-// Canvas frame 51: 16 pt sides, a 26 pt title, the field's 19 pt label, a white field with Keyring's purple edge, a
+// The design: 16 pt sides, a 26 pt title, the field's 19 pt label, a white field with Keyring's purple edge, a
 // muted 16 pt helper, and "Save" full width in a bar at the bottom.
 const styles = StyleSheet.create({
   screen: { flex: 1 },
@@ -54,13 +54,13 @@ export interface HcpNewMemoryViewProps {
   onDone: () => void
   /**
    * The field's text when the view opens (empty by default). Not in the brief's props: the screen catalogue can press
-   * but not type, so its "not saved" state starts from frame 51's sample text.
+   * but not type, so its "not saved" state starts from a sample text.
    */
   initialText?: string
 }
 
 /**
- * The HCP new memory (canvas frame 51; companion finding 6; backlog Section C, U3): "Add a note about you", the
+ * The HCP new memory: "Add a note about you", the
  * field "What should your tools know about you?" (multiline, at most {@link HCP_MEMORY_MAX_CHARS} characters), the
  * line on who can read it and "Save". The header and where it opens from are the navigator's and the wiring's.
  *

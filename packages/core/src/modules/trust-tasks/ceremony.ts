@@ -95,9 +95,8 @@ const LOG_PREFIX = '[TrustTasks:Ceremony]'
  * Wallet-to-wallet TSP carriage: whether this phone may send a Trust Task document as a TSP envelope. On as shipped;
  * the wallet app applies its own setting at start-up. It decides only what THIS phone may send: a send uses TSP only to
  * a contact that has said it reads TSP envelopes (contactTspCapability.ts), and the binding otherwise. The envelope's
- * handler is registered whatever this says (setupTrustTasksInbound). See
- * docs/plans/openvtc-integration-plan/2026-09-02-bam.md for why a wallet-to-wallet TSP carriage doesn't need to wait
- * on ecosystem interop.
+ * handler is registered whatever this says (setupTrustTasksInbound).
+ * A wallet-to-wallet TSP carriage does not wait on ecosystem interop.
  */
 export const TSP_CARRIAGE_ON_BY_DEFAULT = true
 
@@ -115,7 +114,7 @@ export function isTspCarriageEnabled(): boolean {
 }
 
 /**
- * DIDComm v2 (docs/plans/openvtc-integration-plan/didcomm_v2_subtask.md V2 step C11/C12): when on, the agent enables
+ * DIDComm v2: when on, the agent enables
  * `didcommVersions: ['v1','v2']` (the wallet's bc-agent-modules.ts), so it accepts v2 invitations and connections. On
  * as shipped; the wallet app applies its own setting at start-up. Minting a v2 invitation needs more than this: the v2
  * mailbox too ({@link canMintV2Invitation}). It does NOT decide the carriage — `selectCarriage` does, per connection.
@@ -176,12 +175,12 @@ export type TrustTaskCarriageKind = 'didcomm-v1' | 'didcomm-v2' | 'tsp'
  * | off | v1 | DIDComm v1 binding |
  *
  * TSP is an envelope, not a connection type: it rides whichever DIDComm
- * version the connection speaks (didcomm_v2_subtask.md V2T; the envelope
+ * version the connection speaks (the envelope
  * and keys were measured over v2 in tsp-reference/ref-19). Without the flag
  * the connection's own DIDComm version decides — a v2 record exists only
  * because the peer produced or accepted a v2 invitation. None of this
  * rewrites a document: carriages are byte-identical for it (ref-16). The
- * parent plan's §4.2 DID-document resolver (`TSPTransport`) is not built.
+ * choice is not read from a `TSPTransport` service in the peer's DID document here.
  */
 export async function selectCarriage(agent: Agent, connectionId: string): Promise<TrustTaskCarriageKind> {
   if (isTspCarriageEnabled() && (await peerReadsTsp(agent, connectionId))) return 'tsp'
@@ -241,8 +240,8 @@ function slugMatchesPattern(slug: string, pattern: string): boolean {
  * Begin the Trust Task relationship exchange toward a v4+ peer, if this side
  * is the deterministic proposer — starting with capability NEGOTIATION:
  * a trust-task-discovery query, with the propose gated on the peer actually
- * listing `vrc/relationships/propose` in its `supportedTypes` (§9 step 6:
- * negotiation through supportedTypes rather than an ordinal version). The
+ * listing `vrc/relationships/propose` in its `supportedTypes`:
+ * negotiation through supportedTypes rather than an ordinal version. The
  * legacy `rceVersion` marker remains the bootstrap — it is what tells us the
  * peer can parse a Trust Task message at all, so a sub-v4 peer never sees
  * even the discovery query. Idempotent per connection.
@@ -398,7 +397,7 @@ async function peerSupportsTaskType(agent: Agent, connectionId: string, typeUri:
 
 /**
  * Send our trust-task-discovery query on a witness connection specifically
- * (locality-plan.md §10.3 item 8) — `sendDiscoveryQuery` is connection-
+ * — `sendDiscoveryQuery` is connection-
  * agnostic and its own patterns already include `witness/*`, so this is a
  * thin, intention-revealing wrapper for the witness-connect call site.
  * Fire-and-forget, same as the peer-connection callers of the underlying
@@ -411,8 +410,8 @@ export async function queryWitnessDiscovery(agent: Agent, witnessConnectionId: s
 export type WitnessLocalitySupport = 'required' | 'offered' | 'off'
 
 /**
- * A connected witness's discovery-declared locality policy (locality-plan.md
- * §8.2): `required` marks `witness/session` with `requiredExt` for the
+ * A connected witness's discovery-declared locality policy:
+ * `required` marks `witness/session` with `requiredExt` for the
  * locality namespace, `offered` marks it with `offeredExt`, and `off` (or a
  * row with neither marker) means this witness has no locality leg at all.
  * Returns null when no discovery answer has arrived yet — a caller gating on
@@ -789,7 +788,7 @@ export function setupTrustTasksInbound(agent: Agent): void {
       return
     }
 
-    // The open registry (R5, docs/plans/reference-app-sdk-packaging.md):
+    // The open registry:
     // every task type this wallet understands — including the VRC/witness/
     // discovery types below, registered at the bottom of this file — is
     // looked up here rather than matched in an if/else. A demo profile adds
@@ -1230,7 +1229,7 @@ export async function respondToRelationshipProposal(
   vrcFlowStore.setDialect(connectionId, 'trust-tasks')
   // Said the moment the person accepts, before anything is awaited: the sheet
   // closed at once and nothing showed until about six awaits later, two of
-  // them on the network (UI-smoothness plan, Phase 4). Every way on from here
+  // them on the network. Every way on from here
   // that does not deliver ends the flow, so it never stays "preparing".
   vrcFlowStore.setStatus(connectionId, 'preparing-offer', false)
   try {
@@ -1415,7 +1414,7 @@ async function deliverVrcViaTrustTaskForExchangeInner(
   // Witnessed exchange: run this party's witness session — its own nested
   // thread under the exchange — before the issue leg. Additive, never a
   // precondition: a ceremony failure logs and the exchange continues
-  // unwitnessed (the plan's stance, and the legacy flow's fallback behavior).
+  // unwitnessed (also the legacy flow's fallback behavior).
   const witnessConnectionId = getConnectedWitnessConnectionId()
   const proposeDocs = await documentRepository.findByQuery(agent.context, {
     typeUri: propose.TYPE_URI,
@@ -1436,16 +1435,16 @@ async function deliverVrcViaTrustTaskForExchangeInner(
         myRelationshipDid: record.myRelationshipDid,
         buildPresentation: (challenge, domain) =>
           buildChallengeBoundVp(agent, signedVc, verificationMethodId, challenge, domain),
-        // VSC migration plan §6 V3, D6: the VRC this session witnesses, so
+        // Subject binding: the VRC this session witnesses, so
         // the returned VWC's subject binding is checked against a specific,
         // identified edge rather than left as an opaque hash.
         referencedVrc: signedVc,
         sendDocument: sendTrustTaskDocument,
         retain: (doc, role) => service.retain(agent.context, doc, role, witnessConnectionId),
-        // locality-plan.md §8.1/§10.3 item 10: offer per the user's own
+        // Locality: offer per the user's own
         // setting. `createDeviceLocalityProvider` resolves to the real BLE
         // peripheral on Android and iOS when the native module is linked
-        // (item 9, verified live end to end on Android 2026-08-21 and iOS
+        // (verified live end to end on Android 2026-08-21 and iOS
         // 2026-09-13) and falls back to `NullDeviceLocalityProvider`
         // everywhere else (another platform, or a build without the module)
         // — the ext protocol and cross-check still run for real in that
@@ -1725,7 +1724,7 @@ async function handleInboundIssueReceipt(
 }
 
 /**
- * Send the counterparty our witness-share (subtask §9 step 7): the assembled
+ * Send the counterparty our witness-share: the assembled
  * presentation bundle, on the exchange thread, proof REQUIRED under our
  * relationship DID. Gated on the peer advertising the type — with a bounded
  * wait for its discovery answer, which (responder side) was queried only at

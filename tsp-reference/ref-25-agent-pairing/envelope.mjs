@@ -1,7 +1,7 @@
 // envelope.mjs: the messages the pairing sends, and how they are wrapped.
 //
 // A sender that holds no account on the recipient's mediator reaches a
-// `did:key` in three layers (agent-connect-plan.md section 2.4):
+// `did:key` in three layers:
 //
 //   1. a plain DIDComm v2 message, sender to recipient;
 //   2. that message as an authcrypt JWE for the recipient;

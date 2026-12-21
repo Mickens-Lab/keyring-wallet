@@ -1,11 +1,11 @@
 /**
  * The `keyring.chat/1` event — the body every `keyring/chat/1.0` message
- * carries (rich-messaging-plan.md §4.2). The shape follows the rooms
- * subtask's `org.openvtc.msg/1` event without depending on it.
+ * carries. The shape follows the
+ * `org.openvtc.msg/1` event without depending on it.
  *
  * Parsing is strict about what each event type needs and lenient about
  * members it does not know, so a later minor addition does not break an
- * older reader. A message may carry one inline image (§4.3, §4.4), checked
+ * older reader. A message may carry one inline image, checked
  * against its bytes by media/checkAttachment.ts: one that fails is kept as an
  * unsupported attachment, so the message still arrives and says so.
  *
@@ -17,7 +17,7 @@ import { decodeUlidTime } from './eventId'
 import { checkImageAttachment } from './media/checkAttachment'
 import type { ImageAttachmentDescriptor, ImageCheckFailure, ImageMediaType } from './media'
 
-/** The profile every event names (plan D3). */
+/** The profile every event names. */
 export const CHAT_PROFILE = 'keyring.chat/1'
 
 export type ChatEventType = 'message' | 'reaction' | 'redaction' | 'timer'
@@ -39,7 +39,7 @@ const OPAQUE_EVENT_ID = /^[A-Za-z0-9_-]{16,64}$/
 /** Longest text a message may carry, in UTF-16 code units. */
 export const MAX_TEXT_LENGTH = 16384
 
-/** Longest `emoji` value accepted before set membership is checked (plan §5). */
+/** Longest `emoji` value accepted before set membership is checked. */
 export const MAX_EMOJI_LENGTH = 32
 
 /** Longest `expiresIn` a message or timer may name: 4 weeks, in seconds. */
@@ -73,7 +73,7 @@ export const MAX_EVENT_JSON_LENGTH = 65536
 
 /**
  * Largest serialized message with an image: the base64 of the largest image
- * (256 KiB raw, §4.4) on top of everything else an event may carry.
+ * (256 KiB raw) on top of everything else an event may carry.
  */
 export const MAX_IMAGE_EVENT_JSON_LENGTH = Math.ceil((256 * 1024) / 3) * 4 + MAX_EVENT_JSON_LENGTH
 
@@ -85,7 +85,7 @@ export interface ChatMessageContent {
 interface ChatEventBase {
   profile: typeof CHAT_PROFILE
   eventId: string
-  /** Display only; never trusted for ordering (plan §4.2). */
+  /** Display only; never trusted for ordering. */
   clientTs?: string
 }
 
@@ -102,7 +102,7 @@ export interface ChatImageAttachment {
   base64: string
 }
 
-/** An attachment that failed a check (§4.3): kept so the bubble can say "Unsupported attachment". */
+/** An attachment that failed a check: kept so the bubble can say "Unsupported attachment". */
 export interface ChatUnsupportedAttachment {
   id?: string
   unsupported: ImageCheckFailure
@@ -112,10 +112,10 @@ export interface ChatMessageEvent extends ChatEventBase {
   type: 'message'
   /** Absent only on a message that carries an attachment. */
   content?: ChatMessageContent
-  /** At most one: several photos are sent as several messages (§4.4). */
+  /** At most one: several photos are sent as several messages. */
   attachments?: [ChatImageAttachment | ChatUnsupportedAttachment]
   inReplyTo?: string
-  /** Seconds until the message disappears, 0 or absent = keep (plan §4.6). */
+  /** Seconds until the message disappears, 0 or absent = keep. */
   expiresIn?: number
 }
 
@@ -137,7 +137,7 @@ export interface ChatTimerEvent extends ChatEventBase {
 
 export type ChatEvent = ChatMessageEvent | ChatReactionEvent | ChatRedactionEvent | ChatTimerEvent
 
-/** A message as it is sent: its image travels as its §4.3 descriptor, bytes and all. */
+/** A message as it is sent: its image travels as its descriptor, bytes and all. */
 export interface ChatOutgoingMessageEvent extends Omit<ChatMessageEvent, 'attachments'> {
   attachments?: [ImageAttachmentDescriptor]
 }
@@ -289,7 +289,7 @@ export function parseChatEvent(
         return reject('bad-emoji')
       }
       // Only one emoji of the pinned set, stored fully-qualified ("❤" becomes "❤️"), so two forms of the
-      // same emoji fold together and nothing else reaches the screen (plan §5, "Emoji validation").
+      // same emoji fold together and nothing else reaches the screen.
       const emoji = normalizeEmoji(raw.emoji)
       if (!emoji) return reject('bad-emoji')
       return { ok: true, event: { ...base, type: 'reaction', target: raw.target, emoji } }
