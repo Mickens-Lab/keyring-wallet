@@ -1,6 +1,5 @@
 # keyring-ota: the over-the-air update server
 
-Phase 1 of [the OTA plan](../../docs/plans/release-cadence-and-testing-strategy/ota_updates_subtask.md).
 hot-updater's own server (`@hot-updater/server` 0.36.18), with bundle metadata in
 SQLite and bundles on this server's disk. It answers phones' update checks and
 takes the publisher's uploads.
@@ -59,7 +58,7 @@ TestFlight app or the production key.
    bundle, the second runs it. The Developer screen's `Running` line (testID
    `OtaBundleId`) shows the bundle id.
 
-Pass criteria (OTA plan, phase 0):
+Pass criteria:
 
 - a Release build on each platform loads a published bundle (step 6);
 - a bundle published unsigned, or with another key, is refused;
@@ -190,8 +189,7 @@ exist.
    launch on. A bundle that crashes or hangs doesn't wait for this: the
    watchdog closes a launch that shows nothing for 20 s, hot-updater recovers a
    bundle that throws, and in both cases the next launch runs the previous
-   bundle. Proven on store builds 267 and 271
-   (docs/plans/release-cadence-and-testing-strategy/2026-10-21-al.md).
+   bundle. Proven on store builds 267 and 271.
 3. **Watch.** For 48 hours after a promotion past ring 0, problem reports
    carry the running bundle in their header (`· update <id>`). Reports naming
    the new id are read first.
@@ -302,7 +300,7 @@ Bump the CLI, `@hot-updater/server` and `@hot-updater/react-native` together
 
 | Name | Kind | Holds | Used by |
 | --- | --- | --- | --- |
-| `OTA_UPDATE_URL` | variable | `https://<OTA_HOST>/hot-updater`; **unset = OTA off**. Set for store builds from 267 on. A bundle reaches ring 0 when published and goes further only through `promote` (Rings, below). The on-device conditions for widening are recorded in docs/plans/release-cadence-and-testing-strategy/2026-10-21-al.md | staging.yaml (both store builds) |
+| `OTA_UPDATE_URL` | variable | `https://<OTA_HOST>/hot-updater`; **unset = OTA off**. Set for store builds from 267 on. A bundle reaches ring 0 when published and goes further only through `promote` (Rings, below). | staging.yaml (both store builds) |
 | `OTA_PUBLIC_KEY` | variable | the loader's RSA public key (PEM; public) | staging.yaml, ota-publish.yml |
 | `OTA_CHANNEL` | variable | the channel, default `production` | staging.yaml, ota-publish.yml |
 | `OTA_SERVER_URL` | variable | `https://<OTA_HOST>` for the publisher | ota-publish.yml |

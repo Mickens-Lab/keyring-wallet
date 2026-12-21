@@ -49,8 +49,7 @@ Notes:
 | `commit-msg` | wallet | `yarn commitlint` |
 | `prepare-commit-msg` | wallet | lefthook's `prepare-commit-msg` |
 
-The wallet's hooks are the only ones since the fold: `bifold/.githooks/` is no
-longer installed as a hooks path, and its files go with the plan's Phase 2. The
+The wallet's hooks are the only ones. The
 commit rules themselves (conventional commits, signing, `Signed-off-by:`) are in
 the root [`../CLAUDE.md`](../CLAUDE.md), "Commit conventions".
 
@@ -125,9 +124,8 @@ Observations:
 
 ## CI: the framework (`.github/workflows/framework*.yml`)
 
-The framework's jobs, ported from `keyring-bifold`'s workflows in the fold.
-Each runs with `bifold/` as its working directory, which keeps its own
-`yarn install` and build until the plan's Phase 2.
+The framework's jobs, for the packages under `packages/*`. They run from the
+repository root.
 
 | Workflow (file) · jobs | Trigger | What it checks or does | Secrets |
 |---|---|---|---|

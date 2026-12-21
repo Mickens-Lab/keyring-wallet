@@ -1,8 +1,8 @@
 # @bifold/dtg-vocab
 
-Predicate Handling (cred-spec §C4 in `docs/plans/vsc-migration-plan/cred-spec-constraints.md`) as a real package: a verifier-side accept-list, loaded once at configuration time and never dereferenced or derived from a credential at verification time, plus the three-step check (absolute-IRI, in-accept-list, profile-constraints) that consumes it.
+Predicate Handling, as the DTG credential specification describes it, as a package: a verifier-side accept-list, loaded once at configuration time and never dereferenced or derived from a credential at verification time, plus the three-step check (absolute-IRI, in-accept-list, profile-constraints) that consumes it.
 
-This is plan §6's V1 — promoted from `tsp-reference/ref-07f-predicate-registry/`'s exploratory mirror-and-consumer rung, now wired into the app via the four-entry `@bifold/*` registration (root `package.json` resolutions, `app/package.json`, `app/metro.config.js`'s `packageDirs` and `BIFOLD_SOURCE_PACKAGES`). Nothing outside this package imports it yet — wiring it into the wallet's actual verification path is V2/V3's job, not this one's.
+It is promoted from `tsp-reference/ref-07f-predicate-registry/`'s exploratory mirror-and-consumer rung, and wired into the app via the four-entry `@bifold/*` registration (root `package.json` resolutions, `app/package.json`, `app/metro.config.js`'s `packageDirs` and `BIFOLD_SOURCE_PACKAGES`). Nothing outside this package imports it yet — wiring it into the wallet's actual verification path is V2/V3's job, not this one's.
 
 ## `vocab/` is a mirror — read this before touching it
 
@@ -12,9 +12,9 @@ This is plan §6's V1 — promoted from `tsp-reference/ref-07f-predicate-registr
 
 This mirror tracks cred-spec [`#52`](https://github.com/trustoverip/dtgwg-cred-spec/issues/52) ("Predicate Registry structure") for the _shape_ of a predicate definition, but the two `.jsonld` files under `vocab/predicates/` are transcribed from the **real registry's own content**, not `#52`'s issue-body example — the real registry is richer (adds `name`/`version`, uses a flat versioned-path `id` rather than a `#fragment`). `witnessed.jsonld` is a verbatim transcription of the real registry's `predicates/witnessed/1/predicate.jsonld`. **`endorses.jsonld` is reconstructed from cred-spec's own normative `dtg:endorses` profile text, not a verbatim mirror of the real registry's file** — this rung's author didn't have network access to fetch that file directly. Treat `endorses.jsonld` as a best-effort placeholder until someone diffs it against the real file.
 
-## Namespace: real registry, not the plan's placeholder
+## Namespace: the real registry
 
-This package targets the **real registry namespace** (`https://registry.trustoverip.org/dtg/...`), not `docs/plans/vsc-migration-plan.md`'s still-written `firstperson.network` placeholder. That's a deliberate decision, not an oversight — see `/srv/dev/scratch/2026-09-27-bm-vsc-migration-handoff.md`'s "Cleanup" section for the reasoning (`dtgwg-cred-spec#64`, Brendan's own PR, already has an upstream "ship it") and what to check if `#64` changes before merging. `src/namespace.ts` is the one place this would need to change.
+This package targets the **real registry namespace** (`https://registry.trustoverip.org/dtg/...`). `src/namespace.ts` is the one place this would need to change.
 
 Note the resulting inconsistency with `tsp-reference/ref-07h-vsc-credo-suites/` (a sibling V0 rung, built in parallel before this namespace decision was forced): it still uses the old placeholder. That's expected and already documented in the handoff file, not something this package's build fixes.
 

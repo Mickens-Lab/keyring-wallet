@@ -1,10 +1,8 @@
 # ref-25 `notify/`: how a Claude Code session is told a message arrived (step 0.3)
 
-[`agent-connect-plan.md`](../../../docs/plans/agent-connect-plan.md) step 7.1, item **0.3**, and the
-plan's §3.12: a trivial channel with the development flag on the installed Claude Code, and the
+Agent connect's notification checks: a trivial channel with the development flag on the installed Claude Code, and the
 fallback and hooks the plugin relies on. Throwaway probes, no app change. The results are in
-[`fixtures/notify-2026-11-26.json`](./fixtures/notify-2026-11-26.json) and the plan's companion
-[`2026-11-26-al-4.md`](../../../docs/plans/agent-connect-plan/2026-11-26-al-4.md).
+[`fixtures/notify-2026-11-26.json`](./fixtures/notify-2026-11-26.json).
 
 ## Results, 2026-11-26, Claude Code 2.1.332, claude.ai login (an individual plan)
 

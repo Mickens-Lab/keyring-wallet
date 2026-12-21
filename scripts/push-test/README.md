@@ -1,8 +1,7 @@
 # Push-test builds
 
 The push-test variant of Keyring, for testing push notifications on our own
-phones before anything reaches testers
-([push notifications plan](../../docs/plans/push-notifications-plan.md), §6).
+phones before anything reaches testers.
 It installs beside the release app:
 
 | | Release app | Push-test variant |

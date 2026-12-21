@@ -1,6 +1,6 @@
 # ref-01-modes — nested + routed, the onion hop by hop
 
-Second rung ([plan §6](../../tsp-openvtc-integration-plan.md)). Builds on
+Second rung. Builds on
 ref-00's direct mode with the two composition modes, walked in one process:
 
 - **Nested**: a complete sealed message carried opaquely inside another one;
@@ -33,4 +33,4 @@ npm start          # second run verifies against frozen bytes
 npm run check      # quiet pass/fail
 ```
 
-Pinned against: `@openvtc/vti-tsp-js` 0.1.0 — see [../PINS.json](../PINS.json).
+Pinned against: `@openvtc/vti-tsp-js` 0.1.0 — see [`scripts/openvtc/PINS.json`](../../scripts/openvtc/PINS.json).

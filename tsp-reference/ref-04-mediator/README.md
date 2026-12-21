@@ -1,6 +1,6 @@
 # ref-04-mediator — TSP through a real mediator
 
-First rung of Phase C ([plan §6](../../tsp-openvtc-integration-plan.md)) and the
+First rung of Phase C and the
 first with real infrastructure. Alice and Bob attach to a **mediator** — the
 piece a phone genuinely cannot do without, since phones can't accept inbound
 connections — and exchange TSP messages through it.
@@ -54,4 +54,4 @@ Requires network. Node 20 has **no global `WebSocket`**, so the rung injects
 supplies its own).
 
 Pinned against: `@openvtc/vti-tsp-js` 0.1.0, `@openvtc/vti-didcomm-js` 0.6.2 —
-see [../PINS.json](../PINS.json).
+see [`scripts/openvtc/PINS.json`](../../scripts/openvtc/PINS.json).

@@ -1,6 +1,6 @@
 # ref-05-local-vta — our own VTA, and the capability ladder read from it
 
-Second rung of Phase C ([plan §6](../../tsp-openvtc-integration-plan.md)). A
+Second rung of Phase C. A
 Verifiable Trust Agent running on this machine, serving **its own
 `did:webvh`** — the trust anchor everything else in the stack resolves.
 
@@ -77,4 +77,4 @@ Fixture: `fixtures/vta-did-log.jsonl` is the two-entry log from a VTA
 provisioned by this recipe (before/after TSP enable), so the rung's assertions
 about the ladder and the no-rotation property run even with no VTA up.
 
-Built against VTI `02f10b3f` (`vta 0.14.3`) — see [../PINS.json](../PINS.json).
+Built against VTI `02f10b3f` (`vta 0.14.3`) — see [`scripts/openvtc/PINS.json`](../../scripts/openvtc/PINS.json).

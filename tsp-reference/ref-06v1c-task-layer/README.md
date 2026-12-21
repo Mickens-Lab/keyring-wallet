@@ -35,7 +35,7 @@ code `vtc/relationships/request:declined` and — the load-bearing #173 fix —
 **`inResponseTo`** naming the request's `id` and `typeUri`, so a retained
 decline means something to a party that never saw the request. Note the member
 is spelled `typeUri`, not `type`. This is the model for our witness spec's
-failure branch (subtask B5: the error branch is diagnostic, and now at least
+failure branch (the error branch is diagnostic, and now at least
 self-describing).
 
 **Act 4 — identity is checked, and silence is a rule.**

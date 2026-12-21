@@ -237,8 +237,8 @@ its runners, its versions.
 
 ## The nightly run
 
-Rows whose Jest twin runs on every pull request leave the per-release gate and run once a night instead (gate
-efficiency §6, item 9). `LEGS_NIGHTLY` in `gate.sh` names the legs: `p2`, which runs only there (`LEGS_NIGHTLY_ONLY`,
+Rows whose Jest twin runs on every pull request leave the per-release gate and run once a night instead.
+`LEGS_NIGHTLY` in `gate.sh` names the legs: `p2`, which runs only there (`LEGS_NIGHTLY_ONLY`,
 so `run` and `all` leave it out; `--legs p2` still names it), and `lostreq`, whose offline-ask row
 `lost-ask-offline-error` runs only in a nightly run (its twin is bifold's `joinLostRequest.test.tsx`, #414). In a
 gate the row is a SKIP that says so; a rerun that names it runs it. Every leg gets its run's kind as `GATE_KIND`.

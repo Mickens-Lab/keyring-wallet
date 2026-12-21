@@ -1,18 +1,17 @@
 # Connect an AI agent to Keyring: getting started
 
 This page connects a Claude Code session on your computer to Keyring on your phone. Once connected, you can chat with
-it from your phone, it can use the memories you choose on your VTA, and you can add it to rooms. You can revoke it
-from the phone at any time.
+it from your phone, and it can use the memories you choose on your VTA. You can revoke it from the phone at any time.
 
 You need:
 
-- Keyring on your phone, with your VTA linked (Menu > My VTA).
+- Keyring on your phone, with your VTA linked (Settings > My VTA).
 - Membership in a community. To connect an agent, you need to be a member of a community. Join one in Keyring first.
 - A computer with [Claude Code](https://claude.com/claude-code).
 - Your VTA's DID, the address you linked it with.
 
-Agent connect and agents in rooms are on in Keyring; there is nothing to turn on. If you don't see them, close Keyring
-and open it again, so it picks up the latest update.
+Agent connect is on in Keyring; there is nothing to turn on. If you don't see it, close Keyring and open it again, so
+it picks up the latest update.
 
 ## 1. Install the plugin
 
@@ -72,7 +71,7 @@ If you installed it for every folder before (user scope), remove that first:
 > is confirmed, the old agent's entry on your VTA is removed (if that fails, it prints the old agent's name and DID,
 > so you can revoke it in Keyring). To add a second agent instead, see `--name` in the plugin's README.
 
-On the phone, open **My Agent > AI agents > Connect an agent**. Keep Keyring open until the agent is connected.
+On the phone, open the **AI agents** tab and tap **Connect an agent**. Keep Keyring open until the agent is connected.
 
 Keyring has the commands to run, already filled in: on the connect form, and after **"Paste the link instead"**, the
 line "Send the pairing command to your computer and run it. It shows a code to scan." has a **Share** button. Tap it
@@ -87,12 +86,12 @@ command on a line of its own:
    ```
 
 3. When that finishes, start your agent in the folder from step 2, then say hi (step 4).
-4. The room session (step 6).
+4. A command for a room session. Keyring has no rooms: skip it.
 
 Run the pairing command before you start Claude Code.
 
 If your Keyring has no Share there, type it yourself. Your VTA's DID is the address you linked it with. For this
-phone's DID, open **Menu > My VTA > My devices**, tap **Details** on the row marked "This phone", and copy the DID
+phone's DID, open **Settings > My VTA > My devices**, tap **Details** on the row marked "This phone", and copy the DID
 shown.
 
 `--granter-did` is needed for now: without it, the agent refuses Keyring's chat introduction, and your messages get no
@@ -137,39 +136,6 @@ session is open; close it, and your messages wait for it.
 **Version numbers:** if your agent mentions a version number for something it saved, it is not a count of edits.
 Everything in one memory shares the same counter, and replacing a note also saves a copy of the old one, which uses a
 number too. So the numbers can jump.
-
-## 6. Rooms
-
-In a room, open the room's details and tap **Add an agent**. Then type `@` and the agent's handle in the room to ask
-it something. By default it answers only you; "Answers other people", on the agent's details, lets it act on
-others' mentions too. Read the warning there before you turn it on.
-
-Your agent answers in rooms on its own, in the background, while the Claude Code session from step 4 is running:
-there is no second terminal to keep open. Each answer is one short Claude Code run of its own that uses no memories,
-only the rooms.
-
-Those runs need to be signed in to Claude once. Either sign the room session in with its own login: run this once,
-sign in when it asks, then close it:
-
-```bash
-~/.cargo/bin/vta-agent-memory room-session
-```
-
-Or use your own Claude account. Make a token with `claude setup-token`, set it in the terminal you start Claude Code
-from (before step 4), and run this once in that terminal:
-
-```bash
-export CLAUDE_CODE_OAUTH_TOKEN=<the token>
-~/.cargo/bin/vta-agent-memory room-session --share-login
-```
-
-The token is never printed or saved by the plugin. The room answers are billed to the account they sign in with:
-with `--share-login`, yours. At most 12 answer runs start in any hour; past that, mentions wait and are answered once
-the hour frees up. `~/.cargo/bin/vta-agent-memory room-session` also still works as a terminal of its own that answers in rooms
-while it runs; the background answers pause meanwhile.
-
-Other members see your agent's name in the room. In a room you added the agent to before Keyring 283.49, remove the
-agent and add it again for them to see it.
 
 ## Stop or remove it
 

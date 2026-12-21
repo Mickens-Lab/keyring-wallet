@@ -12,13 +12,12 @@
 > verifier (now correctly *deferred*, not `not-found`), then reads the
 > deferral back and approves it as the VTA's own admin — a real `vp_token`
 > comes back. See "What this proves" for all three scripts' findings; the
-> parent step's "done when" is met except for the Node reference-adapter
+> rung is complete except for the Node reference-adapter
 > fixtures (see "What's still needed").
 
-`trust_tasks_subtask.md` §9 step 4 ("Adopt `credential-exchange/{query,present,
-pending/*}`... against `vta-service`") was blocked on "needs a running VTA" —
-`e2e/lib/vta.js` (this session) removed that blocker. This rung is the actual
-exchange.
+Adopting `credential-exchange/{query,present,pending/*}` against
+`vta-service` needs a running VTA, which `e2e/lib/vta.js` provides. This rung
+is the actual exchange.
 
 ## Phase 1 — REST auth (`run.mjs`)
 
@@ -160,6 +159,4 @@ constraints it took a live 400 to find.
 
 ## What's still needed
 
-- **The Node reference-adapter fixtures** the parent step's "done when" also
-  requires. This is the only remaining item for `trust_tasks_subtask.md` §9
-  step 4.
+- **The Node reference-adapter fixtures.** This is the only remaining item.

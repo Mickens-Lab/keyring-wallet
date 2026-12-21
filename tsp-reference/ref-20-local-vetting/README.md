@@ -1,7 +1,6 @@
 # ref-20 — the vetting ceremony against a local VTI stack
 
-Backs `docs/plans/keyring-on-the-vta-farm/community_vetting_subtask.md` P1–P2:
-a six-service local stack built from upstream `main`, the community-admin setup
+A six-service local stack built from upstream `main`, the community-admin setup
 of the vetting runbook (steps 01–04), and the applicant's wire (manifest →
 submit) that Keyring performs as Alice.
 
@@ -48,7 +47,7 @@ Both reuse `di-proof.mjs` from `ref-08`, which mirrors
 `@bifold/trust-tasks/src/documentProof.ts` — so the signer proven here is the
 signer Keyring ships.
 
-## Findings (see the subtask's §9)
+## Findings
 
 > The numbered, versioned, upstream-facing list lives in
 > [`docs/VTI_UPSTREAM_FINDINGS.md`](../../docs/VTI_UPSTREAM_FINDINGS.md) — cite
