@@ -448,7 +448,7 @@ describe('the reconcile (§3.4, §3.9, §3.10)', () => {
       () => FIXTURE_NOW
     )
     const sendVdcGrant = jest.fn(async () => ({ result: 'sent' }))
-    services.bindControl!({ sendRoomOffer: jest.fn(), sendVdcGrant } as never)
+    services.bindControl!({ sendVdcGrant } as never)
     ;(reissueDueGrants as jest.Mock).mockImplementationOnce(async () => ({ reissued: ['did:key:z6MkA'], failed: [] }))
     await services.reconcile()
     expect(sendVdcGrant).toHaveBeenCalledWith('did:key:z6MkA')
@@ -469,7 +469,7 @@ describe('the reconcile (§3.4, §3.9, §3.10)', () => {
     const { session } = fakeSession('did:peer:2.admin')
     const services = connectedAgentsServices(agent(), VTA, session, async () => [])
     const resendPending = jest.fn(async () => ({ sent: [], pending: [], dropped: [] }))
-    const unbind = services.bindControl!({ sendRoomOffer: jest.fn(), sendVdcGrant: jest.fn(), resendPending } as never)
+    const unbind = services.bindControl!({ sendVdcGrant: jest.fn(), resendPending } as never)
     await services.reconcile()
     expect(resendPending).toHaveBeenCalledTimes(1)
     // control: unbound, the reconcile does not ask it.
@@ -1701,7 +1701,7 @@ describe('deleting a memory with the P1 switch off and no room on any record (7.
       async () => [],
       () => FIXTURE_NOW
     )
-    if (withP1) services.bindControl!({ sendRoomOffer: jest.fn(), sendVdcGrant: jest.fn() } as never)
+    if (withP1) services.bindControl!({ sendVdcGrant: jest.fn() } as never)
     const before = {
       switchOn: isAgentRoomsEnabled(),
       onRecords: (await store.list()).filter((r) => (r.rooms ?? []).length > 0).length,

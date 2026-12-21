@@ -24,7 +24,6 @@ import {
   PLUGIN_INSTALL_COMMAND,
   PLUGIN_REPO,
   PLUGIN_TAG,
-  ROOM_SESSION_COMMAND,
   START_COMMAND,
   usePairCommand,
 } from '../pairCommand'
@@ -57,9 +56,6 @@ const SHARED = [
   '',
   'ConnectedAgents.PairShareStep2',
   'claude --dangerously-load-development-channels plugin:vta-agent-memory@vta-agent-memory',
-  '',
-  'ConnectedAgents.PairShareStep3',
-  '~/.cargo/bin/vta-agent-memory room-session',
 ].join('\n')
 
 afterEach(() => jest.restoreAllMocks())
@@ -92,8 +88,8 @@ describe('pairCommand', () => {
   })
 })
 
-describe('pairShareText: four numbered steps', () => {
-  it('in English, word for word: install the plugin, pair, start the agent in the same folder, then the room session', async () => {
+describe('pairShareText: three numbered steps', () => {
+  it('in English, word for word: install the plugin, pair, then start the agent in the same folder', async () => {
     const t = i18n.createInstance()
     await t.init({ lng: 'en', resources: { en: { translation: en } } })
     expect(pairShareText(COMMAND, t.t.bind(t))).toBe(
@@ -110,9 +106,6 @@ describe('pairShareText: four numbered steps', () => {
         '',
         '3. When that finishes, start your agent in the same folder as step 1, then say hi:',
         'claude --dangerously-load-development-channels plugin:vta-agent-memory@vta-agent-memory',
-        '',
-        '4. For rooms, run this once and log in; you can close it after. Your agent then answers room mentions in the background:',
-        '~/.cargo/bin/vta-agent-memory room-session',
       ].join('\n')
     )
   })
@@ -123,14 +116,14 @@ describe('pairShareText: four numbered steps', () => {
       expect(lines.filter((l) => l === line)).toHaveLength(1)
     expect(lines.filter((l) => l === COMMAND)).toHaveLength(1)
     expect(lines.filter((l) => l === START_COMMAND)).toHaveLength(1)
-    expect(lines.filter((l) => l === ROOM_SESSION_COMMAND)).toHaveLength(1)
     // Install comes first: every later line needs the plugin. Then pair: the agent reads the pairing when it starts.
     expect(lines.indexOf(INSTALL_COMMAND)).toBeLessThan(lines.indexOf(MARKETPLACE_ADD_COMMAND))
     expect(lines.indexOf(MARKETPLACE_ADD_COMMAND)).toBeLessThan(lines.indexOf(PLUGIN_INSTALL_COMMAND))
     expect(lines.indexOf(PLUGIN_INSTALL_COMMAND)).toBeLessThan(lines.indexOf(COMMAND))
-    // The room session comes last: run once to log in, after which the started agent answers rooms in the background.
+    // Starting the agent comes last, and nothing follows it: this app has no rooms, so no room session is sent.
     expect(lines.indexOf(COMMAND)).toBeLessThan(lines.indexOf(START_COMMAND))
-    expect(lines.indexOf(START_COMMAND)).toBeLessThan(lines.indexOf(ROOM_SESSION_COMMAND))
+    expect(lines[lines.length - 1]).toBe(START_COMMAND)
+    expect(lines.filter((l) => /room/i.test(l))).toEqual([])
   })
 
   it("starts the agent with the plugin's own command at v0.8.4-fork.12 (its README; the getting-started page step 4)", () => {
@@ -138,11 +131,6 @@ describe('pairShareText: four numbered steps', () => {
     expect(START_COMMAND).toBe(
       'claude --dangerously-load-development-channels plugin:vta-agent-memory@vta-agent-memory'
     )
-  })
-
-  it("starts the room session with the plugin's own command at v0.8.4-fork.12 (its README; the getting-started page step 6)", () => {
-    // Pinned here, as START_COMMAND is: the page's step 6 gives the same line, run once to log in.
-    expect(ROOM_SESSION_COMMAND).toBe('~/.cargo/bin/vta-agent-memory room-session')
   })
 })
 
@@ -156,9 +144,8 @@ describe('the install lines: our fork, at one exact tag', () => {
     expect(MARKETPLACE_ADD_COMMAND).toBe(
       `claude plugin marketplace add 'https://github.com/${PLUGIN_REPO}.git#${PLUGIN_TAG}'`
     )
-    // pair and room-session run the binary install.sh put in ~/.cargo/bin, found on a computer with no Rust on its PATH.
+    // pair runs the binary install.sh put in ~/.cargo/bin, found on a computer with no Rust on its PATH.
     expect(pairCommand(VTA, PHONE)!.startsWith(`${PLUGIN_BIN} pair `)).toBe(true)
-    expect(ROOM_SESSION_COMMAND.startsWith(`${PLUGIN_BIN} `)).toBe(true)
   })
 
   it('CONTROL: never upstream, never "latest", never a branch: each would install another plugin than the one tested', () => {

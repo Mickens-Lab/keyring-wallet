@@ -188,12 +188,12 @@ export function walkSteps(s, repo) {
     },
     {
       id: "companion",
-      title: `the dated run companion in ${companionDir(s, "the run directory")}, from the walk's rows, with the review-index row to add to the plan's section 12`,
+      title: `the dated run companion in ${companionDir(s, "the run directory")}, from the walk's rows`,
       phase: "leg",
       effect: "companion",
       describe: () => [
         "reads <run directory>/agent-connect-walk-android.json and pair-result.json; copies the screenshots beside the companion",
-        `names it <date>-<initials>[-n].md (initials: LAB_RUN_INITIALS, else git's user.name); prints the section 12 row to add`,
+        `names it <date>-<initials>[-n].md (initials: LAB_RUN_INITIALS, else git's user.name)`,
       ],
     },
   ];

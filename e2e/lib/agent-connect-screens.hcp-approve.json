@@ -1,7 +1,5 @@
 {
   "about": "The HCP approve flow's states (step 7.27, backlog Section C part U1): one per state of hcp/approveFlow.ts's HcpApproveState that draws something (cancelled draws nothing: the caller has closed), and one per failure case. Read with agent-connect-screens.json by the screen catalogue, with the same fields. HCP words are the Hcp.<key> ids of hcp/copy.ts, read back through __tests__/fixtures/hcpWordSource.ts. Approve's rows are in Keyring's words, made from each effect's detail (Hcp.Approve* keys, listed); a row Keyring cannot word from its detail is the VTA's summary, data rather than words, which no entry lists.",
-  "canvas": "docs/plans/agent-connect-plan/canvas/",
-  "kit": "docs/plans/agent-connect-plan/mockups/",
   "states": [
     {
       "id": "hcp-approve-idle",

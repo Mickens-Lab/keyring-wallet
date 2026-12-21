@@ -1,8 +1,8 @@
 /**
  * Nothing is sent to an agent whose key changed (`keyChanged`), until the owner decides (Revoke, or connect again).
  *
- * Every send this phone makes to an agent, one per path: the owner's chat message, the room offer, the VDC grant, the
- * settings, Keyring's credential-removed line, the revoke notice, the introduction, and the repair that sends again.
+ * Every send this phone makes to an agent, one per path: the owner's chat message, the VDC grant, the settings,
+ * Keyring's credential-removed line, the revoke notice, the introduction, and the repair that sends again.
  * Each runs through the real control, the real introduction and the real chat carrier; only the mediator session is a
  * fake, so the test sees exactly what would go on the wire.
  *
@@ -195,7 +195,6 @@ async function setup(over: Partial<AgentConnection> = {}) {
 
 type T = Awaited<ReturnType<typeof setup>>
 
-const OFFER = { roomId: 'did:webvh:QmRoom:rooms.example', hostDid: 'did:webvh:QmHost:h.example', tier: 'open' }
 const ITEM = { memoryId: 'keyring-memory-educat1on', itemKey: 'credential-1' }
 
 /**
@@ -210,13 +209,6 @@ const PATHS: [
   markedWhileSigningIn: Record<string, unknown>,
 ][] = [
   ["the owner's chat message", (t) => t.service.send(t.id, 'hello'), {}, { result: 'notSent' }, { result: 'notSent' }],
-  [
-    'the room offer',
-    (t) => t.control.sendRoomOffer(t.id, OFFER),
-    {},
-    { result: 'notConfirmed' },
-    { result: 'keyChanged' },
-  ],
   ['the VDC grant', (t) => t.control.sendVdcGrant(t.id), {}, { result: 'notConfirmed' }, { result: 'keyChanged' }],
   [
     'the settings',

@@ -21,8 +21,6 @@ import {
 import {
   companionName,
   initialsOf,
-  nextReviewRow,
-  reviewIndexRow,
   runCompanion,
   shotsFolder,
   tally,
@@ -226,15 +224,4 @@ test("a paired run says whether the phone asked for the number, and how Approve 
   assert.match(text, /Approve answered with 1 fingerprint touch/);
   const asked = runCompanion(run({ pair: { ...paired, numberAsked: true, numberTyped: "4821" } }));
   assert.match(asked, /the terminal's `4821` was typed/);
-});
-
-test("the review-index row: the next number after the plan's last companion row", () => {
-  const plan = "| 27 | [`agent-connect-plan/2026-11-29-bam-2.md`](./x) |\n| 28 | [`agent-connect-plan/2026-11-29-al-5.md`](./y) |\n| 29 of 30 | 7.29 |";
-  assert.equal(nextReviewRow(plan), 29);
-  assert.equal(nextReviewRow(""), 1);
-  const row = reviewIndexRow(29, "2026-11-30-bam.md", run());
-  assert.match(row, /^\| 29 \| \[`agent-connect-plan\/2026-11-30-bam\.md`\]\(\.\/agent-connect-plan\/2026-11-30-bam\.md\): /);
-  assert.match(row, /the pairing waits on the local lab community \(the phone holds no persona\); the walk 1 reached, 1 failed, 1 waiting/);
-  assert.match(row, /, 2 not walked \|$/);
-  assert.match(reviewIndexRow(29, "x.md", run({ pair: { outcome: "paired", agentDid: "did:key:z" } })), /the pairing paired; /);
 });

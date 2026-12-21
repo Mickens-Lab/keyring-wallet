@@ -1,7 +1,5 @@
 {
   "about": "Agent connect step 7.13 (docs/plans/agent-connect-plan.md §3.6, §3.8, §3.10): \"What it remembers\" (frame 36). Added to the base manifest agent-connect-screens.json; the same rules apply. Drawn in packages/core/src/modules/connected-agents/__tests__/fixtures/screenStatesRooms.tsx. Room info's \"Agents in this room\" (frame 37), the agent picker (frame 34) and the add sheet (frame 35), which this file also listed, are removed with the rooms; room info opened this sheet, and no screen opens it now, so the walk (e2e/lib/agentConnectWalk.mjs) lists both states as not reached. Frame 36 predates backlog 3's rulings 6 and 7 (11-28), which each state's frameOnly says.",
-  "canvas": "docs/plans/agent-connect-plan/canvas/",
-  "kit": "docs/plans/agent-connect-plan/mockups/",
   "states": [
     {
       "id": "what-it-remembers",

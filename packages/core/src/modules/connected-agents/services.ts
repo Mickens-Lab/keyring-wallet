@@ -97,10 +97,7 @@ export interface VtaSession {
 const HEARD: ReadonlySet<string> = new Set(['heartbeat', 'accepted', 'chat', 'mentionReport', 'suggestNote'])
 
 /** What the services use of the chat's control (`ConnectedAgentsRoot` binds it once the chat is built). */
-export type BoundControl = Pick<
-  AgentControl,
-  'sendRoomOffer' | 'sendVdcGrant' | 'sendSettings' | 'resendPending' | 'intentFor'
-> &
+export type BoundControl = Pick<AgentControl, 'sendVdcGrant' | 'sendSettings' | 'resendPending' | 'intentFor'> &
   // Step 7.23's line (K23-d). Optional, so a control bound before it (or a test's) still binds: then no line is sent
   // and the credential reconcile's intents wait.
   Partial<Pick<AgentControl, 'sendCredentialRemoved'>> &

@@ -12,13 +12,11 @@
  *
  * Person to person: no agent is needed, only the relationship this phone already has with the contact.
  *
- * Three forms of the same thing, each its own gate: `variant="row"` (the default) is the Safety section's row, with the
+ * Two forms of the same thing, each its own gate: `variant="row"` (the default) is the Safety section's row, with the
  * request's status; `variant="button"` is the contact page's full-width "Confirm with {{name}}" button, which opens the
- * same explain-and-send form in place and hides while a request waits (the status shows in the Safety row);
- * `variant="sheet"` is the chat's "Confirm with {{name}}" sheet, cut to one line and Send (Alberto's pick of mock D1,
- * 2026-11-13: "way too verbose and long"). In the sheet what a confirmation proves sits behind an (i), and Earlier
- * stays on the contact page. Two things are never cut: the red "not them" card, whole, and "don't act on it" while a
- * request waits or after no answer. Waiting shows no Send, so a second request never goes on top of one still open.
+ * same explain-and-send form in place and hides while a request waits (the status shows in the Safety row). Two things
+ * are never cut: the red "not them" card, whole, and "don't act on it" while a request waits or after no answer.
+ * Waiting shows no Send, so a second request never goes on top of one still open.
  *
  * Shown only while the "Confirm it's you" switch is on (confirmItsYouFlag.ts: the switch AND no remote off), read at
  * every render by THIS component, so switching it off (or a remote off) takes either form away on the next render, and
@@ -30,7 +28,6 @@ import { useAgent } from '@bifold/react-hooks'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, View } from 'react-native'
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 
 import Button, { ButtonType } from '../../../components/buttons/Button'
 import { ThemedText } from '../../../components/texts/ThemedText'
@@ -63,10 +60,6 @@ export const ConfirmItsYouRowIds = {
   steps: 'ConfirmItsYouSteps',
   alarm: 'ConfirmItsYouAlarm',
   earlier: 'ConfirmItsYouEarlier',
-  // the chat's sheet (variant="sheet")
-  sheet: 'ConfirmItsYouShort',
-  proofToggle: 'ConfirmItsYouProofToggle',
-  proof: 'ConfirmItsYouProof',
 } as const
 
 const EARLIER_KEY: Record<ConfirmStatus, string> = {
@@ -86,11 +79,8 @@ interface Props {
   connectionId: string | null
   /** The contact's name, as the page shows it. */
   name: string
-  /**
-   * 'row' (default): the Safety row with the status. 'button': the contact page's full-width start button. 'sheet':
-   * the chat's sheet, one line and Send.
-   */
-  variant?: 'row' | 'button' | 'sheet'
+  /** 'row' (default): the Safety row with the status. 'button': the contact page's full-width start button. */
+  variant?: 'row' | 'button'
 }
 
 const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row' }) => {
@@ -101,7 +91,6 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
   const [composing, setComposing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState<string | undefined>()
-  const [proofShown, setProofShown] = useState(false)
   // Bumped on a clock while a request waits, so "expires in" counts down and a waiting request turns into "no answer"
   // with no event to wake it.
   const [, setTick] = useState(0)
@@ -182,9 +171,6 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
     headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
     muted: { color: ColorPalette.grayscale.mediumGrey },
     error: { color: ColorPalette.semantic.error },
-    sheetLine: { gap: 8 },
-    hintRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    grow: { flex: 1 },
   })
   const n = { name, interpolation: { escapeValue: false } }
   // A lock is named only when the answer named one (namedLock): an absent or unknown lock is never shown as a claim,
@@ -336,76 +322,6 @@ const ConfirmItsYouRow: React.FC<Props> = ({ connectionId, name, variant = 'row'
       />
     </View>
   )
-
-  if (variant === 'sheet') {
-    const info = (
-      <Pressable
-        onPress={() => setProofShown((shown) => !shown)}
-        hitSlop={10}
-        accessibilityRole="button"
-        accessibilityLabel={t('ConfirmItsYou.WhatItProves')}
-        accessibilityState={{ expanded: proofShown }}
-        testID={testIdWithKey(ConfirmItsYouRowIds.proofToggle)}
-      >
-        <Icon name="information-outline" size={22} color={ColorPalette.brand.primary} />
-      </Pressable>
-    )
-    // The sheet opens clean (Alberto, 278.22: "we dont need this please remove it"): no record of the last answer,
-    // which lives on the chat cards and the contact page. Only a request still waiting shows, since it is not history
-    // but what stands now: it says not to act on it yet, and Cancel is there; Send steps aside meanwhile.
-    const waitingLine = () =>
-      newest && newestStatus === 'waiting' ? (
-        <View style={styles.sheetLine}>
-          <View style={styles.headRow}>
-            <ThemedText variant="bold" testID={testIdWithKey(ConfirmItsYouRowIds.status)}>
-              {t('ConfirmItsYou.WaitingTitle', n)}
-            </ThemedText>
-            <ThemedText style={styles.muted}>{t('ConfirmItsYou.SentAt', at(newest))}</ThemedText>
-          </View>
-          <ThemedText>{t('ConfirmItsYou.WaitingBody', n)}</ThemedText>
-          <Button
-            title={t('ConfirmItsYou.CancelRequest')}
-            buttonType={ButtonType.Secondary}
-            onPress={() => void cancelRequest()}
-            disabled={busy}
-            testID={testIdWithKey(ConfirmItsYouRowIds.cancelRequest)}
-          />
-        </View>
-      ) : null
-    return (
-      <View style={styles.row} testID={testIdWithKey(ConfirmItsYouRowIds.sheet)}>
-        {waitingLine()}
-        {newestStatus === 'waiting' ? null : (
-          <>
-            <View style={styles.hintRow}>
-              <ThemedText style={[styles.muted, styles.grow]}>{t('ConfirmItsYou.SheetHint', n)}</ThemedText>
-              {info}
-            </View>
-            {proofShown ? (
-              <View style={styles.card} testID={testIdWithKey(ConfirmItsYouRowIds.proof)}>
-                <ThemedText variant="bold">{t('ConfirmItsYou.WhatItProves')}</ThemedText>
-                <ThemedText>{t('ConfirmItsYou.ProofSigned', n)}</ThemedText>
-                <ThemedText style={styles.muted}>{t('ConfirmItsYou.ConfirmedCaveat', n)}</ThemedText>
-                <ThemedText style={styles.muted}>{t('ConfirmItsYou.EarlierOnContact', n)}</ThemedText>
-              </View>
-            ) : null}
-            <Button
-              title={t('ConfirmItsYou.Send')}
-              buttonType={ButtonType.Primary}
-              onPress={() => void send()}
-              disabled={busy}
-              testID={testIdWithKey(ConfirmItsYouRowIds.send)}
-            />
-          </>
-        )}
-        {said ? (
-          <ThemedText style={styles.error} testID={testIdWithKey(ConfirmItsYouRowIds.said)}>
-            {said}
-          </ThemedText>
-        ) : null}
-      </View>
-    )
-  }
 
   if (variant === 'button') {
     // The contact page's start button: the same form, opened in place. While a request waits it steps aside, so it

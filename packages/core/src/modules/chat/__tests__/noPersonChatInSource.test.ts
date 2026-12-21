@@ -152,7 +152,7 @@ const TRUST_TASKS = path.join(CORE_SRC, 'modules/trust-tasks')
 /** Every screen of Confirm it's you: asking, the request on the asked phone, and both as cards on a contact's page. */
 const CONFIRM_SCREENS = [
   'screens/ConfirmItsYouRow.tsx',
-  'screens/ConfirmChatCard.tsx',
+  'screens/ConfirmRequestCard.tsx',
   'screens/TheirConfirmRequest.tsx',
   'components/ConfirmItsYouModal.tsx',
 ].map((file) => path.join(TRUST_TASKS, file))

@@ -11,7 +11,7 @@ import { copyFileSync, createWriteStream, existsSync, mkdirSync, readdirSync, re
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 
-import { companionName, initialsOf, nextReviewRow, reviewIndexRow, runCompanion, shotsFolder, walkRows } from "./companion.mjs";
+import { companionName, initialsOf, runCompanion, shotsFolder, walkRows } from "./companion.mjs";
 import { chatOutcome, introductionPath, mcpHello, pluginEnv, readServe } from "./chat.mjs";
 import { authWindowIn, pinCommands, touchCommands } from "./fingerprint.mjs";
 import { grantAdmin } from "./grant.mjs";
@@ -210,8 +210,8 @@ export const effects = {
   },
 
   /**
-   * The dated run companion from the walk's rows (companion.mjs), its screenshots copied into a folder beside it, and
-   * the review-index row printed for whoever commits it. A walk that stopped is recorded, then fails the step.
+   * The dated run companion from the walk's rows (companion.mjs), with its screenshots copied into a folder beside it.
+   * A walk that stopped is recorded, then fails the step.
    */
   async companion(_st, ctx, { log, runCmd, settings: s, repo }) {
     const walkFile = join(ctx.runDir, "agent-connect-walk-android.json");
@@ -256,10 +256,7 @@ export const effects = {
       shots: (r) => shots.get(r.id) ?? "",
     };
     writeFileSync(join(dir, file), runCompanion(run));
-    const planFile = join(repo, "docs", "plans", "agent-connect-plan.md");
-    const rev = nextReviewRow(existsSync(planFile) ? readFileSync(planFile, "utf8") : "");
     log(`run companion: ${join(dir, file)}${shots.size ? `, ${shots.size} screenshot(s) in ${folder}/` : ""}`);
-    log(`add this row to the plan's section 12 in the same commit:\n${reviewIndexRow(rev, file, run)}`);
     if (walk.fatal) throw new Error(`the walk stopped: ${walk.fatal} (the companion records it)`);
   },
 

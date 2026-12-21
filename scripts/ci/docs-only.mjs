@@ -37,11 +37,8 @@ const AGENT_FILES = new Set(['claude.md', 'agents.md', 'gemini.md', 'skill.md', 
 
 // Documents a test or the app reads. Each is read by a test in a skipped job, so a change to it must run them.
 // docs-only.test.mjs scans the tree for code that reads a file this list would let through, and fails on one.
-export const READ_BY_CODE = new Set([
-  // packages/core connected-agents tests (othersReply, answersOthers, components, removedLine) and
-  // e2e/lab-agent-connect/lib/walk.test.mjs quote its tables.
-  'docs/plans/agent-connect-plan.md',
-])
+// Empty today: no document under docs/ is read by code.
+export const READ_BY_CODE = new Set([])
 
 /** `{ docs, why }` for one repository path. */
 export const classify = (p) => {

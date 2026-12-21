@@ -20,7 +20,7 @@ import {
 } from '../../../../src/modules/trust-tasks/confirmItsYou'
 import { setConfirmItsYouEnabled } from '../../../../src/modules/trust-tasks/module/confirmItsYouFlag'
 import * as ownerConfirm from '../../../../src/modules/trust-tasks/module/ownerConfirm'
-import { ConfirmChatCardIds } from '../../../../src/modules/trust-tasks/screens/ConfirmChatCard'
+import { ConfirmRequestCardIds } from '../../../../src/modules/trust-tasks/screens/ConfirmRequestCard'
 import { CONTACT_LINK } from '../../../../src/modules/vrc/contacts/contactLinks'
 import { continuityPromptStore } from '../../../../src/modules/vrc/contacts/continuity'
 import { testIdWithKey } from '../../../../src/utils/testable'
@@ -158,30 +158,30 @@ describe("what a contact asks of this phone, on the contact's page", () => {
   test('"asks you to confirm" that waits for an answer is at the top, with its answers, and not under Safety', async () => {
     confirmPromptStore.set(confirmAsk())
     const tree = open(ALICE_FIRST)
-    await waitFor(() => expect(tree.getByTestId(id(ConfirmChatCardIds.theirs))).toBeTruthy())
+    await waitFor(() => expect(tree.getByTestId(id(ConfirmRequestCardIds.theirs))).toBeTruthy())
     await settled()
-    expect(tree.getByTestId(id(ConfirmChatCardIds.itsMe))).toBeTruthy()
-    expect(tree.getByTestId(id(ConfirmChatCardIds.notMe))).toBeTruthy()
-    expect(safety(tree).queryByTestId(id(ConfirmChatCardIds.theirs))).toBeNull()
-    expect(safety(tree).queryByTestId(id(ConfirmChatCardIds.theirLine))).toBeNull()
+    expect(tree.getByTestId(id(ConfirmRequestCardIds.itsMe))).toBeTruthy()
+    expect(tree.getByTestId(id(ConfirmRequestCardIds.notMe))).toBeTruthy()
+    expect(safety(tree).queryByTestId(id(ConfirmRequestCardIds.theirs))).toBeNull()
+    expect(safety(tree).queryByTestId(id(ConfirmRequestCardIds.theirLine))).toBeNull()
   })
 
   test('one already answered when the page opens is a line under Safety, and nothing at the top', async () => {
     const answeredAt = new Date().toISOString()
     store.records.push(kept(confirmAsk({ open: false, answered: 'itsMe', answeredAt })))
     const tree = open(ALICE_FIRST)
-    await waitFor(() => expect(safety(tree).getByTestId(id(ConfirmChatCardIds.theirLine))).toBeTruthy())
+    await waitFor(() => expect(safety(tree).getByTestId(id(ConfirmRequestCardIds.theirLine))).toBeTruthy())
     await settled()
     // Under Safety only: once on the page, and no full card anywhere.
-    expect(tree.getAllByTestId(id(ConfirmChatCardIds.theirLine))).toHaveLength(1)
-    expect(tree.queryByTestId(id(ConfirmChatCardIds.theirs))).toBeNull()
+    expect(tree.getAllByTestId(id(ConfirmRequestCardIds.theirLine))).toHaveLength(1)
+    expect(tree.queryByTestId(id(ConfirmRequestCardIds.theirs))).toBeNull()
   })
 
   test('one answered while the page is up stays at the top, and is not also listed under Safety', async () => {
     const prompt = confirmAsk()
     confirmPromptStore.set(prompt)
     const tree = open(ALICE_FIRST)
-    await waitFor(() => expect(tree.getByTestId(id(ConfirmChatCardIds.theirs))).toBeTruthy())
+    await waitFor(() => expect(tree.getByTestId(id(ConfirmRequestCardIds.theirs))).toBeTruthy())
     await settled()
 
     // Answered (as the prompt at the root does it): the live prompt goes, the kept record says what was sent.
@@ -190,12 +190,12 @@ describe("what a contact asks of this phone, on the contact's page", () => {
       store.records.push(kept({ ...prompt, open: false, answered: 'itsMe', answeredAt: new Date().toISOString() }))
       confirmEvents.emit('promptCleared', { connectionId: 'conn-first' })
     })
-    await waitFor(() => expect(tree.queryByTestId(id(ConfirmChatCardIds.itsMe))).toBeNull())
+    await waitFor(() => expect(tree.queryByTestId(id(ConfirmRequestCardIds.itsMe))).toBeNull())
     await settled()
     // Still the one card, where it was answered.
-    expect(tree.getAllByTestId(id(ConfirmChatCardIds.theirs))).toHaveLength(1)
-    expect(safety(tree).queryByTestId(id(ConfirmChatCardIds.theirLine))).toBeNull()
-    expect(safety(tree).queryByTestId(id(ConfirmChatCardIds.theirs))).toBeNull()
+    expect(tree.getAllByTestId(id(ConfirmRequestCardIds.theirs))).toHaveLength(1)
+    expect(safety(tree).queryByTestId(id(ConfirmRequestCardIds.theirLine))).toBeNull()
+    expect(safety(tree).queryByTestId(id(ConfirmRequestCardIds.theirs))).toBeNull()
   })
 
   test('with "Confirm it\'s you" off, neither place shows a request', async () => {
@@ -204,7 +204,7 @@ describe("what a contact asks of this phone, on the contact's page", () => {
     const tree = open(ALICE_FIRST)
     await waitFor(() => expect(tree.getByText('Alice Smith')).toBeTruthy())
     await settled()
-    expect(tree.queryByTestId(id(ConfirmChatCardIds.theirs))).toBeNull()
-    expect(tree.queryByTestId(id(ConfirmChatCardIds.theirLine))).toBeNull()
+    expect(tree.queryByTestId(id(ConfirmRequestCardIds.theirs))).toBeNull()
+    expect(tree.queryByTestId(id(ConfirmRequestCardIds.theirLine))).toBeNull()
   })
 })

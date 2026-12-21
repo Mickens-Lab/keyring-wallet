@@ -50,7 +50,6 @@ test('off the list: workflows, scripts, package files, lockfiles, agent files, d
     'app/README.md',
     'packages/witness-server/NETWORK.md',
     'eslint-rules/README.md',
-    'docs/plans/agent-connect-plan.md',
     'docs/plans/agent-connect-plan/mockups/mockups.ts',
     'docs/plans/agent-connect-plan/mockups/sheet.manifest.json',
     'docs/spikes/consent-flip-explainer.html',
@@ -84,7 +83,6 @@ const put = (p, text) => {
 git('init', '-q', '-b', 'main')
 git('config', 'commit.gpgsign', 'false')
 put('docs/guide.md', '# guide\n')
-put('docs/plans/agent-connect-plan.md', '# plan\n')
 put('app/src/a.ts', 'export const a = 1\n')
 put('README.md', '# readme\n')
 git('add', '-A')
@@ -137,7 +135,7 @@ test('control: a deleted code file is code', () => {
 })
 
 test('control: an off-list .md file is code', () => {
-  for (const [name, p] of [['claude', 'CLAUDE.md'], ['plan-read-by-tests', 'docs/plans/agent-connect-plan.md'], ['app-md', 'app/NOTES.md']]) {
+  for (const [name, p] of [['claude', 'CLAUDE.md'], ['app-md', 'app/NOTES.md']]) {
     const v = branch(`offlist-${name}`, () => put(p, '# changed\n'))
     assert.equal(v.docsOnly, false, p)
     assert.deepEqual(v.offList.map((r) => r.path), [p])
@@ -212,7 +210,22 @@ test('the reader scan finds a read, both as a path and as join() segments', () =
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
   }
-  assert.ok(READ_BY_CODE.has('docs/plans/agent-connect-plan.md'))
+})
+
+test('READ_BY_CODE names only documents that are in the tree', () => {
+  for (const p of READ_BY_CODE) assert.ok(fs.existsSync(path.join(repoRoot, p)), `${p} is listed and is not in the tree`)
+})
+
+test('a document named in READ_BY_CODE is code (control: before it is named, and after, it is a document)', () => {
+  const p = 'docs/guide-a-test-reads.md'
+  assert.ok(docs(p))
+  READ_BY_CODE.add(p)
+  try {
+    assert.deepEqual(classify(p), { docs: false, why: 'a document a test or the app reads' })
+  } finally {
+    READ_BY_CODE.delete(p)
+  }
+  assert.ok(docs(p))
 })
 
 // Every job the guard gates fails safe and is not red after a cancel: its condition tests docs_only with != 'true' (a

@@ -27,7 +27,7 @@ import {
 } from '../confirmItsYou'
 import { isConfirmItsYouEnabled } from '../module/confirmItsYouFlag'
 
-import { theirStatusOf } from './ConfirmChatCard'
+import { theirStatusOf } from './ConfirmRequestCard'
 
 /** The contact's request as this phone keeps it, with the time it was answered when the record says. */
 export type Theirs = { prompt: ConfirmPrompt; answeredAt?: string }

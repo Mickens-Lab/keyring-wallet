@@ -1,7 +1,5 @@
 {
   "about": "An agent's identity sheet (docs/plans/agent-connect-plan.md §3.6, §3.16 and §6, step 7.14, canvas frames 14, 39 and 40; backlog 3 Section B, part T4), added to the base manifest agent-connect-screens.json; the same rules apply. Drawn in packages/core/src/modules/connected-agents/__tests__/fixtures/screenStatesMembers.tsx from props shaped as useAgentIdentity gave them. The members tab's Agents section (frame 38), which this file also listed, is removed with the rooms; a room's RoomIdentitySheet opened this sheet, and no screen opens it now, so the walk (e2e/lib/agentConnectWalk.mjs) lists its states as not reached.",
-  "canvas": "docs/plans/agent-connect-plan/canvas/",
-  "kit": "docs/plans/agent-connect-plan/mockups/",
   "states": [
     {
       "id": "agent-sheet-own",

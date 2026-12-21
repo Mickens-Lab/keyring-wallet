@@ -149,35 +149,35 @@ describe('a reply to an ask this phone made', () => {
 })
 
 describe('a message nobody asked for', () => {
-  it("is handed on: a request from the phone's own agent is listed, a room signal reaches its listener", async () => {
-    const vta = new VtaAgentController()
-    const internals = vta as unknown as Internals
-    const heard = jest.fn()
-    vta.onRoomSignal(heard)
-    const payload = { roomId: 'did:webvh:room:a', member: 'did:key:me', host: 'did:webvh:host', latestVersion: 4 }
-    internals.inbound({
-      id: 'p',
-      type: ENVELOPE,
-      from: JORDAN_AGENT,
-      // Threaded to nothing this phone asked.
-      thid: 'not-an-ask-of-ours',
-      body: { type: VTA_TASK.roomsKeysChanged, payload },
-    })
-    expect(heard).toHaveBeenCalledWith(payload)
-    expect(vta.getState().approvals).toEqual([])
+  /** A request for this phone's decision from its own agent, threaded as `thid` says. */
+  const ownRequest = (id: string, thid: string, from = JORDAN_AGENT) => ({
+    id: `m-${id}`,
+    type: ENVELOPE,
+    from,
+    thid,
+    body: { ...consentRequest.body, id, issuer: JORDAN_AGENT },
+  })
+
+  it("is handed on: a request from the phone's own agent, threaded to nothing this phone asked, is listed", async () => {
+    const { vta, internals } = phone(() => undefined)
+    internals.inbound(ownRequest('req-own', 'not-an-ask-of-ours'))
+    await flush()
+    await flush()
+    expect(vta.getState().approvals.map((a) => a.id)).toEqual(['req-own'])
   })
 
   it('is handed on even when it is threaded to an ask that is not waiting, or from another sender while one is', async () => {
     const { vta, internals } = phone(() => undefined)
-    const heard = jest.fn()
-    vta.onRoomSignal(heard)
-    internals.inbound({
-      id: 'late',
-      type: ENVELOPE,
-      from: SAM_AGENT,
-      thid: 'a-decision-long-since-answered',
-      body: { type: VTA_TASK.roomsKeysChanged, payload: { roomId: 'r' } },
-    })
-    expect(heard).toHaveBeenCalledWith({ roomId: 'r' })
+    // An ask of this phone's is waiting on Sam's agent: its decision on a request that agent relayed.
+    internals.inbound(consentRequest)
+    await flush()
+    await flush()
+    const waiting = vta.decide('req-1', 'deny').catch(() => undefined)
+    await flush()
+    internals.inbound(ownRequest('req-late', 'a-decision-long-since-answered'))
+    await flush()
+    await flush()
+    expect(vta.getState().approvals.map((a) => a.id)).toContain('req-late')
+    await waiting
   })
 })

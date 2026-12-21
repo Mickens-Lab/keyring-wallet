@@ -42,22 +42,15 @@ export const PROPOSED_COPY: Readonly<Record<string, string>> = {
   PairCommandHowTo: 'stopgap until D63 (Alberto 12-02): opens the getting-started page under the Share line',
   // Alberto (12-08), from the partner side's note: the share text assumed the plugin was installed. Install comes first.
   PairShareStepInstall:
-    'stopgap until D63 (Alberto 12-08): the first of the four steps Share sends, above the install, marketplace and plugin lines',
+    'stopgap until D63: the first of the three steps Share sends, above the install, marketplace and plugin lines',
   PairShareInstallAgain:
     'stopgap until D63 (Alberto 12-08): Claude Code refuses a second marketplace of the name from another source; the remove line',
-  PairShareStep1: 'stopgap until D63 (12-05; 2. from 12-08): the second of the four steps, above the pairing command',
+  PairShareStep1: 'stopgap until D63: the second of the three steps, above the pairing command',
   PairShareStep2:
     'stopgap until D63 (12-05; 3. from 12-08): the third step, above the start command; the same folder as the install step',
-  PairShareStep3:
-    'stopgap until D63 (12-05; 4. from 12-08): the fourth step, above the room-session command; run once to log in, then rooms are answered in the background (plugin README, fork.15)',
   // Run 1 F5 (Alberto, approved 12-01); §6 quotes it in the plan and canvas change that follows.
   ChatWhereItAnswers: 'run 1 F5 (approved 12-01): the way forward under the chat strip, never "not running"',
-  AddRoomRefused: 'backlog 3 ruling 2 (step 7.13): the VTA refused the room add; §6 and §3.10 give no words',
-  AddRoomUnreachable: 'backlog 3 ruling 2 (step 7.13): the VTA was unreachable at the room add; §3.10 gives no words',
-  AddRoomNotAddable: 'backlog 3 ruling 2 (step 7.13): the agent left the addable list between the list and the press',
   AnswersOthersNotSaved: 'backlog 3 ruling 2 (step 7.14): Keyring could not store an "Answers other people" change',
-  AgentsNotInAttributed:
-    'backlog 3 (step 7.13, decided 11-28): agents work in open rooms only; the add is off in an attributed room',
   AnswersOthersPending:
     'backlog 3 ruling 3 (step 7.14): the change is stored, not yet sent; `settings` has no acknowledgement',
   MentionedYouIn_one:
@@ -203,10 +196,6 @@ export const PROPOSED_COPY: Readonly<Record<string, string>> = {
   OwnReadRequestApproved: 'own agent read request (12-06): the card once approved',
   OwnReadRequestDeclined: 'own agent read request (12-06): the card once declined',
   OwnReadRequestNotApproved: 'own agent read request (12-06): an Approve that did not go through; the buttons stay',
-  // Room info's wait (12-06): "Agents in this room" was absent until its answer, and a failed read looked like none.
-  AgentsChecking: 'room info\'s wait (12-06): under "Agents in this room" until the room\'s agents are first read',
-  AgentsCheckFailed:
-    'room info\'s wait (12-06): under "Agents in this room" when they could not be read; pressing it reads again',
 }
 
 /**

@@ -1,7 +1,5 @@
 {
   "about": "The HCP new memory (step 7.27, backlog Section C part U3). Read with agent-connect-screens.json by the screen catalogue, with the same fields. HCP words are the Hcp.<key> ids of hcp/copy.ts, read back through __tests__/fixtures/hcpWordSource.ts. The agent's name and the memory's text are data, not words, so no entry lists them.",
-  "canvas": "docs/plans/agent-connect-plan/canvas/",
-  "kit": "docs/plans/agent-connect-plan/mockups/",
   "states": [
     {
       "id": "hcp-new-memory",
