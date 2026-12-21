@@ -1,0 +1,92 @@
+name: VRC reference
+
+# The reference implementation's own tests (packages/vrc-reference): its unit tests, then its integration suites,
+# where real agents (Credo, each with an Askar store) talk to each other over HTTP on localhost: connection flows,
+# credential issuance, storage and verification, the witnessed flow, and VC 2.0 and Data Integrity conformance.
+# Before this the integration suites ran nowhere in CI: the package's `test` script, the one Framework quality and
+# the framework's full suite run, is the unit tests alone. Advisory: not a required check.
+#
+# The integration suites run one jest process per file (packages/vrc-reference/scripts/run-integration.mjs says why).
+# The ones that run here need nothing outside the runner; the ones that do are left out by name below, each with its
+# reason.
+on:
+  pull_request:
+    # Any base branch, as Code Quality. Deliberately no "edited": this check is not required and is path-filtered, so
+    # a retarget need not re-run it; the next push does.
+    paths:
+      - "packages/vrc-reference/**"
+      # The packages the suites load, each from its build output.
+      - "packages/vrc-contexts/**"
+      - "packages/vrc-shared/**"
+      - "packages/dtg-vocab/**"
+      # captureWitnessedEdgeVsc.test.ts builds its witness credential with witness-server's own builder, which loads
+      # trust-tasks.
+      - "packages/witness-server/**"
+      - "packages/trust-tasks/**"
+      - ".github/workflows/vrc-reference.yml"
+  push:
+    branches: [main]
+    # The same list as pull_request's.
+    paths:
+      - "packages/vrc-reference/**"
+      - "packages/vrc-contexts/**"
+      - "packages/vrc-shared/**"
+      - "packages/dtg-vocab/**"
+      - "packages/witness-server/**"
+      - "packages/trust-tasks/**"
+      - ".github/workflows/vrc-reference.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per pull request and workflow: a newer push cancels the run it supersedes. A push to main is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    runs-on: ubuntu-22.04
+    # Green means the unit tests and every integration suite not left out below passed.
+    name: VRC reference unit and integration tests
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup NodeJS
+        uses: ./.github/workflows/actions/setup-node
+
+      # Which suites the runner below starts, and that a bad exclusion stops it. Needs no install.
+      - name: Integration runner tests
+        run: node --test packages/vrc-reference/scripts/run-integration.test.mjs
+
+      # No dependency cache: the framework's is held to three workflows by scripts/ci/yarn-install.test.mjs. The
+      # install is tried again when it fails (scripts/ci/yarn-install.sh says why): it downloads Askar's library.
+      - name: Install dependencies
+        run: bash scripts/ci/yarn-install.sh
+
+      # The suites load vrc-contexts, vrc-shared, dtg-vocab, trust-tasks and witness-server from their build output.
+      - name: Build the Node-consumed packages
+        run: yarn build:packages
+
+      - name: Unit tests
+        working-directory: packages/vrc-reference
+        run: yarn test --ci
+
+      # Left out by name, each for something this runner does not have. run-integration.mjs refuses a name that
+      # matches no suite, so a renamed suite cannot stay left out, and prints the list at the end of the run.
+      #   connectionMediatedFlow.test.ts          needs a running DIDComm mediator (MEDIATOR_INVITATION_URL); with none it skips itself
+      #   connectionMediatedFlowMultiUse.test.ts  the same
+      #   proofExchange.test.ts                   fetches a JSON-LD context from identity.foundation while it runs
+      - name: Integration tests (one jest process per suite)
+        working-directory: packages/vrc-reference
+        run: >-
+          yarn test:integration --ci
+          --exclude=connectionMediatedFlow.test.ts
+          --exclude=connectionMediatedFlowMultiUse.test.ts
+          --exclude=proofExchange.test.ts
