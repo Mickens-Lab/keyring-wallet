@@ -154,7 +154,7 @@ const CredentialExchangeQueryModal: React.FC = () => {
       <>
         {isOpenIDCredentialRecord(candidate.record) ? <CredentialCardGen credential={candidate.record} /> : null}
         <ThemedText variant="bold" testID={testIdWithKey(`CredentialExchangeQueryName-${index}`)}>
-          {summary.name}
+          {summary.name ?? t('CredentialExchangeQuery.UnnamedCredential')}
         </ThemedText>
         <View style={styles.row}>
           <ThemedText variant="labelSubtitle">{t('CredentialExchangeQuery.Issuer')}</ThemedText>

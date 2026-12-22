@@ -77,6 +77,7 @@ import { withoutBadgeRecords } from '../badges/badgesNotInProofs'
 import {
   credentialExchangeCandidates,
   credentialExchangeChoiceRequired,
+  dcqlValidRecordIds,
   type CredentialExchangeCandidate,
 } from './credentialExchangeMatch'
 import { setupNoPersonChat } from '../agent-chat/noPersonChat'
@@ -2274,7 +2275,8 @@ async function handleInboundCredentialExchangeQuery(
  * doesn't use (see `respondToCredentialExchangeQuery`'s own doc comment).
  * Which records answer, and how, is `credentialExchangeCandidates`
  * (credentialExchangeMatch.ts): every one, never only the first, so the
- * person sees and picks the one that is sent.
+ * person sees and picks the one that is sent. A record is a candidate only
+ * when DCQL's own check accepts it as well (`dcqlValidRecordIds`).
  */
 async function matchDcqlQuery(agent: Agent, dcqlQuery: unknown): Promise<CredentialExchangeCandidate[]> {
   const dcqlService = agent.dependencyManager.container.resolve(DcqlService)
@@ -2283,7 +2285,10 @@ async function matchDcqlQuery(agent: Agent, dcqlQuery: unknown): Promise<Credent
 
   // A community badge is never offered to or sent in a proof: a query only a badge matches has no match.
   const allCredentials = withoutBadgeRecords(await agent.w3cCredentials.getAll())
-  return credentialExchangeCandidates(allCredentials, dcqlQuery)
+  // Offered only when both checks accept it: DCQL read every record (badges too) and can disagree with our matcher,
+  // so a candidate DCQL rejects is dropped, and a badge DCQL accepts is never a candidate to begin with.
+  const dcqlValid = dcqlValidRecordIds(queryResult)
+  return credentialExchangeCandidates(allCredentials, dcqlQuery).filter((candidate) => dcqlValid.has(candidate.id))
 }
 
 /**
