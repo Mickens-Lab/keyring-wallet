@@ -1,5 +1,7 @@
 import { EventEmitter } from 'events'
 
+import type { CredentialExchangeCandidate } from './credentialExchangeMatch'
+
 /**
  * Credential Exchange Query Store
  *
@@ -20,6 +22,17 @@ export interface CredentialExchangeQueryPrompt {
   verifierLabel: string
   /** The verifier's stated reason for asking (payload.purpose, REQUIRED). */
   purpose: string
+  /**
+   * Every credential that answers the query, as the prompt shows them; empty
+   * when none does (the prompt says so, and nothing can be sent).
+   */
+  candidates: CredentialExchangeCandidate[]
+  /**
+   * The person must pick one before Share: more than one answers, or one
+   * answers only because the query names no particular kind of credential.
+   * Otherwise the single candidate is shown as the one that is sent.
+   */
+  choiceRequired: boolean
 }
 
 class CredentialExchangeStore extends EventEmitter {

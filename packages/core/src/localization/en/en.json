@@ -3777,5 +3777,20 @@
     "PreviewBanner": "Example data, for preview only",
     "PreviewBannerBody": "These agents aren't real. Nothing you press here changes anything.",
     "PreviewNotLinked": "Not linked: it shows as its own row."
+  },
+  "CredentialExchangeQuery": {
+    "Title": "Credential request",
+    "Asks": "{{name}} wants to see one of your credentials.",
+    "Reason": "Reason given",
+    "WillShare": "This is the credential that will be shared:",
+    "Choose": "Several of your credentials answer this request. Choose the one to share:",
+    "ChooseAny": "This request doesn't ask for a particular kind of credential, so any of yours could answer it. Choose the one to share:",
+    "Issuer": "Issued by",
+    "Issued": "Issued",
+    "IssuedUnknown": "Not stated",
+    "Requested": "They ask for",
+    "Selected": "Selected",
+    "SelectCredential": "Choose this credential",
+    "NoMatch": "You don't have a credential that answers this request. Nothing will be shared."
   }
 }

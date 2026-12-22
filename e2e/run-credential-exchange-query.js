@@ -12,7 +12,8 @@
  * any peer would (paste an OOB invitation), sends credential-exchange/query
  * asking for a RelationshipCredential, and Alice's app should show the
  * "Credential request" consent prompt (CredentialExchangeQueryModal). This
- * script taps Share and asserts the verifier receives a valid
+ * script taps Share (first choosing the first credential listed, when the
+ * prompt asks for a choice) and asserts the verifier receives a valid
  * credential-exchange/present in reply.
  *
  * Passes clean on a Pixel 8 API 33 emulator + a physical device — see
@@ -131,6 +132,11 @@ try {
 
   const promptShown = await existsTestId(a, "CredentialExchangeQueryShare", 30000);
   if (!promptShown) throw new Error("CredentialExchangeQueryModal never appeared on Alice's device");
+  // The prompt shows the credential that would be shared. When more than one
+  // answers the query, Share stays off until one is tapped: take the first.
+  if (await existsTestId(a, "CredentialExchangeQueryChoose", 2000)) {
+    await tapTestId(a, "CredentialExchangeQueryCandidate-0");
+  }
   await tapTestId(a, "CredentialExchangeQueryShare");
 
   const present = await verifier.waitForPresent(30000);
