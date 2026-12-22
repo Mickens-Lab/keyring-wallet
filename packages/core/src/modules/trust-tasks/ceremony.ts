@@ -854,7 +854,7 @@ export function setupTrustTasksInbound(agent: Agent): void {
     await service.retain(agent.context, document, 'request', context.connectionId)
   }
 
-  // This fork has no conversation with a person (chat/noPersonChat.ts): keyring/chat/1.0 events and the chat
+  // This fork has no conversation with a person (agent-chat/noPersonChat.ts): keyring/chat/1.0 events and the chat
   // capability notice get NO handler here, so the dispatcher answers them as a build without chat does and the
   // other phone stops sending them. A chat event must never be taken and then dropped in silence: either it is
   // handled, or, as here, it is refused. (A person's plain message is deleted as it is stored: that half is

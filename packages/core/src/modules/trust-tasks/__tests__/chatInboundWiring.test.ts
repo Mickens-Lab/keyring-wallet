@@ -1,6 +1,6 @@
 /**
  * setupTrustTasksInbound must NOT take chat from a person: this fork has no conversation with one
- * (chat/noPersonChat.ts). No handler is registered for a keyring/chat/1.0 event or for the chat capability notice,
+ * (agent-chat/noPersonChat.ts). No handler is registered for a keyring/chat/1.0 event or for the chat capability notice,
  * so the dispatcher answers each as a build without chat does, and the other phone stops sending them. What must
  * never happen is a handler that takes a chat event and drops it in silence. (The other half, deleting a person's
  * plain message as it is stored, is wired where the relationship exchange listens: see noPersonChatWiring.test.ts.)
