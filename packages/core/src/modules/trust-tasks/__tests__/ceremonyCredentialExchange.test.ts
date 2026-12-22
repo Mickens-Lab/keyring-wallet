@@ -93,6 +93,11 @@ function makeFakeAgent(options: {
   canBeSatisfied: boolean
   /** The Wallet's credential records, in place of the one relationship credential. */
   records?: unknown[]
+  /**
+   * Record ids Credo's DCQL check rejects. It accepts every other record the Wallet holds, community badges included,
+   * as the real check reads them all.
+   */
+  dcqlRejects?: string[]
 }) {
   const connectionId = 'conn-1'
   const stored: unknown[] = []
@@ -137,24 +142,13 @@ function makeFakeAgent(options: {
       sentMessages.push(outbound.message)
     },
   })
-  const queryResult = { can_be_satisfied: options.canBeSatisfied, credential_matches: {} }
-  const getCredentialsForRequest = jest.fn(async () => queryResult)
-  singletons.set(DcqlService, { getCredentialsForRequest })
-
-  let capturedHandler: ((ctx: unknown) => Promise<unknown>) | undefined
-  singletons.set(DidCommMessageHandlerRegistry, {
-    registerMessageHandler: (handler: { handle: (ctx: unknown) => Promise<unknown> }) => {
-      capturedHandler = handler.handle
-    },
-  })
-
-  const signPresentation = jest.fn(async () => SIGNED_VP)
-  // matchDcqlQuery selects the concrete record directly against
+  // matchDcqlQuery selects the concrete records directly against
   // w3cCredentials.getAll() (not Credo's openid4vc holder API — see that
-  // function's doc comment for why) — only returned when the query is
-  // satisfiable, matching how the real DcqlService/stored-record pairing
-  // behaves.
-  const getAll = jest.fn(async () =>
+  // function's doc comment for why), and keeps those DCQL accepts too. With no
+  // records given, the one relationship credential is held only when the
+  // query is satisfiable, matching how the real DcqlService/stored-record
+  // pairing behaves.
+  const currentRecords = (): unknown[] =>
     options.records
       ? options.records
       : options.canBeSatisfied
@@ -166,7 +160,27 @@ function makeFakeAgent(options: {
             },
           ]
         : []
-  )
+  const rejected = new Set(options.dcqlRejects ?? [])
+  const getCredentialsForRequest = jest.fn(async () => {
+    const valid = currentRecords()
+      .filter((record) => !rejected.has((record as { id: string }).id))
+      .map((record) => ({ record }))
+    return {
+      can_be_satisfied: options.canBeSatisfied,
+      credential_matches: options.canBeSatisfied ? { cred1: { success: true, valid_credentials: valid } } : {},
+    }
+  })
+  singletons.set(DcqlService, { getCredentialsForRequest })
+
+  let capturedHandler: ((ctx: unknown) => Promise<unknown>) | undefined
+  singletons.set(DidCommMessageHandlerRegistry, {
+    registerMessageHandler: (handler: { handle: (ctx: unknown) => Promise<unknown> }) => {
+      capturedHandler = handler.handle
+    },
+  })
+
+  const signPresentation = jest.fn(async () => SIGNED_VP)
+  const getAll = jest.fn(async () => currentRecords())
 
   const agent = {
     context: {},
@@ -424,6 +438,27 @@ describe('a community badge and a credential-exchange query', () => {
     expect(types).not.toContain('OpenBadgeCredential')
   })
 
+  test('a badge DCQL accepts is not offered, nor a credential DCQL rejects: nothing answers', async () => {
+    const badge = badgeRecord()
+    const fake = makeFakeAgent({
+      myDid: 'did:peer:4aaa',
+      theirDid: 'did:peer:4zzz',
+      canBeSatisfied: true,
+      records: [badge, otherRecord],
+      // DCQL accepts the badge (it reads every record) and rejects the other one.
+      dcqlRejects: ['other-1'],
+    })
+    setupTrustTasksInbound(fake.agent)
+    const queryId = 'qqqq6666-3333-4111-8111-111111111111'
+    await deliver(fake.capturedHandlerRef, badgeQuery(queryId), connection(fake))
+
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toMatchObject({ candidates: [] })
+    await respondToCredentialExchangeQuery(fake.agent, queryId, true, 'other-1')
+    await respondToCredentialExchangeQuery(fake.agent, queryId, true, badge.id)
+    expect(fake.sentMessages).toHaveLength(0)
+    expect(fake.signPresentation).not.toHaveBeenCalled()
+  })
+
   test('a badge kept after the prompt was shown is not presented: Share sends nothing', async () => {
     const records: unknown[] = [otherRecord]
     const fake = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz', canBeSatisfied: true, records })
@@ -535,6 +570,36 @@ describe('several credentials answer a credential-exchange query', () => {
 
     expect(fake.sentMessages).toHaveLength(0)
     expect(fake.signPresentation).not.toHaveBeenCalled()
+  })
+
+  test('a credential DCQL rejects is not offered, and Share naming it sends nothing', async () => {
+    const fake = makeFakeAgent({
+      myDid: 'did:peer:4aaa',
+      theirDid: 'did:peer:4zzz',
+      canBeSatisfied: true,
+      records: [relationshipRecord('rel-a', 'did:peer:0zIssuerA'), relationshipRecord('rel-b', 'did:peer:0zIssuerB')],
+      // Our matcher accepts both; DCQL's own check accepts only rel-b.
+      dcqlRejects: ['rel-a'],
+    })
+    setupTrustTasksInbound(fake.agent)
+    const queryId = 'qqqqdddd-1111-4111-8111-111111111111'
+    await deliver(fake.capturedHandlerRef, inboundQuery(queryId), connection(fake))
+
+    const prompt = credentialExchangeStore.getQueryPrompt(queryId)
+    expect(prompt?.candidates.map((c) => c.id)).toEqual(['rel-b'])
+    expect(prompt?.choiceRequired).toBe(false)
+
+    await respondToCredentialExchangeQuery(fake.agent, queryId, true, 'rel-a')
+    expect(fake.sentMessages).toHaveLength(0)
+    expect(fake.signPresentation).not.toHaveBeenCalled()
+
+    // Control: the one both checks accept is sent.
+    const secondId = 'qqqqdddd-2222-4111-8111-111111111111'
+    await deliver(fake.capturedHandlerRef, inboundQuery(secondId), connection(fake))
+    await respondToCredentialExchangeQuery(fake.agent, secondId, true, 'rel-b')
+    expect(fake.sentMessages).toHaveLength(1)
+    const [presented] = presentedIssuers(fake)
+    expect(presented).toContain('did:peer:0zIssuerB')
   })
 
   test('a query naming only VerifiableCredential asks the person to choose, even with one credential', async () => {

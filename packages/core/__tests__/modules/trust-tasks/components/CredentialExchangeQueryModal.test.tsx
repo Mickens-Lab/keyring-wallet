@@ -4,12 +4,14 @@
  * credential, nothing is chosen for the person: Share stays off until they tap one, and sends the one tapped. With
  * none, the sheet says so and can only be closed. Decline sends nothing.
  */
+import { W3cCredentialRecord } from '@credo-ts/core'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import React from 'react'
 
 import { useAgent } from '@bifold/react-hooks'
 
 import CredentialExchangeQueryModal from '../../../../src/modules/trust-tasks/components/CredentialExchangeQueryModal'
+import { credentialExchangeSummary } from '../../../../src/modules/trust-tasks/components/credentialExchangeSummary'
 import type { CredentialExchangeCandidate } from '../../../../src/modules/trust-tasks/credentialExchangeMatch'
 import {
   credentialExchangeStore,
@@ -116,6 +118,43 @@ describe('one credential answers', () => {
     expect(textOf(tree, 'CredentialExchangeQueryName-0')).toBe('Library card credential')
     expect(textOf(tree, 'CredentialExchangeQueryIssuer-0')).toBe('did:example:library')
     expect(String(textOf(tree, 'CredentialExchangeQueryIssued-0'))).toMatch(/2025/)
+  })
+})
+
+describe('a credential with no name of its own', () => {
+  const unnamedJson = {
+    '@context': ['https://www.w3.org/ns/credentials/v2'],
+    type: ['VerifiableCredential'],
+    issuer: 'did:example:someone',
+    credentialSubject: { id: 'did:example:me' },
+  }
+
+  test("is named in the reader's language, not with a fixed English word", () => {
+    setPrompt({ candidates: [candidate('rec-unnamed', { type: ['VerifiableCredential'], issuer: 'did:example:x' })] })
+    const tree = show()
+    expect(textOf(tree, 'CredentialExchangeQueryName-0')).toBe('CredentialExchangeQuery.UnnamedCredential')
+  })
+
+  test("read through the Wallet's display, its generic English name is not taken as a name", () => {
+    const record = new W3cCredentialRecord({ credentialInstances: [{ credential: unnamedJson as never }], tags: {} })
+    const summary = credentialExchangeSummary({
+      id: record.id,
+      record,
+      credentialJson: unnamedJson,
+      requestedClaims: [],
+      generic: false,
+    })
+    expect(summary.name).toBeUndefined()
+    expect(summary.issuer).toBe('did:example:someone')
+  })
+
+  test('control: a credential with a name of its own keeps it, through the display too', () => {
+    const named = { ...unnamedJson, name: 'Gym pass' }
+    const record = new W3cCredentialRecord({ credentialInstances: [{ credential: named as never }], tags: {} })
+    expect(
+      credentialExchangeSummary({ id: record.id, record, credentialJson: named, requestedClaims: [], generic: false })
+        .name
+    ).toBe('Gym pass')
   })
 })
 

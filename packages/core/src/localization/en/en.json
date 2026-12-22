@@ -3791,6 +3791,7 @@
     "Requested": "They ask for",
     "Selected": "Selected",
     "SelectCredential": "Choose this credential",
-    "NoMatch": "You don't have a credential that answers this request. Nothing will be shared."
+    "NoMatch": "You don't have a credential that answers this request. Nothing will be shared.",
+    "UnnamedCredential": "Unnamed credential"
   }
 }

@@ -3674,6 +3674,7 @@
     "Requested": "Informações pedidas",
     "Selected": "Selecionada",
     "SelectCredential": "Escolher esta credencial",
-    "NoMatch": "Você não tem nenhuma credencial que atenda a este pedido. Nada será compartilhado."
+    "NoMatch": "Você não tem nenhuma credencial que atenda a este pedido. Nada será compartilhado.",
+    "UnnamedCredential": "Credencial sem nome"
   }
 }

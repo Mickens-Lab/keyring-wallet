@@ -9,6 +9,7 @@ import { ClaimFormat } from '@credo-ts/core'
 import {
   credentialExchangeCandidates,
   credentialExchangeChoiceRequired,
+  dcqlValidRecordIds,
   valuesAtClaimPath,
 } from '../credentialExchangeMatch'
 
@@ -137,6 +138,28 @@ describe('the claims a query names', () => {
     expect(ids(credentialExchangeCandidates([alice, bob], q))).toEqual(['m2'])
   })
 
+  test('a claim held as a list answers when one of its elements is a value the query lists', () => {
+    const tagged = record('t1', [VC, MEMBERSHIP], { tags: ['x'], roles: ['member', 'editor'] })
+    const one = query([[VC, MEMBERSHIP]], { claims: [{ path: ['credentialSubject', 'tags'], values: ['x'] }] })
+    expect(ids(credentialExchangeCandidates([tagged], one))).toEqual(['t1'])
+    const several = query([[VC, MEMBERSHIP]], {
+      claims: [{ path: ['credentialSubject', 'roles'], values: ['editor'] }],
+    })
+    expect(ids(credentialExchangeCandidates([tagged], several))).toEqual(['t1'])
+    // Control: a list holding none of the values does not answer.
+    const other = query([[VC, MEMBERSHIP]], { claims: [{ path: ['credentialSubject', 'tags'], values: ['y'] }] })
+    expect(credentialExchangeCandidates([tagged], other)).toEqual([])
+  })
+
+  test('claim values compare strictly: no conversion between text, numbers and lists of them', () => {
+    const numbers = record('n1', [VC, MEMBERSHIP], { level: 1, levels: [1], code: '1' })
+    const asText = (path: string) =>
+      query([[VC, MEMBERSHIP]], { claims: [{ path: ['credentialSubject', path], values: ['1'] }] })
+    expect(credentialExchangeCandidates([numbers], asText('level'))).toEqual([])
+    expect(credentialExchangeCandidates([numbers], asText('levels'))).toEqual([])
+    expect(ids(credentialExchangeCandidates([numbers], asText('code')))).toEqual(['n1'])
+  })
+
   test('claim_sets: one set held is enough, and its claims are the ones listed', () => {
     const q = query([[VC, MEMBERSHIP]], {
       claims: [
@@ -162,5 +185,27 @@ describe('the claims a query names', () => {
     expect(valuesAtClaimPath(json, ['list', 1])).toEqual([20])
     expect(valuesAtClaimPath(json, ['list', null])).toEqual([10, 20])
     expect(valuesAtClaimPath(json, ['missing'])).toEqual([])
+  })
+})
+
+describe("the records Credo's DCQL check accepts", () => {
+  test('the ids of every valid credential of every credential query', () => {
+    const result = {
+      can_be_satisfied: true,
+      credential_matches: {
+        q1: { success: true, valid_credentials: [{ record: { id: 'a' } }, { record: { id: 'b' } }] },
+        q2: { success: true, valid_credentials: [{ record: { id: 'c' } }] },
+        q3: { success: false, failed_credentials: [{ record: { id: 'd' } }] },
+      },
+    }
+    expect([...dcqlValidRecordIds(result)].sort()).toEqual(['a', 'b', 'c'])
+  })
+
+  test('a result with no matches, or not a result at all, accepts nothing', () => {
+    expect(dcqlValidRecordIds({ can_be_satisfied: false, credential_matches: {} }).size).toBe(0)
+    expect(dcqlValidRecordIds(undefined).size).toBe(0)
+    expect(dcqlValidRecordIds({ credential_matches: { q1: { valid_credentials: [{ record: {} }, null] } } }).size).toBe(
+      0
+    )
   })
 })

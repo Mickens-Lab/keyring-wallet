@@ -15,7 +15,8 @@
  * it even when it is the only one.
  *
  * The records given are the ones a request may be answered with: the caller has already taken out community badges
- * (modules/badges/badgesNotInProofs).
+ * (modules/badges/badgesNotInProofs). The caller also keeps only the candidates Credo's DCQL check accepts
+ * (`dcqlValidRecordIds`), so a credential is offered only when both checks accept it.
  *
  * @module trust-tasks/credentialExchangeMatch
  */
@@ -107,7 +108,11 @@ const claimHeld = (credential: Record<string, unknown>, claim: DcqlClaim): boole
   const values = valuesAtClaimPath(credential, claim.path)
   if (values.length === 0) return false
   if (!Array.isArray(claim.values) || claim.values.length === 0) return true
-  return values.some((v) => claim.values?.some((wanted) => wanted === v))
+  // A JSON-LD property may hold one value or a list of them: a list answers when one of its elements is a value the
+  // query lists. Strict equality either way, no conversion between types.
+  return values.some((v) =>
+    claim.values?.some((wanted) => (Array.isArray(v) ? v.some((element) => element === wanted) : v === wanted))
+  )
 }
 
 /** The claims of `query` this credential answers it with, or undefined when it does not hold them. */
@@ -207,4 +212,23 @@ export function credentialExchangeCandidates(
  */
 export function credentialExchangeChoiceRequired(candidates: readonly CredentialExchangeCandidate[]): boolean {
   return candidates.length > 1 || candidates.some((candidate) => candidate.generic)
+}
+
+/**
+ * The ids of the records Credo's DCQL check accepts for any of the query's credential queries
+ * (`DcqlService.getCredentialsForRequest`: each `credential_matches` entry's `valid_credentials`). Read over every
+ * record the Wallet holds, community badges included: the caller keeps a candidate only when it is in this set too.
+ */
+export function dcqlValidRecordIds(queryResult: unknown): Set<string> {
+  const ids = new Set<string>()
+  const matches = object(object(queryResult)?.credential_matches)
+  for (const match of Object.values(matches ?? {})) {
+    const valid = object(match)?.valid_credentials
+    if (!Array.isArray(valid)) continue
+    for (const credential of valid) {
+      const id = object(object(credential)?.record)?.id
+      if (typeof id === 'string' && id.length > 0) ids.add(id)
+    }
+  }
+  return ids
 }
