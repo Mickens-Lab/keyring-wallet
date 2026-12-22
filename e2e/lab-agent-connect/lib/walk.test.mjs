@@ -41,8 +41,7 @@ const byId = (plan) => new Map(plan.map((p) => [p.id, p]));
 test("the lab walk without a community: every state of a community manifest waits on it, and none is walked", () => {
   const plan = planLabWalk(manifests(), { paired: true, persona: true, community: false });
   const ofCommunity = plan.filter((p) => p.manifest in COMMUNITY_MANIFESTS);
-  // Ten since the rooms were removed (the mention, "Answers other people" and acting-as manifests); the rooms' own
-  // manifests held the rest.
+  // Ten since the rooms were removed (the mention, "Answers other people" and acting-as manifests).
   assert.ok(ofCommunity.length >= 10);
   for (const p of ofCommunity) {
     assert.equal(p.status, "waits", p.id);
@@ -50,11 +49,6 @@ test("the lab walk without a community: every state of a community manifest wait
     assert.equal(p.steps, undefined);
   }
   assert.equal(byId(plan).get("revoke").status, "waits");
-  // What is left of the rooms' manifests does not wait on a community: no screen opens it, with one or without.
-  for (const id of ["agent-sheet-own", "what-it-remembers"]) {
-    assert.equal(byId(plan).get(id).status, "notReached", id);
-    assert.match(byId(plan).get(id).reason, /no screen opens it now/, id);
-  }
 });
 
 test("the lab walk with an agent paired: the states it makes reachable are walked by their routes", () => {
@@ -147,11 +141,11 @@ const PLAN = [
   { id: "connect-name", manifest: "agent-connect-screens.json", frame: "05.png", status: "walk" },
   { id: "list", manifest: "agent-connect-screens.json", frame: "12.png", status: "walk" },
   {
-    id: "room-agents",
-    manifest: "agent-connect-screens.rooms.json",
-    frame: "30.png",
+    id: "agent-chat-mention",
+    manifest: "agent-connect-screens.mention.json",
+    frame: "27.png",
     status: "waits",
-    reason: `${LAB_COMMUNITY_WAITS}: a room in the community (step 7.13)`,
+    reason: `${LAB_COMMUNITY_WAITS}: a mention in a room of the community (step 7.14)`,
   },
   { id: "number", manifest: "agent-connect-screens.json", frame: "07.png", status: "notReached", reason: "a connected agent" },
   { id: "details", manifest: "agent-connect-screens.json", frame: "13.png", status: "walk" },
@@ -166,7 +160,7 @@ test("the rows: reached only when reached in this run; a community row waits; a 
   const rows = walkRows(PLAN, RESULTS);
   assert.deepEqual(rows.map((r) => r.kind), ["reached", "failed", "waits", "notReached", "stopped", "stopped"]);
   assert.deepEqual(tally(rows), { reached: 1, failed: 1, waits: 1, notReached: 1, stopped: 2 });
-  assert.equal(rows[2].outcome, `${LAB_COMMUNITY_WAITS}: a room in the community (step 7.13)`);
+  assert.equal(rows[2].outcome, `${LAB_COMMUNITY_WAITS}: a mention in a room of the community (step 7.14)`);
   assert.equal(rows[3].outcome, "not reached: a connected agent");
 });
 
@@ -206,7 +200,7 @@ test("the companion records each row, the pairing that waited, and never a waiti
     text,
     /\| `connect-name` \| `agent-connect-screens\.json` \| 05\.png \| \[walk-connect-name\.png\]\(\.\/walk-2026-11-30-bam\/walk-connect-name\.png\) \| \*\*reached\*\* \|/,
   );
-  assert.match(text, /\| `room-agents` .* \| waits on the local lab community: a room in the community \(step 7\.13\) \|/);
+  assert.match(text, /\| `agent-chat-mention` .* \| waits on the local lab community: a mention in a room of the community \(step 7\.14\) \|/);
   assert.match(text, /failed: no AgentRow \\\| in 60s/, "a pipe in an outcome is escaped");
   assert.match(text, /\| `settings-my-vta` \(not in the catalogue: the My VTA row, frame 20\) \| \(none\)/);
   assert.match(text, /The pairing:\nwaits on the local lab community \(the phone holds no persona\)\./);

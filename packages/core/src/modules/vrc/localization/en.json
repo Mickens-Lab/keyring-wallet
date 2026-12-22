@@ -38,25 +38,6 @@
     "WitnessSession": "Session",
     "WitnessDate": "Date"
   },
-  "Connections": {
-    "EmptyList": "No connections yet",
-    "PeopleAndOrganizations": "Chat connections with people and organizations appear here.",
-    "WhatAreConnections": "What are Connections?"
-  },
-  "WhatAreConnections": {
-    "Title": "What are Connections?",
-    "Preamble": "Connections are secure messaging channels with people and organizations.\n\nUnlike Contacts (which are relationship credentials stored in your wallet), Connections enable real-time chat and credential exchange.\n\nWith connections, you can:",
-    "ListItemDirectMessage": "Send and receive secure messages",
-    "ListItemReceiveOffers": "Receive credential offers",
-    "ListItemProofRequests": "Respond to proof requests",
-    "ListItemNotifications": "Get real-time notifications",
-    "DifferenceFromContacts": "Connections are different from Contacts. Contacts are formal relationships represented by credentials that you store in your wallet.",
-    "ManageConnections": "You can manage your connections from",
-    "MessagesLink": "Messages"
-  },
-  "ContactDetails": {
-    "ViewMessages": "View Messages"
-  },
   "WhatAreContacts": {
     "Title": "What are Contacts?",
     "Preamble": "Contacts are relationship credentials stored in your wallet that represent formal connections with people and organizations.\n\nUnlike messaging connections, Contacts are verifiable credentials that prove your relationship with the issuer.\n\nWith contacts, you can:",

@@ -465,7 +465,6 @@
   },
   "Contacts": {
     "EmptyList": "Seus Contatos esta vazio!",
-    "TypeHere": "Enviar mensagem para este contato...",
     "PeopleAndOrganizations": "Pessoas e organizações com as quais você interagiu estão listadas aqui.",
     "WhatAreContacts": "O que são Contatos?",
     "AddContact": "Adicionar um Contato",
@@ -2882,9 +2881,7 @@
     "ContinuityNotNow": "Agora não"
   },
   "Rooms": {
-    "AgentBadge": "Agente de IA",
-    "CopyId": "Copiar ID",
-    "IdCopied": "Copiado"
+    "AgentBadge": "Agente de IA"
   },
   "ConfirmItsYou": {
     "SafetyTitle": "Segurança",
@@ -3553,14 +3550,7 @@
     "DeleteMemoryRecordsLeft_many": "Excluída. {{count}} agentes ainda a listam até o Keyring verificar de novo.",
     "UnnamedAgent": "um agente sem nome",
     "WhatItRemembers": "Do que {{name}} se lembra",
-    "WhatItRemembersBody": "{{name}} só pode usar estas memórias: {{names}}, quando você conversa com ele. Ele não usa memórias quando responde em uma sala. Seu VTA o limita a elas.",
-    "WhatItRemembersBodyInRooms": "{{name}} só pode usar estas memórias: {{names}}, quando você conversa com ele. Ele não usa memórias quando responde em uma sala.",
-    "WhatItRemembersRoomAccess": "Como ele está nas suas salas, seu VTA também o deixa ler e alterar o que você guarda como {{persona}} (\"{{context}}\"). Ele não usa isso para responder nas salas.",
-    "WhatItRemembersRoomAccessPersona": "Como ele está nas suas salas, seu VTA também o deixa ler e alterar o que você guarda como {{persona}}. Ele não usa isso para responder nas salas.",
-    "WhatItRemembersNone": "{{name}} não pode usar nenhuma das suas memórias.",
-    "ConnectAnotherAgent": "Conectar outro agente",
     "MemoryIsText": "A memória é guardada como texto no seu VTA. Não é um lugar para segredos.",
-    "MentionAs": "Mencione-o como @{{handle}}.",
     "MentionInRooms": "Em uma sala, digite @{{handle}} para pedir a ele.",
     "RunsOn": "Ele diz que funciona com {{product}}.",
     "RunsOnModel": "Ele diz que funciona com {{model}} ({{product}}).",
@@ -3584,13 +3574,6 @@
     "AnswersOnBody": "Qualquer pessoa em uma sala poderá então pedir que ele faça coisas, mencionando-o. Ele pode ser enganado para publicar por você, e seu celular não pode impedir isso. Ele também pode repetir o que você pediu a ele em outra sala.",
     "TurnOn": "Ligar",
     "KeepItOff": "Manter desligado",
-    "VerifiedFromDelegation": "Verificado pela sua credencial de delegação",
-    "NotMemberPostsWith": "Não é membro desta comunidade. Publica aqui com permissão de {{owner}}.",
-    "ItsIdentity": "Sua identidade: {{did}}",
-    "VerifiedName": "Nome verificado: {{name}}",
-    "NoVerifiedName": "Nenhum nome verificado",
-    "CallsItself": "chama a si mesmo de {{name}}",
-    "OwnerUnknown": "O Keyring não consegue saber a quem ele pertence.",
     "CanUseEveryRoomAs": "Ele pode usar todas as salas abertas em que você está como {{persona}}.",
     "ActionGone": "Este agente não está mais neste celular, então nada mudou.",
     "ActionNotOffered": "Isso não está mais disponível para \"{{name}}\".",

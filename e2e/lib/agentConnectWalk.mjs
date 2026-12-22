@@ -89,7 +89,6 @@ export const NEEDS = {
   personas: "a lab VTA with two personas, so the form asks which one",
   p1Lab: "the P1 lab (P1_GIVEN) and WALK_P1=1: a P1 route, not run in the P0 walk",
   pluginReport: "the plugin's mention report (RM4, keyring/agent/mention-report/1.0), which no plugin sends yet",
-  noWayIn: "a way in: a room's screens opened this view (room info, the members tab's sheet), the rooms are removed, and no screen opens it now",
 };
 
 /**
@@ -153,16 +152,9 @@ export const REACH = {
   "agent-list-answers": { route: "aiAgents", p1: true, given: ["agent"] },
   "answers-not-offered": { needs: "failure", note: "the plugin's hook check failed (D23); fb answers offered today" },
   "answers-pending": { needs: "failure", note: "the agent unreachable when the setting changes, so the change waits unsent" },
-  // agent-connect-screens.members.json: the agent's identity sheet
-  "agent-sheet-own": { needs: "noWayIn" },
-  "other-agent-verified": { needs: "noWayIn" },
-  "other-agent-unknown": { needs: "noWayIn" },
   // agent-connect-screens.mention.json
   "agent-chat-mention": { needs: "pluginReport" },
   "agent-chat-mention-replied": { needs: "pluginReport" },
-  // agent-connect-screens.rooms.json: "What it remembers"
-  "what-it-remembers": { needs: "noWayIn" },
-  "what-it-remembers-none": { needs: "noWayIn" },
 };
 
 /**
@@ -242,9 +234,7 @@ export function planWalk(manifests, reach = REACH, extras = EXTRAS, routes = ROU
 export const LAB_COMMUNITY_WAITS = "waits on the local lab community";
 
 /**
- * The manifests whose every state is about a community: its rooms, or the personas joining one gives. The rooms' own
- * manifests are not here: what is left of them (the agent's identity sheet, "What it remembers") has no way in, with
- * or without a community (NEEDS.noWayIn).
+ * The manifests whose every state is about a community: its rooms, or the personas joining one gives.
  */
 export const COMMUNITY_MANIFESTS = {
   "agent-connect-screens.mention.json": "a mention in a room of the community (step 7.14)",

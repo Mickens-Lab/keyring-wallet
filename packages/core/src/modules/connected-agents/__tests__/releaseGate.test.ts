@@ -2692,8 +2692,8 @@ describe("the release gate's credential conditions (7.23, K23-f)", () => {
           lang,
           Object.keys((locales[lang] as { ConnectedAgents?: object }).ConnectedAgents ?? {}).length > 0,
         ]).toEqual([lang, true])
-      // Control: the condition reads credential strings in each file (3 today: VerifiedFromDelegation,
-      // ExtendNoCredential, KeepNoCredential), so strings moved or renamed away do not leave it reading none.
+      // Control: the condition reads credential strings in each file (2 today: ExtendNoCredential,
+      // KeepNoCredential), so strings moved or renamed away do not leave it reading none.
       const read = Object.fromEntries(LOCALES.map((lang) => [lang, credentialStringsRead(locales[lang]) ?? []]))
       for (const lang of LOCALES) expect([lang, read[lang].length > 0]).toEqual([lang, true])
       // Once U23-0's keys land (any one of them in any file), every one of them is read in all three files.

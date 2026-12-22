@@ -537,7 +537,6 @@
   },
   "Contacts": {
     "EmptyList": "Your Contacts is empty!",
-    "TypeHere": "Message this contact...",
     "PeopleAndOrganizations": "People and organizations you've interacted with are listed here.",
     "WhatAreContacts": "What are Contacts?",
     "AddContact": "Add Contact",
@@ -3008,9 +3007,7 @@
     "ContinuityNotNow": "Not now"
   },
   "Rooms": {
-    "AgentBadge": "AI agent",
-    "CopyId": "Copy ID",
-    "IdCopied": "Copied"
+    "AgentBadge": "AI agent"
   },
   "ConfirmItsYou": {
     "SafetyTitle": "Safety",
@@ -3672,14 +3669,7 @@
     "DeleteMemoryRecordsLeft_other": "Deleted. {{count}} agents still list it until Keyring checks again.",
     "UnnamedAgent": "an agent with no name",
     "WhatItRemembers": "What {{name}} remembers",
-    "WhatItRemembersBody": "{{name}} can use only these memories: {{names}}, when you chat with it. It doesn't use memories when it answers in a room. Your VTA keeps it to them.",
-    "WhatItRemembersBodyInRooms": "{{name}} can use only these memories: {{names}}, when you chat with it. It doesn't use memories when it answers in a room.",
-    "WhatItRemembersRoomAccess": "Because it's in your rooms, your VTA also lets it read and change what you keep as {{persona}} (\"{{context}}\"). It doesn't use that to answer in rooms.",
-    "WhatItRemembersRoomAccessPersona": "Because it's in your rooms, your VTA also lets it read and change what you keep as {{persona}}. It doesn't use that to answer in rooms.",
-    "WhatItRemembersNone": "{{name}} can't use any of your memories.",
-    "ConnectAnotherAgent": "Connect another agent",
     "MemoryIsText": "Memory is stored as text on your VTA. It is not a place for secrets.",
-    "MentionAs": "Mention it as @{{handle}}.",
     "MentionInRooms": "In a room, type @{{handle}} to ask it.",
     "RunsOn": "It says it runs on {{product}}.",
     "RunsOnModel": "It says it runs on {{model}} ({{product}}).",
@@ -3702,13 +3692,6 @@
     "AnswersOnBody": "Anyone in a room can then ask it to do things by mentioning it. It could be tricked into posting for you, and your phone cannot prevent that. It could also repeat what you asked it in another room.",
     "TurnOn": "Turn on",
     "KeepItOff": "Keep it off",
-    "VerifiedFromDelegation": "Verified from its delegation credential",
-    "NotMemberPostsWith": "Not a member of this community. Posts here with permission from {{owner}}.",
-    "ItsIdentity": "Its identity: {{did}}",
-    "VerifiedName": "Verified name: {{name}}",
-    "NoVerifiedName": "No verified name",
-    "CallsItself": "calls itself {{name}}",
-    "OwnerUnknown": "Keyring can't tell who this belongs to.",
     "CanUseEveryRoomAs": "It can use every open room you're in as {{persona}}.",
     "ActionGone": "This agent is no longer on this phone, so nothing changed.",
     "ActionNotOffered": "This isn't available for \"{{name}}\" any more.",

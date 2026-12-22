@@ -21,7 +21,7 @@
         },
         {
           "what": "the sheet's head: the avatar, the name with \"AI agent\", \"Belongs to Ada\" and \"Mention it as\"",
-          "why": "part T4's AgentIdentityBody draws the head of the own-agent sheet and this card under it"
+          "why": "the own-agent sheet that drew this head was removed with the rooms; this state is the setting's card alone"
         },
         {
           "what": "\"What others see\" outside the card",

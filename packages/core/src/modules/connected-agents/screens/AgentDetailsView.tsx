@@ -120,7 +120,7 @@ export interface AgentDetailsViewProps {
 
 export type { AgentActionLine, AgentActionLineKey, AgentActionName } from '../components/AgentActionNotice'
 
-/** Names are shown as typed: i18next's escaping would print an apostrophe as &#39; (as AgentIdentityBody does). */
+/** Names are shown as typed: i18next's escaping would print an apostrophe as &#39;. */
 const RAW = { interpolation: { escapeValue: false } }
 
 const styles = StyleSheet.create({

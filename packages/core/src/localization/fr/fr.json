@@ -510,7 +510,6 @@
   },
   "Contacts": {
     "EmptyList": "Vos Contacts sont vides!",
-    "TypeHere": "Envoyer un message à ce contact...",
     "PeopleAndOrganizations": "Les personnes et les organisations avec lesquelles vous avez interagi sont répertoriées ici.",
     "WhatAreContacts": "Qu'est-ce que les Contacts?",
     "AddContact": "Ajouter un Contact",
@@ -2964,9 +2963,7 @@
     "ContinuityNotNow": "Pas maintenant"
   },
   "Rooms": {
-    "AgentBadge": "Agent IA",
-    "CopyId": "Copier l'identifiant",
-    "IdCopied": "Copié"
+    "AgentBadge": "Agent IA"
   },
   "ConfirmItsYou": {
     "SafetyTitle": "Sécurité",
@@ -3635,14 +3632,7 @@
     "DeleteMemoryRecordsLeft_many": "Supprimée. {{count}} agents la mentionnent encore jusqu'à la prochaine vérification de Keyring.",
     "UnnamedAgent": "un agent sans nom",
     "WhatItRemembers": "Ce dont {{name}} se souvient",
-    "WhatItRemembersBody": "{{name}} ne peut utiliser que ces mémoires : {{names}}, quand vous discutez avec lui. Il n'utilise pas de mémoires quand il répond dans un salon. Votre VTA le limite à celles-ci.",
-    "WhatItRemembersBodyInRooms": "{{name}} ne peut utiliser que ces mémoires : {{names}}, quand vous discutez avec lui. Il n'utilise pas de mémoires quand il répond dans un salon.",
-    "WhatItRemembersRoomAccess": "Comme il est dans vos salons, votre VTA lui permet aussi de lire et de modifier ce que vous gardez en tant que {{persona}} (« {{context}} »). Il ne s'en sert pas pour répondre dans les salons.",
-    "WhatItRemembersRoomAccessPersona": "Comme il est dans vos salons, votre VTA lui permet aussi de lire et de modifier ce que vous gardez en tant que {{persona}}. Il ne s'en sert pas pour répondre dans les salons.",
-    "WhatItRemembersNone": "{{name}} ne peut utiliser aucune de vos mémoires.",
-    "ConnectAnotherAgent": "Connecter un autre agent",
     "MemoryIsText": "La mémoire est stockée sous forme de texte sur votre VTA. Ce n'est pas un endroit pour les secrets.",
-    "MentionAs": "Mentionnez-le avec @{{handle}}.",
     "MentionInRooms": "Dans un salon, tapez @{{handle}} pour lui demander.",
     "RunsOn": "Il dit fonctionner avec {{product}}.",
     "RunsOnModel": "Il dit fonctionner avec {{model}} ({{product}}).",
@@ -3666,13 +3656,6 @@
     "AnswersOnBody": "N'importe qui dans un salon pourra alors lui demander de faire des choses en le mentionnant. Il pourrait être manipulé pour publier à votre place, et votre téléphone ne peut pas l'empêcher. Il pourrait aussi répéter ce que vous lui avez demandé dans un autre salon.",
     "TurnOn": "Activer",
     "KeepItOff": "Laisser désactivé",
-    "VerifiedFromDelegation": "Vérifié à partir de son attestation de délégation",
-    "NotMemberPostsWith": "N'est pas membre de cette communauté. Publie ici avec la permission de {{owner}}.",
-    "ItsIdentity": "Son identité : {{did}}",
-    "VerifiedName": "Nom vérifié : {{name}}",
-    "NoVerifiedName": "Aucun nom vérifié",
-    "CallsItself": "se fait appeler {{name}}",
-    "OwnerUnknown": "Keyring ne peut pas savoir à qui il appartient.",
     "CanUseEveryRoomAs": "Il peut utiliser tous les salons ouverts où vous êtes en tant que {{persona}}.",
     "ActionGone": "Cet agent n'est plus sur ce téléphone, donc rien n'a changé.",
     "ActionNotOffered": "Ce n'est plus possible pour « {{name}} ».",
