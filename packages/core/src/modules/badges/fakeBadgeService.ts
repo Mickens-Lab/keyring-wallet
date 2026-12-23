@@ -4,7 +4,7 @@
  *
  * @module badges/fakeBadgeService
  */
-import type { BadgeService, BadgeSummary, MyBadges, WallBadge } from './types'
+import type { BadgeService, BadgeSummary, MyBadges } from './types'
 
 const COMMUNITY = 'did:webvh:example:community'
 
@@ -26,7 +26,7 @@ const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 
 export function createFakeBadgeService(
-  overrides: { mine?: MyBadges | 'notServed'; wall?: WallBadge[] | 'notServed' | 'hidden' } = {}
+  overrides: { mine?: MyBadges | 'notServed' } = {}
 ): BadgeService & { accepted: string[]; declined: string[] } {
   const accepted: string[] = []
   const declined: string[] = []
@@ -63,8 +63,6 @@ export function createFakeBadgeService(
     decline: async (_c, awardId) => {
       declined.push(awardId)
     },
-    wall: async () =>
-      overrides.wall ?? [{ ...FAKE_BADGES.helper, count: 1, since: '2026-11-10T12:00:00Z', pinned: true }],
     show: async (_c, badgeId) => Object.values(FAKE_BADGES).find((b) => b.badgeId === badgeId) ?? 'notServed',
     image: async () => PIXEL,
   }

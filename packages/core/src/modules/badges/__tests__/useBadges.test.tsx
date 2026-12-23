@@ -2,7 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react-native'
 
 import { MEMBER_BADGES } from '../badgesSwitch'
 import { createFakeBadgeService } from '../fakeBadgeService'
-import { resetBadgeService, setBadgeServiceForTests, useMemberWall, useMyBadges } from '../useBadges'
+import { resetBadgeService, setBadgeServiceForTests, useMyBadges } from '../useBadges'
 
 // The shared navigation mock runs the focus callback, then its cleanup, on every render.
 jest.mock('../agentBadgesBackend', () => ({ createAgentBadgesBackend: jest.fn() }))
@@ -48,29 +48,5 @@ describe('useMyBadges', () => {
     MEMBER_BADGES.remoteOff = true
     const { result } = renderHook(() => useMyBadges(COMMUNITY))
     expect(result.current).toMatchObject({ served: false, loading: false, badges: undefined })
-  })
-})
-
-describe('useMemberWall', () => {
-  it('with no entry: not served, reading nothing', () => {
-    const fake = createFakeBadgeService()
-    const wall = jest.spyOn(fake, 'wall')
-    setBadgeServiceForTests(fake)
-    const { result } = renderHook(() => useMemberWall(COMMUNITY, undefined))
-    expect(result.current).toEqual({ state: 'notServed' })
-    expect(wall).not.toHaveBeenCalled()
-  })
-
-  it('shows the wall the community shows', async () => {
-    setBadgeServiceForTests(createFakeBadgeService())
-    const { result } = renderHook(() => useMemberWall(COMMUNITY, 'dir_x'))
-    await waitFor(() => expect(result.current.state).toBe('shown'))
-    expect(result.current.wall?.map((b) => b.name)).toEqual(['Helper'])
-  })
-
-  it('a wall it may not see reads as hidden', async () => {
-    setBadgeServiceForTests(createFakeBadgeService({ wall: 'hidden' }))
-    const { result } = renderHook(() => useMemberWall(COMMUNITY, 'dir_x'))
-    await waitFor(() => expect(result.current.state).toBe('hidden'))
   })
 })

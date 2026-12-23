@@ -3398,7 +3398,6 @@
     "KudosTotal_other": "{{count}} kudos de membres",
     "KudosOne": "{{name}}, {{count}}",
     "KudosIn": "Kudos de membres de {{community}}",
-    "TheyEarned": "Sur sa fiche : {{line}}",
     "Reading": "Lecture du badge",
     "ReadFailed": "Keyring n'a pas pu lire ce badge auprès de la communauté. Réessayez.",
     "TryAgain": "Réessayer",

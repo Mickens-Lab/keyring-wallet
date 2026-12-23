@@ -177,7 +177,6 @@ export type MyAgentStackParams = {
     communityDid: string
     badgeId: string
     name: string
-    whose: 'mine' | 'theirs'
     count?: number
     since?: string
     latestAt?: string

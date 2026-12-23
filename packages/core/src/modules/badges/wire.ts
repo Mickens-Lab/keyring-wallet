@@ -1,6 +1,6 @@
 /**
  * The member badge Trust Tasks a holder sends, and parsers for what comes back: `vtc/badges/{mine/list, mine/accept,
- * mine/decline, wall/show, show, images/get}/0.1`, read from the specs at trust-tasks-tf 4fddc096a (VTC v0.27.0 on).
+ * mine/decline, show, images/get}/0.1`, read from the specs at trust-tasks-tf 4fddc096a (VTC v0.27.0 on).
  * Only holder tasks are here: the app never sends an owner's or an administrator's, and never `awards/share`.
  *
  * The parsers accept only what the specs define and drop anything else, so a malformed or hostile answer can at worst
@@ -13,7 +13,7 @@ import { toInertText } from '../../utils/inertText'
 
 import { parsePicture, pictureOf } from './picture'
 
-import type { BadgeOffer, BadgeSummary, HeldBadge, MyBadges, WallBadge } from './types'
+import type { BadgeOffer, BadgeSummary, HeldBadge, MyBadges } from './types'
 
 const SPEC = 'https://trusttasks.org/spec/vtc/badges/'
 
@@ -25,7 +25,6 @@ export const BADGE_TASK = {
   mineList: `${SPEC}mine/list/0.1`,
   mineAccept: `${SPEC}mine/accept/0.1`,
   mineDecline: `${SPEC}mine/decline/0.1`,
-  wallShow: `${SPEC}wall/show/0.1`,
   show: `${SPEC}show/0.1`,
   imagesGet: `${SPEC}images/get/0.1`,
 } as const
@@ -138,26 +137,6 @@ export function parseMine(payload: unknown, communityDid: string): MyBadges {
     ...(kudosTotal !== undefined ? { kudosTotal } : {}),
     ...(visibility ? { visibility } : {}),
   }
-}
-
-/** A `wall/show` answer: the badges the community shows this member on another's wall. */
-export function parseWall(payload: unknown, communityDid: string): WallBadge[] {
-  return list(obj(payload)?.entries)
-    .map((v): WallBadge | undefined => {
-      const e = obj(v)
-      const badge = parseBadge(e?.badge, communityDid)
-      if (!badge) return undefined
-      const since = instant(e?.since)
-      const latestAt = instant(e?.latestAt)
-      return {
-        ...badge,
-        count: count(e?.count) ?? 1,
-        ...(since ? { since } : {}),
-        ...(latestAt ? { latestAt } : {}),
-        pinned: bool(e?.pinned),
-      }
-    })
-    .filter((b): b is WallBadge => b !== undefined)
 }
 
 /** A `show` answer: the badge it describes. */

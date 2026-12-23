@@ -1,6 +1,5 @@
 /**
- * What the badges screens read: the service on this phone's agent, the member's own badges in a community, and
- * another member's wall.
+ * What the badges screens read: the service on this phone's agent, and the member's own badges in a community.
  *
  * One service per agent, made the first time a screen asks, as polls has it (`usePolls`). Badges are read when a screen
  * opens and when it is returned to, never on a timer: the community sees each read. Nothing is read, and nothing
@@ -19,7 +18,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createAgentBadgesBackend } from './agentBadgesBackend'
 import { createBadgeService } from './badgeService'
 import { isMemberBadgesOn } from './badgesSwitch'
-import type { BadgeService, MemberWallState, MyBadges, MyBadgesState } from './types'
+import type { BadgeService, MyBadges, MyBadgesState } from './types'
 
 let made: { agent: Agent; service: BadgeService } | undefined
 let injected: BadgeService | undefined
@@ -107,31 +106,4 @@ export function useMyBadges(communityDid: string): MyBadgesState {
     loading: !!service && answer.loading,
     refresh,
   }
-}
-
-/** Another member's wall in one community, by their directory entry, read on opening and on coming back. */
-export function useMemberWall(communityDid: string, entryId: string | undefined): MemberWallState {
-  const service = useBadgeService()
-  const [answer, setAnswer] = useState<MemberWallState>({ state: 'loading' })
-  const reading = useRef(false)
-  const mounted = useMounted()
-  useFocusEffect(
-    useCallback(() => {
-      if (!service || !entryId || reading.current) return
-      reading.current = true
-      void (async () => {
-        try {
-          const wall = await service.wall(communityDid, entryId)
-          const next: MemberWallState =
-            wall === 'notServed' || wall === 'hidden' ? { state: wall } : { state: 'shown', wall }
-          if (mounted.current) setAnswer((was) => (same(was, next) ? was : next))
-        } catch {
-          if (mounted.current) setAnswer((was) => (was.state === 'loading' ? { state: 'notServed' } : was))
-        } finally {
-          reading.current = false
-        }
-      })()
-    }, [service, communityDid, entryId, mounted])
-  )
-  return !service || !entryId ? { state: 'notServed' } : answer
 }

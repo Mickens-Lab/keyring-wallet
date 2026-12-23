@@ -1,7 +1,7 @@
 /**
  * One badge: its picture, its name, the community that gives it,
  * what it is and how it is earned, as the community describes it (`show`), and when it was earned. Opened from the
- * member's own badges on the community screen, or from a badge on another member's card.
+ * member's own badges on the community screen.
  *
  * It is read when the screen opens. While it is read the row's own name shows; a read that failed says so, with Try
  * again, and what the row knew stays. A badge is a badge from the community: never "verified" or "checked", whatever
@@ -98,7 +98,7 @@ const BadgeDetail: React.FC = () => {
           </ThemedText>
           {earned ? (
             <ThemedText style={[muted, { textAlign: 'center' }]} testID={testIdWithKey(BadgesIds.detailEarned)}>
-              {params.whose === 'theirs' ? t('Badges.TheyEarned', { line: earned }) : earned}
+              {earned}
             </ThemedText>
           ) : null}
         </View>

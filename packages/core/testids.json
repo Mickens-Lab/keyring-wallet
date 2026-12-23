@@ -1152,8 +1152,6 @@
     "LostPhone": ["src/modules/trust-tasks/screens/LostPhoneCard.tsx"],
     "LostPhoneRotate": ["src/modules/trust-tasks/screens/LostPhoneCard.tsx"],
     "LostPhoneState": ["src/modules/trust-tasks/screens/LostPhoneCard.tsx"],
-    "MemberCardBadge": ["src/modules/badges/components/Badges.ids.ts"],
-    "MemberCardBadges": ["src/modules/badges/components/Badges.ids.ts"],
     "MemoriesFailed": ["src/modules/connected-agents/components/MemoriesFailed.tsx"],
     "MemoriesList": ["src/modules/connected-agents/screens/MemoriesListView.tsx"],
     "MemoriesListDelete": ["src/modules/connected-agents/screens/MemoriesListView.tsx"],
@@ -2024,12 +2022,6 @@
     },
     {
       "src/modules/badges/components/CommunityBadgesSection.tsx": "BadgesIds.section"
-    },
-    {
-      "src/modules/badges/components/MemberBadgesRow.tsx": "BadgesIds.memberChip"
-    },
-    {
-      "src/modules/badges/components/MemberBadgesRow.tsx": "BadgesIds.memberRow"
     },
     {
       "src/modules/badges/screens/BadgeDetail.tsx": "BadgesIds.detailDescription"
