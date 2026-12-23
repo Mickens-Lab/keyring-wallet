@@ -233,6 +233,8 @@ export {
   getOrCreateRelationshipDid,
   setRelationshipDidOnConnection,
   setupVrcConnectionHandler,
+  setExchangeHost,
+  appExchangeHost,
   migrateRCardTemplateProofs,
   buildRCardCredential,
   resolveContactDisplayInfo,

@@ -25,7 +25,7 @@ import { RelationshipDidRepository } from '../../vrc/repositories/RelationshipDi
 import * as witnessShare from '../witnessShareSpec'
 import { readOneClock } from '../../../../__tests__/helpers/oneClock'
 
-jest.mock('../../vrc/vrc-manager', () => ({
+jest.mock('../../vrc/exchange/relationship', () => ({
   RCE_PROTOCOL_VERSION: 4,
   getOrCreateRelationshipDid: jest.fn(async () => 'did:peer:0zMyRel'),
   getConnectedWitnessConnectionId: jest.fn(() => undefined),

@@ -49,7 +49,7 @@ const SIGNED_VRC = {
   },
 }
 
-jest.mock('../../vrc/vrc-manager', () => ({
+jest.mock('../../vrc/exchange/relationship', () => ({
   RCE_PROTOCOL_VERSION: 4,
   getOrCreateRelationshipDid: jest.fn(async () => 'did:peer:0zMyRel'),
   getConnectedWitnessConnectionId: jest.fn(() => undefined),
@@ -221,7 +221,8 @@ const conn = (fake: { connectionId: string }, mine: string, theirs: string) => (
 })
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const rcard = () =>
-  (require('../../vrc/vrc-manager') as { issueRCardForAcceptedExchange: jest.Mock }).issueRCardForAcceptedExchange
+  (require('../../vrc/exchange/relationship') as { issueRCardForAcceptedExchange: jest.Mock })
+    .issueRCardForAcceptedExchange
 
 const docsOfType = (fake: { sentMessages: TrustTaskMessage[] }, type: string) =>
   fake.sentMessages

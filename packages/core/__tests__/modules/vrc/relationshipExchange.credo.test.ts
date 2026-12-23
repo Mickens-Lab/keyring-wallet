@@ -87,6 +87,8 @@ import { EPHEMERAL_KMS_BACKEND } from '../../../src/modules/trust-tasks/module/v
 import { trustTaskRegistry } from '../../../src/modules/trust-tasks/registry'
 import { TrustTaskDocumentRepository } from '../../../src/modules/trust-tasks/services/TrustTaskDocumentRepository'
 import { createVrcDocumentLoader } from '../../../src/modules/vrc/createVrcDocumentLoader'
+import { appExchangeHost } from '../../../src/modules/vrc/exchange/appHost'
+import { setExchangeHost } from '../../../src/modules/vrc/exchange/host'
 import { stopExchange } from '../../../src/modules/vrc/lateStep'
 import { AttestationStorageModule } from '../../../src/modules/vrc/module/AttestationStorageModule'
 import { DataIntegritySuiteModule } from '../../../src/modules/vrc/module/DataIntegritySuiteModule'
@@ -363,8 +365,10 @@ async function pairUntilConsent(): Promise<{ proposer: Side; responder: Side }> 
 beforeAll(async () => {
   // jestSetup.js freezes Date.now for screen tests; real Askar stores and proofs need the real clock.
   jest.spyOn(Date, 'now').mockRestore()
-  // The phone's stored settings, as the handlers read them: no hardware attestation, no witnessing, no locality
-  // check. Each side then signs with its relationship DID alone.
+  // The app's exchange host, as useBCAgentSetup installs it before the handlers: the handlers read the phone's stored
+  // settings through it. Those settings: no hardware attestation, no witnessing, no locality check. Each side then
+  // signs with its relationship DID alone.
+  setExchangeHost(appExchangeHost)
   await AsyncStorage.setItem(
     LocalStorageKeys.Preferences,
     JSON.stringify({ useHardwareAttestation: false, useWitnessing: false, useLocalityConfirmation: false })

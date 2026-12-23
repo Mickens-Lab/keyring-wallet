@@ -6,7 +6,7 @@
  * @module trust-tasks/module/sharedConnectDecisions
  */
 
-import type { VrcProfile } from '../../vrc/vrc-manager'
+import type { VrcProfile } from '../../vrc/exchange/relationship'
 
 /**
  * Decision 2, the TSP revision Keyring packs toward ecosystem peers: `1.0`

@@ -13,7 +13,7 @@ import { ENCOUNTER_ID, NOW } from './fixtures/sharedConnectFixtures'
 jest.mock('../../vrc/witnessStatusStore', () => ({
   vrcFlowStore: { setDialect: jest.fn(), setStatus: jest.fn(), clearFlow: jest.fn() },
 }))
-jest.mock('../../vrc/vrc-manager', () => ({ getOrCreateRelationshipDid: jest.fn() }))
+jest.mock('../../vrc/exchange/relationship', () => ({ getOrCreateRelationshipDid: jest.fn() }))
 jest.mock('../services/TrustTaskDocumentRepository', () => ({ TrustTaskDocumentRepository: class {} }))
 
 const THEIR_VID = 'did:peer:2.inviterVid'

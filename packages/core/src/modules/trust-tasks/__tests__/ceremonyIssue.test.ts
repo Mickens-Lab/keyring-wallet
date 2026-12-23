@@ -52,7 +52,7 @@ const SIGNED_VRC = {
   },
 }
 
-jest.mock('../../vrc/vrc-manager', () => ({
+jest.mock('../../vrc/exchange/relationship', () => ({
   RCE_PROTOCOL_VERSION: 4,
   getOrCreateRelationshipDid: jest.fn(async () => 'did:peer:0zMyRel'),
   getConnectedWitnessConnectionId: jest.fn(() => undefined),
@@ -248,7 +248,7 @@ describe('the proposer side (auto-delivery on acceptance)', () => {
     await flushDelivery() // delivery is fire-and-forget off the inbound handler
 
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { issueRCardForAcceptedExchange } = require('../../vrc/vrc-manager') as {
+    const { issueRCardForAcceptedExchange } = require('../../vrc/exchange/relationship') as {
       issueRCardForAcceptedExchange: jest.Mock
     }
     expect(issueRCardForAcceptedExchange).toHaveBeenCalledWith(fake.agent, fake.connectionId)
@@ -349,7 +349,7 @@ describe('the responder side (consent gates everything)', () => {
     // The acceptance also triggers the R-Card (legacy leg) — the basic-message
     // announcement it used to depend on can be lost.
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { issueRCardForAcceptedExchange } = require('../../vrc/vrc-manager') as {
+    const { issueRCardForAcceptedExchange } = require('../../vrc/exchange/relationship') as {
       issueRCardForAcceptedExchange: jest.Mock
     }
     expect(issueRCardForAcceptedExchange).toHaveBeenCalledWith(fake.agent, fake.connectionId)

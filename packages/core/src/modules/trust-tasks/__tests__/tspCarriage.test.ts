@@ -234,9 +234,9 @@ describe('TspCarriage', () => {
 })
 
 describe('carriage selection (ceremony.ts)', () => {
-  // ceremony.ts pulls in the vrc-manager module at import time; ceremony.test.ts
+  // ceremony.ts pulls in the relationship helpers at import time; ceremony.test.ts
   // mocks it for the same reason (it isn't exercised by sendTrustTaskDocument).
-  jest.mock('../../vrc/vrc-manager', () => ({
+  jest.mock('../../vrc/exchange/relationship', () => ({
     RCE_PROTOCOL_VERSION: 4,
     getOrCreateRelationshipDid: jest.fn(),
     getConnectedWitnessConnectionId: jest.fn(),
