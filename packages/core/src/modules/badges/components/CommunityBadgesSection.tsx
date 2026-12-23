@@ -57,8 +57,6 @@ export interface BadgeDetailParams {
   badgeId: string
   /** What the row knew, shown while the badge is read. */
   name: string
-  /** Whose badge this is: the member's own, or another member's on their card. */
-  whose: 'mine' | 'theirs'
   count?: number
   since?: string
   latestAt?: string
@@ -93,7 +91,6 @@ export const CommunityBadgesSection: React.FC<{ communityDid: string }> = ({ com
       communityDid,
       badgeId: b.badgeId,
       name: b.name,
-      whose: 'mine',
       count: b.count,
       since: b.since,
       latestAt: b.latestAt,

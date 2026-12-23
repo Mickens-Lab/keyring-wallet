@@ -1,8 +1,8 @@
 /**
  * The member-badges screens, on the real hooks over the fake
- * service: the Badges section on the community screen (offers with Accept and Decline, held badges, kudos), the badge
- * detail, and the badges row on another member's card. A community that doesn't serve badges, a wall the community
- * hides, a card opened by DID, and the release kill each show nothing. A badge is never called verified.
+ * service: the Badges section on the community screen (offers with Accept and Decline, held badges, kudos) and the badge
+ * detail. A community that doesn't serve badges and the release kill each show nothing. A badge is never called
+ * verified.
  */
 import { useRoute } from '@react-navigation/native'
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
@@ -17,10 +17,9 @@ import { createBadgeService } from '../badgeService'
 import { MEMBER_BADGES } from '../badgesSwitch'
 import { BadgesIds } from '../components/Badges.ids'
 import { CommunityBadgesSection } from '../components/CommunityBadgesSection'
-import { MemberBadgesRow, wallOrder } from '../components/MemberBadgesRow'
 import { createFakeBadgeService, FAKE_BADGES } from '../fakeBadgeService'
 import BadgeDetail from '../screens/BadgeDetail'
-import type { BadgeService, MyBadges, WallBadge } from '../types'
+import type { BadgeService, MyBadges } from '../types'
 import * as hooks from '../useBadges'
 import { resetBadgeService, setBadgeServiceForTests } from '../useBadges'
 import { BADGE_TASK } from '../wire'
@@ -230,26 +229,6 @@ describe('each surface checks the kill itself, not only through the hooks', () =
     expect(section().queryByTestId(id(BadgesIds.section))).toBeTruthy() // control
     spy.mockRestore()
   })
-
-  test('the member row hides while killed, or with no entry, even if a hook hands it a wall', () => {
-    const wall: WallBadge[] = [{ ...FAKE_BADGES.helper, count: 1, pinned: false }]
-    const spy = jest.spyOn(hooks, 'useMemberWall').mockReturnValue({ state: 'shown', wall })
-    const row = (entryId?: string) =>
-      render(
-        <BasicAppContext>
-          <MemberBadgesRow communityDid={COMMUNITY} entryId={entryId} />
-        </BasicAppContext>
-      )
-    MEMBER_BADGES.remoteOff = true
-    expect(row('entry-7').queryByTestId(id(BadgesIds.memberRow))).toBeNull()
-    MEMBER_BADGES.remoteOff = false
-    expect(row(undefined).queryByTestId(id(BadgesIds.memberRow))).toBeNull()
-    expect(row('entry-7').queryByTestId(id(BadgesIds.memberRow))).toBeTruthy() // control
-    // A wall the community stops showing hides at once, whatever was read before.
-    spy.mockReturnValue({ state: 'hidden', wall })
-    expect(row('entry-7').queryByTestId(id(BadgesIds.memberRow))).toBeNull()
-    spy.mockRestore()
-  })
 })
 
 describe("a badge's picture", () => {
@@ -283,64 +262,6 @@ describe("a badge's picture", () => {
   })
 })
 
-describe("the badges row on another member's card", () => {
-  const row = (entryId?: string) =>
-    render(
-      <BasicAppContext>
-        <MemberBadgesRow communityDid={COMMUNITY} entryId={entryId} />
-      </BasicAppContext>
-    )
-  const wall: WallBadge[] = [
-    { ...FAKE_BADGES.organiser, count: 1, pinned: false },
-    { ...FAKE_BADGES.helper, count: 1, pinned: true, since: '2026-11-10T12:00:00Z' },
-  ]
-
-  test('shows what wall/show returns for this viewer, pinned first', async () => {
-    const fake = inject(createFakeBadgeService({ wall }))
-    const asked = jest.spyOn(fake, 'wall')
-    const tree = row('entry-7')
-    await waitFor(() => expect(tree.getByTestId(id(BadgesIds.memberRow))).toBeTruthy())
-    expect(asked).toHaveBeenCalledWith(COMMUNITY, 'entry-7')
-    expect(tree.getAllByTestId(id(BadgesIds.memberChip)).map((c) => c.props.accessibilityLabel)).toEqual([
-      'Helper',
-      'Event organiser',
-    ]) // pinned first, as shown
-    expect(wallOrder(wall).map((b) => b.badgeId)).toEqual(['bdg_helper', 'bdg_organiser'])
-  })
-
-  test.each([
-    ['a wall the community hides', { wall: 'hidden' as const }],
-    ['a community that does not serve badges', { wall: 'notServed' as const }],
-    ['an empty wall', { wall: [] as WallBadge[] }],
-  ])('%s shows no row', async (_w, overrides) => {
-    const fake = inject(createFakeBadgeService(overrides))
-    const asked = jest.spyOn(fake, 'wall')
-    const tree = row('entry-7')
-    await waitFor(() => expect(asked).toHaveBeenCalled())
-    await act(async () => undefined)
-    expect(tree.queryByTestId(id(BadgesIds.memberRow))).toBeNull()
-  })
-
-  test('a card with no entry (by DID, from a community before query 0.2): no row, and no wall is asked for', async () => {
-    const fake = inject(createFakeBadgeService({ wall }))
-    const asked = jest.spyOn(fake, 'wall')
-    const tree = row(undefined)
-    await act(async () => undefined)
-    expect(tree.queryByTestId(id(BadgesIds.memberRow))).toBeNull()
-    expect(asked).not.toHaveBeenCalled()
-  })
-
-  test('the release kill shows no row and asks nothing', async () => {
-    const fake = inject(createFakeBadgeService({ wall }))
-    const asked = jest.spyOn(fake, 'wall')
-    MEMBER_BADGES.remoteOff = true
-    const tree = row('entry-7')
-    await act(async () => undefined)
-    expect(tree.queryByTestId(id(BadgesIds.memberRow))).toBeNull()
-    expect(asked).not.toHaveBeenCalled()
-  })
-})
-
 describe('the badge detail', () => {
   const open = (params: object) => {
     jest.mocked(useRoute).mockReturnValue({ params } as never)
@@ -358,7 +279,6 @@ describe('the badge detail', () => {
       communityDid: COMMUNITY,
       badgeId: 'bdg_helper',
       name: 'Helper',
-      whose: 'mine',
       count: 1,
       since: '2026-11-10T12:00:00Z',
     })
@@ -375,7 +295,7 @@ describe('the badge detail', () => {
       .spyOn(fake, 'show')
       .mockRejectedValueOnce(new Error('timeout'))
       .mockResolvedValue(FAKE_BADGES.helper)
-    const tree = open({ communityDid: COMMUNITY, badgeId: 'bdg_helper', name: 'Helper', whose: 'theirs' })
+    const tree = open({ communityDid: COMMUNITY, badgeId: 'bdg_helper', name: 'Helper' })
     await waitFor(() => expect(tree.getByTestId(id(BadgesIds.detailReadFailed))).toBeTruthy())
     expect(tree.getByText('Helper')).toBeTruthy()
     fireEvent.press(tree.getByTestId(id(BadgesIds.detailTryAgain)))
@@ -387,7 +307,7 @@ describe('the badge detail', () => {
     const fake = inject(createFakeBadgeService())
     const show = jest.spyOn(fake, 'show')
     MEMBER_BADGES.remoteOff = true
-    const tree = open({ communityDid: COMMUNITY, badgeId: 'bdg_helper', name: 'Helper', whose: 'mine' })
+    const tree = open({ communityDid: COMMUNITY, badgeId: 'bdg_helper', name: 'Helper' })
     await act(async () => undefined)
     expect(tree.queryByTestId(id(BadgesIds.screen))).toBeNull()
     expect(show).not.toHaveBeenCalled()

@@ -4,12 +4,11 @@ import { bytesToHex } from '@noble/hashes/utils.js'
 
 import { createBadgeService, type BadgesBackend } from '../badgeService'
 import { MEMBER_BADGES } from '../badgesSwitch'
-import { BADGE_TASK, HOLDER_TASKS, parseMine, parseShow, parseWall } from '../wire'
+import { BADGE_TASK, HOLDER_TASKS, parseMine, parseShow } from '../wire'
 
 import imagesGet from './fixtures/images-get.response.json'
 import mineList from './fixtures/mine-list.response.json'
 import show from './fixtures/show.response.json'
-import wallShow from './fixtures/wall-show.response.json'
 
 const COMMUNITY = 'did:example:community'
 const SHIPPED = { ...MEMBER_BADGES }
@@ -97,14 +96,6 @@ describe("the parsers, on upstream's own answers (trust-tasks-tf 4fddc096a)", ()
     expect(JSON.stringify(rest)).not.toMatch(/dir_|did:/)
   })
 
-  it('reads wall/show', () => {
-    const wall = parseWall(wallShow, COMMUNITY)
-    expect(wall.map((b) => [b.name, b.count, b.pinned])).toEqual([
-      ['Workshop host', 3, true],
-      ['Clamp whisperer', 5, false],
-    ])
-  })
-
   it('reads show', () => {
     expect(parseShow(show, COMMUNITY)).toMatchObject({ badgeId: 'bdg_W5k2N8xRb3Qz7TpL', name: 'Workshop host' })
   })
@@ -126,7 +117,6 @@ describe("the parsers, on upstream's own answers (trust-tasks-tf 4fddc096a)", ()
 
   it('answers nothing for an answer that is not one', () => {
     expect(parseMine(undefined, COMMUNITY)).toEqual({ held: [], offers: [] })
-    expect(parseWall({ entries: 'x' }, COMMUNITY)).toEqual([])
   })
 })
 
@@ -159,19 +149,6 @@ describe('the badge service', () => {
       { type: BADGE_TASK.mineAccept, payload: { awardId: 'awd_H7q2Lm9Xc4Vt1Bz8' } },
       { type: BADGE_TASK.mineDecline, payload: { awardId: 'awd_H7q2Lm9Xc4Vt1Bz8' } },
     ])
-  })
-
-  it('reads a wall it may not see as hidden, the same for a refused one and an unknown one', async () => {
-    for (const code of ['permissionDenied', 'notFound']) {
-      const { b } = backend(throws(refusal(code)))
-      await expect(createBadgeService(b).wall(COMMUNITY, 'dir_x')).resolves.toBe('hidden')
-    }
-  })
-
-  it('asks a wall by the directory entry', async () => {
-    const { b, calls } = backend(() => wallShow)
-    await createBadgeService(b).wall(COMMUNITY, 'dir_Tm4sV3g4K9xQ2bLp')
-    expect(calls).toEqual([{ type: BADGE_TASK.wallShow, payload: { entryId: 'dir_Tm4sV3g4K9xQ2bLp' } }])
   })
 
   describe('pictures', () => {
@@ -215,7 +192,6 @@ describe('the badge service', () => {
       const { b, calls } = backend(() => mineList)
       const s = createBadgeService(b)
       await expect(s.mine(COMMUNITY)).resolves.toBe('notServed')
-      await expect(s.wall(COMMUNITY, 'dir_x')).resolves.toBe('notServed')
       await expect(s.show(COMMUNITY, 'bdg_W5k2N8xRb3Qz7TpL')).resolves.toBe('notServed')
       await expect(s.image(COMMUNITY, 'bdg_W5k2N8xRb3Qz7TpL', 'a'.repeat(64))).resolves.toBeUndefined()
       await expect(s.accept(COMMUNITY, 'awd_H7q2Lm9Xc4Vt1Bz8')).rejects.toMatchObject({ code: 'off' })
@@ -247,7 +223,7 @@ describe('what the client may send', () => {
   it('is holder tasks only: never a share, an offer, or an owner’s or administrator’s task', () => {
     for (const type of HOLDER_TASKS) {
       expect(type).toMatch(
-        /^https:\/\/trusttasks\.org\/spec\/vtc\/badges\/(mine\/(list|accept|decline)|wall\/show|show|images\/get)\/0\.1$/
+        /^https:\/\/trusttasks\.org\/spec\/vtc\/badges\/(mine\/(list|accept|decline)|show|images\/get)\/0\.1$/
       )
       expect(type).not.toMatch(/awards\/|claims\/|settings\/|create|update|retire|promote|kudos\/give/)
     }

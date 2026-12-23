@@ -3442,7 +3442,6 @@
     "KudosTotal_other": "{{count}} kudos from members",
     "KudosOne": "{{name}}, {{count}}",
     "KudosIn": "Kudos from members of {{community}}",
-    "TheyEarned": "On their card: {{line}}",
     "Reading": "Reading the badge",
     "ReadFailed": "Keyring couldn't read this badge from the community. Try again.",
     "TryAgain": "Try again",

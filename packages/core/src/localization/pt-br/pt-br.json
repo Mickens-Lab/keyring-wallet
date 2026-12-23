@@ -3316,7 +3316,6 @@
     "KudosTotal_other": "{{count}} kudos de membros",
     "KudosOne": "{{name}}, {{count}}",
     "KudosIn": "Kudos de membros de {{community}}",
-    "TheyEarned": "No cartão da pessoa: {{line}}",
     "Reading": "Lendo o distintivo",
     "ReadFailed": "O Keyring não conseguiu ler este distintivo na comunidade. Tente de novo.",
     "TryAgain": "Tentar de novo",

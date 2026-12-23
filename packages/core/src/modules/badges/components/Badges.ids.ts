@@ -21,6 +21,4 @@ export const BadgesIds = {
   detailReading: 'BadgeDetailReading',
   detailReadFailed: 'BadgeDetailReadFailed',
   detailTryAgain: 'BadgeDetailTryAgain',
-  memberRow: 'MemberCardBadges',
-  memberChip: 'MemberCardBadge',
 } as const
