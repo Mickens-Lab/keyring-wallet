@@ -73,3 +73,8 @@ export function setExchangeHost(next: ExchangeHost): void {
 export function getExchangeHost(): ExchangeHost {
   return host
 }
+
+/** Whether a host other than the do-nothing default has been installed. */
+export function isExchangeHostInstalled(): boolean {
+  return host !== noopExchangeHost
+}

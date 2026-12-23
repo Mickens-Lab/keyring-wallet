@@ -20,7 +20,7 @@ import type {
 
 // First among the local imports: this file re-exports from it, and a module cycle through the imports after it (the UI
 // hub) can read those re-exports while this file is still loading.
-import { getExchangeHost } from './exchange/host'
+import { getExchangeHost, isExchangeHostInstalled } from './exchange/host'
 import {
   buildVrcCredential,
   currentWitnessState,
@@ -779,6 +779,11 @@ async function restoreLateHolds(agent: Agent): Promise<void> {
  */
 export function setupVrcConnectionHandler(agent: Agent) {
   agent.config.logger.info('[VRC] Setting up automatic VRC connection handler')
+  if (!isExchangeHostInstalled()) {
+    agent.config.logger.warn(
+      '[VRC] No exchange host is installed: hardware signing, witnessing and locality are off, and nobody is told when a credential goes out without them'
+    )
+  }
 
   // How long the message being processed waited on the mediator: each pickup
   // status names when its oldest queued message arrived (lateStep.ts, IN-448).
