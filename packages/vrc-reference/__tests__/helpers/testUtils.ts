@@ -19,10 +19,19 @@ export function getMediatorUrl(): string | undefined {
 }
 
 /**
- * Check if mediator is configured for testing
+ * Check if mediator is configured for testing.
+ *
+ * The mediated suites skip themselves when this is false, and a skipped suite
+ * exits 0. A run that has started a mediator for them (CI does) sets
+ * MEDIATOR_REQUIRED=true, so a missing MEDIATOR_INVITATION_URL fails the
+ * suite instead of letting it pass while checking nothing.
  */
 export function isMediatorConfigured(): boolean {
-  return !!getMediatorUrl()
+  const configured = !!getMediatorUrl()
+  if (!configured && process.env.MEDIATOR_REQUIRED === 'true') {
+    throw new Error('MEDIATOR_REQUIRED=true but MEDIATOR_INVITATION_URL is not set: the mediated suites would skip')
+  }
+  return configured
 }
 
 /**
@@ -225,7 +234,9 @@ export function createMockW3cCredentialRecord(overrides?: Partial<W3cCredentialR
 /**
  * Create a mock proof exchange record
  */
-export function createMockProofExchangeRecord(overrides?: Partial<DidCommProofExchangeRecord>): DidCommProofExchangeRecord {
+export function createMockProofExchangeRecord(
+  overrides?: Partial<DidCommProofExchangeRecord>
+): DidCommProofExchangeRecord {
   return {
     id: utils.uuid(),
     createdAt: new Date(),
@@ -280,7 +291,7 @@ export async function cleanupAgent(agent: Alice | Bob | Witness | Agent<any>): P
       // Add timeout to prevent hanging shutdowns
       await Promise.race([
         agent.shutdown(),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Shutdown timeout')), 10000))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Shutdown timeout')), 10000)),
       ])
     }
   } catch (error) {

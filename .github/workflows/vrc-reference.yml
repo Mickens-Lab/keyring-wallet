@@ -23,6 +23,11 @@ on:
       # trust-tasks.
       - "packages/witness-server/**"
       - "packages/trust-tasks/**"
+      # The mediator the mediated suites run through.
+      - "packages/mediator-server/**"
+      # The agents' own framework: a credo-ts version or patch change reaches every suite.
+      - "yarn.lock"
+      - ".yarn/patches/**"
       - ".github/workflows/vrc-reference.yml"
   push:
     branches: [main]
@@ -34,6 +39,9 @@ on:
       - "packages/dtg-vocab/**"
       - "packages/witness-server/**"
       - "packages/trust-tasks/**"
+      - "packages/mediator-server/**"
+      - "yarn.lock"
+      - ".yarn/patches/**"
       - ".github/workflows/vrc-reference.yml"
   workflow_dispatch:
 
@@ -78,15 +86,41 @@ jobs:
         working-directory: packages/vrc-reference
         run: yarn test --ci
 
+      # A DIDComm mediator for the mediated suites: packages/mediator-server, from the build above, on localhost inside
+      # this job. Nothing outside the runner. Ready is the invitation file, which it writes only once it is listening.
+      - name: Start the local mediator
+        env:
+          MEDIATOR_PORT: "3010"
+          MEDIATOR_PUBLIC_URL: http://localhost:3010
+          MEDIATOR_WALLET_PATH: ${{ runner.temp }}/mediator/wallet
+          MEDIATOR_INVITATION_PATH: ${{ runner.temp }}/mediator/invitation
+        run: |
+          mkdir -p "$RUNNER_TEMP/mediator"
+          nohup node packages/mediator-server/dist/index.js > "$RUNNER_TEMP/mediator/log" 2>&1 &
+          pid=$!
+          for _ in $(seq 1 60); do
+            if [ -s "$MEDIATOR_INVITATION_PATH" ]; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat "$RUNNER_TEMP/mediator/log"; echo "::error::the mediator exited"; exit 1; fi
+            sleep 1
+          done
+          if [ ! -s "$MEDIATOR_INVITATION_PATH" ]; then cat "$RUNNER_TEMP/mediator/log"; echo "::error::no invitation in 60 s"; exit 1; fi
+          cat "$RUNNER_TEMP/mediator/log"
+          echo "MEDIATOR_INVITATION_URL=$(cat "$MEDIATOR_INVITATION_PATH")" >> "$GITHUB_ENV"
+
       # Left out by name, each for something this runner does not have. run-integration.mjs refuses a name that
       # matches no suite, so a renamed suite cannot stay left out, and prints the list at the end of the run.
-      #   connectionMediatedFlow.test.ts          needs a running DIDComm mediator (MEDIATOR_INVITATION_URL); with none it skips itself
-      #   connectionMediatedFlowMultiUse.test.ts  the same
       #   proofExchange.test.ts                   fetches a JSON-LD context from identity.foundation while it runs
+      # The mediated suites (connectionMediatedFlow, connectionMediatedFlowMultiUse, witnessedMediatedFlow) skip
+      # themselves without MEDIATOR_INVITATION_URL; MEDIATOR_REQUIRED makes that a failure here, so they cannot pass
+      # while checking nothing.
       - name: Integration tests (one jest process per suite)
         working-directory: packages/vrc-reference
+        env:
+          MEDIATOR_REQUIRED: "true"
         run: >-
           yarn test:integration --ci
-          --exclude=connectionMediatedFlow.test.ts
-          --exclude=connectionMediatedFlowMultiUse.test.ts
           --exclude=proofExchange.test.ts
+
+      - name: Mediator log
+        if: always()
+        run: cat "$RUNNER_TEMP/mediator/log" 2>/dev/null || echo "no mediator log"
