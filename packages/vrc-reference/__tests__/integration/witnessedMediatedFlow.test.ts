@@ -30,17 +30,6 @@ import {
 
 const describeIfMediator = isMediatorConfigured() ? describe : describe.skip
 
-/** The connection on `agent` that is not `exclude`, once it is completed. */
-async function otherCompletedConnectionId(agent: Alice | Bob, exclude: string): Promise<string> {
-  let id: string | undefined
-  await waitForCondition(async () => {
-    const all = await agent.agent.modules.didcomm.connections.getAll()
-    id = all.find((c) => c.id !== exclude && c.state === 'completed')?.id
-    return id !== undefined
-  }, 30000)
-  return id!
-}
-
 /** The witness credentials `participant` holds, as JSON. */
 async function heldWitnessCredentials(participant: Alice | Bob): Promise<any[]> {
   const records = await participant.agent.w3cCredentials.getAll()
@@ -75,7 +64,7 @@ describeIfMediator('Witnessed Flow through a mediator', () => {
     }
 
     // Alice and Bob connect, and exchange R-DIDs, through the mediator.
-    const aliceBobConnectionId = await alice.acceptConnection(await bob.createConnectionInvitation())
+    await alice.acceptConnection(await bob.createConnectionInvitation())
     let bobAliceConnectionId: string | undefined
     await waitForCondition(async () => {
       const [record] = await bob.agent.modules.didcomm.connections.findAllByOutOfBandId(bob.outOfBandId!)
@@ -95,8 +84,9 @@ describeIfMediator('Witnessed Flow through a mediator', () => {
     )
 
     // Each connects to the witness.
-    await alice.acceptConnection(await witness.createConnectionInvitation())
-    const aliceToWitness = await otherCompletedConnectionId(alice, aliceBobConnectionId)
+    // Each participant also holds a connection to its mediator: take the witness connection by its id, never as
+    // "the other one".
+    const aliceToWitness = await alice.acceptConnection(await witness.createConnectionInvitation())
     const witnessToAlice = (await witness.agent.modules.didcomm.connections.getAll())[0].id
 
     const { connectionRecord } = await bob.agent.modules.didcomm.oob.receiveInvitationFromUrl(
