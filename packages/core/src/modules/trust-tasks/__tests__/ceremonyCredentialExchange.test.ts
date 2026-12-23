@@ -78,7 +78,7 @@ jest.mock('../documentProof', () => ({
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { signDocumentProof: mockedSign } = require('../documentProof') as { signDocumentProof: jest.Mock }
 
-jest.mock('../../vrc/vrc-manager', () => ({
+jest.mock('../../vrc/exchange/relationship', () => ({
   RCE_PROTOCOL_VERSION: 4,
   getOrCreateRelationshipDid: jest.fn(async () => 'did:peer:0zMyRel'),
   getConnectedWitnessConnectionId: jest.fn(() => undefined),

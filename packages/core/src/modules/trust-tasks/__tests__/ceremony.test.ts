@@ -28,7 +28,7 @@ import { TrustTaskMessage } from '../messages/TrustTaskMessage'
 import { RelationshipDidRepository } from '../../vrc/repositories/RelationshipDidRepository'
 import { readOneClock } from '../../../../__tests__/helpers/oneClock'
 
-jest.mock('../../vrc/vrc-manager', () => ({
+jest.mock('../../vrc/exchange/relationship', () => ({
   RCE_PROTOCOL_VERSION: 4,
   getOrCreateRelationshipDid: jest.fn(async () => 'did:peer:my-rel'),
   getConnectedWitnessConnectionId: jest.fn(() => undefined),

@@ -11,7 +11,7 @@ import type { Agent } from '@credo-ts/core'
 import { ClaimFormat, W3cCredential, W3cPresentation, JsonTransformer } from '@credo-ts/core'
 import type { WitnessConnectionState } from './context/WitnessConnectionProvider'
 import { RelationshipDidRepository } from './repositories/RelationshipDidRepository'
-import { getVrcJsonLdProofOptions } from './vrc-manager'
+import { getVrcJsonLdProofOptions } from './exchange/relationship'
 import { createVrcLogger } from './vrc-logging'
 import { PersistentStorage } from '../../services/storage'
 import { LocalStorageKeys } from '../../constants'
@@ -84,7 +84,7 @@ export class WitnessedVRCManager {
       const witnessSettings = await PersistentStorage.fetchValueForKey<any>(LocalStorageKeys.WitnessSettings)
       const useWitnessing = preferences?.useWitnessing ?? true
       const enableReporting = witnessSettings?.enableReporting ?? true
-      
+
       logger.info(`UseWitnessing preference: ${useWitnessing}`)
       logger.info(`EnableReporting preference: ${enableReporting}`)
 
@@ -99,7 +99,10 @@ export class WitnessedVRCManager {
         witness: useWitnessing,
       }
 
-      await agent.modules.didcomm.basicMessages.sendMessage(witnessState.connectedWitness.connectionId, JSON.stringify(sessionRequest))
+      await agent.modules.didcomm.basicMessages.sendMessage(
+        witnessState.connectedWitness.connectionId,
+        JSON.stringify(sessionRequest)
+      )
 
       logger.info('✓ Session request sent to witness with both relationship DIDs')
       logger.debug('Waiting for session-challenge from witness (handled by BasicMessage listener)')

@@ -1,4 +1,5 @@
 import {
+  appExchangeHost,
   createLinkSecretIfRequired,
   DispatchAction,
   migrateRCardTemplateProofs,
@@ -9,6 +10,7 @@ import {
   useServices,
   useStore,
   WalletSecret,
+  setExchangeHost,
   setupVrcConnectionHandler,
   setupTrustTasksInbound,
   setTspCarriageEnabled,
@@ -408,6 +410,10 @@ const useBCAgentSetup = () => {
 
       logger.info('Creating link secret if required...')
       await createLinkSecretIfRequired(newAgent)
+
+      // The relationship exchange reads the phone's preferences, asks for the hardware signature and shows its notices
+      // through the exchange host: the app's own, installed before the handlers that use it.
+      setExchangeHost(appExchangeHost)
 
       logger.info('Setting up VRC connection handler...')
       setupVrcConnectionHandler(newAgent)
