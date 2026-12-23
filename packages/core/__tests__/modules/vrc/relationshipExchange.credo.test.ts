@@ -65,6 +65,7 @@ import {
   DidCommMessageReceiver,
   DidCommModule,
   type DidCommConnectionRecord,
+  type DidCommCredentialExchangeRecord,
   type DidCommInboundTransport,
   type DidCommOutboundPackage,
   type DidCommOutboundTransport,
@@ -130,7 +131,7 @@ const storeDir = mkdtempSync(join(tmpdir(), 'relationship-exchange-'))
 const running: Agent[] = []
 
 // The agents' own logs, on request only: VRC_EXCHANGE_LOG=1.
-const logger = new ConsoleLogger(process.env.VRC_EXCHANGE_LOG ? LogLevel.debug : LogLevel.off)
+const logger = new ConsoleLogger(process.env.VRC_EXCHANGE_LOG ? LogLevel.Debug : LogLevel.Off)
 
 /**
  * The modules a phone builds its agent from (app/src/utils/bc-agent-modules.ts), as far as the exchange reaches:
@@ -493,7 +494,10 @@ describe('the relationship-credential exchange between two real agents, through 
         connectionId: inviterSide.connection.id,
         role: DidCommCredentialRole.Issuer,
       })
-      return found.length === 2 && found.every((r) => r.state === DidCommCredentialState.Done) ? found : undefined
+      return found.length === 2 &&
+        found.every((r: DidCommCredentialExchangeRecord) => r.state === DidCommCredentialState.Done)
+        ? found
+        : undefined
     }, 'the phone sees both issue-credential exchanges done')
     expect(issued).toHaveLength(2)
 
