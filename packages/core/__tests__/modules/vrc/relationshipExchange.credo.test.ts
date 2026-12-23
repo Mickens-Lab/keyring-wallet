@@ -16,13 +16,19 @@
  *
  *  1. Both sides on this build: the exchange runs as Trust Tasks and reaches the confirmed state. Each side holds the
  *     other's relationship credential and contact card, and the relationship DIDs match across the two sides.
+ *     Which side proposes is read from what happened (the side asked for consent is the responder), not restated.
  *  2. The consenting side declines: both flows end declined, and no relationship credential is stored on either side.
  *  3. One side stops mid-way (Stop, while it waits for the other's consent): both flows end cancelled, and no
  *     relationship credential is stored on either side.
  *  4. A peer that announces RCE version 3 (an older build, scripted here from its wire format) gets the legacy
  *     dialect: the credential goes out as an issue-credential offer, and no Trust Task document is sent at all.
+ *  Every relationship credential and contact card a side holds, in each case, is verified as a verifier would:
+ *     its proof checks against its issuer's key, and that key is the issuer's own. A change that signs with another
+ *     key, or signs other bytes than the ones delivered, fails the cases, not only a change of proof type.
  *  CONTROL: case 1 with the inbound `vrc/relationships/issue` handler broken is not confirmed, so case 1's checks
  *     can fail.
+ *  CONTROL: a held credential and card from case 1 with one field changed do not verify, so the proof checks can
+ *     fail.
  *
  * The phone's settings that need hardware or a witness are off: hardware attestation, witnessing and the locality
  * check (the stored Preferences the handlers read), and no witness connection is registered.
@@ -54,6 +60,7 @@ import {
   PeerDidNumAlgo,
   PeerDidResolver,
   W3cCredentialsModule,
+  W3cJsonLdVerifiableCredential,
   type W3cCredentialRecord,
 } from '@credo-ts/core'
 import {
@@ -220,13 +227,6 @@ async function connect(inviter: Agent, invitee: Agent): Promise<{ inviterSide: S
   }
 }
 
-/** The two sides of a connected pair as the ceremony orders them: the lower connection DID proposes. */
-function byRole(a: Side, b: Side): { proposer: Side; responder: Side } {
-  return (a.connection.did as string) < (b.connection.did as string)
-    ? { proposer: a, responder: b }
-    : { proposer: b, responder: a }
-}
-
 // ---- reading what a side holds ---------------------------------------------------------------------------------
 
 /** Poll until `read` gives a value (anything but undefined, null or false), or fail saying what never happened. */
@@ -242,11 +242,13 @@ async function waitFor<T>(read: () => T | Promise<T>, what: string, timeoutMs = 
 
 const settle = (ms = 1500) => new Promise((resolve) => setTimeout(resolve, ms))
 
+type Proof = { type?: string; verificationMethod?: string }
+
 type Credential = {
   type?: string | string[]
   issuer?: string | { id?: string }
   credentialSubject?: { id?: string } | { id?: string }[]
-  proof?: { type?: string } | { type?: string }[]
+  proof?: Proof | Proof[]
 }
 
 const json = (record: W3cCredentialRecord): Credential => JsonTransformer.toJSON(record.firstCredential) as Credential
@@ -254,7 +256,26 @@ const typesOf = (c: Credential): string[] => (Array.isArray(c.type) ? c.type : c
 const issuerOf = (c: Credential): string | undefined => (typeof c.issuer === 'string' ? c.issuer : c.issuer?.id)
 const subjectOf = (c: Credential): string | undefined =>
   (Array.isArray(c.credentialSubject) ? c.credentialSubject[0] : c.credentialSubject)?.id
-const proofTypeOf = (c: Credential): string | undefined => (Array.isArray(c.proof) ? c.proof[0] : c.proof)?.type
+const proofsOf = (c: Credential): Proof[] => (Array.isArray(c.proof) ? c.proof : c.proof ? [c.proof] : [])
+const proofTypeOf = (c: Credential): string | undefined => proofsOf(c)[0]?.type
+
+/** The credential's own proof, checked by this side's agent as any verifier would: the signature over the signed
+ * content, by the key its verification method names, resolved from the issuer's DID. */
+async function verify(agent: Agent, c: Credential): Promise<{ isValid: boolean; error?: string }> {
+  const credential = JsonTransformer.fromJSON(c, W3cJsonLdVerifiableCredential)
+  const result = await agent.w3cCredentials.verifyCredential({ credential })
+  return result.isValid ? { isValid: true } : { isValid: false, error: result.error?.message ?? 'not valid' }
+}
+
+/** A held credential is signed, by a key of its issuer's own DID, over exactly the content it holds. */
+async function expectSignedByIssuer(agent: Agent, c: Credential): Promise<void> {
+  const issuer = issuerOf(c)
+  expect(issuer).toBeTruthy()
+  const proofs = proofsOf(c)
+  expect(proofs.length).toBeGreaterThan(0)
+  for (const proof of proofs) expect(proof.verificationMethod?.startsWith(`${issuer}#`)).toBe(true)
+  expect(await verify(agent, c)).toEqual({ isValid: true })
+}
 
 /** The credentials of one type this side holds (relationship credentials, contact cards). */
 async function held(agent: Agent, type: 'RelationshipCredential' | 'RelationshipCard'): Promise<Credential[]> {
@@ -312,6 +333,7 @@ async function expectConfirmed(proposer: Side, responder: Side, timeoutMs = 3000
     expect(issuerOf(vrcs[0])).toBe(them?.myRelationshipDid)
     expect(subjectOf(vrcs[0])).toBe(me?.myRelationshipDid)
     expect(proofTypeOf(vrcs[0])).toBe('DataIntegrityProof')
+    await expectSignedByIssuer(side.agent, vrcs[0])
     // And its contact card, from the same relationship DID.
     const cards = await waitFor(async () => {
       const found = await held(side.agent, 'RelationshipCard')
@@ -320,6 +342,7 @@ async function expectConfirmed(proposer: Side, responder: Side, timeoutMs = 3000
     expect(cards).toHaveLength(1)
     expect(issuerOf(cards[0])).toBe(them?.myRelationshipDid)
     expect(subjectOf(cards[0])).toBe(me?.myRelationshipDid)
+    await expectSignedByIssuer(side.agent, cards[0])
   }
 
   // The Trust Task legs ran, and each side's delivery was receipted by the other: each side keeps the receipt it
@@ -353,8 +376,17 @@ async function pairUntilConsent(): Promise<{ proposer: Side; responder: Side }> 
   const alice = await makePhone('alice')
   const bob = await makePhone('bob')
   const { inviterSide, inviteeSide } = await connect(alice, bob)
-  const { proposer, responder } = byRole(inviterSide, inviteeSide)
-  await waitFor(() => vrcFlowStore.getProposalPrompt(responder.connection.id), 'the responder is asked for consent')
+  // The roles as they happened: the side asked for consent is the responder, and the other one proposed.
+  const sides = [inviterSide, inviteeSide]
+  const asked = await waitFor(() => {
+    const found = sides.filter((side) => vrcFlowStore.getProposalPrompt(side.connection.id))
+    return found.length > 0 ? found : undefined
+  }, 'one side is asked for consent')
+  expect(asked).toHaveLength(1)
+  const [responder] = asked
+  const proposer = sides.find((side) => side !== responder) as Side
+  expect(vrcFlowStore.getProposalPrompt(proposer.connection.id)).toBeUndefined()
+  expect(vrcFlowStore.getStatus(proposer.connection.id)).toBe('proposed')
   return { proposer, responder }
 }
 
@@ -482,11 +514,14 @@ describe('the relationship-credential exchange between two real agents, through 
     expect(subjectOf(vrcs[0])).toBe(olderDid)
     // RCE 3 reads data integrity proofs.
     expect(proofTypeOf(vrcs[0])).toBe('DataIntegrityProof')
+    await expectSignedByIssuer(older, vrcs[0])
     const cards = await waitFor(async () => {
       const found = await held(older, 'RelationshipCard')
       return found.length > 0 ? found : undefined
     }, 'the older build holds the contact card')
+    expect(cards).toHaveLength(1)
     expect(issuerOf(cards[0])).toBe(phoneRecord?.myRelationshipDid)
+    await expectSignedByIssuer(older, cards[0])
 
     // On the phone: both went out as issue-credential exchanges it issued, and they completed.
     const issued = await waitFor(async () => {
@@ -523,5 +558,23 @@ describe('the relationship-credential exchange between two real agents, through 
     await expect(expectConfirmed(proposer, responder, 8000)).rejects.toThrow(/timed out .* both sides confirm/)
     expect(await held(proposer.agent, 'RelationshipCredential')).toHaveLength(0)
     expect(await held(responder.agent, 'RelationshipCredential')).toHaveLength(0)
+  }, 90000)
+
+  test('CONTROL: a held credential or card with one field changed does not verify', async () => {
+    const { proposer, responder } = await pairUntilConsent()
+    await respondToRelationshipProposal(responder.agent, responder.connection.id, true)
+    await expectConfirmed(proposer, responder)
+
+    for (const side of [proposer, responder]) {
+      for (const type of ['RelationshipCredential', 'RelationshipCard'] as const) {
+        const [original] = await held(side.agent, type)
+        // Unchanged, it verifies (expectConfirmed checked it); with its subject changed, the same check refuses it.
+        const tampered = JSON.parse(JSON.stringify(original)) as Credential & { credentialSubject: { id?: string } }
+        tampered.credentialSubject.id = 'did:example:someone-else'
+        const result = await verify(side.agent, tampered)
+        expect(result.isValid).toBe(false)
+        await expect(expectSignedByIssuer(side.agent, tampered)).rejects.toThrow()
+      }
+    }
   }, 90000)
 })
