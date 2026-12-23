@@ -208,9 +208,14 @@ describeIfMediator('Mediated Connection Flow Integration - Multi-Use Invitations
         new Promise((_, reject) => setTimeout(() => reject(new Error('Connection timeout')), 45000)),
       ])
 
-      // Get all Bob's connections for this invitation
-      const bobConnections = await bob.agent.modules.didcomm.connections.findAllByOutOfBandId(bob.outOfBandId!)
-      
+      // Get all Bob's connections for this invitation. Each Alice completes on Bob's response; Bob completes only on
+      // her acknowledgement, which reaches him by message pickup from the mediator, so wait for his side as well.
+      let bobConnections = await bob.agent.modules.didcomm.connections.findAllByOutOfBandId(bob.outOfBandId!)
+      expect(bobConnections).toHaveLength(2)
+      bobConnections = await Promise.all(
+        bobConnections.map((c) => bob.agent.modules.didcomm.connections.returnWhenIsConnected(c.id, { timeoutMs: 30000 }))
+      )
+
       expect(bobConnections).toHaveLength(2)
       expect(bobConnections[0].id).not.toBe(bobConnections[1].id)
       expect(bobConnections[0].state).toBe('completed')

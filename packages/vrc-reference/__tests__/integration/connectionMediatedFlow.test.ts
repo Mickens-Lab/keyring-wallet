@@ -165,15 +165,18 @@ describeIfMediator('Mediated Connection Flow Integration', () => {
     it('should log mediator connection state', async () => {
       console.log('🔍 Checking mediator connection state...\n')
       
-      // Check if agents have mediator module
-      const aliceHasMediator = 'mediationRecipient' in alice.agent.dependencyManager.registeredModules
-      const bobHasMediator = 'mediationRecipient' in bob.agent.dependencyManager.registeredModules
-      
-      console.log('Alice has MediationRecipientModule:', aliceHasMediator)
-      console.log('Bob has MediationRecipientModule:', bobHasMediator)
-      
-      expect(aliceHasMediator).toBe(true)
-      expect(bobHasMediator).toBe(true)
+      // Since credo 0.6 mediation recipient is part of the didcomm module, not a module of its own: check that each
+      // agent holds a granted mediation, and receives on no transport of its own.
+      const aliceMediation = await alice.agent.modules.didcomm.mediationRecipient.findDefaultMediator()
+      const bobMediation = await bob.agent.modules.didcomm.mediationRecipient.findDefaultMediator()
+
+      console.log('Alice mediation state:', aliceMediation?.state)
+      console.log('Bob mediation state:', bobMediation?.state)
+
+      expect(aliceMediation?.state).toBe('granted')
+      expect(bobMediation?.state).toBe('granted')
+      expect(alice.agent.modules.didcomm.inboundTransports).toHaveLength(0)
+      expect(bob.agent.modules.didcomm.inboundTransports).toHaveLength(0)
       
       // Log transport configuration
       console.log('\nAlice mediator URL:', alice.mediatorInvitationUrl?.substring(0, 60) + '...')
