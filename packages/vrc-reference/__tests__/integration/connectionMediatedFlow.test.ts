@@ -1,14 +1,20 @@
 import { Alice } from '../../src/Alice'
 import { Bob } from '../../src/Bob'
-import { buildMediatedAlice, buildMediatedBob, cleanupAgents, isMediatorConfigured, getMediatorUrl } from '../helpers/testUtils'
+import {
+  buildMediatedAlice,
+  buildMediatedBob,
+  cleanupAgents,
+  isMediatorConfigured,
+  getMediatorUrl,
+} from '../helpers/testUtils'
 
 /**
  * Mediated Connection Flow Integration Tests
- * 
+ *
  * These tests verify that agents can establish connections through a mediator.
  * The tests are designed to reproduce and diagnose the WebSocket/DIDComm issues
  * documented in MEDIATOR_WEBSOCKET_ISSUE.md
- * 
+ *
  * Requirements:
  * - MEDIATOR_INVITATION_URL must be set in environment
  * - Tests use 30-second timeouts to distinguish "slow" from "broken"
@@ -34,12 +40,12 @@ describeIfMediator('Mediated Connection Flow Integration', () => {
 
   beforeEach(async () => {
     console.log('\n📋 Building mediated agents (Alice and Bob)...')
-    
+
     // Build agents with mediated transport
     // These will connect to the mediator during initialization
     alice = await buildMediatedAlice(0, 'mediated-test')
     bob = await buildMediatedBob(0, 'mediated-test')
-    
+
     console.log('✓ Mediated agents initialized\n')
   }, 60000) // 60s timeout for agent initialization (includes mediator connection)
 
@@ -50,7 +56,7 @@ describeIfMediator('Mediated Connection Flow Integration', () => {
   describe('Out-of-Band Connection via Mediator', () => {
     it('should establish connection between Alice and Bob through mediator', async () => {
       console.log('🔗 Testing mediated connection establishment...\n')
-      
+
       // Bob creates invitation
       console.log('[Bob] Creating invitation...')
       const outOfBand = await bob.agent.modules.didcomm.oob.createInvitation()
@@ -72,7 +78,8 @@ describeIfMediator('Mediated Connection Flow Integration', () => {
       console.log('[Bob] Waiting for connection...')
       const bobConnectionPromise = (async () => {
         let connectionRecord
-        for (let i = 0; i < 300; i++) { // 30 seconds (300 * 100ms)
+        for (let i = 0; i < 300; i++) {
+          // 30 seconds (300 * 100ms)
           const [record] = await bob.agent.modules.didcomm.connections.findAllByOutOfBandId(bob.outOfBandId!)
           if (record) {
             connectionRecord = record
@@ -92,9 +99,7 @@ describeIfMediator('Mediated Connection Flow Integration', () => {
       console.log('\n⏱️  Waiting for connection (30s timeout)...\n')
       await Promise.race([
         Promise.all([aliceConnectionPromise, bobConnectionPromise]),
-        new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Connection timeout after 30 seconds')), 30000)
-        ),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Connection timeout after 30 seconds')), 30000)),
       ])
 
       console.log('\n✅ Connection established through mediator!\n')
@@ -117,7 +122,7 @@ describeIfMediator('Mediated Connection Flow Integration', () => {
 
     it('should exchange did:peer identifiers during mediated connection', async () => {
       console.log('🔑 Testing DID exchange through mediator...\n')
-      
+
       const outOfBand = await bob.agent.modules.didcomm.oob.createInvitation()
       bob.outOfBandId = outOfBand.id
       const invitationUrl = outOfBand.outOfBandInvitation.toUrl({
@@ -164,17 +169,20 @@ describeIfMediator('Mediated Connection Flow Integration', () => {
   describe('Mediator-Specific Diagnostics', () => {
     it('should log mediator connection state', async () => {
       console.log('🔍 Checking mediator connection state...\n')
-      
-      // Check if agents have mediator module
-      const aliceHasMediator = 'mediationRecipient' in alice.agent.dependencyManager.registeredModules
-      const bobHasMediator = 'mediationRecipient' in bob.agent.dependencyManager.registeredModules
-      
-      console.log('Alice has MediationRecipientModule:', aliceHasMediator)
-      console.log('Bob has MediationRecipientModule:', bobHasMediator)
-      
-      expect(aliceHasMediator).toBe(true)
-      expect(bobHasMediator).toBe(true)
-      
+
+      // Since credo 0.6 mediation recipient is part of the didcomm module, not a module of its own: check that each
+      // agent holds a granted mediation, and receives on no transport of its own.
+      const aliceMediation = await alice.agent.modules.didcomm.mediationRecipient.findDefaultMediator()
+      const bobMediation = await bob.agent.modules.didcomm.mediationRecipient.findDefaultMediator()
+
+      console.log('Alice mediation state:', aliceMediation?.state)
+      console.log('Bob mediation state:', bobMediation?.state)
+
+      expect(aliceMediation?.state).toBe('granted')
+      expect(bobMediation?.state).toBe('granted')
+      expect(alice.agent.modules.didcomm.inboundTransports).toHaveLength(0)
+      expect(bob.agent.modules.didcomm.inboundTransports).toHaveLength(0)
+
       // Log transport configuration
       console.log('\nAlice mediator URL:', alice.mediatorInvitationUrl?.substring(0, 60) + '...')
       console.log('Bob mediator URL:', bob.mediatorInvitationUrl?.substring(0, 60) + '...')
@@ -183,22 +191,22 @@ describeIfMediator('Mediated Connection Flow Integration', () => {
 
     it('should measure mediator connection initialization time', async () => {
       console.log('⏱️  Measuring mediator initialization time...\n')
-      
+
       const startTime = Date.now()
       const testAlice = await buildMediatedAlice(1, 'timing-test')
       const initTime = Date.now() - startTime
-      
+
       console.log(`Mediator connection established in ${initTime}ms`)
       console.log('(Expected: < 10000ms for healthy mediator)')
-      
+
       await cleanupAgents(testAlice)
-      
+
       // This is informational - we don't fail the test on slow connection
       // but we log it for analysis
       if (initTime > 10000) {
         console.warn('⚠️  WARNING: Slow mediator connection (>10s)')
       }
-      
+
       expect(initTime).toBeLessThan(30000) // Should complete within 30s
       console.log('')
     }, 45000)
@@ -207,7 +215,7 @@ describeIfMediator('Mediated Connection Flow Integration', () => {
   describe('Error Scenarios', () => {
     it('should handle connection timeout gracefully', async () => {
       console.log('🚫 Testing timeout handling...\n')
-      
+
       // Create invitation but don't accept it
       const outOfBand = await bob.agent.modules.didcomm.oob.createInvitation()
       bob.outOfBandId = outOfBand.id
@@ -215,7 +223,7 @@ describeIfMediator('Mediated Connection Flow Integration', () => {
       // Verify Bob's agent doesn't crash
       expect(bob.agent).toBeDefined()
       expect(bob.outOfBandId).toBeDefined()
-      
+
       console.log('✓ Agent remains stable with unaccepted invitation')
       console.log('')
     }, 10000)
