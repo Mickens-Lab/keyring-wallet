@@ -234,7 +234,9 @@ export function createMockW3cCredentialRecord(overrides?: Partial<W3cCredentialR
 /**
  * Create a mock proof exchange record
  */
-export function createMockProofExchangeRecord(overrides?: Partial<DidCommProofExchangeRecord>): DidCommProofExchangeRecord {
+export function createMockProofExchangeRecord(
+  overrides?: Partial<DidCommProofExchangeRecord>
+): DidCommProofExchangeRecord {
   return {
     id: utils.uuid(),
     createdAt: new Date(),
@@ -289,7 +291,7 @@ export async function cleanupAgent(agent: Alice | Bob | Witness | Agent<any>): P
       // Add timeout to prevent hanging shutdowns
       await Promise.race([
         agent.shutdown(),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Shutdown timeout')), 10000))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Shutdown timeout')), 10000)),
       ])
     }
   } catch (error) {
