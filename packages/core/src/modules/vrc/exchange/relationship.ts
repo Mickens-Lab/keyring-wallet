@@ -28,6 +28,7 @@ import {
 import { selectCredentialContexts } from '../utils/selectCredentialContexts'
 import { createVrcLogger } from '../vrc-logging'
 import { vrcFlowStore } from '../witnessStatusStore'
+import { exchangeStateFor, registerForExchange, registeredForExchange } from './agentState'
 import { getExchangeHost } from './host'
 
 /**
@@ -490,14 +491,14 @@ export async function getVrcJsonLdProofOptions(
 // trigger) could each miss the other's find and mint DIVERGENT DIDs for one
 // counterparty — one announced to the peer, another baked into a credential.
 // Concurrent callers now share the first caller's promise; the map is cleared
-// on settle (the repository is the durable truth).
-const relationshipDidCreations = new Map<string, Promise<string>>()
-
+// on settle (the repository is the durable truth). The map is the agent's own
+// (exchangeStateFor(agent).relationshipDidCreations, ./agentState.ts).
 export async function getOrCreateRelationshipDid(
   agent: Agent,
   counterpartyConnectionDid: string,
   connectionId?: string
 ): Promise<string> {
+  const { relationshipDidCreations } = exchangeStateFor(agent)
   const inFlight = relationshipDidCreations.get(counterpartyConnectionDid)
   if (inFlight) return inFlight
   const creation = createOrReuseRelationshipDid(agent, counterpartyConnectionDid, connectionId)
@@ -583,7 +584,7 @@ export async function prepareVrcCredentialWithEvidence(
 
   // The hardware-attestation preference, read through the exchange host — callers are
   // agent event handlers with no access to React context/useStore()
-  const { hardwareSigning: useHardwareAttestation } = await getExchangeHost().preferences()
+  const { hardwareSigning: useHardwareAttestation } = await getExchangeHost(agent).preferences()
 
   logger.debug(`Hardware attestation preference: ${useHardwareAttestation}`)
 
@@ -601,7 +602,7 @@ export async function prepareVrcCredentialWithEvidence(
     const counterpartyName = connectionRecord.theirLabel || 'Unknown Contact'
 
     // The host asks the person and signs with the hardware key, and builds the evidence block from that signature.
-    const { biometric: biometricResult, evidence: evidenceResult } = await getExchangeHost().signForCredential(
+    const { biometric: biometricResult, evidence: evidenceResult } = await getExchangeHost(agent).signForCredential(
       vrcContentForSigning,
       { agent, connectionId: connectionRecord.id, counterpartyName }
     )
@@ -645,12 +646,6 @@ export async function prepareVrcCredentialWithEvidence(
 }
 
 /**
- * Track connections where we've already sent an RCard offer, to prevent
- * duplicates when issueVrcCredential is retried on the same connection.
- */
-const connectionRCardOffers = new Map<string, 'pending' | 'offered' | 'failed'>()
-
-/**
  * Issue a RelationshipCard (RCard) credential to the counterparty.
  *
  * The RCard is a separate exchanged VDS (type ["VerifiableCredential",
@@ -670,6 +665,9 @@ export async function issueRCardCredential(
 ): Promise<void> {
   const logger = createVrcLogger(agent, { module: 'vrc', side: 'INVITER', component: 'issueRCardCredential' })
 
+  // The connections where this agent already sent an R-Card offer, so a retried issueVrcCredential on the same
+  // connection does not send a second one.
+  const { connectionRCardOffers } = exchangeStateFor(agent)
   const connectionId = connectionRecord.id
   const existingStatus = connectionRCardOffers.get(connectionId)
   if (existingStatus === 'pending' || existingStatus === 'offered') {
@@ -791,37 +789,32 @@ export async function issueRCardForAcceptedExchange(agent: Agent, connectionId: 
 }
 
 /**
- * Callback for getting witness state
- * This will be set by the WitnessConnectionProvider
- */
-let witnessStateGetter: (() => WitnessConnectionState) | undefined
-
-/**
- * Register callback for getting witness connection state
- * Called by WitnessConnectionProvider to allow vrc-manager to check witness availability
+ * Register the callback that reads the witness connection state. Called by WitnessConnectionProvider so the exchange
+ * can check witness availability. With an agent, for that agent alone; with none, as the process default.
  *
  * @param callback Function to call to get current witness state
  */
-export function registerWitnessStateGetter(callback: () => WitnessConnectionState): void {
-  witnessStateGetter = callback
+export function registerWitnessStateGetter(callback: () => WitnessConnectionState, agent?: Agent): void {
+  registerForExchange('witnessStateGetter', callback, agent)
 }
 
 /**
  * The currently connected witness's connection id, if any — how the
  * trust-task ceremony decides whether an exchange can run witnessed.
  */
-export function getConnectedWitnessConnectionId(): string | undefined {
-  return witnessStateGetter?.().connectedWitness?.connectionId
+export function getConnectedWitnessConnectionId(agent?: Agent): string | undefined {
+  return registeredForExchange('witnessStateGetter', agent)?.().connectedWitness?.connectionId
 }
 
 /** The witness connection state the provider registered, or an empty state when none is registered. */
-export function currentWitnessState(): WitnessConnectionState {
+export function currentWitnessState(agent?: Agent): WitnessConnectionState {
+  const witnessStateGetter = registeredForExchange('witnessStateGetter', agent)
   return witnessStateGetter ? witnessStateGetter() : {}
 }
 
 /** The user's witnessing preference (the app's host defaults it to true), for the task ceremony's gating. */
-export async function isWitnessingPreferred(): Promise<boolean> {
-  return (await getExchangeHost().preferences()).witnessing
+export async function isWitnessingPreferred(agent?: Agent): Promise<boolean> {
+  return (await getExchangeHost(agent).preferences()).witnessing
 }
 
 /**
@@ -829,6 +822,6 @@ export async function isWitnessingPreferred(): Promise<boolean> {
  * app's host reads it with a default of TRUE, matching the store's own
  * default (see appHost.ts).
  */
-export async function isLocalityConfirmationPreferred(): Promise<boolean> {
-  return (await getExchangeHost().preferences()).locality
+export async function isLocalityConfirmationPreferred(agent?: Agent): Promise<boolean> {
+  return (await getExchangeHost(agent).preferences()).locality
 }

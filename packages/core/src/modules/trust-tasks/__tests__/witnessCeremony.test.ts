@@ -80,12 +80,12 @@ function makeWitness(
 ) {
   const sent: Record<string, unknown>[] = []
   let sessionDoc: Record<string, unknown> | undefined
-  const sendDocument = async (_agent: unknown, _connectionId: string, document: Record<string, unknown>) => {
+  const sendDocument = async (agent: unknown, _connectionId: string, document: Record<string, unknown>) => {
     sent.push(document)
     if (document.type === witnessSession.TYPE_URI) {
       sessionDoc = document
       setTimeout(() => {
-        resolveWitnessResponse({
+        resolveWitnessResponse(agent as never, {
           id: 'resp-challenge',
           type: `${witnessSession.TYPE_URI}#response`,
           threadId: document.threadId,
@@ -131,7 +131,7 @@ function makeWitness(
         proof: STUB_PROOF,
       }
       if (mutate) mutate(response, sessionDoc as Record<string, unknown>)
-      setTimeout(() => resolveWitnessResponse(response), 0)
+      setTimeout(() => resolveWitnessResponse(agent as never, response), 0)
     }
   }
   return { sendDocument, sent }

@@ -3,12 +3,15 @@
  * app (./appHost.ts, installed at agent setup): its stored preferences, its biometric prompt and hardware key, and its
  * toasts. The exchange code reads them only through here, so it runs without React or any UI.
  *
- * With no host installed, the default asks for nothing: every preference off, no signature, no notice.
+ * With no host installed, the default asks for nothing: every preference off, no signature, no notice. A host can be
+ * installed for one agent (./agentState.ts), so two agents in one process can each have their own; one installed with
+ * no agent is the process default.
  */
 import type { Agent } from '@credo-ts/core'
 
 import type { BuildEvidenceResult } from '../../../hardware-signing'
 import type { BiometricConfirmationResult } from '../vrc-biometric'
+import { registerForExchange, registeredForExchange } from './agentState'
 
 /** The person's settings the exchange reads, each at the moment it needs it. */
 export interface ExchangePreferences {
@@ -63,18 +66,20 @@ export const noopExchangeHost: ExchangeHost = {
   notify: () => undefined,
 }
 
-let host: ExchangeHost = noopExchangeHost
-
-/** Install the host the exchange uses from now on (the app does it at agent setup). */
-export function setExchangeHost(next: ExchangeHost): void {
-  host = next
+/**
+ * Install the host the exchange uses from now on. With an agent, for that agent alone; with none, as the process
+ * default that every agent without its own host uses (the app does that at agent setup).
+ */
+export function setExchangeHost(next: ExchangeHost, agent?: Agent): void {
+  registerForExchange('host', next, agent)
 }
 
-export function getExchangeHost(): ExchangeHost {
-  return host
+/** The host `agent` uses: its own if one was installed for it, else the process default, else the do-nothing host. */
+export function getExchangeHost(agent?: Agent): ExchangeHost {
+  return registeredForExchange('host', agent) ?? noopExchangeHost
 }
 
-/** Whether a host other than the do-nothing default has been installed. */
-export function isExchangeHostInstalled(): boolean {
-  return host !== noopExchangeHost
+/** Whether `agent` (or, with none given, the process default) uses a host other than the do-nothing default. */
+export function isExchangeHostInstalled(agent?: Agent): boolean {
+  return getExchangeHost(agent) !== noopExchangeHost
 }

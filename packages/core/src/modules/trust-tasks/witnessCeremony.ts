@@ -48,6 +48,7 @@ import {
   taskDigestMultibase,
   verifyDocumentProof,
 } from './documentProof'
+import { exchangeStateFor } from '../vrc/exchange/agentState'
 import { WITNESS_VERIFIED_TAG } from '../vrc/utils/witnessCredentialUtils'
 
 import { taskCitationOf } from './taskCitation'
@@ -58,6 +59,8 @@ const LOG_PREFIX = '[TrustTasks:Witness]'
 // here because this is where a VWC is received and either stored or
 // refused, on both shapes (legacy WD02 `WitnessCredential`, and the new
 // VSC/`dtg:witnessed` predicate form).
+// Process-wide, not per agent: a cache of the bundled accept list and schema
+// store, the same for every agent, loaded once and never changed after.
 let acceptListConfig: PredicateHandlingConfig | undefined
 function getAcceptListConfig(): PredicateHandlingConfig {
   // loadSchemaStore(): without it, witnessContext's named schema is never
@@ -213,18 +216,15 @@ export interface WitnessSessionOutcome {
   locality?: { transcriptProduced: boolean }
 }
 
-/**
- * Responses the ceremony awaits, keyed by ceremony thread id (= session id).
- * Inbound routing (ceremony.ts) resolves these when a witness response
- * arrives; the ceremony rejects on timeout.
+/*
+ * Responses the ceremony awaits, keyed by ceremony thread id (= session id), per agent
+ * (exchangeStateFor(agent).pendingWitnessResponses). Inbound routing (ceremony.ts) resolves these when a witness
+ * response arrives on that agent; the ceremony rejects on timeout.
  */
-const pendingWitnessResponses = new Map<
-  string,
-  { expectedType: string; resolve: (doc: Record<string, unknown>) => void; timer: ReturnType<typeof setTimeout> }
->()
 
-/** Route an inbound witness-leg response to its awaiting ceremony, if any. */
-export function resolveWitnessResponse(document: Record<string, unknown>): boolean {
+/** Route an inbound witness-leg response, received by `agent`, to its awaiting ceremony, if any. */
+export function resolveWitnessResponse(agent: Agent, document: Record<string, unknown>): boolean {
+  const { pendingWitnessResponses } = exchangeStateFor(agent)
   const threadId = String(document.threadId ?? '')
   const waiter = pendingWitnessResponses.get(threadId)
   if (!waiter || waiter.expectedType !== document.type) return false
@@ -235,10 +235,12 @@ export function resolveWitnessResponse(document: Record<string, unknown>): boole
 }
 
 function awaitWitnessResponse(
+  agent: Agent,
   threadId: string,
   expectedType: string,
   timeoutMs: number
 ): Promise<Record<string, unknown>> {
+  const { pendingWitnessResponses } = exchangeStateFor(agent)
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       if (pendingWitnessResponses.delete(threadId)) {
@@ -332,7 +334,7 @@ export async function runWitnessSession(
     payload: sessionPayload,
   }
   await options.retain(sessionDoc, 'request')
-  const challengePromise = awaitWitnessResponse(sessionId, `${session.TYPE_URI}#response`, timeoutMs)
+  const challengePromise = awaitWitnessResponse(agent, sessionId, `${session.TYPE_URI}#response`, timeoutMs)
   await options.sendDocument(agent, options.witnessConnectionId, sessionDoc)
   logger.info(`${LOG_PREFIX} session opened (${sessionId}) under exchange ${options.exchangeId}`)
 
@@ -386,7 +388,7 @@ export async function runWitnessSession(
   }
   const signedSubmit = await signDocumentProof(agent, submitDoc, options.myRelationshipDid)
   await options.retain(signedSubmit, 'request')
-  const vwcPromise = awaitWitnessResponse(sessionId, `${submit.TYPE_URI}#response`, timeoutMs)
+  const vwcPromise = awaitWitnessResponse(agent, sessionId, `${submit.TYPE_URI}#response`, timeoutMs)
   await options.sendDocument(agent, options.witnessConnectionId, signedSubmit)
   logger.info(`${LOG_PREFIX} presentation submitted (session ${sessionId})`)
 
@@ -518,7 +520,7 @@ export async function runWitnessSession(
   }
 }
 
-/** Test seam: the number of ceremonies still awaiting a witness response. */
-export function pendingWitnessResponseCount(): number {
-  return pendingWitnessResponses.size
+/** Test seam: the number of `agent`'s ceremonies still awaiting a witness response. */
+export function pendingWitnessResponseCount(agent: Agent): number {
+  return exchangeStateFor(agent).pendingWitnessResponses.size
 }
