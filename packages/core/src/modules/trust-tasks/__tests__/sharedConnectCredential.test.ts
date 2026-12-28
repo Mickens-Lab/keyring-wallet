@@ -8,7 +8,7 @@ jest.mock('../documentProof', () => ({
     proof: { type: 'DataIntegrityProof', cryptosuite: 'eddsa-jcs-2022' },
   })),
 }))
-jest.mock('../../vrc/vrc-manager', () => ({
+jest.mock('../../vrc/exchange/relationship', () => ({
   buildVrcCredential: jest.fn(async (_a: unknown, mine: string, theirs: string) => ({
     credential: { issuer: mine, credentialSubject: { id: theirs } },
   })),

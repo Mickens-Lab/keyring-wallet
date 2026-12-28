@@ -52,7 +52,7 @@ import {
   isWitnessingPreferred,
   issueRCardForAcceptedExchange,
   prepareVrcCredentialWithEvidence,
-} from '../vrc/vrc-manager'
+} from '../vrc/exchange/relationship'
 import { RelationshipDidRepository } from '../vrc/repositories/RelationshipDidRepository'
 import { isLocalWorkStatus, vrcFlowStore } from '../vrc/witnessStatusStore'
 import { logIssuedVrcJson } from '../vrc/vrc-credential-log'

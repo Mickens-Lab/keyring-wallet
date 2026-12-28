@@ -59,6 +59,19 @@ export {
   registerWitnessStateGetter,
 } from './vrc-manager'
 
+// The exchange host: what the relationship exchange asks of the app (preferences, the hardware signature, notices)
+export {
+  setExchangeHost,
+  getExchangeHost,
+  noopExchangeHost,
+  type ExchangeHost,
+  type ExchangeEvent,
+  type ExchangePreferences,
+  type CredentialSignature,
+  type CredentialSigningContext,
+} from './exchange/host'
+export { appExchangeHost } from './exchange/appHost'
+
 // Export VRC name helper utilities
 export {
   extractIssuerFromCredential,

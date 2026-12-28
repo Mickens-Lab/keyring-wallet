@@ -16,7 +16,7 @@ import { TSP_ENVELOPE_PROTOCOL_URI } from '../module/contactTspCapability'
 import { TspEnvelopeMessage } from '../messages/TspEnvelopeMessage'
 import { TrustTaskMessage } from '../messages/TrustTaskMessage'
 
-jest.mock('../../vrc/vrc-manager', () => ({
+jest.mock('../../vrc/exchange/relationship', () => ({
   RCE_PROTOCOL_VERSION: 4,
   getOrCreateRelationshipDid: jest.fn(async () => 'did:peer:my-rel'),
   getConnectedWitnessConnectionId: jest.fn(() => undefined),

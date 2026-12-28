@@ -34,7 +34,7 @@ import * as issue from '@openvtc/trust-tasks/vrc/relationships/issue/0.1/payload
 import * as propose from '@openvtc/trust-tasks/vrc/relationships/propose/0.1/payload'
 
 import { RelationshipDidRepository } from '../../vrc/repositories/RelationshipDidRepository'
-import { getOrCreateRelationshipDid } from '../../vrc/vrc-manager'
+import { getOrCreateRelationshipDid } from '../../vrc/exchange/relationship'
 import { vrcFlowStore } from '../../vrc/witnessStatusStore'
 import { getTrustTasksService } from '../ceremony'
 import { digestBytesEqual, digestMultibase, verifyDocumentProof } from '../documentProof'

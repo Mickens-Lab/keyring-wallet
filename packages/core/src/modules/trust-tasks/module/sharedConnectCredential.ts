@@ -12,7 +12,7 @@
 import { ClaimFormat, JsonTransformer, W3cCredential, W3cJsonLdVerifiableCredential } from '@credo-ts/core'
 import type { Agent } from '@credo-ts/core'
 
-import { buildVrcCredential, type VrcProfile } from '../../vrc/vrc-manager'
+import { buildVrcCredential, type VrcProfile } from '../../vrc/exchange/relationship'
 import { signDocumentProof, verifyDocumentProof } from '../documentProof'
 
 import { SHARED_CONNECT_VRC_PROFILE } from './sharedConnectDecisions'
