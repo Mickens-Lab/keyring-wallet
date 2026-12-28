@@ -40,6 +40,7 @@ import { ThemedText } from '../../../components/texts/ThemedText'
 import { useTheme } from '../../../contexts/theme'
 import { testIdWithKey } from '../../../utils/testable'
 import { isOpenIDCredentialRecord } from '../../openid/credentialRecord'
+import { exchangeStateFor } from '../../vrc/exchange/agentState'
 import { respondToCredentialExchangeQuery } from '../ceremony'
 import type { CredentialExchangeCandidate } from '../credentialExchangeMatch'
 import { credentialExchangeStore, CredentialExchangeQueryPrompt } from '../credentialExchangeStore'
@@ -65,6 +66,12 @@ const CredentialExchangeQueryModal: React.FC = () => {
       credentialExchangeStore.off('queryPromptCleared', refresh)
     }
   }, [])
+
+  // A NEW agent replacing the old one in this process (a failed restart, a shutdown and clear) cannot answer the
+  // old one's queries: their prompts are abandoned, not left asking. Nothing changes while the agent stays the same.
+  useEffect(() => {
+    if (agent) credentialExchangeStore.abandonQueryPromptsNotFor(exchangeStateFor(agent))
+  }, [agent])
 
   // A new request starts with nothing chosen.
   const queryId = prompt?.queryId

@@ -17,6 +17,7 @@ import {
   credentialExchangeStore,
   CredentialExchangeQueryPrompt,
 } from '../../../../src/modules/trust-tasks/credentialExchangeStore'
+import { exchangeStateFor } from '../../../../src/modules/vrc/exchange/agentState'
 import { testIdWithKey } from '../../../../src/utils/testable'
 import { BasicAppContext } from '../../../helpers/app'
 
@@ -118,6 +119,44 @@ describe('one credential answers', () => {
     expect(textOf(tree, 'CredentialExchangeQueryName-0')).toBe('Library card credential')
     expect(textOf(tree, 'CredentialExchangeQueryIssuer-0')).toBe('did:example:library')
     expect(String(textOf(tree, 'CredentialExchangeQueryIssued-0'))).toMatch(/2025/)
+  })
+})
+
+describe('a prompt the agent on screen cannot answer', () => {
+  test('one surfaced for another agent (since replaced) is abandoned: the sheet does not ask', () => {
+    credentialExchangeStore.setQueryPrompt(
+      {
+        queryId: QUERY_ID,
+        connectionId: 'conn-1',
+        verifierLabel: 'Real Verifier Inc.',
+        purpose: 'Prove membership',
+        candidates: [club],
+        choiceRequired: false,
+      },
+      exchangeStateFor({} as never)
+    )
+    const tree = show()
+    expect(tree.queryByTestId(testIdWithKey('CredentialExchangeQueryPurpose'))).toBeNull()
+    expect(credentialExchangeStore.getQueryPrompt(QUERY_ID)).toBeUndefined()
+    expect(mockRespond).not.toHaveBeenCalled()
+  })
+
+  test('CONTROL: one surfaced for the agent on screen stays, and Share answers it', async () => {
+    credentialExchangeStore.setQueryPrompt(
+      {
+        queryId: QUERY_ID,
+        connectionId: 'conn-1',
+        verifierLabel: 'Real Verifier Inc.',
+        purpose: 'Prove membership',
+        candidates: [club],
+        choiceRequired: false,
+      },
+      exchangeStateFor(AGENT as never)
+    )
+    const tree = show()
+    expect(textOf(tree, 'CredentialExchangeQueryPurpose')).toBe('Prove membership')
+    await press(tree, 'CredentialExchangeQueryShare')
+    expect(mockRespond).toHaveBeenCalledWith(AGENT, QUERY_ID, true, 'rec-club')
   })
 })
 

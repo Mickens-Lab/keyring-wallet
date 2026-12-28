@@ -22,6 +22,7 @@ import * as credentialExchangeQuery from '@openvtc/trust-tasks/credential-exchan
 import { respondToCredentialExchangeQuery, setupTrustTasksInbound } from '../ceremony'
 import { credentialExchangeStore } from '../credentialExchangeStore'
 import { TrustTaskMessage } from '../messages/TrustTaskMessage'
+import { exchangeStateFor } from '../../vrc/exchange/agentState'
 import { RelationshipDidRepository } from '../../vrc/repositories/RelationshipDidRepository'
 import { readOneClock } from '../../../../__tests__/helpers/oneClock'
 import { badgeCredential } from './fixtures/badgeCredential'
@@ -346,6 +347,83 @@ describe("the user's answer", () => {
     const fake = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz', canBeSatisfied: true })
     await respondToCredentialExchangeQuery(fake.agent, 'no-such-query', true, 'rel-1')
     expect(fake.sentMessages).toHaveLength(0)
+    expect((fake.agent as Logged).config.logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('no pending credential-exchange query no-such-query')
+    )
+  })
+})
+
+type Logged = { config: { logger: { warn: jest.Mock } } }
+
+// The prompts are process-wide and each agent's pending queries are its own: a NEW agent object replacing the old one
+// in this process (a failed restart, a shutdown and clear) cannot answer what the old one received.
+describe('a prompt left showing when a new agent replaces the one the query came to', () => {
+  const queryId = 'qqqq5555-1111-4111-8111-111111111111'
+  const receive = async () => {
+    const before = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz', canBeSatisfied: true })
+    setupTrustTasksInbound(before.agent)
+    await deliver(before.capturedHandlerRef, inboundQuery(queryId), {
+      id: before.connectionId,
+      did: 'did:peer:4aaa',
+      theirDid: 'did:peer:4zzz',
+    })
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toBeDefined()
+    return before
+  }
+  afterEach(() => credentialExchangeStore.clearQueryPrompt(queryId))
+
+  test("is abandoned when the new agent's token is given, and kept for the agent that received it", async () => {
+    const before = await receive()
+    const after = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz', canBeSatisfied: true })
+    // CONTROL: the agent that received it keeps it.
+    expect(credentialExchangeStore.abandonQueryPromptsNotFor(exchangeStateFor(before.agent))).toEqual([])
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toBeDefined()
+
+    const cleared = jest.fn()
+    credentialExchangeStore.on('queryPromptCleared', cleared)
+    expect(credentialExchangeStore.abandonQueryPromptsNotFor(exchangeStateFor(after.agent))).toEqual([queryId])
+    credentialExchangeStore.off('queryPromptCleared', cleared)
+    expect(cleared).toHaveBeenCalledWith({ queryId })
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toBeUndefined()
+    expect(after.sentMessages).toHaveLength(0)
+    expect(before.sentMessages).toHaveLength(0)
+  })
+
+  test('answered through the new agent: nothing is sent, the prompt is cleared, and the log says why', async () => {
+    const before = await receive()
+    const after = makeFakeAgent({ myDid: 'did:peer:4aaa', theirDid: 'did:peer:4zzz', canBeSatisfied: true })
+
+    await respondToCredentialExchangeQuery(after.agent, queryId, true, 'rel-1')
+
+    expect(after.sentMessages).toHaveLength(0)
+    expect(before.sentMessages).toHaveLength(0)
+    expect(after.signPresentation).not.toHaveBeenCalled()
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toBeUndefined()
+    expect((after.agent as Logged).config.logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining(`credential-exchange query ${queryId} came to an agent no longer running`)
+    )
+  })
+
+  test('CONTROL: answered through the agent that received it, Share sends as before', async () => {
+    const before = await receive()
+    await respondToCredentialExchangeQuery(before.agent, queryId, true, 'rel-1')
+    expect(before.sentMessages).toHaveLength(1)
+    const warned = (before.agent as Logged).config.logger.warn.mock.calls.map(([line]) => String(line))
+    expect(warned.filter((line) => /no pending credential-exchange|no longer running/.test(line))).toEqual([])
+  })
+
+  test('a prompt surfaced with no owner is never abandoned', () => {
+    credentialExchangeStore.setQueryPrompt({
+      queryId,
+      connectionId: 'conn-1',
+      verifierLabel: 'Real Verifier Inc.',
+      purpose: 'Prove membership',
+      candidates: [],
+      choiceRequired: false,
+    })
+    expect(credentialExchangeStore.queryPromptOwner(queryId)).toBeUndefined()
+    expect(credentialExchangeStore.abandonQueryPromptsNotFor({})).toEqual([])
+    expect(credentialExchangeStore.getQueryPrompt(queryId)).toBeDefined()
   })
 })
 

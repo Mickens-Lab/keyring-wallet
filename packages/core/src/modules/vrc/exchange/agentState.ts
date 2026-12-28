@@ -106,7 +106,12 @@ export interface ExchangeAgentState {
   connectionRCardOffers: Map<string, OfferStatus>
 
   // trust-tasks/ceremony.ts
-  /** When this agent sent each proposal, in this run, by exchange id. */
+  /**
+   * When this agent sent each proposal, in this run, by exchange id: how late an acceptance came (lateStep.ts).
+   * In memory and per agent, so it starts empty for a NEW agent object that replaces the old one in this process (a
+   * failed restart, a shutdown and clear), as it does after the app restarts. Left that way on purpose: an
+   * acceptance with no send time here is judged by queueWaitMs() alone, the same as after a restart.
+   */
   proposeSentAt: Map<string, number>
   /** Proposals waiting on the person's consent, by connection id. */
   pendingProposals: Map<string, PendingTaskDocument>

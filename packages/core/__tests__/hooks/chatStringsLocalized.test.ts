@@ -46,9 +46,11 @@ describe('the chat speaks every language it is set to', () => {
     )
   )
   // The exchange's words moved out of the chat's files with the exchange: its hook and its screen are read. The
-  // conversation screen and its timeline hook, read here before, are removed.
+  // conversation screen and its timeline hook, read here before, are removed. The overlay's own words (its status
+  // keys, the timeout and the contact-card beat) moved from the hook to the exchange's pure state module.
   const named = [
     'components/chat/ChatMessage.tsx',
+    'modules/vrc/exchange/exchangeState.ts',
     'modules/vrc/hooks/useVrcFlow.ts',
     'modules/vrc/screens/Exchange.tsx',
   ].flatMap(keysNamedIn)
