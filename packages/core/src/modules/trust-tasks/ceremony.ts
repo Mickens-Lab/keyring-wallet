@@ -2251,14 +2251,18 @@ async function handleInboundCredentialExchangeQuery(
   const connection = await agent.modules.didcomm.connections.getById(context.connectionId)
   const queryId = String(document.id)
   exchangeStateFor(agent).pendingCredentialExchangeQueries.set(queryId, { document, context })
-  credentialExchangeStore.setQueryPrompt({
-    queryId,
-    connectionId: context.connectionId,
-    verifierLabel: connection.theirLabel ?? 'Unknown Verifier',
-    purpose: payload.purpose,
-    candidates: match,
-    choiceRequired: credentialExchangeChoiceRequired(match),
-  })
+  credentialExchangeStore.setQueryPrompt(
+    {
+      queryId,
+      connectionId: context.connectionId,
+      verifierLabel: connection.theirLabel ?? 'Unknown Verifier',
+      purpose: payload.purpose,
+      candidates: match,
+      choiceRequired: credentialExchangeChoiceRequired(match),
+    },
+    // This agent holds the query: a prompt left showing after another agent replaces it is abandoned.
+    exchangeStateFor(agent)
+  )
   logger.info(
     `${LOG_PREFIX} credential-exchange query received — ${match.length} candidate(s), awaiting user consent (query ${document.id})`
   )
@@ -2318,12 +2322,21 @@ export async function respondToCredentialExchangeQuery(
   credentialId?: string
 ): Promise<void> {
   const logger = agent.config.logger
-  const { pendingCredentialExchangeQueries } = exchangeStateFor(agent)
+  const state = exchangeStateFor(agent)
+  const { pendingCredentialExchangeQueries } = state
   const pending = pendingCredentialExchangeQueries.get(queryId)
+  const owner = credentialExchangeStore.queryPromptOwner(queryId)
   pendingCredentialExchangeQueries.delete(queryId)
   credentialExchangeStore.clearQueryPrompt(queryId)
   if (!pending) {
-    logger.warn(`${LOG_PREFIX} no pending credential-exchange query ${queryId}`)
+    if (owner && owner !== state) {
+      // The prompt was still showing when a new agent replaced the one the query came to; that one held it.
+      logger.warn(
+        `${LOG_PREFIX} credential-exchange query ${queryId} came to an agent no longer running: prompt abandoned, nothing sent`
+      )
+    } else {
+      logger.warn(`${LOG_PREFIX} no pending credential-exchange query ${queryId}`)
+    }
     return
   }
   const { document, context } = pending

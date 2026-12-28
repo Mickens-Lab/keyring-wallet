@@ -37,15 +37,32 @@ export interface CredentialExchangeQueryPrompt {
 
 class CredentialExchangeStore extends EventEmitter {
   private queryPrompts: Map<string, CredentialExchangeQueryPrompt> = new Map()
+  /**
+   * Who can answer each prompt, by query id: a token for the agent the query came to (the ceremony passes that
+   * agent's exchange state). The prompts are process-wide and the agent's pending queries are not: when a NEW agent
+   * replaces the old one in this process (a failed restart, a shutdown and clear), the old one's prompts can no longer
+   * be answered, and are abandoned rather than left asking.
+   */
+  private owners: Map<string, object> = new Map()
 
-  /** Surface a credential-exchange query for user consent ('queryPrompt' event). */
-  setQueryPrompt(prompt: CredentialExchangeQueryPrompt): void {
+  /**
+   * Surface a credential-exchange query for user consent ('queryPrompt' event). `owner`, when given, is the token of
+   * the agent that holds the query and can answer it (see {@link abandonQueryPromptsNotFor}).
+   */
+  setQueryPrompt(prompt: CredentialExchangeQueryPrompt, owner?: object): void {
     this.queryPrompts.set(prompt.queryId, prompt)
+    if (owner) this.owners.set(prompt.queryId, owner)
+    else this.owners.delete(prompt.queryId)
     this.emit('queryPrompt', prompt)
   }
 
   getQueryPrompt(queryId: string): CredentialExchangeQueryPrompt | undefined {
     return this.queryPrompts.get(queryId)
+  }
+
+  /** The token of the agent a prompt was surfaced for; undefined when it was given none, or there is no prompt. */
+  queryPromptOwner(queryId: string): object | undefined {
+    return this.owners.get(queryId)
   }
 
   /** The first pending prompt, if any — what a global consent modal renders. */
@@ -55,7 +72,19 @@ class CredentialExchangeStore extends EventEmitter {
 
   clearQueryPrompt(queryId: string): void {
     this.queryPrompts.delete(queryId)
+    this.owners.delete(queryId)
     this.emit('queryPromptCleared', { queryId })
+  }
+
+  /**
+   * Abandon every prompt surfaced for an agent other than the one `owner` stands for: that agent is gone, and an
+   * answer would reach one that never received the query. Each is cleared ('queryPromptCleared'), nothing is sent.
+   * A prompt given no owner is kept. Returns the query ids abandoned.
+   */
+  abandonQueryPromptsNotFor(owner: object): string[] {
+    const abandoned = [...this.owners].filter(([, by]) => by !== owner).map(([queryId]) => queryId)
+    for (const queryId of abandoned) this.clearQueryPrompt(queryId)
+    return abandoned
   }
 }
 
