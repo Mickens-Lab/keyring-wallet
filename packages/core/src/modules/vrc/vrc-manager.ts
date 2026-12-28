@@ -21,6 +21,8 @@ import type {
 // First among the local imports: this file re-exports from it, and a module cycle through the imports after it (the UI
 // hub) can read those re-exports while this file is still loading.
 import { getExchangeHost, isExchangeHostInstalled } from './exchange/host'
+import { exchangeStateFor, registerForExchange, registeredForExchange } from './exchange/agentState'
+import type { WitnessAnnouncement, WitnessNotificationCallback } from './exchange/agentState'
 import {
   buildVrcCredential,
   currentWitnessState,
@@ -122,17 +124,9 @@ async function logIssuedCredentialSnapshot(
   }
 }
 
-/**
- * Map to track pending session-challenge timeouts
- * Key: connectionId, Value: timeout handle
- */
-const sessionChallengeTimeouts = new Map<string, NodeJS.Timeout>()
-
-/**
- * Track connections where we've already initiated credential offers
- * to prevent duplicate offers in bidirectional exchange.
- */
-const connectionCredentialOffers = new Map<string, 'pending' | 'offered' | 'failed'>()
+// The exchange's state between messages (offers started, VRCs waiting on a witness, session-challenge timeouts) is the
+// agent's own: exchangeStateFor(agent), ./exchange/agentState.ts. So are the witness callbacks registered below, when
+// registered for one agent; registered with no agent, they are the process default every agent reads.
 
 /**
  * Helper function to issue a VRC credential
@@ -153,8 +147,9 @@ async function issueVrcCredential(
 ): Promise<{ biometricSkipped: boolean }> {
   const logger = createVrcLogger(agent, { module: 'vrc', side: 'INVITER', component: 'issueVrcCredential' })
 
-  // Check connection offer lock to prevent duplicate credential offers
+  // Check connection offer lock to prevent duplicate credential offers (in bidirectional exchange)
   // Allow retry when previous attempt failed — only block if pending or already offered
+  const { connectionCredentialOffers } = exchangeStateFor(agent)
   const connectionId = connectionRecord.id
   const existingOfferStatus = connectionCredentialOffers.get(connectionId)
   if (existingOfferStatus === 'pending' || existingOfferStatus === 'offered') {
@@ -252,80 +247,62 @@ async function issueVrcCredential(
   }
 
   if (biometricSkipped) {
-    getExchangeHost().notify({ type: 'issued-without-attestation' })
+    getExchangeHost(agent).notify({ type: 'issued-without-attestation' })
   }
 
   return { biometricSkipped }
 }
 
 /**
- * Callback for witness session updates
- * This will be set by the WitnessConnectionProvider
- */
-let witnessSessionCallback: ((session: WitnessSession) => void) | undefined
-
-/**
  * Register callback for witness session updates
  * Called by WitnessConnectionProvider to receive session-challenge messages
  *
  * @param callback Function to call when session-challenge is received
+ * @param agent The agent it is for; none: the process default
  */
-export function registerWitnessSessionCallback(callback: (session: WitnessSession) => void): void {
-  witnessSessionCallback = callback
+export function registerWitnessSessionCallback(callback: (session: WitnessSession) => void, agent?: Agent): void {
+  registerForExchange('witnessSession', callback, agent)
 }
-
-/**
- * Callback for witness notifications
- * This will be set by the app to show toast notifications
- */
-let witnessNotificationCallback: ((message: string, type: 'success' | 'error' | 'info') => void) | undefined
 
 /**
  * Register callback for witness notifications
  * Called by app to show toast notifications for witness events
  *
  * @param callback Function to call when witness notification should be shown
+ * @param agent The agent it is for; none: the process default
  */
-export function registerWitnessNotificationCallback(
-  callback: (message: string, type: 'success' | 'error' | 'info') => void
-): void {
-  witnessNotificationCallback = callback
+export function registerWitnessNotificationCallback(callback: WitnessNotificationCallback, agent?: Agent): void {
+  registerForExchange('witnessNotification', callback, agent)
 }
-
-/**
- * Callback for witness connection detection from announcement message
- * This will be set by the WitnessConnectionProvider
- */
-let witnessConnectionDetectedCallback:
-  | ((connectionId: string, announcement: { name: string; did: string; eventName?: string | null }) => void)
-  | undefined
 
 /**
  * Register callback for witness connection detection
  * Called by WitnessConnectionProvider to be notified when a witness announces itself
  *
  * @param callback Function to call when witness-announcement is received
+ * @param agent The agent it is for; none: the process default
  */
 export function registerWitnessConnectionDetectedCallback(
-  callback: (connectionId: string, announcement: { name: string; did: string; eventName?: string | null }) => void
+  callback: (connectionId: string, announcement: WitnessAnnouncement) => void,
+  agent?: Agent
 ): void {
-  witnessConnectionDetectedCallback = callback
+  registerForExchange('witnessConnectionDetected', callback, agent)
 }
-
-/**
- * Callback for validating witness connection
- * This will be set by the WitnessConnectionProvider
- */
-let witnessValidationCallback: (() => Promise<boolean>) | undefined
 
 /**
  * Register callback for validating witness connection
  * Called by WitnessConnectionProvider to allow vrc-manager to validate witness before use
  *
  * @param callback Function to call to validate witness connection
+ * @param agent The agent it is for; none: the process default
  */
-export function registerWitnessValidationCallback(callback: () => Promise<boolean>): void {
-  witnessValidationCallback = callback
+export function registerWitnessValidationCallback(callback: () => Promise<boolean>, agent?: Agent): void {
+  registerForExchange('witnessValidation', callback, agent)
+}
+
+/** The witness notification callback `agent` reads (its own, else the process default), read at the moment of use. */
+function witnessNotificationFor(agent: Agent): WitnessNotificationCallback | undefined {
+  return registeredForExchange('witnessNotification', agent)
 }
 
 /**
@@ -333,41 +310,9 @@ export function registerWitnessValidationCallback(callback: () => Promise<boolea
  */
 const witnessedVRCManager = new WitnessedVRCManager()
 
-/**
- * Storage for pending VRC credentials awaiting witnessed exchange
- * Maps connection ID to VRC credential data
- */
-interface PendingVrcData {
-  connectionId: string
-  myRelationshipDid: string
-  myVerificationMethodId: string
-  counterpartyRelationshipDid: string
-  credential: any
-  storedAt: Date
-}
-
-const pendingWitnessedVrcs = new Map<string, PendingVrcData>()
-
-/**
- * Storage for pending VRC issuance after witness completion
- * Maps connection ID to VRC issuance data
- * Used to defer VRC issuance until WitnessCredential is received
- *
- * NOTE: The `credential` field stores the already-prepared VRC with evidence
- * so we can reuse it and avoid asking for biometric confirmation twice.
- */
-interface PendingVrcIssuance {
-  connectionId: string
-  myRelationshipDid: string
-  counterpartyRelationshipDid: string
-  credential?: any // Pre-built credential with evidence (from storeVrcForWitnessedExchange)
-  biometricSkipped?: boolean
-  useWitnessing?: boolean // Whether the user had witnessing enabled for this exchange
-  enableReporting?: boolean // Whether the user had reporting enabled for this exchange
-  storedAt: Date
-}
-
-const pendingVrcIssuanceAfterWitness = new Map<string, PendingVrcIssuance>()
+// VRCs waiting on the witness's session challenge (pendingWitnessedVrcs), and VRC issuance deferred until the
+// WitnessCredential is received (pendingVrcIssuanceAfterWitness, whose `credential` is the already-prepared VRC with
+// evidence, so the person is not asked to confirm twice): both by connection id, in exchangeStateFor(agent).
 
 /**
  * Store VRC credential for witnessed exchange
@@ -391,10 +336,11 @@ async function storeVrcForWitnessedExchange(
   counterpartyName?: string
 ): Promise<{ credential: any; biometricSkipped: boolean }> {
   const logger = createVrcLogger(agent, { module: 'witness', component: 'storeVrcForWitnessedExchange' })
+  const { pendingWitnessedVrcs } = exchangeStateFor(agent)
   let biometricSkipped = false
 
   // The hardware-attestation preference, read through the exchange host
-  const { hardwareSigning: useHardwareAttestation } = await getExchangeHost().preferences()
+  const { hardwareSigning: useHardwareAttestation } = await getExchangeHost(agent).preferences()
 
   logger.debug(`Hardware attestation preference for witnessed exchange: ${useHardwareAttestation}`)
 
@@ -494,6 +440,7 @@ async function handleSessionChallenge(
   witnessConnectionId: string
 ): Promise<void> {
   const logger = createVrcLogger(agent, { module: 'witness', component: 'handleSessionChallenge' })
+  const { connectionCredentialOffers, pendingWitnessedVrcs, pendingVrcIssuanceAfterWitness } = exchangeStateFor(agent)
 
   logger.info(`Processing session-challenge: ${session.sessionId}`)
 
@@ -510,7 +457,7 @@ async function handleSessionChallenge(
     try {
       logger.info(`Creating VP for VRC | Connection: ${vrcData.connectionId}`)
 
-      const witnessState = currentWitnessState()
+      const witnessState = currentWitnessState(agent)
       witnessStatusStore.addStatus(vrcData.connectionId, {
         connectionId: vrcData.connectionId,
         status: 'vp-submitted',
@@ -519,10 +466,10 @@ async function handleSessionChallenge(
 
       // Create and submit VP with session challenge
       // Determine reportingDid based on both global setting AND stored settings for this exchange
-      const witnessStateForVp = currentWitnessState()
+      const witnessStateForVp = currentWitnessState(agent)
 
       // The global reporting setting, read through the exchange host
-      const { witnessReporting: globalReportingEnabled } = await getExchangeHost().preferences()
+      const { witnessReporting: globalReportingEnabled } = await getExchangeHost(agent).preferences()
 
       // Get the stored pending issuance to check this exchange's settings
       const pendingIssuance = pendingVrcIssuanceAfterWitness.get(vrcData.connectionId)
@@ -563,13 +510,11 @@ async function handleSessionChallenge(
       pendingWitnessedVrcs.delete(vrcData.connectionId)
 
       // Show notification
-      if (witnessNotificationCallback) {
-        witnessNotificationCallback('✅ Credential submitted to witness', 'success')
-      }
+      witnessNotificationFor(agent)?.('✅ Credential submitted to witness', 'success')
     } catch (error) {
       logger.error(`Failed to create/submit VP for ${vrcData.connectionId}: ${(error as Error).message}`, error)
 
-      const witnessState = currentWitnessState()
+      const witnessState = currentWitnessState(agent)
 
       // Check if VRC was already issued (Option A flow) — if so, just log and move on
       const vrcOfferStatus = connectionCredentialOffers.get(vrcData.connectionId)
@@ -603,9 +548,7 @@ async function handleSessionChallenge(
                 witnessConnectionId
               )
               pendingWitnessedVrcs.delete(vrcData.connectionId)
-              if (witnessNotificationCallback) {
-                witnessNotificationCallback('Credential submitted to witness', 'success')
-              }
+              witnessNotificationFor(agent)?.('Credential submitted to witness', 'success')
             } catch (retryError) {
               logger.error(`Retry failed: ${(retryError as Error).message}`)
               vrcFlowStore.setError(vrcData.connectionId, {
@@ -779,7 +722,9 @@ async function restoreLateHolds(agent: Agent): Promise<void> {
  */
 export function setupVrcConnectionHandler(agent: Agent) {
   agent.config.logger.info('[VRC] Setting up automatic VRC connection handler')
-  if (!isExchangeHostInstalled()) {
+  // This agent's own exchange state: the same maps for every handler set up below.
+  const { sessionChallengeTimeouts, pendingWitnessedVrcs, pendingVrcIssuanceAfterWitness } = exchangeStateFor(agent)
+  if (!isExchangeHostInstalled(agent)) {
     agent.config.logger.warn(
       '[VRC] No exchange host is installed: hardware signing, witnessing and locality are off, and nobody is told when a credential goes out without them'
     )
@@ -853,6 +798,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
           witnessLogger.info('  Authentication: DIDComm authenticated encryption (no signature needed)')
 
           // Call registered callback to mark this connection as a witness
+          const witnessConnectionDetectedCallback = registeredForExchange('witnessConnectionDetected', agent)
           if (witnessConnectionDetectedCallback) {
             witnessConnectionDetectedCallback(record.connectionId, {
               name: announcement.name,
@@ -864,9 +810,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
           }
 
           // Show toast notification
-          if (witnessNotificationCallback) {
-            witnessNotificationCallback(`🔐 Connected to witness: ${announcement.name}`, 'success')
-          }
+          witnessNotificationFor(agent)?.(`🔐 Connected to witness: ${announcement.name}`, 'success')
 
           witnessLogger.debug('Witness-announcement handled - not showing in chat')
           return // Don't show in chat
@@ -896,6 +840,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
           })
 
           // Call registered callback to update WitnessConnectionProvider
+          const witnessSessionCallback = registeredForExchange('witnessSession', agent)
           if (witnessSessionCallback) {
             witnessSessionCallback(session)
           } else {
@@ -903,12 +848,10 @@ export function setupVrcConnectionHandler(agent: Agent) {
           }
 
           // Show toast notification
-          if (witnessNotificationCallback) {
-            witnessNotificationCallback('✅ Joined witness session', 'success')
-          }
+          witnessNotificationFor(agent)?.('✅ Joined witness session', 'success')
 
           // Get witness connection ID from state
-          const witnessState = currentWitnessState()
+          const witnessState = currentWitnessState(agent)
           if (witnessState.connectedWitness) {
             // Emit status for pending VRCs
             pendingVrcs.forEach((vrcData) => {
@@ -940,7 +883,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
           // Event time-window errors get a structured error dialog with an option
           // to proceed without witness verification.
           if (errorCode === 'event-not-started' || errorCode === 'event-ended') {
-            const witnessState = currentWitnessState()
+            const witnessState = currentWitnessState(agent)
             const errorType: VrcFlowErrorType = errorCode === 'event-not-started' ? 'event-not-started' : 'event-ended'
 
             const pendingVrcs = Array.from(pendingWitnessedVrcs.values())
@@ -989,9 +932,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
               })
             } else {
               witnessLogger.warn(`Received ${errorCode} but no pending VRC found — showing notification only`)
-              if (witnessNotificationCallback) {
-                witnessNotificationCallback(`⚠️ Witness: ${errorMessage}`, 'error')
-              }
+              witnessNotificationFor(agent)?.(`⚠️ Witness: ${errorMessage}`, 'error')
             }
 
             witnessLogger.debug(`Event time window error (${errorCode}) handled - not showing in chat`)
@@ -999,7 +940,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
           }
 
           // Generic witness error — auto-fallback to regular exchange
-          const witnessState = currentWitnessState()
+          const witnessState = currentWitnessState(agent)
           const wName = witnessState.connectedWitness?.name || 'Witness'
 
           const pendingEntries = Array.from(pendingVrcIssuanceAfterWitness.entries())
@@ -1015,7 +956,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
               sessionChallengeTimeouts.delete(connId)
             }
 
-            getExchangeHost().notify({ type: 'issued-without-witness', reason: 'witness-did-not-complete' })
+            getExchangeHost(agent).notify({ type: 'issued-without-witness', reason: 'witness-did-not-complete' })
 
             vrcFlowStore.setStatus(connId, 'witness-fallback', false)
             await new Promise<void>((resolve) => setTimeout(resolve, 2000))
@@ -1045,9 +986,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
           }
 
           if (pendingEntries.length === 0) {
-            if (witnessNotificationCallback) {
-              witnessNotificationCallback(`⚠️ Witness: ${parsed.error}`, 'error')
-            }
+            witnessNotificationFor(agent)?.(`⚠️ Witness: ${parsed.error}`, 'error')
           }
 
           witnessLogger.debug('Witness error handled - not showing in chat')
@@ -1176,11 +1115,12 @@ export function setupVrcConnectionHandler(agent: Agent) {
             }
 
             // Check if witness is available for witnessed exchange
-            const witnessState = currentWitnessState()
+            const witnessState = currentWitnessState(agent)
 
             // CRITICAL: Validate witness connection before using it
             // This prevents using stale connection IDs from a previous witness session
             let isWitnessValid = false
+            const witnessValidationCallback = registeredForExchange('witnessValidation', agent)
             if (witnessState.connectedWitness && witnessValidationCallback) {
               issueLogger.info(`Validating witness connection: ${witnessState.connectedWitness.name}`)
               isWitnessValid = await witnessValidationCallback()
@@ -1228,7 +1168,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
 
               issueLogger.info(`Witness unavailable for ${connId} — auto-fallback to direct issuance`)
 
-              getExchangeHost().notify({
+              getExchangeHost(agent).notify({
                 type: 'issued-without-witness',
                 reason: 'counterparty-not-on-witness',
                 counterpartyLabel: connection.theirLabel || 'Contact',
@@ -1325,7 +1265,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
 
             // Read both useWitnessing and enableReporting preferences, through the exchange host
             const { witnessing: useWitnessing, witnessReporting: enableReporting } =
-              await getExchangeHost().preferences()
+              await getExchangeHost(agent).preferences()
             const witnessConnected = witnessState.connectedWitness && isWitnessValid
 
             // Three-way flow decision:
@@ -1683,7 +1623,7 @@ export function setupVrcConnectionHandler(agent: Agent) {
                 vwcLogger.info(`Routing VWC to connection: ${relationshipRecord.connectionId}`)
 
                 // Get witness info
-                const witnessState = currentWitnessState()
+                const witnessState = currentWitnessState(agent)
 
                 // Store routing metadata on the W3C credential record
                 w3cRecord.metadata.set('witnessCredentialRouting', {

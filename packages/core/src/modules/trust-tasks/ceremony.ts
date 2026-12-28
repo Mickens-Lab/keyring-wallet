@@ -53,6 +53,8 @@ import {
   issueRCardForAcceptedExchange,
   prepareVrcCredentialWithEvidence,
 } from '../vrc/exchange/relationship'
+import { exchangeStateFor, registerForExchange, registeredForExchange } from '../vrc/exchange/agentState'
+import type { EncounterConsentHandler, PendingTaskDocument } from '../vrc/exchange/agentState'
 import { RelationshipDidRepository } from '../vrc/repositories/RelationshipDidRepository'
 import { isLocalWorkStatus, vrcFlowStore } from '../vrc/witnessStatusStore'
 import { logIssuedVrcJson } from '../vrc/vrc-credential-log'
@@ -505,24 +507,24 @@ async function openRelationshipExchange(agent: Agent, connectionId: string): Pro
     // simply skips its session — witnessing is additive.
     payload: {
       relationshipDid,
-      witnessed: Boolean(getConnectedWitnessConnectionId()) && (await isWitnessingPreferred()),
+      witnessed: Boolean(getConnectedWitnessConnectionId(agent)) && (await isWitnessingPreferred(agent)),
     },
   }
 
   await service.retain(agent.context, document, 'request', connectionId)
   await sendTrustTaskDocument(agent, connectionId, document)
-  proposeSentAt.set(exchangeId, Date.now())
+  exchangeStateFor(agent).proposeSentAt.set(exchangeId, Date.now())
   agent.config.logger.info(`${LOG_PREFIX} propose sent (exchange ${exchangeId}) on connection ${connectionId}`)
   // Waiting on the counterparty's consent — another mediated round trip.
   vrcFlowStore.setDialect(connectionId, 'trust-tasks')
   vrcFlowStore.setStatus(connectionId, 'proposed', vrcFlowStore.isWitnessedFlow(connectionId))
 }
 
-/**
+/*
  * When this phone sent each proposal, in this run: an acceptance that comes LATE_STEP_MS or more after it is
- * held before signing, so Face ID never starts for someone who left long ago (IN-448, lateStep.ts).
+ * held before signing, so Face ID never starts for someone who left long ago (lateStep.ts). Kept per agent, in
+ * exchangeStateFor(agent).proposeSentAt.
  */
-const proposeSentAt = new Map<string, number>()
 
 /** Deliver our VRC on an accepted exchange, and the R-Card with it (not on an upgrade: the profile went already). */
 export function deliverAfterAcceptance(agent: Agent, connectionId: string, exchangeId: string, upgrade: boolean): void {
@@ -623,7 +625,7 @@ export async function upgradeRelationship(
   const record = await repository.findByConnectionDid(agent.context, connection.theirDid)
   if (!record?.myRelationshipDid || !record.counterpartyRelationshipDid) return { kind: 'noRelationship' }
   if (!(await isUpgradeExchange(agent, connectionId))) return { kind: 'noRelationship' }
-  if (options.witnessed && !getConnectedWitnessConnectionId()) return { kind: 'noWitness' }
+  if (options.witnessed && !getConnectedWitnessConnectionId(agent)) return { kind: 'noWitness' }
   if ((await peerSupportsTaskType(agent, connectionId, propose.TYPE_URI)) !== true) return { kind: 'peerUnsupported' }
 
   const exchangeId = utils.uuid()
@@ -640,7 +642,7 @@ export async function upgradeRelationship(
   }
   await getTrustTasksService(agent).retain(agent.context, document, 'request', connectionId)
   await sendTrustTaskDocument(agent, connectionId, document)
-  proposeSentAt.set(exchangeId, Date.now())
+  exchangeStateFor(agent).proposeSentAt.set(exchangeId, Date.now())
   agent.config.logger.info(
     `${LOG_PREFIX} upgrade propose sent (exchange ${exchangeId}, ${options.witnessed ? 'witnessed' : 'resign'}) on ${connectionId}`
   )
@@ -836,7 +838,7 @@ export function setupTrustTasksInbound(agent: Agent): void {
     // submit#response IS the outcome evidence.
     if (type === `${witnessSession.TYPE_URI}#response` || type === `${witnessSubmit.TYPE_URI}#response`) {
       await service.retain(agent.context, document, 'response', context.connectionId)
-      if (!resolveWitnessResponse(document)) {
+      if (!resolveWitnessResponse(agent, document)) {
         logger.warn(`${LOG_PREFIX} witness response with no awaiting ceremony (thread ${document.threadId}) — retained`)
       }
       return
@@ -982,12 +984,11 @@ async function handleInboundDiscoveryResponse(
 }
 
 /**
- * Pending proposals awaiting the user's consent, keyed by connection id.
- * The user's Accept/Decline (via `respondToRelationshipProposal`) resolves
- * them; the prompt itself is surfaced through `vrcFlowStore`.
+ * Pending proposals awaiting the user's consent, keyed by connection id, per agent
+ * (exchangeStateFor(agent).pendingProposals). The user's Accept/Decline (via `respondToRelationshipProposal`)
+ * resolves them; the prompt itself is surfaced through `vrcFlowStore`.
  */
-type PendingProposal = { document: Record<string, unknown>; context: InboundContext }
-const pendingProposals = new Map<string, PendingProposal>()
+type PendingProposal = PendingTaskDocument
 
 /**
  * Counterparty proposes: validate through the pipeline, then surface the
@@ -1055,7 +1056,7 @@ async function handleInboundPropose(
     agent.config.logger.warn(`${LOG_PREFIX} could not mark propose as asked: ${(e as Error).message}`)
   }
   const connection = await agent.modules.didcomm.connections.getById(context.connectionId)
-  askForConsent(connection.theirLabel, document, context, upgrade)
+  askForConsent(agent, connection.theirLabel, document, context, upgrade)
   agent.config.logger.info(
     `${LOG_PREFIX} propose received — awaiting user consent (exchange ${document.threadId ?? document.id})`
   )
@@ -1063,13 +1064,14 @@ async function handleInboundPropose(
 
 /** Surface a propose for the user's consent; the one path a live and a restored prompt share. */
 function askForConsent(
+  agent: Agent,
   counterpartyLabel: string | undefined,
   document: Record<string, unknown>,
   context: InboundContext,
   upgrade: boolean
 ): void {
   const witnessed = (document as { payload?: { witnessed?: boolean } }).payload?.witnessed === true
-  pendingProposals.set(context.connectionId, { document, context })
+  exchangeStateFor(agent).pendingProposals.set(context.connectionId, { document, context })
   vrcFlowStore.setProposalPrompt({
     connectionId: context.connectionId,
     exchangeId: String(document.threadId ?? document.id),
@@ -1137,6 +1139,7 @@ export async function restorePendingProposals(agent: Agent): Promise<number> {
   }
 
   const documentRepository = agent.dependencyManager.container.resolve(TrustTaskDocumentRepository)
+  const { pendingProposals } = exchangeStateFor(agent)
   let restored = 0
   for (const [connectionId, { exchangeId }] of newest) {
     try {
@@ -1166,6 +1169,7 @@ export async function restorePendingProposals(agent: Agent): Promise<number> {
 
       const upgrade = await isUpgradeExchange(agent, connectionId, exchangeId)
       askForConsent(
+        agent,
         connection.theirLabel,
         document,
         { connectionId, senderDid: connection.theirDid, recipientDid: connection.did },
@@ -1193,12 +1197,11 @@ export async function restorePendingProposals(agent: Agent): Promise<number> {
 /**
  * The answer to a proposal that came to a shared-connect code this phone showed: there is no connection, and the
  * key is the encounter key (`enc:` + the code's `_id`). Registered by the inviter ceremony when it loads, so this
- * module does not import it.
+ * module does not import it. With an agent, for that agent alone; with none (as the inviter ceremony does), as the
+ * process default every agent without its own uses.
  */
-type EncounterConsentHandler = (agent: Agent, key: string, accept: boolean) => Promise<void>
-let encounterConsent: EncounterConsentHandler | undefined
-export function setEncounterConsentHandler(handler: EncounterConsentHandler | undefined): void {
-  encounterConsent = handler
+export function setEncounterConsentHandler(handler: EncounterConsentHandler | undefined, agent?: Agent): void {
+  registerForExchange('encounterConsent', handler, agent)
 }
 
 export async function respondToRelationshipProposal(
@@ -1206,8 +1209,10 @@ export async function respondToRelationshipProposal(
   connectionId: string,
   accept: boolean
 ): Promise<void> {
+  const encounterConsent = registeredForExchange('encounterConsent', agent)
   if (connectionId.startsWith('enc:') && encounterConsent) return encounterConsent(agent, connectionId, accept)
   const logger = agent.config.logger
+  const { pendingProposals } = exchangeStateFor(agent)
   const pending = pendingProposals.get(connectionId)
   pendingProposals.delete(connectionId)
   vrcFlowStore.clearProposalPrompt(connectionId)
@@ -1338,7 +1343,7 @@ async function acceptRelationshipProposal(
 // success, when the retained issue document answers every later trigger
 // ("already issued"). Kept after success, a later trigger read as a duplicate
 // of a run under way, and an acceptance after it was left saying "preparing".
-const inFlightVrcDeliveries = new Set<string>()
+// The set is the agent's own: exchangeStateFor(agent).inFlightVrcDeliveries.
 
 /**
  * How a delivery ended: it ran (`delivered`); this side's credential had been
@@ -1353,6 +1358,7 @@ export async function deliverVrcViaTrustTaskForExchange(
   connectionId: string,
   exchangeId: string
 ): Promise<VrcDeliveryOutcome> {
+  const { inFlightVrcDeliveries } = exchangeStateFor(agent)
   const deliveryKey = `${connectionId}:${exchangeId}`
   if (inFlightVrcDeliveries.has(deliveryKey)) {
     agent.config.logger.info(
@@ -1422,7 +1428,7 @@ async function deliverVrcViaTrustTaskForExchangeInner(
   // thread under the exchange — before the issue leg. Additive, never a
   // precondition: a ceremony failure logs and the exchange continues
   // unwitnessed (also the legacy flow's fallback behavior).
-  const witnessConnectionId = getConnectedWitnessConnectionId()
+  const witnessConnectionId = getConnectedWitnessConnectionId(agent)
   const proposeDocs = await documentRepository.findByQuery(agent.context, {
     typeUri: propose.TYPE_URI,
     connectionId,
@@ -1432,7 +1438,7 @@ async function deliverVrcViaTrustTaskForExchangeInner(
       String(r.document.threadId ?? r.document.id) === exchangeId &&
       (r.document as { payload?: { witnessed?: boolean } }).payload?.witnessed === true
   )
-  if (exchangeWitnessed && witnessConnectionId && (await isWitnessingPreferred())) {
+  if (exchangeWitnessed && witnessConnectionId && (await isWitnessingPreferred(agent))) {
     vrcFlowStore.setStatus(connectionId, 'witness-active', true)
     try {
       const witnessOutcome = await runWitnessSession(agent, {
@@ -1456,7 +1462,7 @@ async function deliverVrcViaTrustTaskForExchangeInner(
         // everywhere else (another platform, or a build without the module)
         // — the ext protocol and cross-check still run for real in that
         // case; they just never receive a transcript.
-        localityOffered: await isLocalityConfirmationPreferred(),
+        localityOffered: await isLocalityConfirmationPreferred(agent),
         deviceLocalityProvider: createDeviceLocalityProvider(agent),
       })
       logger.info(`${LOG_PREFIX} witness session complete — VWC bound and stored (exchange ${exchangeId})`)
@@ -2034,7 +2040,7 @@ async function handleInboundProposeResponse(
     // R-Card, with the acceptance as its trigger). Unless the acceptance came late: then signing waits for both
     // people (lateStep.ts), or Face ID starts on a phone whose person left long ago (IN-448).
     const exchangeId = String(document.threadId ?? document.id)
-    const sentAt = proposeSentAt.get(exchangeId)
+    const sentAt = exchangeStateFor(agent).proposeSentAt.get(exchangeId)
     const waited = Math.max(queueWaitMs(), sentAt === undefined ? 0 : Date.now() - sentAt)
     if (waited >= LATE_STEP_MS) {
       agent.config.logger.info(
@@ -2182,16 +2188,13 @@ function registerBuiltinTrustTasks(): void {
 
 registerBuiltinTrustTasks()
 
-/**
+/*
  * Pending credential-exchange queries awaiting the user's consent, keyed by
  * the QUERY DOCUMENT's own id (not connectionId — unlike a relationship
  * proposal, a wallet can plausibly hold open queries from more than one
- * verifier connection at once).
+ * verifier connection at once), per agent
+ * (exchangeStateFor(agent).pendingCredentialExchangeQueries).
  */
-const pendingCredentialExchangeQueries = new Map<
-  string,
-  { document: Record<string, unknown>; context: InboundContext }
->()
 
 /**
  * Verifier asks to see a credential (`credential-exchange/query`): validate
@@ -2247,7 +2250,7 @@ async function handleInboundCredentialExchangeQuery(
 
   const connection = await agent.modules.didcomm.connections.getById(context.connectionId)
   const queryId = String(document.id)
-  pendingCredentialExchangeQueries.set(queryId, { document, context })
+  exchangeStateFor(agent).pendingCredentialExchangeQueries.set(queryId, { document, context })
   credentialExchangeStore.setQueryPrompt({
     queryId,
     connectionId: context.connectionId,
@@ -2315,6 +2318,7 @@ export async function respondToCredentialExchangeQuery(
   credentialId?: string
 ): Promise<void> {
   const logger = agent.config.logger
+  const { pendingCredentialExchangeQueries } = exchangeStateFor(agent)
   const pending = pendingCredentialExchangeQueries.get(queryId)
   pendingCredentialExchangeQueries.delete(queryId)
   credentialExchangeStore.clearQueryPrompt(queryId)
