@@ -1,5 +1,18 @@
 import { EventEmitter } from 'events'
 
+import {
+  isEmptyFlow,
+  isExchangeComplete,
+  isLocalWorkStatus,
+  nextFlow,
+  NO_FLOW,
+  type ExchangeFlowEvent,
+  type ExchangeFlowRecord,
+  type VrcFlowDialect,
+  type VrcFlowEnd,
+  type VrcFlowStatus,
+} from './exchange/exchangeState'
+
 /**
  * Witness Status Message Store
  *
@@ -58,64 +71,12 @@ export interface VrcFlowError {
 /**
  * VRC Exchange Flow Store
  *
- * Tracks the entire VRC exchange flow for overlay display:
- * - 'connecting': DID exchange in progress
- * - 'discovering': (trust-task dialect) capability query sent, awaiting the
- *   peer's supportedTypes — one mediated round trip, so a real wait
- * - 'proposed': (trust-task dialect) relationship proposal sent, awaiting the
- *   peer's consent — another mediated round trip. Both exist so the progress
- *   dialog can move during waits that previously sat on 'preparing-offer' for
- *   20-30s with nothing to show (device logs 2026-08-26).
- * - 'witness-active': Witness verification in progress
- * - 'witness-fallback': Witness unavailable, falling back to direct issuance
- * - 'biometric-fallback': Biometric failed/cancelled, issuing without hardware attestation
- * - 'preparing-offer': Witness complete, preparing credential offer
- * - 'sharing-witness-record': (trust-task dialect) sending the counterparty our
- *   witness-record bundle for verification
- * - 'offer-sent': Credential offer sent by Issuer (overlay should clear on Inviter side)
- * - 'offer-received': Credential offer received by Holder (overlay should clear on Receiver side)
- * - 'idle': No active flow
+ * Tracks the entire VRC exchange flow for overlay display, one record per connection. What the statuses mean, and
+ * how each change moves a connection's record, is ./exchange/exchangeState.ts ({@link nextFlow}); this store keeps
+ * the records, the errors and the proposal prompts, and tells its listeners.
  */
-export type VrcFlowStatus =
-  | 'idle'
-  | 'connecting'
-  | 'discovering'
-  | 'proposed'
-  | 'witness-active'
-  | 'witness-fallback'
-  | 'biometric-fallback'
-  | 'preparing-offer'
-  | 'sharing-witness-record'
-  | 'offer-sent'
-  | 'offer-received'
-
-/**
- * Which exchange dialect is driving a connection's flow — the overlay words
- * the same status machine differently for the Trust Task ceremony (no
- * "offers": a consent, a witness verification, a signed credential exchange,
- * a witness-record share) than for the legacy offer/accept flow.
- */
-export type VrcFlowDialect = 'legacy' | 'trust-tasks'
-
-/**
- * Why a flow was stood down without completing: declined (by either person),
- * cancelled (a withdrawn request, a dismissed error), or an error. A flow
- * cleared with none of these ended because it completed. The overlay reads it
- * so a decline never says "Relationship confirmed".
- */
-export type VrcFlowEnd = 'declined' | 'cancelled' | 'error'
-
-// The statuses in which this phone, not the other one, is doing the work.
-const LOCAL_WORK_STATUSES: ReadonlySet<VrcFlowStatus> = new Set<VrcFlowStatus>([
-  'preparing-offer',
-  'biometric-fallback',
-  'witness-active',
-  'witness-fallback',
-  'sharing-witness-record',
-])
-
-/** Whether, in this status, this phone (not the other one) is doing the work. */
-export const isLocalWorkStatus = (status: VrcFlowStatus): boolean => LOCAL_WORK_STATUSES.has(status)
+export type { VrcFlowDialect, VrcFlowEnd, VrcFlowStatus } from './exchange/exchangeState'
+export { isLocalWorkStatus } from './exchange/exchangeState'
 
 /**
  * A pending relationship proposal awaiting the user's consent (the trust-task
@@ -139,29 +100,40 @@ export interface RelationshipProposalPrompt {
 }
 
 class VrcFlowStore extends EventEmitter {
-  private flowStatus: Map<string, VrcFlowStatus> = new Map()
-  private statusSince: Map<string, number> = new Map()
-  private isWitnessed: Map<string, boolean> = new Map()
-  private hasReceivedOffer: Map<string, boolean> = new Map()
-  private hasSentOffer: Map<string, boolean> = new Map()
+  /**
+   * Each connection's flow record, moved only by {@link nextFlow}. A connection with nothing on record has no entry.
+   * A record that gains a status goes to the end, so the map's order among the flows with a status is the order
+   * they started in (connectionsWithStatus breaks ties in `since` by it).
+   */
+  private flows: Map<string, ExchangeFlowRecord> = new Map()
   private flowErrors: Map<string, VrcFlowError> = new Map()
   private proposalPrompts: Map<string, RelationshipProposalPrompt> = new Map()
-  /** How the last flow on a connection ended, when it did not complete; forgotten when a new one starts. */
-  private flowEnds: Map<string, VrcFlowEnd> = new Map()
-  private dialects: Map<string, VrcFlowDialect> = new Map()
-  // The inbound R-Card (the peer's contact card, what names them locally).
-  // Fired/tracked separately from the VRC completion flags above: the R-Card
-  // is best-effort and never gates isExchangeComplete — the overlay only uses
-  // this for a trailing "exchanging contact cards" beat after the VRC is done.
-  private rcardReceive: Map<string, 'pending' | 'complete'> = new Map()
+
+  private flow(connectionId: string): ExchangeFlowRecord {
+    return this.flows.get(connectionId) ?? NO_FLOW
+  }
+
+  /** Move a connection's record by `event`. False when the event was refused (nothing changed). */
+  private apply(connectionId: string, event: ExchangeFlowEvent): boolean {
+    const prev = this.flow(connectionId)
+    const next = nextFlow(prev, event, Date.now())
+    if (next === prev) return false
+    if (isEmptyFlow(next)) {
+      this.flows.delete(connectionId)
+    } else {
+      if (prev.status === undefined && next.status !== undefined) this.flows.delete(connectionId)
+      this.flows.set(connectionId, next)
+    }
+    return true
+  }
 
   /** Record which dialect drives this connection's flow (overlay wording). */
   setDialect(connectionId: string, dialect: VrcFlowDialect): void {
-    this.dialects.set(connectionId, dialect)
+    this.apply(connectionId, { type: 'dialect', dialect })
   }
 
   getDialect(connectionId: string): VrcFlowDialect {
-    return this.dialects.get(connectionId) ?? 'legacy'
+    return this.flow(connectionId).dialect ?? 'legacy'
   }
 
   /** Surface a relationship proposal for user consent ('proposalPrompt' event). */
@@ -185,19 +157,7 @@ class VrcFlowStore extends EventEmitter {
   }
 
   setStatus(connectionId: string, status: VrcFlowStatus, witnessed: boolean = false): void {
-    if (this.flowStatus.get(connectionId) !== status) this.statusSince.set(connectionId, Date.now())
-    this.flowStatus.set(connectionId, status)
-    this.flowEnds.delete(connectionId)
-    if (witnessed || status === 'witness-active') {
-      this.isWitnessed.set(connectionId, true)
-    }
-    // Track offer sent/received for bidirectional exchange completion detection
-    if (status === 'offer-received') {
-      this.hasReceivedOffer.set(connectionId, true)
-    }
-    if (status === 'offer-sent') {
-      this.hasSentOffer.set(connectionId, true)
-    }
+    this.apply(connectionId, { type: 'status', status, witnessed })
     // Clear any existing error when status changes (unless it's an error trigger)
     this.flowErrors.delete(connectionId)
     this.emit('flowUpdate', { connectionId, status })
@@ -205,31 +165,32 @@ class VrcFlowStore extends EventEmitter {
 
   /** When the connection's current status began: the waiting dialog says how long it has waited (IN-448). */
   getStatusSince(connectionId: string): number | undefined {
-    return this.statusSince.get(connectionId)
+    return this.flow(connectionId).since
   }
 
   getStatus(connectionId: string): VrcFlowStatus {
-    return this.flowStatus.get(connectionId) || 'idle'
+    return this.flow(connectionId).status ?? 'idle'
   }
 
   /** The connections with a flow status on record, the longest in its status first. */
   connectionsWithStatus(): string[] {
-    return [...this.flowStatus.keys()].sort((a, b) => (this.statusSince.get(a) ?? 0) - (this.statusSince.get(b) ?? 0))
+    return [...this.flows]
+      .filter(([, flow]) => flow.status !== undefined)
+      .sort(([, a], [, b]) => (a.since ?? 0) - (b.since ?? 0))
+      .map(([connectionId]) => connectionId)
   }
 
   isWitnessedFlow(connectionId: string): boolean {
-    return this.isWitnessed.get(connectionId) || false
+    return this.flow(connectionId).witnessed === true
   }
 
   /**
    * Check if the bidirectional VRC exchange is complete.
-   * The exchange is complete when we've both sent AND received an offer.
-   * This handles the case where parties receive offers in different orders:
-   * - Party A (scanner): sends first, receives second → ends at 'offer-received'
-   * - Party B (QR display): receives first, sends second → ends at 'offer-sent'
+   * The exchange is complete when we've both sent AND received an offer
+   * (see {@link isExchangeComplete} for the two orders it covers).
    */
   isExchangeComplete(connectionId: string): boolean {
-    return this.hasReceivedOffer.get(connectionId) === true && this.hasSentOffer.get(connectionId) === true
+    return isExchangeComplete(this.flow(connectionId))
   }
 
   /**
@@ -239,8 +200,8 @@ class VrcFlowStore extends EventEmitter {
    * on it.
    */
   isWorkingOnThisPhone(): boolean {
-    for (const [connectionId, status] of this.flowStatus) {
-      if (LOCAL_WORK_STATUSES.has(status) && !this.isExchangeComplete(connectionId)) return true
+    for (const flow of this.flows.values()) {
+      if (flow.status !== undefined && isLocalWorkStatus(flow.status) && !isExchangeComplete(flow)) return true
     }
     return false
   }
@@ -250,7 +211,7 @@ class VrcFlowStore extends EventEmitter {
    * Used when an offer arrives during an active witness flow so the overlay stays up.
    */
   markOfferReceived(connectionId: string): void {
-    this.hasReceivedOffer.set(connectionId, true)
+    this.apply(connectionId, { type: 'offer-received' })
     this.emit('flowUpdate', { connectionId, status: this.getStatus(connectionId) })
   }
 
@@ -259,7 +220,7 @@ class VrcFlowStore extends EventEmitter {
    * Used to determine if overlay should clear on 'offer-sent'.
    */
   hasReceivedOfferFlag(connectionId: string): boolean {
-    return this.hasReceivedOffer.get(connectionId) || false
+    return this.flow(connectionId).offerReceived === true
   }
 
   /**
@@ -272,29 +233,28 @@ class VrcFlowStore extends EventEmitter {
    * there the user has an actionable offer and needs the dialog out of the way.
    */
   hasSentOfferFlag(connectionId: string): boolean {
-    return this.hasSentOffer.get(connectionId) || false
+    return this.flow(connectionId).offerSent === true
   }
 
-  /** An inbound R-Card offer arrived and is being auto-accepted. */
+  /** An inbound R-Card offer arrived and is being auto-accepted. Nothing happens once the card is stored. */
   markRcardReceivePending(connectionId: string): void {
-    if (this.rcardReceive.get(connectionId) === 'complete') return
-    this.rcardReceive.set(connectionId, 'pending')
+    if (!this.apply(connectionId, { type: 'rcard-pending' })) return
     this.emit('flowUpdate', { connectionId, status: this.getStatus(connectionId) })
   }
 
   /** The peer's R-Card is stored — their real name is now resolvable. */
   markRcardReceiveComplete(connectionId: string): void {
-    this.rcardReceive.set(connectionId, 'complete')
+    this.apply(connectionId, { type: 'rcard-complete' })
     this.emit('flowUpdate', { connectionId, status: this.getStatus(connectionId) })
   }
 
   isRcardReceiveComplete(connectionId: string): boolean {
-    return this.rcardReceive.get(connectionId) === 'complete'
+    return this.flow(connectionId).rcard === 'complete'
   }
 
   /** An inbound R-Card was expected and has not landed yet. `false` when none was ever expected. */
   isRcardReceivePending(connectionId: string): boolean {
-    return this.rcardReceive.get(connectionId) === 'pending'
+    return this.flow(connectionId).rcard === 'pending'
   }
 
   /**
@@ -348,15 +308,7 @@ class VrcFlowStore extends EventEmitter {
    * reset whose overlay has already cleared itself.
    */
   clearFlow(connectionId: string, ended?: VrcFlowEnd): void {
-    if (ended) this.flowEnds.set(connectionId, ended)
-    else this.flowEnds.delete(connectionId)
-    this.flowStatus.delete(connectionId)
-    this.statusSince.delete(connectionId)
-    this.isWitnessed.delete(connectionId)
-    this.dialects.delete(connectionId)
-    this.hasReceivedOffer.delete(connectionId)
-    this.hasSentOffer.delete(connectionId)
-    this.rcardReceive.delete(connectionId)
+    this.apply(connectionId, { type: 'clear', ended })
     const hadError = this.flowErrors.has(connectionId)
     this.flowErrors.delete(connectionId)
     if (hadError) {
@@ -367,7 +319,7 @@ class VrcFlowStore extends EventEmitter {
 
   /** How the last flow on this connection ended, when it was stood down without completing. */
   flowEndedWith(connectionId: string): VrcFlowEnd | undefined {
-    return this.flowEnds.get(connectionId)
+    return this.flow(connectionId).ended
   }
 }
 
