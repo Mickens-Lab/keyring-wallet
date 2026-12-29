@@ -389,7 +389,7 @@ const PROOF_CALLS: [string, RegExp, string][] = [
 /** The files that make such a call, and what each takes from the filter to keep badges out. */
 const PROOF_FILES: [string, RegExp][] = [
   ['modules/openid/resolverProof.tsx', /\bpexWithoutBadges\([\s\S]*\bdcqlWithoutBadges\(/],
-  ['modules/trust-tasks/ceremony.ts', /\bwithoutBadgeRecords\(/],
+  ['modules/trust-tasks/builtinTasks.ts', /\bwithoutBadgeRecords\(/],
   ['screens/ProofRequest.tsx', /\bwithoutBadgeRecords\(/],
   ['utils/helpers.ts', /\bpexWithoutBadges\(/],
 ]

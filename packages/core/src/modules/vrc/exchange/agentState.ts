@@ -117,6 +117,8 @@ export interface ExchangeAgentState {
   pendingProposals: Map<string, PendingTaskDocument>
   /** VRC deliveries under way, by `connectionId:exchangeId`. */
   inFlightVrcDeliveries: Set<string>
+
+  // trust-tasks/builtinTasks.ts
   /** Credential-exchange queries waiting on the person's consent, by query document id. */
   pendingCredentialExchangeQueries: Map<string, PendingTaskDocument>
 
