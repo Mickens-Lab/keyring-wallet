@@ -35,9 +35,9 @@ import { credentialExchangeStore } from './credentialExchangeStore'
 import { signDocumentProof } from './documentProof'
 import type { TrustTaskRegistry } from './registry'
 import type { TrustTasksService } from './services/TrustTasksService'
-// Last: ceremony.ts imports this file, and these are used only inside functions, after both have loaded.
-import { LOG_PREFIX, buildChallengeBoundVp, getTrustTasksService, sendTrustTaskDocument } from './ceremony'
-import type { InboundContext } from './ceremony'
+// Last, where the import of ceremony.ts for these was: ceremonyShared.ts first loads here.
+import { LOG_PREFIX, buildChallengeBoundVp, getTrustTasksService, sendTrustTaskDocument } from './ceremonyShared'
+import type { InboundContext } from './ceremonyShared'
 
 /**
  * Register Keyring's own types (private authority) into the open registry. Called only from ceremony.ts's
