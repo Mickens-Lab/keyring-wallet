@@ -29,7 +29,7 @@ import { badgeCredential } from './fixtures/badgeCredential'
 
 // DCQL `type_values` matches against a stored credential's JSON-LD EXPANDED
 // type IRIs (Credo's `expandedTypes` tag), not its raw compact `type` array —
-// see ceremony.ts's `matchDcqlQuery` doc comment.
+// see builtinTasks.ts's `matchDcqlQuery` doc comment.
 const EXPANDED_TYPES = [
   'https://www.w3.org/2018/credentials#VerifiableCredential',
   'https://example.org/dtg#DTGCredential',
