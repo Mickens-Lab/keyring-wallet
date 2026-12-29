@@ -89,7 +89,7 @@ export interface ExchangeRegistrations {
 }
 
 export interface ExchangeAgentState {
-  // vrc-manager.ts
+  // legacyOffer.ts, legacyDialect.ts, witnessLegacy.ts, credentialEvents.ts (set up by vrc-manager.ts)
   /** Session-challenge timeouts, by connection id. */
   sessionChallengeTimeouts: Map<string, NodeJS.Timeout>
   /** VRC offers already started, by connection id: a second trigger on the same connection is not a second offer. */

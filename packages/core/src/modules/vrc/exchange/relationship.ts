@@ -652,7 +652,7 @@ export async function prepareVrcCredentialWithEvidence(
  * "RelationshipCard"]) that carries the human-readable contact info from the
  * local R-Card template — name/email/organization no longer ride inside the
  * VRC issuer object. The receiving wallet auto-accepts it (see the
- * RelationshipCard auto-accept in setupVrcConnectionHandler) and uses it as
+ * RelationshipCard auto-accept in ./credentialEvents.ts) and uses it as
  * the display source for the contact.
  *
  * Skipped silently when the user has no R-Card template.

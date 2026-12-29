@@ -1,7 +1,7 @@
 /**
- * The two tags vrc-manager puts on a credential offer the person is not asked about, read in one place so every
- * surface that lists offers to answer (the conversation, the notifications, the exchange screen) leaves out the same
- * ones.
+ * The two tags the exchange's credential listener (exchange/credentialEvents.ts) puts on a credential offer the person
+ * is not asked about, read in one place so every surface that lists offers to answer (the conversation, the
+ * notifications, the exchange screen) leaves out the same ones.
  *
  * @module vrc/utils/offerTags
  */

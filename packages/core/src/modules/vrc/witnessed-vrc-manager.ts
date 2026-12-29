@@ -108,7 +108,7 @@ export class WitnessedVRCManager {
       logger.debug('Waiting for session-challenge from witness (handled by BasicMessage listener)')
 
       // 2. Wait for session-challenge (handled by BasicMessage listener)
-      // The session-challenge will be processed by the handler in vrc-manager.ts
+      // The session-challenge will be processed by the handler in exchange/witnessLegacy.ts
       // and stored in WitnessConnectionProvider via the callback
 
       // 3. When session challenge is received, the app will call createAndSubmitVP

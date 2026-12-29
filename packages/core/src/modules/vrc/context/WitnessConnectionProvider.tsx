@@ -7,7 +7,7 @@
  *
  * Connections to witnesses happen through normal QR code scanning or deep links,
  * just like any other contact. The witness server sends a `witness-announcement`
- * basic message on connection, which is detected by vrc-manager and triggers
+ * basic message on connection, which is detected by exchange/witnessLegacy.ts and triggers
  * `handleWitnessAnnouncement` here.
  */
 
@@ -370,7 +370,7 @@ export const WitnessConnectionProvider: React.FC<WitnessConnectionProviderProps>
 
   /**
    * Handle witness announcement from a DIDComm connection
-   * Called by vrc-manager when a `witness-announcement` message is received.
+   * Called by exchange/witnessLegacy.ts when a `witness-announcement` message is received.
    * This is how all witness connections are detected, regardless of how the
    * underlying DIDComm connection was established (QR scan, deep link, etc.)
    */
