@@ -69,6 +69,9 @@ const CredentialExchangeQueryModal: React.FC = () => {
 
   // A NEW agent replacing the old one in this process (a failed restart, a shutdown and clear) cannot answer the
   // old one's queries: their prompts are abandoned, not left asking. Nothing changes while the agent stays the same.
+  // "Not this agent" stands for "replaced" because the app runs one agent at a time. A host running two agents at once
+  // (exchange/session.ts allows one client per agent) that mounts this modal for one of them would abandon the other
+  // agent's live prompts too: such a host must not mount it, or this must abandon only the agent that was replaced.
   useEffect(() => {
     if (agent) credentialExchangeStore.abandonQueryPromptsNotFor(exchangeStateFor(agent))
   }, [agent])
