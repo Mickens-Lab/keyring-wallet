@@ -36,7 +36,7 @@ describe('parseLegacyRelationshipAnnouncement', () => {
   })
 
   test('todays RCE_PROTOCOL_VERSION round-trips through the real send-side format', () => {
-    // Mirrors the literal template vrc-manager.ts sends on connection.
+    // Mirrors the literal template exchange/connectionEvents.ts sends on connection.
     const sent = `This is my relationship DID: vrc:relationshipDid:did:peer:4me vrc:rceVersion:${RCE_PROTOCOL_VERSION}`
     expect(parseLegacyRelationshipAnnouncement(sent)).toEqual({
       relationshipDid: 'did:peer:4me',

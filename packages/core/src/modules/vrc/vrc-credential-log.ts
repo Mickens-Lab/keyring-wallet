@@ -1,7 +1,7 @@
 /**
  * Single-line diagnostic dump of an issued VRC, read back by the e2e checker
  * (e2e/check-vrc-credentials.mjs) from logcat. Both credential paths use it:
- * the DIDComm credential-exchange handler (vrc-manager) and the Trust Task
+ * the DIDComm credential-exchange handler (exchange/credentialEvents.ts) and the Trust Task
  * ceremony (trust-tasks/ceremony.ts), which stores and delivers the VRC
  * without ever driving a credential exchange to `done`.
  */

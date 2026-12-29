@@ -3,10 +3,12 @@
  *
  * exchange/relationship.ts runs without React Native or any UI: with `react-native` and `react-native-toast-message`
  * made to throw when anything loads them, the module still loads, and its pure helpers work. Whatever it needs from
- * the phone goes through the exchange host (exchange/host.ts), whose default asks for nothing.
+ * the phone goes through the exchange host (exchange/host.ts), whose default asks for nothing. The legacy credential
+ * offer (exchange/legacyOffer.ts) and the credential-state listener (exchange/credentialEvents.ts) load the same way.
  *
- * CONTROL: under the same two throwing modules, vrc-manager.ts does not load: it imports the phone's biometric prompt,
- * and with it React Native. So the throwing modules do bite, and the first case can fail.
+ * CONTROL: under the same two throwing modules, vrc-manager.ts does not load: it imports the phone's biometric prompt
+ * (through exchange/witnessLegacy.ts), and with it React Native. So the throwing modules do bite, and the first case
+ * can fail.
  */
 jest.mock('react-native', () => {
   throw new Error('react-native was loaded')
@@ -51,6 +53,17 @@ describe('the relationship helpers load and run without React Native or any UI',
     })
     expect(await relationship.isWitnessingPreferred()).toBe(true)
     expect(await relationship.isLocalityConfirmationPreferred()).toBe(true)
+  })
+
+  test('the legacy credential offer and the credential-state listener load too', () => {
+    let offer: typeof import('../legacyOffer') | undefined
+    let credentialEvents: typeof import('../credentialEvents') | undefined
+    jest.isolateModules(() => {
+      offer = require('../legacyOffer')
+      credentialEvents = require('../credentialEvents')
+    })
+    expect(typeof offer?.issueVrcCredential).toBe('function')
+    expect(typeof credentialEvents?.credentialStateListener).toBe('function')
   })
 
   test('CONTROL: vrc-manager, which imports the phone UI, does not load under the same mocks', () => {

@@ -1,8 +1,8 @@
 /**
- * The first contact's announcement (announceRelationshipDid, vrc-manager.ts) failing on every try: the flow ends as an
- * error, so the chat says the exchange didn't complete instead of "Sent N min ago… this continues when they open it"
- * for a message that never left this phone (a mailbox send refused, 2026-11-22). The handler is the real one on a
- * fake agent, as lateStepConnectionHold.test.ts drives it.
+ * The first contact's announcement (announceRelationshipDid, exchange/connectionEvents.ts) failing on every try: the
+ * flow ends as an error, so the chat says the exchange didn't complete instead of "Sent N min ago… this continues when
+ * they open it" for a message that never left this phone (a mailbox send refused, 2026-11-22). The handler is the real
+ * one on a fake agent, as lateStepConnectionHold.test.ts drives it.
  */
 import {
   DidCommConnectionEventTypes,
