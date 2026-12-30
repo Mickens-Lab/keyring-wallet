@@ -1,6 +1,6 @@
 Below is a list of active contributors to Keyring:
 
-* **Brendan A. Miller**: Principal Engineer, Applied Technology Lab, Harvard SEAS (since June 2026); previously Applied Social Media Lab, Berkman Klein Center (April 2024 to June 2026). Originator and lead of Keyring.
+* **[Brendan A. Miller](https://www.linkedin.com/in/brendanmiller)**: Originator of Keyring and its lead through December 2026. Principal Engineer, Applied Social Media Lab, Berkman Klein Center (April 2024 to June 2026), then Applied Technology Lab, Harvard SEAS (June to December 2026).
 * **Alberto Leon**: Senior Software Engineer, Applied Technology Lab, Harvard SEAS; previously Applied Social Media Lab, Berkman Klein Center. Primary engineer of Keyring.
 
 In particular:
