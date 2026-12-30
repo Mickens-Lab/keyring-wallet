@@ -443,6 +443,12 @@ Apache 2.0. See [LICENSE](LICENSE).
 
 ## Credits
 
+Keyring was originated and led through December 2026 by
+[Brendan Miller](https://www.linkedin.com/in/brendanmiller)
+([@bmiller59](https://github.com/bmiller59)) as Principal Engineer at Harvard,
+first at the Applied Social Media Lab and then at the Applied Technology Lab. You
+can find him through either link.
+
 Keyring builds on open-source work from others:
 
 - [**Bifold Wallet**](https://github.com/openwallet-foundation/bifold-wallet), from
