@@ -443,7 +443,7 @@ Apache 2.0. See [LICENSE](LICENSE).
 
 ## Credits
 
-Keyring was originated and led by
+Keyring was originated and led through December 2026 by
 [Brendan Miller](https://www.linkedin.com/in/brendanmiller)
 ([@bmiller59](https://github.com/bmiller59)) as Principal Engineer at Harvard,
 first at the Applied Social Media Lab and then at the Applied Technology Lab. You
